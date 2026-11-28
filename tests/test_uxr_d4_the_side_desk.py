@@ -218,6 +218,10 @@ CLOSE_SITES = {
     # him — the same class as "Show on map" (the row that names a province goes
     # through `_on_show_on_map_requested` itself).
     "_ic_go_to_marshal": ["close_all_screens"],               # the camera to a row's corps
+    # Row FUN, Session FUN-3: the NEXT GOAL line's door to the Emperor's
+    # Designs opens the Cabinet on its road page — the same class as every
+    # Cabinet door.
+    "_ic_open_designs": ["close_all_screens"],                # a popup (the wizard)
 }
 
 

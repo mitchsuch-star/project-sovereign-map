@@ -1480,8 +1480,11 @@ def _answer_winning(world, player: str) -> Optional[str]:
     rows, coalition = _banner_rows(world)
     wars = [r for r in rows if str(r.get("status") or "war") == "war"]
     truces = [r for r in rows if str(r.get("status") or "") == "armistice"]
+    # Row FUN, Session FUN-3 (the review, lane 3): "how are we doing?" also
+    # says the desk's turn-44 board — "" on a world with no ladder.
+    board = _board_words(world)
     if not wars and not truces:
-        return (f"We are at war with no one, Sire. "
+        return (f"We are at war with no one, Sire.{board} "
                 f"{CABINET_LINE_FOR_DESK}")
     parts = []
     for row in wars:
@@ -1493,7 +1496,26 @@ def _answer_winning(world, player: str) -> Optional[str]:
     if truces:
         text += (" Under truce: "
                  + _join([_row_name(world, r, coalition) for r in truces]) + ".")
-    return text + tail
+    return text + board + tail
+
+
+def _board_words(world) -> str:
+    """Row FUN, Session FUN-3: " If judged today: an empire contested (0
+    points; ascendant at 2) — history judges at turn 44." — the desk's board;
+    "" on a world with no ladder."""
+    try:
+        from backend.game_logic import game_end, goal_ladder
+        board = goal_ladder.score(world)
+        if not board:
+            return ""
+        if board.get("head") == "IF JUDGED TODAY":
+            vt = game_end.verdict_turn(world)
+            return f" If judged today: {board['line']} — history judges at turn {int(vt or 0)}."
+        return f" History's verdict: {board['line']}."
+    except Exception as exc:
+        from backend.errors import report
+        report(exc, "question_desk._board_words: goal_ladder.score")
+        return ""
 
 
 def _answer_at_war(world, player: str, nation: str) -> Optional[str]:
@@ -3067,6 +3089,9 @@ def _answer_options(world, player: str) -> Optional[str]:
     from backend.game_logic import today as _today
     decide = _today.what_now_lines(world, 3)
     to_decide = ("\nTo decide now:\n" + "\n".join(f"  {text}" for text in decide)) if decide else ""
+    # Row FUN, Session FUN-3 (the review, lane 3): "what now?" also names the
+    # campaign's next goal — the desk's own NEXT GOAL line; "" with no ladder.
+    to_decide += _next_goal_words(world)
     if not lines:
         return (f"Nothing can be ordered this turn, Sire. {CABINET_LINE_FOR_DESK}" + to_decide)
     body = "\n".join(f"  {line}" for line in lines)
@@ -3080,6 +3105,20 @@ def _answer_options(world, player: str) -> Optional[str]:
 
 
 CABINET_LINE_FOR_DESK = "For any matter of state, press F1 for the Cabinet."
+
+
+def _next_goal_words(world) -> str:
+    """Row FUN, Session FUN-3: "\\nNext goal: …" — the desk's NEXT GOAL line,
+    for the typed "what now?"; "" on a world with no ladder."""
+    try:
+        from backend.game_logic import goal_ladder
+        view = goal_ladder.reading(world)
+        line = str((view or {}).get("line") or "")
+        return f"\nNext goal: {line}." if line else ""
+    except Exception as exc:
+        from backend.errors import report
+        report(exc, "question_desk._next_goal_words: goal_ladder.reading")
+        return ""
 
 
 def surface_pointer(kind: str) -> Optional[str]:

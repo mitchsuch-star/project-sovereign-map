@@ -89,6 +89,10 @@ HEADLINE_WEIGHTS: Dict[str, int] = {
     # Each weight free in the table.
     "design_proclaimed": 86,
     "design_fulfilled": 82,
+    # Row FUN, Session FUN-3: a goal of the ladder met while the turn turned
+    # (a goal met by the player's own order is told in that order's reply).
+    # Below a design latched (a road's work), above the prologue's counsel.
+    "goal_met": 80,
     "design_prologue": 67,
     # The dissolution ends the sitting: graver than a refuser's cannon on
     # the same page (the war outlives the Congress; the Congress does not
@@ -526,6 +530,7 @@ _HEADLINE_TEMPLATES: Dict[str, str] = {
     "congress_summoned": "Sire — {line}",
     "design_proclaimed": "Sire — {line}",
     "design_fulfilled": "Sire — {line}",
+    "goal_met": "Sire — {line}",
     "design_prologue": "{line}",
     "congress_dissolved": "Sire — {line}",
     "congress_war": "Sire — {line}",
@@ -783,6 +788,7 @@ _HEADLINE_BERTHIER_NOTES: Dict[str, str] = {
     "congress_summoned": "The powers have been asked, Sire; every turn now is an answer. Hold what we have, and declare no war.",
     "design_proclaimed": "The road is chosen, Sire, and every court has read it. The page in the Cabinet says what each design still asks.",
     "design_fulfilled": "One design holds, Sire — keep it holding. A lapse costs its reward until it is restored.",
+    "goal_met": "A goal met is paid at once, Sire. The desk names the next one — hover it for the whole ladder.",
     "design_prologue": "A great power has bent, Sire. Say now what the Empire is for — the roads wait in the Cabinet.",
     "congress_dissolved": "Not a defeat, Sire — a peace postponed. The marshals were promised it, and they will ask what became of it.",
     "congress_war": "The Congress forbids the war we declare, Sire, not the one declared on us — though a court that ceded us provinces reopens them by taking up arms. Beat them to the table, and lose no titled province doing it.",
@@ -941,6 +947,17 @@ def _designs_candidate(world, e: Dict[str, Any], _add) -> None:
     phase = str(e.get("phase") or "")
     now = int(world.current_turn)
     turn = int(e.get("turn", -99))
+    if phase == "goal":
+        # Row FUN, Session FUN-3: a goal met WHILE THE TURN TURNED (settled at
+        # `game_end.process_end_of_turn`, stamped with this morning's turn) is
+        # told here, once; one met by the player's own order was told in that
+        # order's reply and is never told again.
+        if turn != now or str(e.get("told") or "") != "night":
+            return
+        from backend.game_logic import goal_ladder as _goal_ladder
+        _add("goal_met", f"goal_met:{e.get('goal')}",
+             line="a goal is met: " + _goal_ladder.met_line(e))     # "Sire — a goal is met: Beat Mack (2,000 gold paid). …"
+        return
     if phase == "proclaimed":
         if turn < now - 1:
             return
@@ -1541,8 +1558,13 @@ def _rides_beneath_classes() -> tuple:
     page never named it — the lead and both sub-beats were taken (Teulie's
     capture, Ney's reversal, Massena broken) and `vassal_lost` had no slot.
     A satellite lost rides beneath, as the league's news does (EG-X2) and a
-    standing crisis (SF-NAR-1)."""
-    return ("vassal_lost",)
+    standing crisis (SF-NAR-1).
+
+    Row FUN, Session FUN-3 (the review, lane 3): a goal met while the turn
+    turned is told by this page and nowhere else — on a morning of battles
+    its 80 lost the slots to the 83–100 news, and the goal went untold; it
+    rides beneath too."""
+    return ("vassal_lost", "goal_met")
 
 
 def _our_wound_weight(world, marshal_key: str, weight: int) -> int:

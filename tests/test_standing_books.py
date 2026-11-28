@@ -180,7 +180,9 @@ class TestTheCauseCensus:
         # plus the two wrappers that forward a cause (`_spend_authority`, `modify_nation_authority`);
         # AU-2b adds two `regrow` writes — the ceremonies' (`moments._apply_authority`) and the
         # Show's (`imperial_designs.decree`, an Act with a `ceiling`)
-        assert seen == 31, seen
+        # Row FUN, Session FUN-3 adds one: the goal ladder's reward
+        # (`goal_ladder._pay`, an authority reward through `standing.move`).
+        assert seen == 32, seen
         assert not offenders, offenders
 
     def test_every_key_used_is_given_its_fields(self):

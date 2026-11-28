@@ -500,6 +500,9 @@ def _rebuild_world(world_data: Dict, filepath: Path) -> WorldState:
     # DY-6 (docs/DYNAMISM_SPEC.md §6): a pre-Tier-8 save whose scenario NOW
     # authors the crowns gains the store (the princes, the legitimists).
     _backfill_crowns(world)
+    # Row FUN, Session FUN-3: a pre-FUN-3 save whose scenario NOW authors the
+    # goal ladder gains it — every goal already met stamped done, nothing paid.
+    _backfill_goals(world)
     # Session G4 (docs/DYNAMISM_SPEC.md §7d): the deck rides the save, so a
     # campaign saved before the proclamation bar gains the scenario's
     # `forms.at` / `forms.first` on its own deck entries.
@@ -847,6 +850,7 @@ def _backfill_moments(world: WorldState) -> None:
     from backend.game_logic.questions import STORE_KEY as _QUESTIONS
     from backend.game_logic.awakening import STORE_KEY as _AWAKENING
     from backend.game_logic.crowns import STORE_KEY as _CROWNS
+    from backend.game_logic.goal_ladder import STORE_KEY as _GOALS
     for path in candidates:
         try:
             with open(path, encoding="utf-8") as fh:
@@ -855,9 +859,9 @@ def _backfill_moments(world: WorldState) -> None:
             continue
         store = backfill_store(world, data, str(getattr(world, "campaign_seed", "") or "historical"))
         if store:
-            # DY-2 / DY-4 / DY-6: the sibling stores ride the same key —
+            # DY-2 / DY-4 / DY-6 / FUN-3: the sibling stores ride the same key —
             # carried across the rebuild, never rebuilt.
-            for sibling in (_QUESTIONS, _AWAKENING, _CROWNS):
+            for sibling in (_QUESTIONS, _AWAKENING, _CROWNS, _GOALS):
                 carried = (existing or {}).get(sibling) if isinstance(existing, dict) else None
                 if isinstance(carried, dict) and carried:
                     store[sibling] = carried
@@ -987,6 +991,31 @@ def _backfill_crowns(world: WorldState) -> None:
         except (OSError, ValueError):
             continue
         _crowns.backfill(world, data)
+        return
+
+
+def _backfill_goals(world: WorldState) -> None:
+    """Row FUN, Session FUN-3: a pre-FUN-3 save of a scenario that NOW authors
+    the goal ladder gains it on load (the `_backfill_crowns` idiom). Every
+    goal whose condition already holds is stamped met with NOTHING paid and
+    never told; a save carrying the store is never overwritten."""
+    from backend.game_logic import goal_ladder as _goal_ladder
+    if _goal_ladder.armed(world):
+        return
+    parts = _BACKFILL_SCENARIOS.get(str(getattr(world, "scenario_name", "") or ""))
+    if not parts:
+        return
+    candidates = [Path(__file__).resolve().parents[1].joinpath(*parts)]
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        candidates.append(Path(base).joinpath(*parts))
+    for path in candidates:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        _goal_ladder.backfill(world, data)
         return
 
 

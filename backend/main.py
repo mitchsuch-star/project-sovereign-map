@@ -754,6 +754,22 @@ def _desk(world, envelope=None):
         return None
 
 
+def _settle_goals(world) -> list:
+    """Row FUN, Session FUN-3: the goal ladder settled at the reply seam
+    (`goal_ladder.settle`, where="reply") — the goals this order met, each a
+    row of strings for the client's GOAL MET box. [] on a world with no
+    ladder, or when nothing was met. Never raises into a reply."""
+    try:
+        from backend.game_logic import goal_ladder as _goal_ladder
+        rows = _goal_ladder.settle(world, _goal_ladder.WHERE_REPLY) if world is not None else []
+        for row in rows:
+            row["line"] = _goal_ladder.met_line(row)
+        return rows
+    except Exception as exc:
+        _errors.report(exc, "main._settle_goals: goal_ladder.settle")
+        return []
+
+
 def _learned_for_wire(world) -> dict:
     """Row IC, Session 4b: `learned.payload(world)` for the envelope, each
     marshal row carrying his nature (`display_names.nature_of`). {} when
@@ -845,6 +861,11 @@ def build_base_response(world, success: bool = True, message: str = "",
     # the closed campaign (summary finished, no question standing).
     from backend.game_logic import game_end as _ge_close
     _terminal_record = _ge_close.close_campaign(world)
+    # Row FUN, Session FUN-3: the goal ladder settled at the same seam — a
+    # goal the order just met is paid BEFORE the envelope reads the world (the
+    # chest, the authority chip and the desk's NEXT GOAL all show it), and is
+    # told in this reply (`goals_met`, rides only when one was met).
+    _goals_met = _settle_goals(world)
 
     # S14E-5: a court the player's own capture just left without a province —
     # "Hanover has no province left — the war is over, Sire." — rides the
@@ -932,6 +953,8 @@ def build_base_response(world, success: bool = True, message: str = "",
     # key on every reply, built from the wars this envelope already holds (a
     # pure read; null with the seam down).
     response["desk"] = _desk(world, response)
+    if _goals_met:
+        response["goals_met"] = _goals_met
     # Row IC, directives: the player's named armies, for the chips beside the
     # marshals' — the key rides only while an army exists (absent = none), so
     # a board that never formed one carries the envelope it always did.

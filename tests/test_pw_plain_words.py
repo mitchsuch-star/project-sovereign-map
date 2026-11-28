@@ -1589,4 +1589,6 @@ class TestTheReportIsTheEnemysMoves:
         # 64 -> 65 (row IC, Session 3b, November 22, 2026): "An army's task".
         # 65 -> 66 (row FUN, FUN-2, November 26, 2026): "Fear" — each country's
         # own fear of France, the coalition's new rule.
-        assert len(names) == 66
+        # 66 -> 67 (row FUN, FUN-3, November 27, 2026): "Goals" — the goal
+        # ladder's NEXT GOAL line and the IF JUDGED TODAY board.
+        assert len(names) == 67

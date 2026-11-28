@@ -1,9 +1,66 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-3: goals (read the first block); then FUN-4, FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet (read the first block); then FUN-5, S16, row TU, Session H
+
+> **▶ NEXT: row FUN, Session FUN-4 — the turn diet.** Its owning doc is `docs/GAMEPLAY_REVIEW_2026_11_25.md` (§2 P3
+> "a turn is mostly reading", P6 "everything at once"; §3 items 5–6; §5 the FUN-4 row). Open in Plan Mode (the user's
+> standing preference); the forks below are pre-decided — say in the plan which you keep, each one line to reverse.
+> Before it: the user's play of FUN-3, one question — "do you know what you're aiming for?" (a "no" becomes a row
+> fixed before FUN-4).
+>
+> **Why:** the review counted a turn as mostly reading — the morning report's paragraphs, one to three envoys a turn
+> each a letter, other courts' decrees in the log, and the desk card's own lines (FUN-3 added two: the card now
+> reaches about 66% of the view's height at the user's 5120×1377, scale 1.8 — `SYSTEMS_REFERENCE.md` §242.3).
+>
+> **The pre-decided design:**
+> 1. **The turn told on the map** — an icon where something happened this turn (a battle, a province that changed
+>    hands, a court that mobilised, an envoy waiting), each with its one line on hover and a press that opens it; a
+>    line of the report that an icon now carries leaves the report (folded, never cut).
+> 2. **A report of at most five lines** — the morning report's head: what changed for you (captures, battles, the
+>    enemy next to you), a goal met (FUN-3's line, which rides beneath), and "+n more" for the rest.
+> 3. **Envoys folded into one list** — the courts' letters that ask nothing that bites this turn (open borders,
+>    pacts) wait in one "Envoys (n)" list; only a letter that lapses with a price stays a TO DECIDE row.
+> 4. **Systems wake up when they matter** — nothing is cut and nothing is switched off: a system's lines first appear
+>    when it first touches France (the Designs when a road can be proclaimed and the ladder names it, the navy when a
+>    fleet sails, the Awakening when a people stirs …), each with a first-open line saying what woke. Anything the
+>    user wants on from turn 1 stays on.
+> 5. **The desk card's reading load** — the card's lines are part of the turn's reading; FUN-4 may shorten THE PEACE's
+>    line now that NEXT GOAL stands under it (its titled-province definition into its hover; the row IC reading's
+>    lever L5 — re-read it blind if so), which would bring the card back toward the 60% it stood at before FUN-3.
+>
+> **The measure, the rule written before the data:** on the hands-off run (historical seed, ten turns) a typical turn
+> shows at most five report lines and at most one popup; fresh blind readers say what happened on each of three turns
+> from the map and the report alone (the key written first; bar 2 of 3 per reader, no answer reading a happening the
+> turn did not have); the France band reported, never gated; the forty-turn series re-pinned with its history kept
+> by name if it moves.
+>
+> **Done when:** the review's §5 done-when for FUN-4 holds; `tests/test_fun4_turn_diet.py` (opened by this session)
+> passes; every new word plain (golden rule 11); a build the user plays with one question — "does the turn read
+> fast?". Then FUN-5 (the sea made plain — it owns FUN1-11), S16 (the `main.gd` split), row TU, Session H.
+>
+> **Before the commit hook (FUN-2b's and FUN-3's lessons):** after any `.gd` edit run every `ENGINE_LANES` module in
+> `tests/conftest.py` at `-n 3 --dist loadgroup`; check `tools/ba1_acts_walk.py` SOURCES for the files you changed
+> (re-shoot the whole walk of record if `utils.gd` moves); run `tools/_code_health_census.py` (a broad except must
+> call `errors.report`); refresh `tools/godot_parse_report.json` after a `.gd` edit on its staleness list (`main.gd`
+> is); a Python rewrite of a file keeps its line endings (`open(path, "rb")`/`"wb"` — `Path.write_text` turns LF into
+> CRLF on Windows, and `sed -i` turns CRLF into LF); press the real client at the user's setup — FUN-3's first press
+> found a goal paid while its battle still stood open, which no test had read. Commit and push only at the user's word.
+>
+> **Row FUN, Session FUN-3 ✅ BUILT November 27, 2026** (`SYSTEMS_REFERENCE.md` §242; `BUG_FIXES.md` §"Row FUN, Session
+> FUN-3", FUN3-1 … FUN3-26): France's goal ladder (thirteen goals in the 1805 file's `goals` block, each a plain
+> condition read off a system that exists, a gold reward paid the moment it is met, the goals it opens and closes),
+> NEXT GOAL and IF JUDGED TODAY under THE PEACE, told once (the order's reply, or the morning report), the typed
+> answers and Help & Keys. The measure: three blind readers 10 / 10 / 10 on round 1 (bar 9); the band 28 / 28 / 25 on
+> both arms; the series unchanged. Committed at the user's word (“Commit the working tree changes with a sensible
+> message”, November 28); push at the user's word.
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-3: goals — ✅ BUILT November 27, 2026 (the brief as it was decided, kept)
 
 > **▶ NEXT: row FUN, Session FUN-3 — goals.** Its owning doc is `docs/GAMEPLAY_REVIEW_2026_11_25.md` (§2 the loop's
 > problems — "one far goal"; §3 item 1, the goal ladder; §5 the FUN-3 row). Open in Plan Mode (the user's standing
 > preference); the forks below are pre-decided — say in the plan which you keep, each one line to reverse. Before it:
-> the user's play of FUN-2b, one question — "did the peace table tell you what each province costs?".
+> the user's play of FUN-2b, one question — "did the peace table tell you what each province costs?" — **the user's
+> answer, given in FUN-2b's session: "Yes, it did"** (recorded in FUN-3's commit; no row before FUN-3).
 >
 > **Why:** the review measured one far goal (THE PEACE: 45 titled provinces, then the Congress) and nothing in
 > between — the player cannot say what to aim for this turn or in five. EU4's mission trees and Civ's eras give a

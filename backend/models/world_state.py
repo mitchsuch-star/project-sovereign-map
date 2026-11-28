@@ -10741,6 +10741,11 @@ class WorldState:
         # or a save's `moments.crowns`; nothing where none is authored.
         from backend.game_logic import crowns as _crowns
         _crowns.install(world, data)
+        # Row FUN, Session FUN-3: France's goal ladder — a save's
+        # `moments.goals` (carried whole) or the scenario's top-level `goals`
+        # block; nothing where none is authored.
+        from backend.game_logic import goal_ladder as _goal_ladder
+        _goal_ladder.install(world, data)
         # S14d (docs/TABLE_LESSON_SPEC.md §3): the first-open store — ids are
         # validated by the reader; values coerced to int; a bad value dropped.
         _first_opens: Dict[str, int] = {}

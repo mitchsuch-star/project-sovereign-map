@@ -178,7 +178,8 @@ class TestTheContent:
         assert CR.princes(world) == ["Joseph Bonaparte", "Louis Bonaparte", "Jerome Bonaparte"]
         assert CR.legitimists(world) == ["Austria", "Russia", "Britain"]
         assert CR.recognition_condition(world) == "beaten"
-        assert sorted(world.moments) == ["awakening", "block", "crowns", "questions", "state"]
+        # Row FUN, Session FUN-3: the goal ladder is a fourth sibling store.
+        assert sorted(world.moments) == ["awakening", "block", "crowns", "goals", "questions", "state"]
 
     def test_the_shipped_scenario_validates_at_its_eleven_warnings(self):
         result = validate_scenario(_scenario())

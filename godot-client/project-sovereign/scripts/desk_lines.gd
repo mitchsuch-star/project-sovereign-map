@@ -48,6 +48,8 @@ var _signature := ""
 var _top: HBoxContainer = null
 var _peace: Button = null
 var _fold: Button = null
+var _goal: Button = null       # row FUN, Session FUN-3: "NEXT GOAL — …" (the ladder's next rung)
+var _score: Button = null      # row FUN, Session FUN-3: "IF JUDGED TODAY — …" (the turn-44 board)
 var _war: Button = null
 var _own: Button = null        # row IC, Session 3: "ON THEIR OWN — 1 of 2 · …"
 var _head: Button = null
@@ -73,6 +75,18 @@ func _init() -> void:
 	_fold = _make_corner("Fold", FOLD_FACE, FOLD_TIP)
 	_fold.pressed.connect(_on_fold_pressed)
 	_top.add_child(_fold)
+	# Row FUN, Session FUN-3: the goal ladder's two lines under THE PEACE —
+	# what to aim for next, and how the reign would be judged today. Each
+	# rides `desk.peace.goal` / `desk.peace.score` (absent on a world with no
+	# ladder: neither line shows, and the card is what it was).
+	_goal = _make_line("GoalLine")
+	_goal.visible = false
+	_goal.pressed.connect(_on_goal_pressed)
+	add_child(_goal)
+	_score = _make_line("ScoreLine")
+	_score.visible = false
+	_score.focus_mode = Control.FOCUS_NONE
+	add_child(_score)
 	_war = _make_line("WarLine")
 	add_child(_war)
 	_own = _make_line("OwnLine")
@@ -194,6 +208,7 @@ func texts() -> Dictionary:
 			shown.append(str(b.text))
 	var one := _one_line()
 	return {"peace": _peace.text if (not one and _peace.visible) else "", "war": _war.text if _war.visible else "",
+			"goal": _goal.text if _goal.visible else "", "score": _score.text if _score.visible else "",
 			"head": _head.text if _head.visible else "", "rows": shown,
 			"more": _more.text if _more.visible else "", "line": _line.text if one else "",
 			"legend": _legend.text if _legend.visible else "",
@@ -294,10 +309,15 @@ func _rebuild() -> void:
 	var war = _desk.get("war", {})
 	var peace_text := str(peace.get("text", "")) if peace is Dictionary else ""
 	var war_text := str(war.get("text", "")) if war is Dictionary else ""
+	var goal := _goal_part()
+	var board := _score_part()
+	var goal_text := str(goal.get("line", ""))
 	var standing := rows()
-	if _desk.is_empty() or (peace_text == "" and war_text == "" and standing.is_empty()):
+	if _desk.is_empty() or (peace_text == "" and war_text == "" and goal_text == "" and standing.is_empty()):
 		visible = false
 		_legend.visible = false
+		_goal.visible = false
+		_score.visible = false
 		resized_by_content.emit()
 		return
 	visible = true
@@ -305,6 +325,8 @@ func _rebuild() -> void:
 	_top.visible = not one_line
 	_peace.visible = peace_text != ""
 	_fold.visible = _foldable
+	_goal.visible = not one_line and goal_text != ""
+	_score.visible = not one_line and str(board.get("line", "")) != ""
 	_war.visible = not one_line and war_text != ""
 	_head.visible = not one_line and not standing.is_empty()
 	_rows_box.visible = not one_line and not standing.is_empty()
@@ -321,6 +343,17 @@ func _rebuild() -> void:
 	_peace.tooltip_text = str(peace.get("hint", "")) if peace is Dictionary else ""
 	_peace.add_theme_color_override("font_color", _tone_color(str(peace.get("tone", "")) if peace is Dictionary else ""))
 	_door_face(_peace, _has_door(peace))
+	if _goal.visible:
+		_goal.text = GOAL_HEAD + goal_text
+		var goal_tip := str(goal.get("hint", ""))
+		if _has_door(goal):
+			goal_tip = (goal_tip + "\n" if goal_tip != "" else "") + press_words(goal.get("door", {}))
+		_goal.tooltip_text = goal_tip
+		_door_face(_goal, _has_door(goal))
+	if _score.visible:
+		_score.text = str(board.get("head", "IF JUDGED TODAY")) + " — " + str(board.get("line", ""))
+		_score.tooltip_text = str(board.get("hint", ""))
+		_door_face(_score, false)
 	_war.text = "THE WAR — " + war_text
 	_war.tooltip_text = str(war.get("hint", "")) if war is Dictionary else ""
 	_door_face(_war, _has_door(war))
@@ -430,7 +463,24 @@ func _make_row(index: int, row: Dictionary) -> Control:
 
 func _fill_one_line(peace_text: String, war_text: String, standing: Array) -> void:
 	if standing.is_empty():
-		# no matter stands: the aim — or, on a board with no Congress, the war
+		# no matter stands: the next goal where the ladder is authored (row
+		# FUN, Session FUN-3); else the aim — or, on a board with no Congress,
+		# the war
+		var goal := _goal_part()
+		if str(goal.get("line", "")) != "":
+			_line.text = GOAL_HEAD + str(goal.get("line", ""))
+			# the review, lane 2: the folded line keeps the board and says the press
+			var tip := str(goal.get("hint", ""))
+			var board := _score_part()
+			if str(board.get("line", "")) != "":
+				tip += "\n\n" + str(board.get("head", "IF JUDGED TODAY")) + " — " + str(board.get("line", ""))
+			if _has_door(goal):
+				tip += "\n" + press_words(goal.get("door", {}))
+			_line.tooltip_text = tip
+			_line.set_meta("row", {})
+			_line.set_meta("which", "goal")
+			_line.add_theme_color_override("font_color", Utils.toned(Utils.UI_TEXT_DIM))
+			return
 		var which := "peace" if peace_text != "" else "war"
 		_line.text = ("THE PEACE — " + peace_text) if which == "peace" else ("THE WAR — " + war_text)
 		_line.tooltip_text = peace_text if which == "peace" else war_text
@@ -447,6 +497,16 @@ func _fill_one_line(peace_text: String, war_text: String, standing: Array) -> vo
 				str((standing[i] as Dictionary).get("says", "")))
 		if said != "":
 			tip.append("    " + said)
+	# Row FUN, Session FUN-3 (pressed at 1600×900, scale 2.0): the slim bar's one
+	# line shows TO DECIDE while a matter stands, so its hover carries the next
+	# goal and the board — they are never out of reach on a small window.
+	var next_goal := _goal_part()
+	if str(next_goal.get("line", "")) != "":
+		tip.append("")
+		tip.append(GOAL_HEAD + str(next_goal.get("line", "")))
+		var next_board := _score_part()
+		if str(next_board.get("line", "")) != "":
+			tip.append(str(next_board.get("head", "IF JUDGED TODAY")) + " — " + str(next_board.get("line", "")))
 	_line.tooltip_text = "\n".join(tip)
 	_line.set_meta("row", first)
 	var bites := int(first.get("tier", 0)) == BITES
@@ -457,9 +517,38 @@ func _fill_one_line(peace_text: String, war_text: String, standing: Array) -> vo
 # ---------------------------------------------------------------- the presses
 
 func _on_line_pressed(which: String) -> void:
+	if which == "goal":
+		_on_goal_pressed()
+		return
 	var part = _desk.get(which, {})
 	if part is Dictionary and part.get("door", {}) is Dictionary and not (part.get("door", {}) as Dictionary).is_empty():
 		door_pressed.emit(part.get("door", {}), which)
+
+
+# ---------------------------------------------------------------- the goal ladder (row FUN, Session FUN-3)
+
+const GOAL_HEAD := "NEXT GOAL — "
+
+
+func _goal_part() -> Dictionary:
+	"""`desk.peace.goal` — {} where no ladder is authored."""
+	var peace = _desk.get("peace", {})
+	var goal = peace.get("goal", {}) if peace is Dictionary else {}
+	return goal if goal is Dictionary else {}
+
+
+func _score_part() -> Dictionary:
+	"""`desk.peace.score` — {} where no ladder is authored."""
+	var peace = _desk.get("peace", {})
+	var board = peace.get("score", {}) if peace is Dictionary else {}
+	return board if board is Dictionary else {}
+
+
+func _on_goal_pressed() -> void:
+	var goal := _goal_part()
+	var door = goal.get("door", {})
+	if door is Dictionary and not (door as Dictionary).is_empty():
+		door_pressed.emit(door, "goal")
 
 
 func _on_row_pressed(b: Button) -> void:

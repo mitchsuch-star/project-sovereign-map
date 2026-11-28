@@ -167,3 +167,28 @@ Pre-Deploy S14d part 1b made the Cabinet's PEACE branch emit the `propose_vassal
 WS-11 made a battle's dice the campaign's wherever the game server holds the campaign on a rolled seed. The driver posts `/new_game`, so the sweep's `SEED-*` arms are such campaigns and their battles no longer draw from the ambient stream. `SEED-quick` (seed `dd1-quick`, four turns) moved by one treaty: `real:signed` 12 → 11 and `congress:signed` 11 → 12, every other verdict unchanged, A 0 and B 0. Proof of cause: with the seam held down (`campaign_variance.the_battle_dice_are_seeded` → False) the committed reading returns row for row; with it up two runs agree row for row. `FC` (the `historical` seed) is unchanged row for row. `sign_ability_SEED-quick.json` is re-recorded; `tests/test_dd1_sign_ability_sweep.py`'s live quick set matches it.
 
 The whole sweep was run once on the same tree as a reading, not a re-record: ten arms, 3,405 promises, A 0, B 0, no errors. The nine other committed records date from November 8 and already differ from today's tree on every arm but `FC` — the Concert's later sessions moved those world-lines without re-recording the long arms — so they stand as dated readings, and the live pin keeps the quick set current.
+
+## Re-recorded, all ten arms — row FUN, FUN-3 goals (November 27, 2026)
+
+FUN-3 pays France gold when a goal on the 1805 ladder is met (`goal_ladder`, `SYSTEMS_REFERENCE.md` §242), and gold is what a court's counter-offer and an allegiance bid read. The live quick set moved by one promise: `SEED-quick` `chip:signed` 58 → 59 and `chip:not_shown` 65 → 64 — the bid for Saxony's allegiance on turn 2 ("The chest holds 87 gold, Sire — not the 100 the bid names") becomes affordable once "Beat Mack" has paid its 2,000 gold on turn 1's night, and the ratifier signs it. Some chips also read "Doubtful — may counter" / "Uncertain — a counter is likely" where they read "Doubtful" / "Uncertain": with the reward in the chest the real counter generator finds a counter France can pay (`get_likelihood_descriptor`'s `counter_constructible`). `FC` keeps every verdict (Ney beats Mack in its turn-1 battle, so the reward pays in that order's reply and the same words move). Proof of cause: with the seam held down (`goal_ladder.goals_pay_their_rewards` → False) `FC` and `SEED-quick` return their committed readings row for row; with it up two runs of `SEED-quick` agree row for row.
+
+The whole sweep was then run on the same tree, both ways, and all ten records re-recorded from the tool's own run (row OC had last re-recorded all ten on November 18, 2026; the sessions since then moved the long arms' world-lines without re-recording them):
+
+```
+arm              committed  goal pay off  goal pay on    A  B  err
+CONG                   157            97           97    0  0    0
+FC                      46            46           46    0  0    0
+OP                     246           248          248    0  0    0
+PRESS                   69            76           76    0  0    0
+REACH-AAR              529           513          513    0  0    0
+SEED-dd1-one           621           511          512    0  0    0
+SEED-dd1-three         631           551          551    0  0    0
+SEED-dd1-two           612           519          519    0  0    0
+SEED-quick              85            85           86    0  0    0
+VOLTE                  617           563          563    0  0    0
+TOTAL                3,613         3,209        3,211    0  0    0
+```
+
+- **FUN-3's own effect: two promises more over ten arms, both kept** — the Saxony bid above and a bid for Denmark's allegiance on `SEED-dd1-one`'s turn 3, each refused at "not the 100 the bid names" without the reward; every other verdict identical with the seam up or down.
+- **The rest of the move (3,613 → 3,209 shown) is older than FUN-3** — it reads the same with no goal paying, so it belongs to the sessions after November 18 (the long arms were dated readings, as the BA-1 paragraph above describes).
+- **A = 0, B = 0, no errors and no refused real sign on every arm**, both ways — the promise the instrument guards is untouched. `tests/test_dd1_sign_ability_sweep.py`'s live quick set matches the new records.

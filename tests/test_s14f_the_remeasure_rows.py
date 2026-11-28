@@ -30811,6 +30811,11 @@ def _d15_beaten(boot, court: str = "Austria", dp: int = 5):
         # the stored score is the alphabetically-first court's view)
         w.war_scores[key] = -40 if key.split("|")[0] == court else 40
     w.invalidate_active_nations_cache()
+    # Row FUN, Session FUN-3: the crafted capture's goals are settled here, as
+    # the capture's own reply would settle them in the game ("Take Vienna" pays
+    # where Vienna is taken) — so "a quote changes nothing" reads the quote alone.
+    from backend.game_logic import goal_ladder
+    goal_ladder.settle(w, goal_ladder.WHERE_REPLY)
     return w
 
 

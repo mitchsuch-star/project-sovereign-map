@@ -247,6 +247,14 @@ from tests._fun2b_seams import FUN2B_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUN2B_SEAMS_BY_ROW for spec in FUN2B_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-3 "goals" (November 27, 2026): a goal of France's ladder
+# met pays its reward. A board recorded before the session is replayed with it
+# down (the ladder's words move nothing). The seam's own row:
+# `tests/_fun3_seams.py`.
+from tests._fun3_seams import FUN3_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUN3_SEAMS_BY_ROW for spec in FUN3_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

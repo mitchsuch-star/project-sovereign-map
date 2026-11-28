@@ -4382,6 +4382,12 @@ func _say_the_group_before_its_question(response: Dictionary) -> void:
 	var info = response.get("action_info", null)
 	if info is Dictionary:
 		_show_action_cost(info)
+	# FUN3-26: what the men who went before him SAID (`voices`), as
+	# `_display_result` says it under its message — his window carries only
+	# his question, and the order resumed after his answer starts a fresh
+	# list, so a line left here was lost for good (the lead's own answer to an
+	# army's task, when a follower's mood roll stopped it at his question).
+	_say_reply_voices(response)
 
 
 func _render_own_result(response: Dictionary) -> void:
@@ -8103,6 +8109,52 @@ func _sync_response_hud(response: Dictionary):
 		notification_bar.update_notifications(response.notifications)
 	_ic_take_desk(response)   # row IC: THE PEACE, THE WAR, TO DECIDE ride every reply
 	_ic_take_armies(response)   # row IC, directives: the named armies, for the chips
+	_take_goals_met(response)   # row FUN, Session FUN-3: a goal this order met, told once
+
+
+func _take_goals_met(response: Dictionary) -> void:
+	"""Row FUN, Session FUN-3: the goals the reply's order met (`goals_met`,
+	riding only when one was) — each told ONCE: a GOAL MET box in the log and a
+	toast. The reward is already in the chest (the server paid it before it
+	built this reply); a goal met while the turn turned is the morning
+	report's, never this box's. Read here, beside the desk, so every reply road
+	that syncs the HUD tells it — a peace signed at the table as much as an
+	order typed on the line."""
+	var rows = response.get("goals_met", [])
+	if not (rows is Array):
+		return
+	for r in rows:
+		if not (r is Dictionary):
+			continue
+		var gid := str(r.get("goal", ""))
+		if gid == "" or _goals_told.has(gid):
+			continue
+		_goals_told[gid] = true
+		var line := str(r.get("line", ""))
+		if line == "":
+			line = str(r.get("title", ""))
+		var reward := str(r.get("reward", ""))
+		ToastLayer.say("Goal met: " + str(r.get("title", "")) + (" — " + reward if reward != "" else ""), "letter")
+		# The review (lanes 2 and 3): the box is written AFTER the order's own
+		# report (its battle, its result) — the HUD sync runs before them, so
+		# the box waits for the end of this frame's handling.
+		_goals_pending.append(line)
+	if not _goals_pending.is_empty() and not _goals_flush_queued:
+		_goals_flush_queued = true
+		_flush_goals_met.call_deferred()
+
+
+func _flush_goals_met() -> void:
+	"""Row FUN, Session FUN-3: the GOAL MET boxes this reply earned, written
+	after everything the reply's handler printed (`_take_goals_met`)."""
+	_goals_flush_queued = false
+	for line in _goals_pending:
+		add_output("")
+		add_output("[color=#" + Utils.COLOR_GOLD + "]┌─── GOAL MET ───┐[/color]")
+		add_output("[color=#" + Utils.COLOR_GOLD + "]  " + _ui6_bb_escape(str(line)) + "[/color]")
+		add_output("[color=#" + Utils.COLOR_GOLD + "]└────────────────┘[/color]")
+		add_output("")
+	_goals_pending.clear()
 
 
 func _signed_number(value: int) -> String:
@@ -8458,6 +8510,10 @@ func _on_objection_response(response):
 	# ════════════════════════════════════════════════════════════
 	if response.get("defiance", false):
 		_display_defiance_result(response)
+		# FUN3-26: an order that waited behind his question goes on in this
+		# same reply — its men's lines (`voices`) are said under the box, as
+		# every answer that reaches `_display_result` says them
+		_say_reply_voices(response)
 
 		# Battle report if defiant action caused combat
 		if response.has("battle_report"):
@@ -8486,6 +8542,7 @@ func _on_objection_response(response):
 	if response.get("disobeyed", false):
 		add_output("[color=#" + Utils.COLOR_ERROR + "]⚠ DISOBEDIENCE![/color]")
 		add_output("[color=#" + Utils.COLOR_MARSHAL + "]" + str(response.get("message", "The marshal refuses.")) + "[/color]")
+		_say_reply_voices(response)  # FUN3-26: the resumed order's lines, as above
 		add_output("")
 
 		# Check for redemption event triggered by disobey
@@ -8541,6 +8598,9 @@ func _on_objection_response(response):
 				return
 	else:
 		add_output("[color=#" + Utils.COLOR_ERROR + "]" + str(response.get("message", "An error occurred")) + "[/color]")
+		# FUN3-26: a refused answer is said in their words too, as a refused
+		# order is (`_on_command_result`, `_render_own_result`)
+		_say_reply_voices(response)
 
 	_update_war_panel_visibility()
 	add_output("")
@@ -16910,6 +16970,9 @@ var _ic_list_cap := 6                # how many of them it shows (the rest are c
 var _ic_list_stood_frame := -1       # the frame its rows were last built (they measure true a frame later)
 var _turn_end_list = null            # scripts/turn_end_list.gd, loaded by path
 var _ic_desk: Dictionary = {}        # the last reply's `desk`
+var _goals_told := {}                # row FUN, Session FUN-3: goal id -> true, told in this campaign
+var _goals_pending: Array = []       # row FUN, Session FUN-3: GOAL MET lines waiting for the reply's end
+var _goals_flush_queued := false
 var _ic_danger_warned := {}          # province -> true: a turn's end has named it
 var _ic_strike_warned := {}          # row id -> true: this turn's gate has named him
 var _ic_first_line_said := false
@@ -17071,6 +17134,8 @@ func _ic_take_desk(response, say_line: bool = true) -> void:
 func _ic_forget_the_board() -> void:
 	"""A load or a new campaign: the lines, the marks and every latch go."""
 	_ic_desk = {}
+	_goals_told.clear()   # row FUN, Session FUN-3
+	_goals_pending.clear()
 	_ic_danger_warned.clear()
 	_ic_strike_warned.clear()
 	_ic_first_line_said = false
@@ -17320,6 +17385,10 @@ func _ic_open_door(door: Dictionary, _row_id: String = "") -> void:
 			_on_tutorial_open_ledger(int(door.get("tab", 0)))
 		"congress":
 			_on_wizard_open_congress_requested()
+		"designs":
+			# Row FUN, Session FUN-3: "Proclaim the Emperor's road" — the
+			# Cabinet on the Emperor's Designs page.
+			_ic_open_designs()
 		"generals":
 			_ui6_open_generals()
 		"idle":
@@ -17345,6 +17414,18 @@ func _ic_open_door(door: Dictionary, _row_id: String = "") -> void:
 			and command_input.editable:
 		command_input.grab_focus()
 		_resume_editing()      # CC-X10: focus is not editing on Godot 4.4's LineEdit
+
+
+func _ic_open_designs() -> void:
+	"""Row FUN, Session FUN-3: the goal line's door to the Emperor's Designs —
+	the Cabinet opened on its road page (the same page F1 → The Emperor's
+	Designs shows; the same guards as every Cabinet door)."""
+	if not diplomacy_wizard or _is_modal_dialog_open():
+		return
+	if top_bar and top_bar.is_screen_open():
+		top_bar.close_all_screens()
+	if diplomacy_wizard.has_method("open_designs"):
+		diplomacy_wizard.open_designs()
 
 
 func _ic_take_the_keyboard_back() -> void:

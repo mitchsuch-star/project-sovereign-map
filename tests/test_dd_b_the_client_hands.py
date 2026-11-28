@@ -1524,6 +1524,10 @@ class TestRowICTheDesk:
                                 "treaty gave you, and conquests kept ") for f in faces), faces
         assert any(f.startswith("THE WAR — ") and "to hold the homeland" in f for f in faces), faces
         assert any(f.startswith("TO DECIDE — ") for f in faces), faces
+        # Row FUN, Session FUN-3: the goal ladder's two lines under THE PEACE —
+        # the next goal, and the turn-44 board counted as it stands.
+        assert "NEXT GOAL — Beat Mack: not beaten yet · reward 2,000 gold · then: take Vienna" in faces, faces
+        assert "IF JUDGED TODAY — an empire contested (0 points; ascendant at 2)" in faces, faces
         rows = [f for f in faces if re.match(r"\d+\. ", f)]
         # ours first, then the enemy (the review): "7 corps of yours have no orders and Mack (…) is within one march…"
         assert 1 <= len(rows) <= 3 and " no orders and Mack (" in rows[0], rows
@@ -1536,7 +1540,11 @@ class TestRowICTheDesk:
         card = _ic_rect_of(_ic_on(begin, "DeskCard"))
         window = _ic_rect_of(_ic_on(begin, "BottomLeftUI"))
         assert card[0] >= window[2], (card, window)             # beside the command window, never on it
-        assert 30 <= card[1] and card[2] <= width and card[3] <= height * 0.6, card
+        # Row FUN, Session FUN-3: the goal ladder's two lines (NEXT GOAL, two lines; IF JUDGED
+        # TODAY, one) take the card from 54% to about 66% of the view's height at the user's
+        # 5120×1377, scale 1.8 — the ceiling 0.6 → 0.7 (one line to reverse: the board into
+        # the NEXT GOAL line's hover).
+        assert 30 <= card[1] and card[2] <= width and card[3] <= height * 0.7, card
         head = [t for t in begin["texts"] if str(t["text"]) == "IMPERIAL COMMAND"]
         assert head and head[0]["rect"][1] >= 36, head          # the window's header stands under the top bar
         for key in ("begin", "ic_row", "ic_folded", "ic_unfolded", "ic_danger", "ic_end_turn", "ic_door"):
@@ -2801,6 +2809,9 @@ class TestRowIC13AnArmysTaskSpeaks:
         return ic4_army
 
     def test_the_given_army_reply_carries_its_mens_lines(self, walk):
+        """Both roads (FUN3-26): a new campaign draws its own seed, and on some
+        seeds Davout's mood roll stops the order at his question; the lead's
+        line is said then too, before the question's window."""
         import re
         from backend.game_logic import own_voice
         log = _ic_log(walk["given"])

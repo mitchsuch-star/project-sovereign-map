@@ -557,6 +557,16 @@ def process_end_of_turn(world, turn_ended: int) -> List[Dict[str, Any]]:
         rec = _designs.stamp_decisive_peace(world, int(turn_ended))
         if rec is not None:
             stamped.append(rec)
+        # Row FUN, Session FUN-3: the goal ladder — every goal met while the
+        # turn turned is paid now and told by the morning report (built
+        # after this tick). Its own arming: a world with no `goals` block
+        # writes nothing.
+        # (the review, lane 1: a failed settle never takes the turn's close down)
+        try:
+            from backend.game_logic import goal_ladder as _goal_ladder
+            _goal_ladder.settle(world, _goal_ladder.WHERE_NIGHT)
+        except Exception as exc:
+            report(exc, "game_end.process_end_of_turn: goal_ladder.settle")
     vt = verdict_turn(world)
     if (vt is not None and int(turn_ended) >= vt
             and terminal_ending(world) is None
@@ -2804,45 +2814,63 @@ def verdict_inputs(world) -> Dict[str, Any]:
     }
 
 
-def verdict_tier(world, inputs: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """The Verdict — a score over the inputs, read as one of four tiers."""
-    inputs = inputs or verdict_inputs(world)
-    score = 0
+# The land term's steps (held ÷ held at the start → points), best first —
+# `score_parts`' first term, and the desk's "the next point at N provinces".
+LAND_STEPS = ((1.75, 3), (1.4, 2), (1.15, 1), (0.9, 0), (0.6, -1), (0.3, -2))
+LAND_FLOOR_POINTS = -3
+WAR_SCORE_STEP = 25            # a great power at war: +1 at 25 or more, -1 at -25 or less
+KNOCKED_OUT_POINTS = 2         # each great power knocked out ...
+KNOCKED_OUT_CAP = 4            # ... at most this many points in all
+
+
+def land_points(held: int, opening: int) -> int:
+    """The land term: `held` provinces against the `opening` count."""
+    ratio = int(held) / float(max(1, int(opening)))
+    for floor, points in LAND_STEPS:
+        if ratio >= floor:
+            return points
+    return LAND_FLOOR_POINTS
+
+
+def score_parts(inputs: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Row FUN, Session FUN-3: the Verdict's score as its named parts — the
+    ONE arithmetic `verdict_tier` sums and the desk's turn-44 board shows
+    ("how am I doing", every turn). Each part: {key, points, …what it read}.
+    Pure, ints only."""
+    parts: List[Dict[str, Any]] = []
     opening = max(1, int(inputs["opening_provinces"]))
-    ratio = inputs["provinces_held"] / float(opening)
-    if ratio >= 1.75:
-        score += 3
-    elif ratio >= 1.4:
-        score += 2
-    elif ratio >= 1.15:
-        score += 1
-    elif ratio >= 0.9:
-        score += 0
-    elif ratio >= 0.6:
-        score -= 1
-    elif ratio >= 0.3:
-        score -= 2
-    else:
-        score -= 3
-    if not inputs["capital_held"]:
-        score -= 2
-    if inputs["emperor"] == "captive":
-        score -= 3
-    elif inputs["emperor"] == "dead":
-        score -= 5
-    score += min(4, 2 * len(inputs["great_powers_knocked_out"]))
+    held = int(inputs["provinces_held"])
+    parts.append({"key": "land", "points": land_points(held, opening),
+                  "held": held, "opening": opening})
+    parts.append({"key": "capital", "points": 0 if inputs["capital_held"] else -2,
+                  "capital": str(inputs.get("capital") or ""), "held": bool(inputs["capital_held"])})
+    emperor = str(inputs["emperor"])
+    parts.append({"key": "emperor", "emperor": emperor,
+                  "points": -3 if emperor == "captive" else (-5 if emperor == "dead" else 0)})
+    knocked = list(inputs["great_powers_knocked_out"])
+    parts.append({"key": "knocked_out", "courts": knocked,
+                  "points": min(KNOCKED_OUT_CAP, KNOCKED_OUT_POINTS * len(knocked))})
     for row in inputs["great_powers_at_war"]:
-        if row["war_score"] >= 25:
-            score += 1
-        elif row["war_score"] <= -25:
-            score -= 1
-    opening_sats = inputs["satellites_opening"]
-    if opening_sats and len(inputs["satellites_kept"]) * 2 < len(opening_sats):
-        score -= 1
-    if inputs["treasury"] < 0:
-        score -= 1
+        score = int(row["war_score"])
+        points = 1 if score >= WAR_SCORE_STEP else (-1 if score <= -WAR_SCORE_STEP else 0)
+        parts.append({"key": "war", "court": str(row["nation"]), "war_score": score, "points": points})
+    opening_sats = list(inputs["satellites_opening"])
+    kept = list(inputs["satellites_kept"])
+    parts.append({"key": "satellites", "opening": len(opening_sats), "kept": len(kept),
+                  "points": -1 if opening_sats and len(kept) * 2 < len(opening_sats) else 0})
+    treasury = int(inputs["treasury"])
+    parts.append({"key": "treasury", "treasury": treasury, "points": -1 if treasury < 0 else 0})
     if inputs.get("decisive_peace"):
-        score += DECISIVE_PEACE_VERDICT_TERM
+        parts.append({"key": "decisive_peace", "points": int(DECISIVE_PEACE_VERDICT_TERM),
+                      "treaty": str(inputs.get("decisive_treaty") or "")})
+    return parts
+
+
+def verdict_tier(world, inputs: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The Verdict — a score over the inputs (the sum of `score_parts`), read
+    as one of four tiers."""
+    inputs = inputs or verdict_inputs(world)
+    score = sum(int(part["points"]) for part in score_parts(inputs))
     tier_id, title, lines = VERDICT_TIERS[-1][0], VERDICT_TIERS[-1][2], VERDICT_TIERS[-1][3]
     if not inputs["humbled"] and not inputs.get("fallen"):
         # The floor holds a SETTLED peace (review #17): never a reign whose

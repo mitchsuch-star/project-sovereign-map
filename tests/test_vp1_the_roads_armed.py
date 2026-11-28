@@ -341,7 +341,11 @@ class TestTheEvents:
         from backend.game_logic import dispatch as D
         _proclaim(client, "rhine")
         events = [e for e in world.event_log if e.get("type") == "imperial_design"]
-        assert [e["phase"] for e in events] == ["proclaimed"]
+        # Row FUN, Session FUN-3: the proclamation also meets the goal ladder's
+        # "Proclaim the Emperor's road" — its row (phase "goal") follows the
+        # proclamation's, told in the same reply, never the next morning.
+        assert [e["phase"] for e in events] == ["proclaimed", "goal"]
+        assert events[1]["goal"] == "road" and events[1]["told"] == "reply"
         assert "THE ACT OF CONFEDERATION" in format_event_oneliner(events[0])
         world.current_turn += 1
         cands = []

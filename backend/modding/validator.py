@@ -1852,6 +1852,195 @@ def _known_region_names(data: dict) -> Set[str]:
         return set()
 
 
+def _validate_goals(result, data: dict, known_nations: Set[str]) -> None:
+    """Row FUN, Session FUN-3: the authored `goals` block — {owner, ladder:
+    [{id, title, ask, condition, reward, opens?, passes?, shows_when?, door?,
+    when?}]}. The owner is a scenario nation; ids are unique; every condition
+    and `shows_when` kind comes from the closed list (`goal_ladder`) with its
+    own keys; every named court is a scenario nation, every province exists,
+    every marshal is authored and every tag is a formable template; `opens` and
+    `passes` name goals of the ladder (never the goal itself) and `opens` has
+    no cycle; a reward sits in its band; a door is a kind the desk opens. An
+    unknown key is an ERROR. Absent = no ladder."""
+    if "goals" not in data:
+        return
+    from backend.game_logic import goal_ladder as GL
+    block = data.get("goals")
+    if not isinstance(block, dict):
+        result.add_error("goals", f"Must be an object, got {type(block).__name__}")
+        return
+    for key in sorted(k for k in block if not str(k).startswith("_") and k not in ("owner", "ladder")):
+        result.add_error(f"goals.{key}", "Unknown key (allowed: ladder, owner)")
+    regions = set(data["regions"]) if isinstance(data.get("regions"), dict) else set()
+    known_nations = set(known_nations or ())
+    if data.get("sovereign_map") == "europe":
+        from backend.nation_config import EUROPE_ROSTER
+        known_nations |= set(EUROPE_ROSTER)
+        if not regions:
+            try:
+                from backend.models.region import create_europe_regions
+                regions = set(create_europe_regions())
+            except Exception as exc:  # the CLI may run without the registry
+                from backend.errors import report
+                report(exc, "validator._validate_goals: create_europe_regions")
+    marshals = set(data["marshals"]) if isinstance(data.get("marshals"), dict) else set()
+    templates = set((data.get("formable_nations") or {}).keys()) if isinstance(
+        data.get("formable_nations"), dict) else set()
+    owner = block.get("owner")
+    if not isinstance(owner, str) or not owner:
+        result.add_error("goals.owner", "Must name the nation whose goals these are")
+    elif known_nations and owner not in known_nations:
+        result.add_error("goals.owner", f"Unknown nation '{owner}'")
+    ladder = block.get("ladder")
+    if not isinstance(ladder, list) or not ladder:
+        result.add_error("goals.ladder", "Must be a non-empty list")
+        return
+    if len(ladder) > GL.LADDER_MAX:
+        result.add_error("goals.ladder", f"At most {GL.LADDER_MAX} goals")
+    ids: List[str] = []
+    for i, g in enumerate(ladder):
+        if isinstance(g, dict) and isinstance(g.get("id"), str):
+            ids.append(g["id"])
+    for gid in sorted({x for x in ids if ids.count(x) > 1}):
+        result.add_error("goals.ladder", f"Goal id '{gid}' is used more than once")
+    known_ids = set(ids)
+
+    def _court(path: str, court) -> None:
+        if not isinstance(court, str) or not court:
+            result.add_error(path, "Must name a court")
+        elif known_nations and court not in known_nations:
+            result.add_error(path, f"Unknown nation '{court}'")
+
+    def _condition(path: str, cond, allowed) -> None:
+        if not isinstance(cond, dict):
+            result.add_error(path, "Must be an object")
+            return
+        kind = cond.get("type")
+        if kind not in allowed:
+            result.add_error(f"{path}.type", "Must be one of " + ", ".join(allowed))
+            return
+        params = set(GL.COND_PARAMS.get(kind, ()))
+        for key in sorted(k for k in cond if k != "type" and k not in params):
+            result.add_error(f"{path}.{key}", f"Unknown key for a '{kind}' condition")
+        if kind == GL.COND_BEAT:
+            name = cond.get("marshal")
+            if not isinstance(name, str) or not name:
+                result.add_error(f"{path}.marshal", "Must name a marshal")
+            elif marshals and name not in marshals:
+                result.add_error(f"{path}.marshal", f"Unknown marshal '{name}'")
+        elif kind == GL.COND_HOLD:
+            provinces = cond.get("provinces")
+            if not isinstance(provinces, list) or not provinces:
+                result.add_error(f"{path}.provinces", "Must be a non-empty list")
+            else:
+                for p in provinces:
+                    if not isinstance(p, str) or (regions and p not in regions):
+                        result.add_error(f"{path}.provinces", f"Unknown province {p!r}")
+                need = cond.get("need", len(provinces))
+                if isinstance(need, bool) or not isinstance(need, int) or not 1 <= need <= len(provinces):
+                    result.add_error(f"{path}.need", f"Must be an integer in 1..{len(provinces)}")
+        elif kind in (GL.COND_OUT_OF_WAR, GL.COND_AT_WAR):
+            _court(f"{path}.court", cond.get("court"))
+        elif kind == GL.COND_TERMS:
+            _court(f"{path}.court", cond.get("court"))
+            from backend.game_logic import imperial_designs as ID
+            manners = cond.get("manners", list(ID.MANNERS))
+            if not isinstance(manners, list) or not manners or any(m not in ID.MANNERS for m in manners):
+                result.add_error(f"{path}.manners", "Must be a non-empty list of " + ", ".join(ID.MANNERS))
+        elif kind == GL.COND_CLIENTS:
+            courts = cond.get("courts")
+            if not isinstance(courts, list) or not courts:
+                result.add_error(f"{path}.courts", "Must be a non-empty list")
+                courts = []
+            for c in courts:
+                _court(f"{path}.courts", c)
+            need = cond.get("need")
+            if isinstance(need, bool) or not isinstance(need, int) or not 1 <= need <= max(1, len(courts)):
+                result.add_error(f"{path}.need", f"Must be an integer in 1..{max(1, len(courts))}")
+        elif kind == GL.COND_CROWN:
+            tag = cond.get("tag")
+            if not isinstance(tag, str) or not tag:
+                result.add_error(f"{path}.tag", "Must name a formable template")
+            elif templates and tag not in templates:
+                result.add_error(f"{path}.tag", f"Unknown formable template '{tag}'")
+
+    for i, g in enumerate(ladder):
+        path = f"goals.ladder[{i}]"
+        if not isinstance(g, dict):
+            result.add_error(path, "Must be an object")
+            continue
+        for key in sorted(k for k in g if not str(k).startswith("_") and k not in GL.GOAL_KEYS):
+            result.add_error(f"{path}.{key}", "Unknown key (allowed: " + ", ".join(GL.GOAL_KEYS) + ")")
+        gid = g.get("id")
+        if not isinstance(gid, str) or not gid or not gid.replace("_", "").isalnum() or gid != gid.lower():
+            result.add_error(f"{path}.id", "Must be a short lower-case id (letters, digits, _)")
+        for key, cap in (("title", GL.TITLE_MAX), ("ask", GL.ASK_MAX)):
+            text = g.get(key)
+            if not isinstance(text, str) or not text.strip() or len(text) > cap:
+                result.add_error(f"{path}.{key}", f"Must be a string of 1..{cap} characters")
+        if "when" in g and (not isinstance(g["when"], str) or len(g["when"]) > GL.TITLE_MAX):
+            result.add_error(f"{path}.when", f"Must be a string of at most {GL.TITLE_MAX} characters")
+        _condition(f"{path}.condition", g.get("condition"), GL.CONDITION_TYPES)
+        if "shows_when" in g:
+            _condition(f"{path}.shows_when", g.get("shows_when"), GL.SHOWS_WHEN_TYPES)
+        reward = g.get("reward")
+        if not isinstance(reward, dict) or reward.get("type") not in GL.REWARD_TYPES:
+            result.add_error(f"{path}.reward", "Must be an object whose type is one of " + ", ".join(GL.REWARD_TYPES))
+        elif reward["type"] == GL.REWARD_NONE:
+            if not isinstance(reward.get("says"), str) or not reward["says"].strip():
+                result.add_error(f"{path}.reward.says", "A goal that pays nothing says what it brings")
+        else:
+            lo, hi = GL.REWARD_BOUNDS[reward["type"]]
+            amount = reward.get("amount")
+            if isinstance(amount, bool) or not isinstance(amount, int) or not lo <= amount <= hi:
+                result.add_error(f"{path}.reward.amount", f"Must be an integer in {lo}..{hi}")
+        for key in ("opens", "passes"):
+            if key not in g:
+                continue
+            names = g.get(key)
+            if not isinstance(names, list):
+                result.add_error(f"{path}.{key}", "Must be a list of goal ids")
+                continue
+            for other in names:
+                if not isinstance(other, str):
+                    result.add_error(f"{path}.{key}", f"Must name goal ids (strings), got {other!r}")
+                elif other == gid:
+                    result.add_error(f"{path}.{key}", "A goal cannot name itself")
+                elif other not in known_ids:
+                    result.add_error(f"{path}.{key}", f"Unknown goal id {other!r}")
+        door = g.get("door")
+        if door is not None:
+            if not isinstance(door, dict) or door.get("kind") not in GL.DOOR_KINDS:
+                result.add_error(f"{path}.door", "Must be an object whose kind is one of " + ", ".join(GL.DOOR_KINDS))
+            elif door["kind"] == "region" and (not isinstance(door.get("region"), str)
+                                               or (regions and door["region"] not in regions)):
+                result.add_error(f"{path}.door.region", f"Unknown province {door.get('region')!r}")
+            elif door["kind"] == "court":
+                _court(f"{path}.door.nation", door.get("nation"))
+            elif door["kind"] == "ledger" and (isinstance(door.get("tab"), bool)
+                                               or not isinstance(door.get("tab"), int)
+                                               or not 0 <= door["tab"] <= 7):
+                result.add_error(f"{path}.door.tab", "Must be a Strategic Ledger book, 0..7")
+    # `opens` has no cycle (a goal can never be reached through itself).
+    edges = {g["id"]: [o for o in (g.get("opens") or []) if isinstance(o, str)]
+             for g in ladder if isinstance(g, dict) and isinstance(g.get("id"), str)}
+    state: Dict[str, int] = {}
+
+    def _visit(node: str) -> bool:
+        if state.get(node) == 1:
+            return True
+        if state.get(node) == 2:
+            return False
+        state[node] = 1
+        if any(_visit(nxt) for nxt in edges.get(node, []) if nxt in edges):
+            return True
+        state[node] = 2
+        return False
+
+    if any(_visit(node) for node in list(edges)):
+        result.add_error("goals.ladder", "`opens` must not loop back on itself")
+
+
 def _validate_imperial_designs(result, data: dict, known_nations: Set[str]) -> None:
     """VP-1 (docs/VP1_DESIGNS_SPEC.md §3): the authored `imperial_designs`
     block — {owner, roads: [{id, title, proclamation, gate, designs: [two],
@@ -4252,6 +4441,9 @@ def validate_scenario(
 
     # VP-1 (docs/VP1_DESIGNS_SPEC.md §3): the authored `imperial_designs` block.
     _validate_imperial_designs(result, data, statecraft_known)
+
+    # Row FUN, Session FUN-3: the authored `goals` block (France's ladder).
+    _validate_goals(result, data, statecraft_known)
 
     # S14c (docs/EVENTS_SPEC.md §3.1, §5): the authored `moments` block.
     _validate_moments(result, data, statecraft_known)

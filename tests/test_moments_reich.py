@@ -190,7 +190,14 @@ class TestTheReich:
     def test_with_the_clause_held_down_a_vassal_austria_is_no_fork(self, client, world, monkeypatch):
         """The seam down (arm AFR, `tests/_affairs_seams.py`): the tree before
         RE3-6 — the premise names Austria not a vassal, so a subjugated Francis
-        is never asked and the letter passes on its premise after its window."""
+        is never asked and the letter passes on its premise after its window.
+
+        Row FUN, Session FUN-3: the goal ladder's reward is held down here —
+        proclaiming the Rhine meets "Proclaim the Emperor's road" (+1,500 gold),
+        which lifts the chest over the Haiti letter's 500-gold purse and lets
+        that letter in on this board; this test reads the Reich's letter alone."""
+        from backend.game_logic import goal_ladder
+        monkeypatch.setattr(goal_ladder, "goals_pay_their_rewards", lambda: False)
         latched = _confederation(client, world)
         _vassalize(world, "Austria")
         monkeypatch.setattr(MO, "crown_asks_a_vassal", lambda: False)

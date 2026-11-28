@@ -39,6 +39,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
+from backend.errors import report
+
 SCREENS: Tuple[str, ...] = (
     "cabinet", "designs", "formables", "settlement", "separate_peace",
     "laws", "admiralty_camp", "moment_letter", "affair_letter", "correspondence",
@@ -191,6 +193,18 @@ def _line_desk(world, ctx: Optional[Mapping[str, Any]] = None) -> str:
     # Row IC (the desk, November 19, 2026): the card's three lines, named once
     # — what each is for, and that a row is a door. ("in view", not "at the
     # head of your desk": the card stands at the map's corner — the review.)
+    # Row FUN, Session FUN-3 (the review, lane 3): where the campaign authors
+    # the goal ladder, THE PEACE's clause names the card's two new lines (the
+    # line keeps its head and its 220-character cap); a world with no ladder
+    # reads the line it always did.
+    try:
+        from backend.game_logic import goal_ladder
+        if goal_ladder.reading(world):
+            return ("Three things stay in view, Sire: THE PEACE — how the campaign is won, your "
+                    "NEXT GOAL and how you would be judged today; THE WAR — what each war is for; "
+                    "TO DECIDE — what wants your word now. Press a row to go there.")
+    except Exception as exc:
+        report(exc, "first_open._line_desk: goal_ladder.reading")
     return ("Three things stay in view, Sire: THE PEACE — how the campaign is won; "
             "THE WAR — what each war is fought for; TO DECIDE — what wants your "
             "word now. Press a row and it takes you there.")

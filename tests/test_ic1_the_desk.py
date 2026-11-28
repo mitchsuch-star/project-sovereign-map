@@ -232,7 +232,12 @@ class TestTheOneKey:
         assert sep, message
         assert head.startswith("These orders would be carried out today, Sire:")
         want = [f"  {row['text']}" for row in today.decide(world)[:3]]
-        assert block.split("\n") == want
+        lines = block.split("\n")
+        assert lines[:len(want)] == want
+        # Row FUN, Session FUN-3 (FUN3-12): the shipped board authors the goal
+        # ladder, so the answer ends with the desk's own NEXT GOAL line.
+        from backend.game_logic import goal_ladder
+        assert lines[len(want):] == [f"Next goal: {goal_ladder.reading(world)['line']}."]
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -819,15 +824,29 @@ class TestTheReviewsCases:
         monkeypatch.setattr(fall, "clock_lines", lambda w: [{"clock_line": "Paris falls in 2 turns."}])
         monkeypatch.setattr(fall, "warning_state", lambda w: {"message": "Retake Paris."})
         falling = today.peace(world)
-        assert falling == {"text": "Paris falls in 2 turns.", "hint": "Retake Paris.",
-                           "door": {"kind": "congress"}, "tone": "bad"}
+        # Row FUN, Session FUN-3: the shipped board authors the goal ladder, so
+        # THE PEACE also carries `goal` and `score` (the NEXT GOAL line and the
+        # turn-44 board); its own four keys read exactly as before.
+        assert {k: falling[k] for k in ("text", "hint", "door", "tone")} == {
+            "text": "Paris falls in 2 turns.", "hint": "Retake Paris.",
+            "door": {"kind": "congress"}, "tone": "bad"}
+        assert set(falling) == {"text", "hint", "door", "tone", "goal", "score"}
 
     def test_the_peace_is_blank_on_a_board_with_no_congress(self, world, monkeypatch):
         from backend.game_logic import congress
         monkeypatch.setattr(congress, "armed", lambda w: False)
-        assert today.peace(world) == {"text": "", "hint": "", "door": {}, "tone": ""}
+        blank = today.peace(world)
+        # Row FUN, Session FUN-3: the ladder is armed by its own block, so a
+        # board with no Congress still names its next goal; THE PEACE's line is
+        # blank as before.
+        assert {k: blank[k] for k in ("text", "hint", "door", "tone")} == {
+            "text": "", "hint": "", "door": {}, "tone": ""}
+        assert blank["goal"]["now"]["title"] == "Beat Mack"
         assert today.desk(world)["peace"]["text"] == ""
         assert "congress" not in _ids(today.decide(world))
+        # … and a board with no ladder either is the old blank to the byte
+        del world.moments["goals"]
+        assert today.peace(world) == {"text": "", "hint": "", "door": {}, "tone": ""}
 
     def test_the_war_in_a_truce_and_at_peace(self, world, monkeypatch):
         truce = {"wars": [{"status": "armistice", "opponent": "Austria", "opponent_display": "Austria"}]}

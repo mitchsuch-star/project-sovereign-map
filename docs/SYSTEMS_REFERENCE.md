@@ -18478,7 +18478,7 @@ Each man remembers ONE thing (`own_voice.REMEMBERS`: overruled / passed_over / r
 
 ### 235.4 The client (`scripts/voice_line.gd`)
 
-`VoiceLine.bbcode(speaker, says)` — a small inline portrait (the centre square the round locket shows, 26 px, `[img width height region]`), his name in bold, the line in curly quotes; `plain_text` for tooltips; `make`/`rows` build a locket row for a Control surface. Used by `main.gd` (`_say_reply_voices` — the success road, the refused one, the renderer ahead of a modal, the task to prove himself's own road; `_say_event_voice`; the read-back's speaker line; the morning report's rows; Berthier's report, from the battle's `marshal_voice_by`), `enemy_phase_dialog.gd` (`enemy_voice_by`, `marshal_voice_by`), `order_confirm_card.gd` (a list row's quoted answer), `redemption_dialog.gd` (his line at the head of his proposal — a Label: by name, no inline portrait), `desk_lines.gd` (a row's hover) and `selection_card.gd` (the hover of the task that is his own idea). Not used, by decision: the battle tableau's verdict (a fixed plate a recorded walk pins), the general's card (it quotes him nowhere), an army's list (it leaves the commander's answer off — Session 3b's pressing; his answer stands as you type and in the reply). The lesson: "XIX. On His Own" and "XX. Ask Him" at gate 12, each passed by the next successful thing the player does; `tools/playtest_scripts/tutorial_lesson.json` asks the card's two questions on turn 12.
+`VoiceLine.bbcode(speaker, says)` — a small inline portrait (the centre square the round locket shows, 26 px, `[img width height region]`), his name in bold, the line in curly quotes; `plain_text` for tooltips; `make`/`rows` build a locket row for a Control surface. Used by `main.gd` (`_say_reply_voices` — the success road, the refused one, the renderer ahead of a modal, the task to prove himself's own road, an order to several corps stopped at one man's question (the lines of the men who went before him, after the order's head: FUN3-26, §242.6) and every arm of the objection's answer (FUN3-26); `_say_event_voice`; the read-back's speaker line; the morning report's rows; Berthier's report, from the battle's `marshal_voice_by`), `enemy_phase_dialog.gd` (`enemy_voice_by`, `marshal_voice_by`), `order_confirm_card.gd` (a list row's quoted answer), `redemption_dialog.gd` (his line at the head of his proposal — a Label: by name, no inline portrait), `desk_lines.gd` (a row's hover) and `selection_card.gd` (the hover of the task that is his own idea). Not used, by decision: the battle tableau's verdict (a fixed plate a recorded walk pins), the general's card (it quotes him nowhere), an army's list (it leaves the commander's answer off — Session 3b's pressing; his answer stands as you type and in the reply). The lesson: "XIX. On His Own" and "XX. Ask Him" at gate 12, each passed by the next successful thing the player does; `tools/playtest_scripts/tutorial_lesson.json` asks the card's two questions on turn 12.
 
 ### 235.5 The war plans as built (`backend/game_logic/war_plans.py`) — the seam SHIPPED DOWN (fixed and switched on November 23, 2026: §236.8)
 
@@ -19430,3 +19430,143 @@ modifier applied within 1e-9, and `consume=False` spends nothing. Four rows were
 - `tests/test_dd_b_the_client_hands.py`: `TestTheAnswerChain` (FUN2B-24 — the walks' one pick, `_pick_answer`,
   answers a cornered general's choice with the first, after every plain answer).
 - Re-pinned with its history kept by name: `tests/test_common_peace_acceptance.py` (raw 3.0: −45 → −90).
+
+## §242 Row FUN, Session FUN-3 — GOALS: France's goal ladder, Ulm to Tilsit, a NEXT GOAL line and the turn-44 board on the desk (November 27, 2026)
+
+> The review (`docs/GAMEPLAY_REVIEW_2026_11_25.md` §2 P1) measured one far goal — hold 45 titled provinces,
+> then the Congress — and nothing in between: the player could not say what to aim for this turn or in five,
+> and the Verdict at turn 44 was told only to a typed question. The brief: `docs/NEXT_SESSION_PROMPT.md`'s
+> FUN-3 block; the plan approved in Plan Mode (its decisions, each one line to reverse); the rules
+> `backend/game_logic/goal_ladder.py`; the test `tests/test_fun3_goals.py`; the seam `tests/_fun3_seams.py`;
+> the ledger `BUG_FIXES.md` §"Row FUN, Session FUN-3"; the reading `docs/audits/fun3_client/`.
+
+### 242.1 The ladder (the 1805 file's `goals` block — `MODDING_FORMAT.md`, validated by `_validate_goals`)
+- Thirteen goals, in this order, each a plain condition read off a system that exists, a reward, and the goals
+  it opens: **Beat Mack** (Mack loses a battle — a tactical defeat counts — is taken or destroyed; 2,000 gold)
+  → **Take Vienna** (France or a satellite holds it; 3,000) → **Make Austria sign a peace** (Austria out of
+  the war: neither at war nor under a truce, a satellite, or gone; 4,000; closes the first two unpaid) →
+  **Make Russia sign a peace** (Tilsit; 4,000) · **Proclaim the Emperor's road** (1,500) · **Protect the
+  Rhine** (3 of Bavaria, Hesse, Saxony, Hanover satellites at loyalty 40+; 3,000) · **Make Naples yours**
+  (hold Naples; 2,500) · **Shut the ports to Britain** (13 of 26; 3,000) → **Make Britain sign a peace**
+  (5,000; closes the ports goal) · **Partition Austria** (two of her provinces or Vienna ceded, or her
+  vassalage — `imperial_designs.terms_met`; 3,000; opened by Vienna, shown only while at war with Austria) ·
+  **Take Berlin** (3,000; shown only while at war with Prussia) → **Raise the Duchy of Warsaw** (the carve,
+  `nation_formations`; 2,500; closes Berlin) · **The Congress of Paris** (the Imperial Peace; it wins the
+  campaign).
+- **Every reward is gold** (2 to 6 turns of France's opening income of 828 a turn; laws cost 3,000–9,000). An
+  authority reward would go through `standing.move` (cause "goal_reward"), but France opens at the authority
+  ceiling of 100, where it would pay nothing (FUN3-1) — the type stays for a scenario that wants it.
+- **Armed by the block alone** — the store rides inside the moments store (`world.moments["goals"]`, the
+  Questions' idiom: `to_dict` is pinned at 500 lines); the bare flag world, the tutorials and the legacy map
+  author none, and their desk, saves and replies are byte for byte what they were. A pre-FUN-3 1805 save
+  gains the block on load (`save_manager._backfill_goals`) with every goal already met stamped done and
+  nothing paid; the moments rebuild carries it as a sibling (FUN3-4).
+
+### 242.2 The rules (`goal_ladder.settle`, `order`, `reading`)
+- A goal is **met** the first time its condition holds at a settle — wherever it sits on the ladder (a road
+  proclaimed on turn 1 pays then) — and its reward is **paid at once**. A met goal **closes**, unpaid, the
+  goals it names in `passes` (a peace with Austria closes "Take Vienna"): the ladder never asks for a war
+  already ended.
+- **Beat Mack waits for his battle to end** (FUN3-2): a great battle's first clash books his loss while the
+  battle table says "NO WINNER YET"; while a day of battle against him stands open the goal reads "the
+  battle with him has no winner yet", and it is met when the day closes (a deciding word, a withdrawal, or
+  the night).
+- **NEXT** is the first goal, in the authored order, still open, **reached** (every goal that opens it met or
+  closed) and **shown** (`shows_when`: no goal tells the player to start a war); **THEN** the first open goal
+  it opens. Only the player's own ladder pays (FUN3-9; golden rule 5: no AI code reads the store).
+- **Settled at two seams:** every reply's `build_base_response` (right after `close_campaign`, before the
+  envelope reads the world — the chest, the authority chip and the desk show the payment) and the turn's
+  end (`game_end.process_end_of_turn`, after the Designs' tick, guarded — FUN3-16 — so a failure never
+  takes the close down). Each goal met writes one chronicle row (`imperial_design`, phase "goal" — a phase,
+  not a type, as the Acts are).
+- **Told once:** met by an order → the reply's `goals_met` (a GOAL MET box in the command log, written after
+  the order's own report — FUN3-5 — and a toast); met while the turn turned → the morning report ("Sire — a
+  goal is met: Beat Mack (2,000 gold paid). Next goal: take Vienna."), a class that rides beneath and is
+  never crowded off the page (FUN3-10). The campaign log keeps every one ("Goal met: …").
+- **The seam:** `goals_pay_their_rewards()` (PAY) — down, goals are met, closed and told, nothing is paid.
+  The words carry no seam.
+
+### 242.3 The desk (`today.peace` → `goal`, `score`; `desk_lines.gd`)
+- **NEXT GOAL** under THE PEACE (THE PEACE's own line is unchanged): "NEXT GOAL — Take Vienna: Austria holds
+  it · reward 3,000 gold · then: make Austria sign a peace". Its hover is the whole ladder (NEXT, THEN, ALSO
+  OPEN, LATER with "while at war with …", DONE with what was paid); pressing it opens where the goal is won
+  (the province, the court's Cabinet page, the Admiralty book, the Congress, the Designs page — a new door
+  kind, `designs`, through `diplomacy_wizard.open_designs`; Mack's door is the province where he is seen).
+- **IF JUDGED TODAY** — the turn-44 board, one line: "an empire contested (0 points; ascendant at 2)"; its
+  hover says when history judges (the end of turn 44, Early July 1807) and every part of the score in plain
+  words ("Land: you hold 28 provinces (28 at the start): 0 points; the next point at 33 provinces"). The
+  score is the Verdict's own arithmetic: `game_end.score_parts` — the parts `verdict_tier` itself now sums
+  (one source; the tiers and the floors unchanged), with a line when the Imperial Peace lifts it (FUN3-15).
+  After turn 44: "HISTORY'S VERDICT — … · the campaign goes on".
+- **The card's height** (FUN3-3): the two lines took the card from 54% to 69% of the view's height at the
+  user's 5120×1377, scale 1.8; the board made one line and the progress words short, the card stands at 66%;
+  the driven pin's ceiling 0.6 → 0.7 (one line to reverse: the board into the NEXT GOAL line's hover).
+- The folded desk and the slim bar show NEXT GOAL when no matter stands; the slim bar's hover carries the
+  next goal and the board while a matter stands (pressed at 1600×900, scale 2.0 — FUN3-20).
+
+### 242.4 The words elsewhere (the sibling sweep, golden rule 10)
+- The typed "what is my goal?" leads with the next goal, on every road of the answer (FUN3-14); "what now?"
+  ends with "Next goal: …" (FUN3-12); "how are we doing?" adds "If judged today: … — history judges at turn
+  44." (FUN3-13); the desk's first-open line names "your NEXT GOAL and how you would be judged today" inside its THE PEACE clause, within its 220-character cap (FUN3-11); Help & Keys has a
+  "Goals" entry. All on an armed world only.
+
+### 242.5 The measure (the rule written before the data)
+- **The blind reading** (`docs/audits/fun3_client/README.md`): three fresh readers on the commanded game's
+  desk, turns 1–10 (Beat Mack; Take Vienna for eight turns; then Proclaim the Emperor's road): **10 of 10
+  each, no goal the game does not have — the bar (9 of 10) met on round 1**; all three read the board right
+  (the reported extra question). The crafted game (reported): one reader, 10 of 10.
+- **The France band** (`tools/_fun3_band_measure.py`, record `tools/_fun3_band_2026_11_27.json`): arm 0 (no
+  goal pays) **28 / 28 / 25** — FUN-2b's reading reproduced; the shipped arm **28 / 28 / 25**, unchanged.
+- **The ladder walk** (the same runs, read off the desk each turn): the commanded France meets Beat Mack on
+  turn 1–2 and the peaces with Britain, Austria and Russia on turn 10 (Russia's on turn 34 on austerlitz,
+  told by the morning report) — the driver accepts every peace; the next goal at turn 40 is the Emperor's
+  road on every seed.
+- **The forty-turn series** (`tools/_fun3_series_arms.py`, record `tools/_fun3_series_arms_final.json`):
+  unchanged on both arms (the seam read once — one goal met in the idle run); nothing re-pinned.
+- **The sign-ability sweep** (`tools/sign_ability_sweep.py`; the record `docs/audits/SIGN_ABILITY_SWEEP_2026_10_11.md`,
+  its last paragraph): the reward gold moved its live quick seed by one promise — the bid for Saxony's
+  allegiance on turn 2 is affordable once Beat Mack has paid — and a few chips' odds now say "may counter"
+  (France can pay a counter). With the seam down `FC` and `SEED-quick` return their committed readings row for
+  row. All ten arms re-recorded, both ways: two promises more in all, both kept; **A 0, B 0** on every arm.
+
+### 242.6 Pressed in the real client, reviewed
+- **Old saves** (`save_manager.load_game`, the real load path, three pre-FUN-3 fixtures): the ladder appears
+  on each; turn 20 of an idle game reads "Beat Mack"; a turn-28 game after Pressburg has five goals stamped done
+  at the load and two closed, and its next goal is the Emperor's road; the first settle pays nothing and the
+  chest is unchanged.
+- **The press** (`tools/dd_b_play.py`, 5120×1377 at 1.8; 1600×900 at 2.0): the two lines and their hovers;
+  the NEXT GOAL door (Swabia's window with its attack orders); a goal met by an order (the toast, the chest,
+  the box after Berthier's report); the open battle (FUN3-2, found here and fixed); a night goal in the
+  morning report with Berthier's note; the folded card; "what now?" and "how are we doing?"; the slim bar's
+  hover (FUN3-20, found here). No script errors (the engine's "4 resources still in use at exit" at quit is
+  older than this work — recorded in `BUG_FIXES.md` before).
+- **The review** (three lanes on a frozen copy — the rules, the client and its words, the sibling sweep):
+  FUN3-5 … FUN3-20 fixed with tests; FUN3-21 … FUN3-24 ruled and kept with their reasons.
+- **The commit hook's first run** (44,062 passed, 1 failed): the real-window walk of an army's task drew a
+  campaign seed whose mood roll stopped the order at Davout's question, and Bernadotte's answer never reached
+  the log. The reply carried it (`voices`); the client said only the order's head before the question's window
+  (FUN3-26, older than this session — row IC, Session 4). Fixed: `_say_the_group_before_its_question` says the
+  lines already said, and the objection's answer says the resumed order's lines on its defiance, refusal and
+  failure arms too (the sibling sweep: every road that brings `voices` to the client). Pressed at 5120×1377, 1.8,
+  on the seed 'davout12' (`docs/audits/fun3_client/frames/FUN3_04_question_road_lines_5120x1377.jpg`).
+
+### 242.7 Tests
+- `tests/test_fun3_goals.py` (88): the block and the validator (each bad shape refused, never raising); armed
+  only by the file; no goal at the boot on all ten seeds; each condition on crafted boards (the open battle,
+  the satellite not the ally, the truce, the latch, the carve); settle (once, early, `passes`, the seam, the
+  owner, the one writer, a corrupt save, the end); told once (the app's reply, a real end turn's morning
+  report, never crowded off, never retold); the desk (the lines, the hover, Partition and Berlin while their
+  wars stand, the doors, whole numbers, no internal names); the board (the parts sum to the Verdict; the
+  words); the typed answers and the first-open line; the backfill; the client's source; the seam; the hook's
+  row (FUN3-26: an army's order stopped by a follower's question carries the lead's line, and the client says
+  it on that road and on every arm of the answer).
+- `tests/test_dd_b_the_client_hands.py::TestRowICTheDesk`: the card says NEXT GOAL and IF JUDGED TODAY at
+  5120×1377 / 1.8 (the ceiling 0.6 → 0.7, FUN3-3).
+- Re-seated: `test_ic1_the_desk.py` (THE PEACE's four keys as before, the ladder's two beside them),
+  `test_dy6_the_crown_erected.py` (the moments store's fourth sibling), `test_vp1_the_roads_armed.py` (the
+  proclamation's goal row), `test_moments_reich.py` (the reward held down where the Haiti letter's purse
+  would read it), `test_s14f_the_remeasure_rows.py` (the crafted capture settles as its own reply would),
+  `test_standing_books.py` (the authority call sites 31 → 32), `test_pw_plain_words.py` (Help & Keys'
+  entries 66 → 67, the "Goals" entry), `test_uxr_d4_the_side_desk.py` (the designs door classified among the
+  sites that close the open screens — a Cabinet door, like every other), `test_dd1_sign_ability_sweep.py`
+  (its records re-recorded, §242.5).

@@ -291,6 +291,17 @@ def _congress_goal_clause(world) -> tuple[str, bool]:
             f"the Imperial Peace. "), False
 
 
+def _ladder_clause(world) -> str:
+    """Row FUN, Session FUN-3: the goal ladder's next goal for the typed goal
+    answer (`goal_ladder.answer_clause`) — '' with no ladder authored."""
+    try:
+        from backend.game_logic import goal_ladder
+        return goal_ladder.answer_clause(world) if world is not None else ""
+    except Exception as exc:
+        report(exc, "first_contact._ladder_clause: goal_ladder.answer_clause")
+        return ""
+
+
 def _judged_goal(world) -> str:
     """GE-1: the goal answer on a world whose endings are armed — the
     Verdict and the Fall, named with the scenario's own numbers. GE-3: and
@@ -614,10 +625,16 @@ def answer_first_contact(kind: str, asked: str, world) -> Optional[str]:
                 f"An earlier day can be recalled from a saved game on the "
                 f"pause menu (Esc). Nothing has been relayed.\"")
     if kind == "goal":
+        # Row FUN, Session FUN-3 (the sibling of the desk's NEXT GOAL line):
+        # the ladder's next goal leads every road of this answer — '' on a
+        # world with no ladder, so every other answer stays byte-unchanged.
+        ladder = _ladder_clause(world)
         if _endings_armed(world):
             # VP-1 (S14b part 2, the record §6.6): condition (c) leads, then
             # the road page and the road — '' on a world with no designs.
-            goal = _designs_goal_clause(world) + _judged_goal(world)
+            goal = ladder + _designs_goal_clause(world) + _judged_goal(world)
+        elif ladder:
+            goal = ladder
         elif _is_open_ended(world):
             goal = ("This campaign is played open-ended, Sire — there is no "
                     "laurel to be handed out; the war is the game. Take "

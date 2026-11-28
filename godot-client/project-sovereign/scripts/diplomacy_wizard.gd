@@ -213,6 +213,20 @@ func open():
 	_fetch_nations()
 
 
+func open_designs() -> void:
+	"""Row FUN, Session FUN-3: open the Cabinet straight on the Emperor's
+	Designs page — the door of the desk's "Proclaim the Emperor's road" goal
+	(the same page F1 → The Emperor's Designs shows)."""
+	if _request_in_flight:
+		return
+	AudioManager.play("panel_open")
+	AudioManager.start_loop("crowd")
+	dp_label.text = ""
+	show()
+	refit()
+	_on_designs_pressed()
+
+
 func open_for_nation(nation: String):
 	"""Open wizard directly at Step 2 for a specific nation (N4c).
 	Called from war detail popup [Negotiate Peace] and coalition [Target X] buttons."""

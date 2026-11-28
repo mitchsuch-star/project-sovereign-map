@@ -1,0 +1,81 @@
+{
+  "source": "a crafted game: France idle, Mack beaten on turn 3, Vienna taken on turn 6",
+  "turns": [
+    {
+      "turn": 1,
+      "game_turn": 1,
+      "next_goal": "Beat Mack",
+      "then": "Take Vienna"
+    },
+    {
+      "turn": 2,
+      "game_turn": 2,
+      "next_goal": "Beat Mack",
+      "then": "Take Vienna"
+    },
+    {
+      "turn": 3,
+      "game_turn": 3,
+      "next_goal": "Take Vienna",
+      "then": "Make Austria sign a peace"
+    },
+    {
+      "turn": 4,
+      "game_turn": 4,
+      "next_goal": "Take Vienna",
+      "then": "Make Austria sign a peace"
+    },
+    {
+      "turn": 5,
+      "game_turn": 5,
+      "next_goal": "Take Vienna",
+      "then": "Make Austria sign a peace"
+    },
+    {
+      "turn": 6,
+      "game_turn": 6,
+      "next_goal": "Make Austria sign a peace",
+      "then": "Make Russia sign a peace"
+    },
+    {
+      "turn": 7,
+      "game_turn": 7,
+      "next_goal": "Make Austria sign a peace",
+      "then": "Make Russia sign a peace"
+    },
+    {
+      "turn": 8,
+      "game_turn": 8,
+      "next_goal": "Make Austria sign a peace",
+      "then": "Make Russia sign a peace"
+    },
+    {
+      "turn": 9,
+      "game_turn": 9,
+      "next_goal": "Make Austria sign a peace",
+      "then": "Make Russia sign a peace"
+    },
+    {
+      "turn": 10,
+      "game_turn": 10,
+      "next_goal": "Make Austria sign a peace",
+      "then": "Make Russia sign a peace"
+    }
+  ],
+  "goals": [
+    "Beat Mack",
+    "Take Vienna",
+    "Make Austria sign a peace",
+    "Make Russia sign a peace",
+    "Proclaim the Emperor's road",
+    "Protect the Rhine",
+    "Make Naples yours",
+    "Shut the ports to Britain",
+    "Make Britain sign a peace",
+    "Partition Austria",
+    "Take Berlin",
+    "Raise the Duchy of Warsaw",
+    "The Congress of Paris"
+  ],
+  "bar": "each reader 9 of 10 right, no answer naming a goal not on the list; all three readers"
+}

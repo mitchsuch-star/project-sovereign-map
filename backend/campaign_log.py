@@ -2618,6 +2618,12 @@ def _oneliner_orders_and_fates(ctx: OnelinerContext):
         if phase == "decreed":
             price = int(ctx.event.get("price", 0) or 0)
             return f"{title} — an Act of the Empire is decreed ({price:,} gold)"
+        if phase == "goal":
+            # Row FUN, Session FUN-3: a goal of the ladder met (a phase, not a
+            # type — the Acts' precedent): "Goal met: Take Vienna — 10
+            # authority paid. Next goal: make Austria sign a peace."
+            from backend.game_logic.goal_ladder import met_line
+            return "Goal met: " + met_line(ctx.event)
         return f"The Emperor's designs: {title or phase}"
 
     if ctx.event_type == "te_deum":

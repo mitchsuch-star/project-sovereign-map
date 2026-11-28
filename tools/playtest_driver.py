@@ -5234,6 +5234,8 @@ def run(args):
         label = dig(_start_ledger, "calendar_label", "date_label",
                     default="")
         digest.turn_header(current_turn, label)
+        if getattr(args, "record_desk", False) and not args.http:
+            _record_desk(digest, current_turn)
         if _fr2_trace is not None:
             _fr2_trace.turn(digest)
         # SF-NAV-1-D1's research (Step 7, October 4, 2026): `policy_at` — the
@@ -6503,6 +6505,46 @@ def resolve_policy(args, script: dict) -> dict:
     return policy
 
 
+def _record_desk(digest, turn) -> None:
+    """Row FUN, Session FUN-3 (`--record-desk`): the desk as every reply carries
+    it (`today.desk`), read off the played world at the turn's head — the text
+    the blind reading is shown (`tools/_fun3_reading.py`). In-process only; a
+    world with no desk records an empty row."""
+    try:
+        import backend.main as _M
+        from backend.game_logic import goal_ladder as _ladder
+        from backend.game_logic import today as _today
+        _world = _M.game_state["world"]
+        desk = _today.desk(_world) or {}
+        _state = _ladder._state(_world) if _ladder.armed(_world) else {"met": {}, "passed": {}}
+        met = sorted(((gid, int(row.get("turn", 0)), str(row.get("where") or ""))
+                      for gid, row in (_state.get("met") or {}).items()), key=lambda r: (r[1], r[0]))
+        passed = sorted((gid, int(t)) for gid, t in (_state.get("passed") or {}).items())
+    except Exception as exc:
+        digest.note(f"DESK unreadable: {type(exc).__name__}: {exc}")
+        return
+    peace = desk.get("peace") or {}
+    goal = peace.get("goal") or {}
+    board = peace.get("score") or {}
+    digest.record(
+        "desk", turn=turn,
+        peace=str(peace.get("text") or ""),
+        goal=str(goal.get("line") or ""),
+        goal_now=str((goal.get("now") or {}).get("title") or ""),
+        goal_then=str((goal.get("then") or {}).get("title") or ""),
+        goal_met=int(goal.get("met", 0) or 0),
+        score_head=str(board.get("head") or ""),
+        score=str(board.get("line") or ""),
+        war=str((desk.get("war") or {}).get("text") or ""),
+        decide=[str(r.get("text") or "") for r in desk.get("decide") or [] if isinstance(r, dict)],
+        decide_tiers=[int(r.get("tier", 0) or 0) for r in desk.get("decide") or [] if isinstance(r, dict)],
+        shown=int(desk.get("shown", 3) or 3),
+        more=int(desk.get("more", 0) or 0),
+        goals_met=[list(r) for r in met],
+        goals_closed=[list(r) for r in passed],
+    )
+
+
 def main():
     # WO-H slice 1 item 6: PYTHONHASHSEED must be pinned — hash order is
     # load-bearing (the BASELINE_SERIES runner pins it for the same reason),
@@ -6675,6 +6717,10 @@ def main():
                          "(tools/_standing_trace.py); the verdict lands in meta.json")
     ap.add_argument("--fresh", action="store_true",
                     help="delete the run directory first")
+    ap.add_argument("--record-desk", dest="record_desk", action="store_true",
+                    help="record the desk (THE PEACE, NEXT GOAL, the turn-44 board, THE WAR, "
+                         "TO DECIDE) at each turn's head as a `desk` row in digest.jsonl — "
+                         "in-process only (row FUN, Session FUN-3: the blind reading's text)")
     ap.add_argument("--archive", action="store_true",
                     help="copy digest.md + meta.json to docs/audits/"
                          "playtest_digests/<name>/ — the committed, citable "

@@ -3335,6 +3335,8 @@ AUTHORITY_CAUSES = {
     "sovereign_captured": "{sovereign} taken at {region}",
     # the designs and the Acts of the Empire
     "design_reward": "{design} fulfilled",
+    # Row FUN, Session FUN-3: a goal of the ladder met (`goal_ladder._pay`)
+    "goal_reward": "a goal met: {goal}",
     "act": "the Act: {act}",
     # the letters of state and the laws
     "letter_declined": "{letter} declined",

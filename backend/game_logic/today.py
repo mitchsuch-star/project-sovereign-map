@@ -175,6 +175,27 @@ def _titled(world, have: Dict[str, Any]) -> Dict[str, Any]:
 # ── THE PEACE ───────────────────────────────────────────────────────────────
 
 def peace(world, have: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The aim of the campaign in one line: {text, hint, door, tone} — and,
+    where the scenario authors France's goal ladder (row FUN, Session FUN-3),
+    `goal` (the NEXT GOAL line: {line, hint, door, now, then, met, of}) and
+    `score` (the turn-44 board: {head, line, hint, tier, points}). A world
+    with no ladder carries the four keys it always did, to the byte."""
+    out = _peace_line(world, have)
+    try:
+        from backend.game_logic import goal_ladder
+        if goal_ladder.armed(world):
+            goal = goal_ladder.reading(world)
+            if goal:
+                out["goal"] = goal
+                board = goal_ladder.score(world)
+                if board:
+                    out["score"] = board
+    except Exception as exc:
+        report(exc, "today.peace: goal_ladder.reading")
+    return out
+
+
+def _peace_line(world, have: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The aim of the campaign in one line: {text, hint, door, tone}.
 
     A Fall clock takes the line while it runs (it is the more urgent truth);
