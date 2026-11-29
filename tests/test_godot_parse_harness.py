@@ -78,6 +78,10 @@ SETTLEMENT_CRITICAL_SCRIPTS = [
     "battle_acts.gd",
     "diorama_plinth.gd",
     "battle_diorama.gd",
+    # Row FUN, Session FUN-B1 (November 28, 2026): the field and the battle
+    # window that lays it over the table.
+    "battle_field.gd",
+    "battle_field_host.gd",
 ]
 GODOT_SCRIPTS_DIR = REPO_ROOT / "godot-client" / "project-sovereign" / "scripts"
 GODOT_SCENES_DIR = REPO_ROOT / "godot-client" / "project-sovereign" / "scenes"

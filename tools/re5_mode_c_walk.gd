@@ -178,7 +178,8 @@ func _clear_overlays() -> void:
 		# night — found by its script, skipped by its own road
 		for n in _all_nodes(root):
 			var scr = n.get_script() if n is Object and n.has_method("get_script") else null
-			if scr == null or not str(scr.resource_path).ends_with("battle_diorama.gd"):
+			if scr == null or not (str(scr.resource_path).ends_with("battle_diorama.gd")
+					or str(scr.resource_path).ends_with("battle_field_host.gd")):   # FUNB1-20: the window the game opens
 				continue
 			if not (("visible" in n) and bool(n.visible)):
 				continue

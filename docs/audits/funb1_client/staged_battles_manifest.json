@@ -1,0 +1,47 @@
+{
+ "ulm": {
+  "dice": 0,
+  "why": "a great battle won: 5 corps on the field, 2 block(s) held in reserve, Soult did not come, the enemy gave way in hour 7 and was chased (5,000 more)",
+  "outcome": "attacker_tactical_victory",
+  "hours": 8,
+  "gave_way": "defender",
+  "day": false,
+  "said_why": "Mack's army gave way in the seventh hour under its losses."
+ },
+ "small": {
+  "dice": 0,
+  "why": "an ordinary exchange (defender_tactical_victory): the brief pace",
+  "outcome": "defender_tactical_victory",
+  "hours": 8,
+  "gave_way": "",
+  "day": false,
+  "said_why": "Neither line broke before night."
+ },
+ "repulse": {
+  "dice": 0,
+  "why": "the enemy's attack thrown back: our line along the bottom, the field mirrored, his army gives way in hour 6",
+  "outcome": "defender_tactical_victory",
+  "hours": 8,
+  "gave_way": "attacker",
+  "day": false,
+  "said_why": "Archduke John's army gave way in the sixth hour under its losses."
+ },
+ "watched": {
+  "dice": 0,
+  "why": "another court's battle, seen in full: the attacker along the bottom",
+  "outcome": "stalemate",
+  "hours": 8,
+  "gave_way": "",
+  "day": false,
+  "said_why": "Neither line broke before night."
+ },
+ "day": {
+  "dice": 0,
+  "why": "the enemy's attack on our corps, neither line broken: the day hangs, awaiting our word (6 chips)",
+  "outcome": "attacker_tactical_victory",
+  "hours": 8,
+  "gave_way": "",
+  "day": true,
+  "said_why": "Neither line broke before night."
+ }
+}

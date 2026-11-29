@@ -26,6 +26,12 @@
       "errors": [],
       "instantiate_ok": true,
       "load_ok": true,
+      "path": "res://scenes/battle_field.tscn"
+    },
+    {
+      "errors": [],
+      "instantiate_ok": true,
+      "load_ok": true,
       "path": "res://scenes/main_menu.tscn"
     },
     {
@@ -478,6 +484,18 @@
       "errors": [],
       "load_ok": true,
       "parse_ok": true,
+      "path": "res://scripts/battle_field.gd"
+    },
+    {
+      "errors": [],
+      "load_ok": true,
+      "parse_ok": true,
+      "path": "res://scripts/battle_field_host.gd"
+    },
+    {
+      "errors": [],
+      "load_ok": true,
+      "parse_ok": true,
       "path": "res://scripts/desk_lines.gd"
     },
     {
@@ -739,5 +757,5 @@
       "path": "res://../../tools/ba4_mode_c_walk.gd"
     }
   ],
-  "timestamp": "2026-11-28T06:43:39Z"
+  "timestamp": "2026-11-28T21:32:20Z"
 }

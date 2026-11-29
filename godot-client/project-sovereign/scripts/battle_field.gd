@@ -1,0 +1,1704 @@
+extends Control
+## Row FUN, Session FUN-B1 — "the field fights": the battlefield, on screen.
+##
+## What it draws is the hour-by-hour RECORD the backend fought
+## (`backend/game_logic/battle_field.py`, the payload's `battlefield` key): the
+## province's survey sheet with its ground drawn on it, the three parts of the
+## field, and each corps' blocks — lines of battalions under their colours —
+## closing, firing, wavering, breaking and running. Nothing is decided here.
+##
+## The viewer's own army stands along the BOTTOM and the enemy along the top (a
+## battle he only watched: the attacker below). The record names its parts in
+## the attacker's frame; a defending viewer sees them mirrored, so his own left
+## is at his left hand.
+##
+## Hosted by `battle_field_host.gd` (the battle window), which opens it, plays
+## or settles it and owns Close / Replay / skip. Every type size is one of the
+## theme's named steps; every sound goes through the host's `_cue`.
+
+signal finished          # the last hour has played out
+
+const PARTS := ["left", "centre", "right"]
+const STEADY := 0
+const WAVERING := 1
+const BROKEN := 2
+const RESERVE := "reserve"
+const OFF := "off"
+const REAR := "rear"
+const ABSENT_STATUSES := ["failed_arrive", "refused", "out_of_reach"]
+
+const BACKDROP := Color(0.075, 0.062, 0.050, 1.0)        # the desk under the sheet
+const SHEET_BARE := Utils.UI_DIORAMA_BAIZE               # no survey for this ground: the tableau's felt
+const SHEET_LIGHT := Color(1.85, 1.76, 1.56, 1.0)        # the survey, brought up to read as a map
+const SHEET_EDGE := Color(0.86, 0.80, 0.62, 0.45)
+const PART_LINE := Color(0.14, 0.10, 0.06, 0.38)
+const INK := Color(0.15, 0.10, 0.06, 0.80)               # the ground, drawn on the sheet
+const WATER := Color(0.26, 0.40, 0.52, 0.85)
+const BROKEN_GREY := Utils.UI_TOPPLE_TINT                # a broken block: the fallen figure's tint
+const BRASS := Color(0.72, 0.60, 0.36, 1.0)
+const CRIMSON := Color(0.843, 0.388, 0.369, 1.0)
+const BONE := Color(0.83, 0.80, 0.73, 1.0)
+const ROSE := Color(0.90, 0.68, 0.64, 1.0)
+const SMOKE := Color(0.93, 0.91, 0.86, 1.0)
+const SHEET_MAX_ASPECT := 3.2           # the survey is cropped, never stretched
+const ROLL_MIN_W := 190.0               # a margin this wide holds a side's roll
+const HOUR_S := 3.0                     # an hour of a battle played in full
+const HOUR_S_BRIEF := 1.15              # ... of a small one
+const OPEN_HOLD_S := 0.9
+const LINE_AT := 0.35                   # the lines, as shares of the sheet's height
+const RESERVE_AT := 0.11
+const REAR_AT := 0.035
+const POLE := 1.2                       # a colour's pole, in block heights
+const TAG_DIAMETER := 26.0              # a commander's locket before the sheet is measured
+const MIN_SHEET_SHARE := 0.33           # of the window's height, what the field keeps at the day's end
+const MIN_SHEET_H := 120.0
+const GROUND_GIVEN := 0.10              # how far the lines move when a part is carried
+
+# The ground's words, as the record names each part's feature.
+const FEATURE_WORDS := {
+	"village": "the village", "open": "open ground", "wood": "the wood",
+	"ridge": "the ridge", "slope": "the slope", "heights": "the heights",
+	"pass": "the pass", "town": "the town", "fields": "the fields",
+	"ford": "the ford", "stream": "the stream",
+}
+# A feature whose survey plate carries it on one half of the sheet.
+const SIDED_FEATURES := {"wood": true, "town": true}
+# Houses and trees, as offsets in the old table's pixels (scaled with the sheet).
+const HOUSES := [Vector2(-24, -9), Vector2(-9, -13), Vector2(6, -10), Vector2(21, -12),
+		Vector2(-16, 4), Vector2(-1, 2), Vector2(14, 5), Vector2(28, 3),
+		Vector2(-30, 7), Vector2(-9, 15), Vector2(9, 16), Vector2(36, -6)]
+const TREES := [Vector2(-34, -6), Vector2(-22, -14), Vector2(-9, -8), Vector2(4, -15),
+		Vector2(17, -7), Vector2(31, -13), Vector2(-28, 7), Vector2(-14, 3),
+		Vector2(0, 8), Vector2(13, 4), Vector2(26, 9), Vector2(38, 1)]
+
+var _host = null                 # the battle window (`battle_field_host.gd`)
+var _data: Dictionary = {}
+var _rec: Dictionary = {}
+var _timeline: Array = []
+var _low := "attacker"           # the side along the bottom
+var _mirror := false
+var _hour_now := -2              # index into the timeline; -1 the opening; -2 nothing laid
+var _gave_way_at := -1           # the hour index an army gave way at (-1: none did)
+var _after: Array = []           # the pursuit, told after the last hour: [{side, men, text}]
+var _after_now := 0              # how many of them have been told
+var _tiers: Array = []           # the end's words under the field, most telling first
+var _tiers_shown := 0            # how many of them the room held
+var _banner_in_row := false      # the banner stands at the head (the battle's name's place), not on the field
+var _info: Dictionary = {}       # block id -> the record's row
+var _blocks: Dictionary = {}     # block id -> FieldBlock
+var _order: Array = []           # block ids, in the record's order
+var _flank: Array = []           # per hour: {block id: the part it turned in from}
+var _last_x: Dictionary = {}     # block id -> where it last stood in line (a share of the sheet's width)
+var _tags: Dictionary = {}       # "side|name" -> {"box": Control, "locket": PortraitLocket, "label": Label}
+var _feature_labels: Dictionary = {} # part -> Label
+var _seq: Tween = null
+var _live: Array = []
+var _playing := false
+var _ended := false
+var _built := false
+var _rng := RandomNumberGenerator.new()
+
+var _sheet_rect := Rect2()
+var _side_w := 0.0
+var _backdrop: ColorRect = null
+var _sheet: Sheet = null
+var _units: Node2D = null
+var _fx: Node2D = null
+var _title: Label = null
+var _clock: Label = null
+var _track: Track = null
+var _side_low: Label = null
+var _side_high: Label = null
+var _lost_low: Label = null
+var _lost_high: Label = null
+var _roll_low: Label = null
+var _roll_high: Label = null
+var _flag_low: TextureRect = null
+var _flag_high: TextureRect = null
+var _men_low: Label = null
+var _men_high: Label = null
+var _absent_low: Label = null
+var _absent_high: Label = null
+var _said: Label = null
+var _banner_plate: ColorRect = null
+var _banner: Label = null
+var _verdict: RichTextLabel = null
+var _btn_close: Button = null
+var _btn_replay: Button = null
+var _btn_speed: Button = null
+var _skip_hint: Label = null
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# The pieces
+# ─────────────────────────────────────────────────────────────────────────────
+
+class Sheet:
+	extends Control
+	# The province's survey, cropped to the field's shape and brought up to
+	# read as a map, with the ground of each part drawn on it in ink.
+	var tex: Texture2D = null
+	var features: Array = ["", "", ""]     # the three parts' features, left to right on screen
+	var defender_high := true              # the defender's line is the upper one
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		if tex == null:
+			draw_rect(r, SHEET_BARE)
+		else:
+			var ts: Vector2 = tex.get_size()
+			var src_h: float = minf(ts.y, ts.x * r.size.y / maxf(r.size.x, 1.0))
+			var src_w: float = minf(ts.x, src_h * r.size.x / maxf(r.size.y, 1.0))
+			draw_texture_rect_region(tex, r, Rect2(Vector2((ts.x - src_w) / 2.0,
+					(ts.y - src_h) / 2.0), Vector2(src_w, src_h)), SHEET_LIGHT)
+		for i in 3:
+			_feature(i, str(features[i]) if i < features.size() else "")
+		for i in [1, 2]:
+			var x: float = r.size.x * float(i) / 3.0
+			draw_dashed_line(Vector2(x, 6.0), Vector2(x, r.size.y - 6.0), PART_LINE, 1.0, 9.0)
+		draw_rect(r, SHEET_EDGE, false, 1.5)
+
+	func _feature(i: int, word: String) -> void:
+		"""One part's ground, drawn just before the defender's line."""
+		var s: float = size.y / 440.0
+		var w: float = size.x / 3.0
+		var c := Vector2(w * (float(i) + 0.5), size.y * (0.455 if defender_high else 0.545))
+		var down: float = 1.0 if defender_high else -1.0     # toward the attacker
+		match word:
+			"ridge", "heights", "slope", "pass":
+				var crest := PackedVector2Array()
+				for k in 25:
+					var t: float = float(k) / 24.0
+					var lift: float = sin(t * PI) * 13.0 * s
+					if word == "pass":
+						lift *= absf(cos(t * PI))          # two shoulders and the gap between
+					crest.append(Vector2(c.x + w * (t - 0.5) * 0.78, c.y - down * lift))
+				draw_polyline(crest, INK, maxf(1.5 * s, 1.0))
+				for k in range(1, 24):
+					if word == "slope" and k % 2 == 0:
+						continue
+					draw_line(crest[k], crest[k] + Vector2(0.0, down * (7.0 + float(k % 3) * 2.0) * s),
+							INK, maxf(s, 1.0))
+				if word == "heights":
+					var inner := PackedVector2Array()
+					for k in 13:
+						var t2: float = float(k) / 12.0
+						inner.append(Vector2(c.x + w * (t2 - 0.5) * 0.36, c.y - down * (10.0 + sin(t2 * PI) * 9.0) * s))
+					draw_polyline(inner, INK, maxf(1.2 * s, 1.0))
+			"village", "town":
+				var count: int = 12 if word == "town" else 7
+				for k in count:
+					var at: Vector2 = c + (HOUSES[k] as Vector2) * s * (1.25 if word == "town" else 1.0)
+					draw_rect(Rect2(at - Vector2(5.0, 3.5) * s, Vector2(10.0, 7.0) * s), INK)
+			"wood":
+				for k in TREES.size():
+					var tree: Vector2 = c + (TREES[k] as Vector2) * s
+					draw_circle(tree, 5.5 * s, Color(INK.r, INK.g, INK.b, 0.45))
+					draw_arc(tree, 5.5 * s, 0.0, TAU, 12, INK, maxf(s, 1.0))
+			"stream", "ford":
+				var run := PackedVector2Array()
+				for k in 33:
+					var t3: float = float(k) / 32.0
+					if word == "ford" and t3 > 0.40 and t3 < 0.60:
+						if run.size() > 1:
+							draw_polyline(run, WATER, maxf(2.5 * s, 1.5))
+						run = PackedVector2Array()
+						continue
+					run.append(Vector2(c.x + w * (t3 - 0.5) * 0.9, c.y + sin(t3 * TAU * 2.0) * 6.0 * s))
+				if run.size() > 1:
+					draw_polyline(run, WATER, maxf(2.5 * s, 1.5))
+				if word == "ford":
+					for k in 4:
+						draw_circle(Vector2(c.x + (float(k) - 1.5) * 9.0 * s, c.y), 1.8 * s, INK)
+			"fields":
+				for k in 3:
+					var plot := Rect2(c + Vector2((float(k) - 1.0) * 34.0 - 14.0, -9.0) * s, Vector2(28.0, 18.0) * s)
+					draw_rect(plot, Color(INK.r, INK.g, INK.b, 0.5), false, maxf(s, 1.0))
+
+
+class FieldBlock:
+	extends Node2D
+	# One block of a corps: a line of battalions (wide and thin), a column
+	# standing back, or what is left of it running. Foot is plain, horse is cut
+	# by a diagonal, the guns carry round shot; the corps' first block flies its
+	# colours.
+	var size := Vector2(60.0, 14.0): set = _set_size
+	var color := Color.WHITE
+	var arm := "infantry"
+	var mood := 0
+	var faces_up := true
+	var flag: Texture2D = null
+	var flag_h := 14.0          # the colours' height (the line's block height, whatever this block's)
+	var _t := 0.0
+
+	func _set_size(v: Vector2) -> void:
+		size = v
+		queue_redraw()
+
+	func set_mood(m: int) -> void:
+		mood = m
+		set_process(m == 1)
+		queue_redraw()
+
+	func _ready() -> void:
+		set_process(false)
+		set_notify_local_transform(true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED and flag != null:
+			queue_redraw()       # the colours stay upright as the block turns
+
+	func _process(delta: float) -> void:
+		_t += delta          # a wavering line will not stand still
+		queue_redraw()
+
+	func _draw() -> void:
+		var fill: Color = color if mood != 2 else BROKEN_GREY
+		var ink: Color = fill.darkened(0.6)
+		var count: int = clampi(int(round(size.x / maxf(size.y * 1.9, 1.0))), 1, 14)
+		var gap: float = maxf(size.x * 0.014, 1.0)
+		var bw: float = (size.x - gap * float(count - 1)) / float(count)
+		for k in count:
+			var off := Vector2.ZERO
+			if mood == 1:        # ragged, shifting
+				off = Vector2(sin(_t * 19.0 + float(k) * 1.7) * 1.4, cos(_t * 15.0 + float(k) * 2.3) * 2.2)
+			elif mood == 2:      # scattered
+				off = Vector2(sin(float(k) * 12.9898) * 4.0, cos(float(k) * 78.233) * size.y * 0.9)
+			var r := Rect2(Vector2(-size.x / 2.0 + float(k) * (bw + gap), -size.y / 2.0) + off,
+					Vector2(bw, size.y))
+			draw_rect(Rect2(r.position + Vector2(2.0, 3.0), r.size), Color(0.0, 0.0, 0.0, 0.32))
+			draw_rect(r, fill)
+			if arm == "cavalry":
+				draw_colored_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0.0),
+						r.position + Vector2(0.0, r.size.y)]), fill.lightened(0.42))
+			elif arm == "artillery":
+				draw_circle(r.get_center(), clampf(r.size.y * 0.26, 1.5, 5.0), ink)
+			var edge_y: float = r.position.y if faces_up else r.end.y - 2.0
+			draw_rect(Rect2(Vector2(r.position.x, edge_y), Vector2(r.size.x, 2.0)),
+					fill.lightened(0.5) if mood != 2 else fill.darkened(0.25))
+			draw_rect(r, Color(1.0, 0.95, 0.80, 0.9) if mood == 1 else ink, false, 1.0)
+		if flag != null and mood != 2:
+			# the colours stand over the block (up the screen), whichever way it
+			# faces — and upright when the block has turned onto a flank: they are
+			# drawn in the screen's frame, from the block's top as it now lies
+			draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
+			var half := Vector2(absf(cos(rotation)) * size.x + absf(sin(rotation)) * size.y,
+					absf(sin(rotation)) * size.x + absf(cos(rotation)) * size.y) * 0.5
+			var foot := Vector2(-half.x + 2.0, -half.y)
+			var head := foot - Vector2(0.0, flag_h * POLE)
+			draw_line(foot, head, Color(INK.r, INK.g, INK.b, 1.0), 2.0)
+			var fs := Vector2(flag_h * 1.5, flag_h)
+			var at := Vector2(head.x + 1.0, head.y)
+			draw_rect(Rect2(at - Vector2(1.0, 1.0), fs + Vector2(2.0, 2.0)), Color(0.0, 0.0, 0.0, 0.5))
+			draw_texture_rect(flag, Rect2(at, fs), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+class Puff:
+	extends Node2D
+	# A volley: the flash, and the smoke that hangs and drifts off it.
+	var r := 8.0
+	var t := -1.0
+
+	func go(delay: float, life: float) -> void:
+		var tw: Tween = create_tween()
+		tw.tween_interval(maxf(delay, 0.0))
+		tw.tween_method(_at, 0.0, 1.0, life)
+		tw.tween_callback(queue_free)
+
+	func _at(v: float) -> void:
+		t = v
+		queue_redraw()
+
+	func _draw() -> void:
+		if t < 0.0:
+			return
+		var flash: float = clampf(1.0 - t * 7.0, 0.0, 1.0)
+		if flash > 0.0:
+			draw_circle(Vector2.ZERO, r * (0.5 + 0.5 * (1.0 - flash)), Color(1.0, 0.92, 0.66, flash))
+		var a: float = clampf(1.0 - t, 0.0, 1.0) * 0.50
+		var drift := Vector2(-r * 0.9 * t, -r * 1.3 * t)
+		draw_circle(drift, r * (0.8 + 1.5 * t), Color(SMOKE.r, SMOKE.g, SMOKE.b, a))
+		draw_circle(drift + Vector2(r * 0.9, r * 0.25), r * (0.6 + 1.2 * t), Color(SMOKE.r, SMOKE.g, SMOKE.b, a * 0.8))
+		draw_circle(drift + Vector2(-r * 0.7, r * 0.4), r * (0.5 + 1.0 * t), Color(SMOKE.r, SMOKE.g, SMOKE.b, a * 0.6))
+
+
+class Trail:
+	extends Node2D
+	# The road a block took this hour: an arrow that fades.
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var color := Color.WHITE
+	var width := 3.0
+
+	func _draw() -> void:
+		var d := b - a
+		if d.length() < width * 4.0:
+			return
+		var n := d.normalized()
+		var tip := b - n * width * 2.0
+		draw_line(a, tip, color, width)
+		var side := Vector2(-n.y, n.x) * width * 2.2
+		draw_colored_polygon(PackedVector2Array([b, tip + side, tip - side]), color)
+
+
+class Track:
+	extends Control
+	# The day's hours as pips: the hours fought are lit.
+	var hours := 8
+	var now := 0
+	var ended_at := 0      # the hour an army gave way (0: none): the hours after it are the pursuit
+
+	func _draw() -> void:
+		var pip: float = minf(size.y, size.x / maxf(float(hours) * 1.8, 1.0))
+		var step: float = size.x / float(maxi(hours, 1))
+		for k in hours:
+			var c := Vector2(step * (float(k) + 0.5), size.y / 2.0)
+			var lit: bool = k < now
+			var col: Color = BRASS if lit else Color(BRASS.r, BRASS.g, BRASS.b, 0.28)
+			if lit and ended_at > 0 and k >= ended_at:
+				col = CRIMSON
+			draw_circle(c, pip * 0.42, col)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Open, play, settle
+# ─────────────────────────────────────────────────────────────────────────────
+
+func open(data: Dictionary, host) -> void:
+	"""Lay the field for this battle, as it stood before the first hour."""
+	stop()
+	_ended = false
+	_host = host
+	_data = data
+	var rec = data.get("battlefield")
+	_rec = rec if rec is Dictionary else {}
+	var timeline = _rec.get("timeline")
+	_timeline = timeline if timeline is Array else []
+	_low = "defender" if str(data.get("player_side", "")) == "defender" else "attacker"
+	_mirror = _low == "defender"
+	_after = _read_after()
+	_after_now = 0
+	_rng.seed = hash(str(data.get("battle_name", "")) + "|" + str(data.get("turn", "")))
+	if not _built:
+		_build()
+	_lay()
+	_hour_now = -1
+	_show_end(false)
+
+
+func play() -> void:
+	stop()
+	_playing = true
+	_ended = false
+	_hour_now = -1
+	_after_now = 0
+	_show_end(false)
+	_seq = create_tween()
+	_seq.set_speed_scale(_speed())
+	_seq.tween_interval(OPEN_HOLD_S if not _brief() else OPEN_HOLD_S * 0.5)
+	for i in _timeline.size():
+		_seq.tween_callback(_begin_hour.bind(i))
+		_seq.tween_interval(_hour_s())
+	for k in _after.size():
+		_seq.tween_callback(_begin_after.bind(k))
+		_seq.tween_interval(_after_s())
+	_seq.tween_interval(0.3)
+	_seq.tween_callback(_finish)
+	_cue("drum_cadence")
+
+
+func settle() -> void:
+	"""The field as it stood when the day ended, at once."""
+	stop()
+	_hour_now = _timeline.size() - 1
+	_after_now = _after.size()
+	_ended = true
+	_show_end(true)
+
+
+func stop() -> void:
+	if _seq != null and _seq.is_valid():
+		_seq.kill()
+	_seq = null
+	for tw in _live:
+		if tw != null and tw.is_valid():
+			tw.kill()
+	_live.clear()
+	_playing = false
+	if _fx != null:
+		for c in _fx.get_children():
+			c.queue_free()
+
+
+func refit() -> void:
+	"""The window changed size. While the day plays, the hour's own moves are
+	ended where they stand in the NEW layout (they were heading for the old
+	one's places); the day goes on from the next hour (FUNB1-23)."""
+	if not _built or _hour_now < -1:
+		return
+	for tw in _live:
+		if tw != null and tw.is_valid():
+			tw.kill()
+	_live.clear()
+	_show_end(_ended)
+
+
+func _longest_line() -> String:
+	"""The longest line this day will say under the field (its hours' and its pursuit's)."""
+	var longest := ""
+	for entry in _timeline:
+		var line := str((entry as Dictionary).get("said", ""))
+		if line.length() > longest.length():
+			longest = line
+	for e in _after:
+		var told := str((e as Dictionary).get("text", ""))
+		if told.length() > longest.length():
+			longest = told
+	return longest
+
+
+func is_playing() -> bool:
+	return _playing
+
+
+func has_ended() -> bool:
+	return _ended
+
+
+func hour_shown() -> int:
+	"""The hour on the clock (0 before the first)."""
+	if _hour_now < 0 or _hour_now >= _timeline.size():
+		return 0
+	return int((_timeline[_hour_now] as Dictionary).get("hour", _hour_now + 1))
+
+
+func after_shown() -> int:
+	"""How many of the pursuit's beats have been told."""
+	return _after_now
+
+
+func _finish() -> void:
+	_playing = false
+	_after_now = _after.size()
+	_ended = true
+	_show_end(true)
+	finished.emit()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Built once
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _build() -> void:
+	_built = true
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	# FUNB1-6: the desk under the sheet covers the WHOLE window — it and the field
+	# are sized by `_layout`, to the view, every time. (Anchored full-rect and
+	# never sized, both stood at nothing: in the real game the log, the bars and
+	# the map showed round the field, the battle's report readable beside it.)
+	_backdrop = ColorRect.new()
+	_backdrop.color = BACKDROP
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
+	_sheet = Sheet.new()
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sheet)
+	for part in PARTS:
+		_feature_labels[part] = _label(self, "", &"Caption", Color(0.16, 0.11, 0.06, 0.85), true)
+	_units = Node2D.new()
+	add_child(_units)
+	_fx = Node2D.new()
+	add_child(_fx)
+	_title = _label(self, "", &"TableauPlate", BRASS, false, true)
+	_clock = _label(self, "", &"Lead", BONE)
+	_track = Track.new()
+	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_track)
+	_side_low = _label(self, "", &"Caption", BRASS)
+	_side_high = _label(self, "", &"Caption", BRASS)
+	_lost_low = _label(self, "0", &"TableauOdometer", CRIMSON, false, true)
+	_lost_high = _label(self, "0", &"TableauOdometer", CRIMSON, false, true)
+	_lost_high.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_flag_low = _flag_rect()
+	_flag_high = _flag_rect()
+	_roll_low = _label(self, "", &"TableauPlate", BONE, false, true)
+	_roll_high = _label(self, "", &"TableauPlate", BONE, false, true)
+	_men_low = _label(self, "", &"Caption", BONE)
+	_men_high = _label(self, "", &"Caption", BONE)
+	_absent_low = _label(self, "", &"Caption", ROSE)
+	_absent_high = _label(self, "", &"Caption", ROSE)
+	for l in [_absent_low, _absent_high]:
+		(l as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_said = _label(self, "", &"Lead", Utils.UI_GOLD, true)
+	_said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_banner_plate = ColorRect.new()
+	_banner_plate.color = Color(0.05, 0.04, 0.03, 0.78)
+	_banner_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_banner_plate)
+	_banner = _label(self, "", &"TableauBanner", Utils.UI_GOLD, false, true)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_verdict = RichTextLabel.new()
+	_verdict.bbcode_enabled = true
+	_verdict.fit_content = false
+	_verdict.scroll_active = false
+	_verdict.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_verdict.theme_type_variation = &"BodyLargeRich"
+	if _host != null and _host._font_voice != null:
+		_verdict.add_theme_font_override("normal_font", _host._font_voice)
+		_verdict.add_theme_font_override("italics_font", _host._font_voice)
+	add_child(_verdict)
+	_btn_close = Button.new()
+	_btn_close.text = "Close"
+	_btn_close.theme_type_variation = &"PrimaryButton"
+	_btn_close.custom_minimum_size = Vector2(110, 34)
+	_btn_close.pressed.connect(_on_close)
+	add_child(_btn_close)
+	_btn_replay = Button.new()
+	_btn_replay.text = "Replay"
+	_btn_replay.custom_minimum_size = Vector2(110, 34)
+	_btn_replay.add_theme_color_override("font_color", Utils.UI_GOLD)
+	_btn_replay.add_theme_color_override("font_hover_color", Utils.UI_GOLD)
+	if _host != null:
+		_btn_replay.add_theme_stylebox_override("normal", _host._replay_face(false))
+		_btn_replay.add_theme_stylebox_override("hover", _host._replay_face(true))
+	_btn_replay.pressed.connect(_on_replay)
+	add_child(_btn_replay)
+	_btn_speed = Button.new()
+	_btn_speed.custom_minimum_size = Vector2(110, 34)
+	_btn_speed.tooltip_text = "How fast the battle plays: ×1 or ×2."
+	_btn_speed.pressed.connect(_on_speed)
+	add_child(_btn_speed)
+	_skip_hint = _label(self, "click anywhere to skip ▸", &"Caption", Utils.toned(Utils.UI_TEXT_DIM))
+
+
+func _label(parent: Node, text: String, variation: StringName, color: Color,
+		voice := false, engraved := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = variation
+	l.add_theme_color_override("font_color", color)
+	if _host != null:
+		if voice and _host._font_voice != null:
+			l.add_theme_font_override("font", _host._font_voice)
+		elif engraved and _host._font_engraved != null:
+			l.add_theme_font_override("font", _host._font_engraved)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func _flag_rect() -> TextureRect:
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+	return t
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Laid for each battle
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _lay() -> void:
+	for id in _blocks:
+		(_blocks[id] as Node).queue_free()
+	_blocks.clear()
+	for key in _tags:
+		((_tags[key] as Dictionary)["box"] as Node).queue_free()
+	_tags.clear()
+	_last_x.clear()
+	var info = _rec.get("blocks")
+	_info = info if info is Dictionary else {}
+	_order = _info.keys()
+	_order.sort_custom(func(a, b):
+		var sa := str(a)
+		var sb := str(b)
+		if sa.substr(0, 1) != sb.substr(0, 1):
+			return sa < sb
+		return int(sa.substr(1)) < int(sb.substr(1)))
+	var nations := {}
+	var flag_block := {}      # the first block of each corps flies its colours
+	for side in ["attacker", "defender"]:
+		for corps in _corps_of(str(side)):
+			var key: String = str(side) + "|" + str(corps.get("name", ""))
+			nations[key] = str(corps.get("nation", ""))
+			var ids = corps.get("blocks", [])
+			if ids is Array and not (ids as Array).is_empty():
+				flag_block[str((ids as Array)[0])] = true
+			_tags[key] = _tag(str(corps.get("name", "")), str(corps.get("nature", "")),
+					bool(corps.get("sovereign", false)))
+	for id in _order:
+		var row: Dictionary = _info[id]
+		var b := FieldBlock.new()
+		b.arm = str(row.get("arm", "infantry"))
+		b.faces_up = str(row.get("side", "")) == _low
+		var nation := str(nations.get(str(row.get("side", "")) + "|" + str(row.get("corps", "")), ""))
+		b.color = Utils.NATION_COLORS.get(nation, Utils.UI_NEUTRAL_FIGURE)
+		if flag_block.has(str(id)):
+			var path := Utils.nation_flag_path(nation)
+			if path != "" and ResourceLoader.exists(path):
+				b.flag = load(path)
+		_units.add_child(b)
+		_blocks[id] = b
+	_flank.clear()
+	_gave_way_at = -1
+	var turned := {}
+	for i in _timeline.size():
+		var before := _snapshot(i - 1)
+		for e in (_timeline[i] as Dictionary).get("events", []):
+			if not (e is Dictionary):
+				continue
+			if str(e.get("t", "")) == "wheel":
+				var id := str(e.get("block", ""))
+				if before.has(id):
+					turned[id] = str((before[id] as Array)[2])
+			elif str(e.get("t", "")) == "give_way" and _gave_way_at < 0:
+				_gave_way_at = i
+		_flank.append(turned.duplicate())
+	var features = (_rec.get("ground", {}) as Dictionary).get("features", {})
+	var shown: Array = []
+	for part in _screen_parts():
+		shown.append(str((features as Dictionary).get(part, "")) if features is Dictionary else "")
+	_sheet.tex = _plate()
+	_sheet.features = shown
+	_sheet.defender_high = _low == "attacker"
+	_sheet.queue_redraw()
+	for part in PARTS:
+		(_feature_labels[part] as Label).text = str(FEATURE_WORDS.get(
+				str((features as Dictionary).get(part, "")), "")) if features is Dictionary else ""
+	_title.text = str(_data.get("battle_name", "")).to_upper()
+	_track.hours = int(_rec.get("hours", 8))
+	_track.ended_at = int((_timeline[_gave_way_at] as Dictionary).get("hour", 0)) if _gave_way_at >= 0 else 0
+	var nation_of := {"attacker": str(_data.get("attacker_nation", "")),
+			"defender": str(_data.get("defender_nation", ""))}
+	for pair in [[_low, _side_low, _roll_low, _flag_low, _absent_low, _men_low],
+			[_other(_low), _side_high, _roll_high, _flag_high, _absent_high, _men_high]]:
+		var nation: String = str(nation_of[str(pair[0])])
+		var shown_nation: String = Utils.display_nation_name(nation)
+		(pair[1] as Label).text = shown_nation.to_upper() + " LOSSES"
+		(pair[2] as Label).text = shown_nation.to_upper()
+		var flag_path := Utils.nation_flag_path(nation)
+		(pair[3] as TextureRect).texture = load(flag_path) if flag_path != "" \
+				and ResourceLoader.exists(flag_path) else null
+		(pair[4] as Label).text = _absent_text(str(pair[0]))
+		var block = _data.get(str(pair[0]))
+		var men: int = int((block as Dictionary).get("committed_total", 0)) if block is Dictionary else 0
+		(pair[5] as Label).text = (Utils.format_number(men) + " men") if men > 0 else ""
+	_btn_speed.text = "Speed ×2" if _speed() > 1.0 else "Speed ×1"
+
+
+func _tag(marshal: String, nature: String, sovereign: bool) -> Dictionary:
+	"""A corps' commander on the field: his face in its locket, his name and nature."""
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	# FUNB1-7: a locket is given its size before it is ever drawn (one drawn at
+	# no size shapes its monogram at a font size of nothing: the engine's
+	# "p_size <= 0" line, once a battle)
+	var locket := PortraitLocket.new()
+	box.add_child(locket)
+	locket.setup(marshal, TAG_DIAMETER, false, sovereign)
+	var l := _label(box, Utils.display_marshal_name(marshal) + (" · " + nature if nature != "" else ""),
+			&"Caption", BONE)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.95))
+	l.add_theme_constant_override("outline_size", 4)
+	return {"box": box, "locket": locket, "label": l, "marshal": marshal, "sovereign": sovereign,
+			"dead": false, "diameter": TAG_DIAMETER}
+
+
+func _absent_text(side: String) -> String:
+	"""The corps that did not come, and why — the payload's own words."""
+	var block = _data.get(side)
+	if not (block is Dictionary):
+		return ""
+	var lines: PackedStringArray = []
+	for c in (block as Dictionary).get("contingents", []):
+		if not (c is Dictionary) or not (str(c.get("status", "")) in ABSENT_STATUSES):
+			continue
+		var line := "%s — %s" % [Utils.display_marshal_name(str(c.get("name", ""))),
+				str(c.get("absence_reason", "did not march"))]
+		var grudge := str(c.get("grudge", ""))
+		if grudge != "" and grudge != "<null>":
+			line += " " + grudge
+		lines.append(line)
+	if lines.is_empty():
+		return ""
+	return "Did not come:\n" + "\n".join(lines)
+
+
+func _corps_of(side: String) -> Array:
+	var sides = _rec.get("sides")
+	if not (sides is Dictionary):
+		return []
+	var row = (sides as Dictionary).get(side)
+	if not (row is Dictionary):
+		return []
+	var corps = (row as Dictionary).get("corps")
+	return corps if corps is Array else []
+
+
+func _other(side: String) -> String:
+	return "defender" if side == "attacker" else "attacker"
+
+
+func _plate() -> Texture2D:
+	"""The survey the old table lays for this province's ground (`BattleActs.Ground`)."""
+	var ground = _rec.get("ground")
+	if not (ground is Dictionary):
+		return null
+	var kind := str((ground as Dictionary).get("kind", ""))
+	var names: Array = BattleActs.Ground.PLATES.get(kind, [])
+	if BattleActs.Ground.SIDED.has(kind):
+		var features = (ground as Dictionary).get("features", {})
+		var half := "right"
+		if features is Dictionary:
+			for part in PARTS:
+				if SIDED_FEATURES.has(str((features as Dictionary).get(part, ""))):
+					half = "left" if _screen_parts().find(part) == 0 else "right"
+		names = BattleActs.Ground.SIDED[kind][half]
+	if names.is_empty():
+		return null
+	var pick := RandomNumberGenerator.new()
+	pick.seed = (kind + "|" + str(_data.get("region", ""))).hash()
+	var path: String = BattleActs.Ground.PLATE_DIR + str(names[pick.randi() % names.size()]) + ".jpg"
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Where everything stands
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _view() -> Vector2:
+	return get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1600.0, 900.0)
+
+
+func _layout() -> void:
+	"""Everything's place for this view. The head and the foot take what their
+	words need; the sheet has the rest, cropped to the field's shape. At the
+	day's end the field keeps a fair share of the window: the banner stands on
+	it only where it covers nothing (else it takes the battle's name's place at
+	the head), and the words under it keep the most telling lines when the room
+	is short."""
+	var view: Vector2 = _view()
+	# the field and the desk under it are the window's whole size, whatever the
+	# parent's anchors made of them (FUNB1-6)
+	position = Vector2.ZERO
+	size = view
+	_backdrop.position = Vector2.ZERO
+	_backdrop.size = view
+	var pad: float = clampf(view.x * 0.01, 8.0, 24.0)
+	for l in [_title, _clock, _side_low, _side_high, _lost_low, _lost_high, _banner]:
+		(l as Label).reset_size()
+	# the head: our losses left, the battle and its hours in the middle, theirs right
+	var pip_h: float = clampf(view.y * 0.014, 8.0, 12.0)
+	# FUNB1-9: on a small window the banner takes the battle's name's place
+	var crowned: bool = _ended and _banner_in_row
+	var head: Label = _banner if crowned else _title
+	_title.visible = not crowned
+	_banner_plate.visible = _ended and not _banner_in_row
+	var top_h: float = maxf(4.0 + head.size.y - 3.0 + _clock.size.y + pip_h + 6.0,
+			4.0 + _side_low.size.y - 4.0 + _lost_low.size.y + 2.0)
+	var banner_row := 0.0
+	# the foot: the hour's line and the buttons; at the day's end, its words between them
+	var said_w: float = minf(view.x - 2.0 * pad, 1200.0)
+	# FUNB1-22: while the day plays, the line's room is the room of the LONGEST
+	# line it will say (measured here; the hour's own line is put back) — a
+	# second line of words on a narrow window ran into the buttons under it
+	var said_now: String = _said.text
+	if not _ended:
+		_said.text = _longest_line()
+	_said.size = Vector2(said_w, 0.0)
+	_said.reset_size()
+	_said.size.x = said_w
+	var said_h: float = maxf(_said.size.y, 24.0)
+	if not _ended:
+		_said.text = said_now
+		_said.size = Vector2(said_w, said_h)
+	var verdict_w: float = minf(view.x - 2.0 * pad, 1500.0)
+	var verdict_h := 0.0
+	var foot_fixed: float = 6.0 + said_h + 34.0 + maxf(pad, 10.0) + 4.0
+	if _ended:
+		var keep: float = maxf(view.y * MIN_SHEET_SHARE, MIN_SHEET_H)
+		verdict_h = _fit_verdict(verdict_w, maxf(view.y - top_h - banner_row - keep - foot_fixed - 4.0, 0.0))
+	var foot_h: float = foot_fixed + ((verdict_h + 4.0) if _ended else 0.0)
+	var area := Rect2(pad, top_h + banner_row, view.x - 2.0 * pad,
+			maxf(view.y - top_h - banner_row - foot_h, 80.0))
+	var sheet_w: float = minf(area.size.x, area.size.y * SHEET_MAX_ASPECT)
+	_sheet_rect = Rect2(area.position.x + (area.size.x - sheet_w) / 2.0, area.position.y,
+			sheet_w, area.size.y)
+	_side_w = (area.size.x - sheet_w) / 2.0
+	_sheet.position = _sheet_rect.position
+	_sheet.size = _sheet_rect.size
+	_sheet.queue_redraw()
+	for part in PARTS:
+		var word: Label = _feature_labels[part]
+		word.reset_size()
+		var span := _part_span(part)
+		word.position = Vector2((span.x + span.y) / 2.0 - word.size.x / 2.0,
+				_sheet_rect.position.y + _sheet_rect.size.y * 0.5 - word.size.y / 2.0)
+	# the head's middle, and the two sides clear of it: at the sheet's edges
+	# where there is room, further out where the battle's name would lie over them
+	var track_w: float = clampf(view.x * 0.16, 150.0, 300.0)
+	var middle: float = maxf(head.size.x, maxf(_clock.size.x, track_w)) / 2.0 + 14.0
+	_title.position = Vector2(view.x / 2.0 - _title.size.x / 2.0, 4.0)
+	_clock.position = Vector2(view.x / 2.0 - _clock.size.x / 2.0, 4.0 + head.size.y - 3.0)
+	_track.size = Vector2(track_w, pip_h)
+	_track.position = Vector2(view.x / 2.0 - track_w / 2.0, _clock.position.y + _clock.size.y)
+	_track.queue_redraw()
+	var low_w: float = maxf(_side_low.size.x, _lost_low.size.x)
+	var low_x: float = maxf(minf(_sheet_rect.position.x, view.x / 2.0 - middle - low_w), pad)
+	_side_low.position = Vector2(low_x, 4.0)
+	_lost_low.position = Vector2(low_x, 4.0 + _side_low.size.y - 4.0)
+	var high_room: float = maxf(_side_high.size.x, _lost_high.size.x)
+	var high_end: float = minf(maxf(_sheet_rect.end.x, view.x / 2.0 + middle + high_room), view.x - pad)
+	_side_high.position = Vector2(high_end - _side_high.size.x, 4.0)
+	# the figure is set to the right in a box that does not move as it counts —
+	# as wide as the room beside the battle's name allows
+	_lost_high.size = Vector2(clampf(high_end - (view.x / 2.0 + middle), _lost_high.size.x, 220.0),
+			_lost_high.size.y)
+	_lost_high.position = Vector2(high_end - _lost_high.size.x, 4.0 + _side_high.size.y - 4.0)
+	# the margins, where the screen is wide enough to have them: each side's roll
+	var rolls: bool = _side_w >= ROLL_MIN_W
+	var compact_absent := ""
+	for pair in [[_roll_low, _flag_low, _absent_low, _sheet_rect.position.x - _side_w + 6.0, _men_low],
+			[_roll_high, _flag_high, _absent_high, _sheet_rect.end.x + 10.0, _men_high]]:
+		var roll: Label = pair[0]
+		var flag: TextureRect = pair[1]
+		var absent: Label = pair[2]
+		var men: Label = pair[4]
+		roll.visible = rolls
+		flag.visible = rolls and flag.texture != null
+		absent.visible = rolls and absent.text != ""
+		men.visible = rolls and men.text != ""
+		if not rolls:
+			continue
+		var x: float = float(pair[3])
+		var w: float = _side_w - 16.0
+		var flag_w: float = clampf(w * 0.42, 60.0, 130.0)
+		flag.size = Vector2(flag_w, flag_w * 0.66)
+		flag.position = Vector2(x, _sheet_rect.position.y + 4.0)
+		roll.reset_size()
+		roll.position = Vector2(x, flag.position.y + flag.size.y + 6.0)
+		men.reset_size()
+		men.position = Vector2(x, roll.position.y + roll.size.y)
+		absent.size = Vector2(w, 0.0)
+		absent.reset_size()
+		absent.size.x = w
+		absent.position = Vector2(x, men.position.y + men.size.y + 14.0)
+	if not rolls:
+		compact_absent = _absent_low.text.replace("\n", "  ·  ").replace("Did not come:  ·  ", "Did not come: ")
+	var foot_y: float = _sheet_rect.end.y + 6.0
+	_said.position = Vector2(view.x / 2.0 - said_w / 2.0, foot_y)
+	_verdict.position = Vector2(view.x / 2.0 - verdict_w / 2.0, foot_y + said_h + 2.0)
+	_verdict.size = Vector2(verdict_w, maxf(verdict_h, 20.0))
+	var buttons_y: float = view.y - 34.0 - maxf(pad, 10.0)
+	_btn_close.position = Vector2(_sheet_rect.end.x - 110.0, buttons_y)
+	_btn_replay.position = Vector2(_sheet_rect.end.x - 230.0, buttons_y)
+	_btn_speed.position = Vector2(_sheet_rect.position.x, buttons_y)
+	_skip_hint.text = "click anywhere to skip ▸" + (("      " + compact_absent) if compact_absent != "" else "")
+	_skip_hint.reset_size()
+	_skip_hint.position = Vector2(_sheet_rect.position.x + 122.0,
+			buttons_y + 17.0 - _skip_hint.size.y / 2.0)
+	# the banner: at the head in the battle's name's place, or on the ground the
+	# beaten army left (the middle, when neither broke)
+	if _banner_in_row:
+		_banner.position = Vector2(view.x / 2.0 - _banner.size.x / 2.0, 4.0)
+	else:
+		var beaten := str(_rec.get("gave_way", ""))
+		var banner_at: float = 0.5
+		if beaten != "":
+			banner_at = 0.72 if beaten != _low else 0.28
+		_banner.position = Vector2(view.x / 2.0 - _banner.size.x / 2.0,
+				_sheet_rect.position.y + _sheet_rect.size.y * banner_at - _banner.size.y / 2.0)
+	_banner_plate.position = _banner.position - Vector2(26.0, 8.0)
+	_banner_plate.size = _banner.size + Vector2(52.0, 16.0)
+	# each commander's locket, sized to the sheet
+	var d: float = clampf(_sheet_rect.size.y * 0.085, 26.0, 52.0)
+	for key in _tags:
+		var tag: Dictionary = _tags[key]
+		if not is_equal_approx(float(tag["diameter"]), d):
+			var old: PortraitLocket = tag["locket"]
+			var box: Control = tag["box"]
+			old.queue_free()
+			var locket := PortraitLocket.new()
+			box.add_child(locket)
+			box.move_child(locket, 0)
+			locket.setup(str(tag["marshal"]), d, false, bool(tag["sovereign"]))
+			tag["locket"] = locket
+			tag["diameter"] = d
+			tag["dead"] = false
+		var l: Label = tag["label"]
+		l.reset_size()
+		l.position = Vector2(d + 4.0, d / 2.0 - l.size.y / 2.0)
+		(tag["box"] as Control).size = Vector2(d + 4.0 + l.size.x, d)
+
+
+func _fit_verdict(verdict_w: float, room: float) -> float:
+	"""As many of the end's words as the room under the field holds — the
+	game's own reasons first, then Berthier's reading, then the enemy's voice
+	(`_tiers`). Shown in the order they are read: Berthier, the enemy, why."""
+	for k in range(_tiers.size(), -1, -1):
+		var shown: PackedStringArray = []
+		for j in range(1, k):
+			if str(_tiers[j]) != "":
+				shown.append(str(_tiers[j]))
+		if k >= 1 and str(_tiers[0]) != "":
+			shown.append(str(_tiers[0]))
+		_verdict.text = "\n".join(shown)
+		_verdict.size = Vector2(verdict_w, 0.0)
+		var h: float = float(_verdict.get_content_height()) if k > 0 else 0.0
+		# the game's own reasons are never let go: where even they do not fit,
+		# the field gives them the room (down to its floor)
+		if h <= room or k == 0 or (k == 1 and str(_tiers[0]) != ""):
+			_tiers_shown = k
+			return h
+	return 0.0
+
+
+func _banner_covers_the_field() -> bool:
+	"""Would the banner, standing on the field, lie over a commander's name or a
+	standing block — or run past the sheet?"""
+	var r := Rect2(_banner_plate.position, _banner_plate.size)
+	if not _sheet_rect.encloses(r):
+		return true
+	for key in _tags:
+		var box: Control = (_tags[key] as Dictionary)["box"]
+		if box.visible and r.intersects(Rect2(box.position, box.size)):
+			return true
+	for id in _blocks:
+		var b: FieldBlock = _blocks[id]
+		if b.modulate.a <= 0.01 or b.mood == BROKEN:
+			continue
+		var half := Vector2(absf(cos(b.rotation)) * b.size.x + absf(sin(b.rotation)) * b.size.y,
+				absf(sin(b.rotation)) * b.size.x + absf(cos(b.rotation)) * b.size.y) * 0.5
+		# its colours rise over it
+		if r.intersects(Rect2(b.position - half - Vector2(0.0, b.flag_h * (POLE + 1.0)),
+				half * 2.0 + Vector2(0.0, b.flag_h * (POLE + 1.0)))):
+			return true
+	return false
+
+
+func _screen_parts() -> Array:
+	"""The parts as they lie on screen, left to right."""
+	return ["right", "centre", "left"] if _mirror else PARTS
+
+
+func _part_span(part: String) -> Vector2:
+	var i: int = maxi(_screen_parts().find(part), 0)
+	var w: float = _sheet_rect.size.x / 3.0
+	return Vector2(_sheet_rect.position.x + w * i, _sheet_rect.position.x + w * (i + 1))
+
+
+func _depth_y(side: String, depth: String, push: int) -> float:
+	var share: float = LINE_AT
+	match depth:
+		"reserve":
+			share = RESERVE_AT
+		"rear":
+			share = REAR_AT
+		"off":
+			share = -0.16
+	if side == _low:
+		share = 1.0 - share
+	var y: float = _sheet_rect.position.y + _sheet_rect.size.y * share
+	if depth == "line":
+		# ground gained by the attacker moves BOTH lines toward the defender's side
+		var toward: float = -1.0 if _low == "attacker" else 1.0
+		y += toward * float(push) / 100.0 * _sheet_rect.size.y * GROUND_GIVEN
+	return y
+
+
+func _snapshot(i: int) -> Dictionary:
+	"""block id -> [men, mood, where] at hour index `i` (-1: before the first)."""
+	if i < 0:
+		var out := {}
+		for id in _info:
+			var row: Dictionary = _info[id]
+			out[id] = [int(row.get("men", 0)), STEADY, str(row.get("at", OFF))]
+		return out
+	if _timeline.is_empty():
+		return {}
+	var blocks = (_timeline[mini(i, _timeline.size() - 1)] as Dictionary).get("blocks")
+	return blocks if blocks is Dictionary else {}
+
+
+func _push_at(i: int, part: String) -> int:
+	if i < 0 or i >= _timeline.size():
+		return 0
+	var push = (_timeline[i] as Dictionary).get("push")
+	return int((push as Dictionary).get(part, 0)) if push is Dictionary else 0
+
+
+func _block_size(men: int, men0: int, in_line: bool, part_w: float) -> Vector2:
+	var h: float = clampf(_sheet_rect.size.y * 0.058, 12.0, 34.0)
+	var w: float = clampf(part_w * 0.30 * float(men0) / 8000.0, part_w * 0.10, part_w * 0.42)
+	w *= clampf(float(men) / maxf(float(men0), 1.0), 0.35, 1.0)      # a block thins as it bleeds
+	return Vector2(w, h) if in_line else Vector2(w * 0.5, h * 1.45)
+
+
+func _spots(i: int) -> Dictionary:
+	"""block id -> {pos, size, rot, alpha, mood, men} at hour index `i`."""
+	var snap := _snapshot(i)
+	var turned: Dictionary = _flank[i] if (i >= 0 and i < _flank.size()) else {}
+	var out := {}
+	var part_w: float = _sheet_rect.size.x / 3.0
+	# the victor steps onto the beaten army's ground in the hour AFTER it gives
+	# way — in that hour itself, when the day has no other left
+	var press_from: int = _gave_way_at + (1 if _gave_way_at < _timeline.size() - 1 else 0)
+	var beaten := str(_rec.get("gave_way", "")) if (_gave_way_at >= 0 and i >= press_from) else ""
+	for side in ["attacker", "defender"]:
+		var pressing: bool = beaten != "" and str(side) != beaten     # the victor, after the line broke
+		var mine: Array = []
+		for id in _order:
+			if str((_info[id] as Dictionary).get("side", "")) == str(side) and snap.has(id):
+				mine.append(id)
+		for part in PARTS:
+			var line: Array = []
+			var flankers: Array = []
+			for id in mine:
+				var st: Array = snap[id]
+				if str(st[2]) != part:
+					continue
+				if turned.has(id) and str(turned[id]) != part and not pressing:
+					flankers.append(id)
+				else:
+					line.append(id)
+			var span := _part_span(part)
+			var y: float = _depth_y(str(side), "line", _push_at(i, part))
+			if pressing:
+				y = _depth_y(beaten, "line", 0)          # he stands on the ground they held
+			_row(out, snap, line, (span.x + span.y) / 2.0, y, part_w * 0.94, part_w, true)
+			if pressing:
+				for id in line:
+					if str((_info[id] as Dictionary).get("arm", "")) == "cavalry":
+						(out[id] as Dictionary)["pos"] = Vector2(((out[id] as Dictionary)["pos"] as Vector2).x,
+								_depth_y(beaten, "reserve", 0))     # the horse rides on
+			var n := 0
+			for id in flankers:
+				var st: Array = snap[id]
+				var from_span := _part_span(str(turned[id]))
+				var from_left: bool = from_span.x < span.x
+				var size := _block_size(int(st[0]), int((_info[id] as Dictionary).get("men", 1)), true, part_w)
+				var enemy_y: float = _depth_y(_other(str(side)), "line", _push_at(i, part))
+				var x: float = (span.x + size.y) if from_left else (span.y - size.y)
+				out[id] = {"pos": Vector2(x, enemy_y + (float(n) - float(flankers.size() - 1) / 2.0) * (size.y + 4.0)),
+						"size": size, "rot": PI / 2.0 * (1.0 if from_left else -1.0),
+						"alpha": 1.0, "mood": int(st[1]), "men": int(st[0])}
+				n += 1
+		var held: Array = []
+		var gone: Array = []
+		for id in mine:
+			var where := str((snap[id] as Array)[2])
+			if where == RESERVE:
+				held.append(id)
+			elif where == REAR:
+				gone.append(id)
+			elif where == OFF:
+				out[id] = {"pos": Vector2(_sheet_rect.get_center().x, _depth_y(str(side), "off", 0)),
+						"size": _block_size(int((snap[id] as Array)[0]),
+								int((_info[id] as Dictionary).get("men", 1)), false, part_w),
+						"rot": 0.0, "alpha": 0.0, "mood": STEADY, "men": int((snap[id] as Array)[0])}
+		_row(out, snap, held, _sheet_rect.get_center().x,
+				_depth_y(str(side), "line" if pressing else "reserve", 0),
+				_sheet_rect.size.x * 0.5, part_w, false)
+		var k := 0
+		for id in gone:
+			var st: Array = snap[id]
+			var x: float = _sheet_rect.position.x + float(_last_x.get(id, 0.5)) * _sheet_rect.size.x
+			out[id] = {"pos": Vector2(x, _depth_y(str(side), "rear", 0)),
+					"size": _block_size(int(st[0]), int((_info[id] as Dictionary).get("men", 1)), false, part_w),
+					"rot": 0.21 * (1.0 if (k % 2 == 0) else -1.0),
+					"alpha": 0.55, "mood": BROKEN, "men": int(st[0])}
+			k += 1
+	return out
+
+
+func _row(out: Dictionary, snap: Dictionary, ids: Array, centre_x: float, y: float,
+		room: float, part_w: float, in_line: bool) -> void:
+	"""Blocks side by side, centred on `centre_x`, within `room`."""
+	if ids.is_empty():
+		return
+	var sizes: Array = []
+	var total := 0.0
+	var gap: float = part_w * 0.035
+	for id in ids:
+		var st: Array = snap[id]
+		var s := _block_size(int(st[0]), int((_info[id] as Dictionary).get("men", 1)), in_line, part_w)
+		sizes.append(s)
+		total += s.x
+	total += gap * float(ids.size() - 1)
+	var fit: float = minf(1.0, room / maxf(total, 1.0))
+	var x: float = centre_x - total * fit / 2.0
+	for k in ids.size():
+		var s: Vector2 = sizes[k]
+		s.x *= fit
+		var st: Array = snap[ids[k]]
+		out[ids[k]] = {"pos": Vector2(x + s.x / 2.0, y), "size": s, "rot": 0.0, "alpha": 1.0,
+				"mood": int(st[1]), "men": int(st[0])}
+		if in_line:
+			_last_x[ids[k]] = (x + s.x / 2.0 - _sheet_rect.position.x) / maxf(_sheet_rect.size.x, 1.0)
+		x += s.x + gap * fit
+
+
+func _apply(i: int) -> void:
+	"""Everything where it stands at hour index `i`, at once."""
+	_hour_now = i
+	var spots := _spots(i)
+	for id in _blocks:
+		if not spots.has(id):
+			continue
+		var b: FieldBlock = _blocks[id]
+		var s: Dictionary = spots[id]
+		b.position = s["pos"]
+		b.size = s["size"]
+		b.rotation = float(s["rot"])
+		b.modulate.a = float(s["alpha"])
+		b.flag_h = _block_size(1, 1, true, 1.0).y
+		b.set_mood(int(s["mood"]))
+	_place_tags(spots, 0.0)
+	var lost := _lost_with(_after_now) if i == _timeline.size() - 1 else _lost_at(i)
+	_lost_low.text = Utils.format_number(int(lost[_low]))
+	_lost_high.text = Utils.format_number(int(lost[_other(_low)]))
+	_set_clock()
+	if _ended:
+		_said.text = _end_words()        # the end's own words: the layout measured them
+	elif _after_now > 0 and _after_now <= _after.size():
+		_said.text = str((_after[_after_now - 1] as Dictionary).get("text", ""))
+	elif i >= 0 and i < _timeline.size():
+		_said.text = str((_timeline[i] as Dictionary).get("said", ""))
+	else:
+		_said.text = ""
+
+
+func _lost_at(i: int) -> Dictionary:
+	"""Each side's men lost by hour index `i`, off the blocks themselves."""
+	var out := {"attacker": 0, "defender": 0}
+	if i < 0:
+		return out
+	var snap := _snapshot(i)
+	for id in _info:
+		var row: Dictionary = _info[id]
+		if snap.has(id):
+			out[str(row.get("side", "attacker"))] += maxi(
+					int(row.get("men", 0)) - int((snap[id] as Array)[0]), 0)
+	return out
+
+
+func _block_rect(s: Dictionary) -> Rect2:
+	"""A block as it lies on the sheet (turned onto a flank, it stands on end)."""
+	var sz: Vector2 = s["size"]
+	var rot: float = float(s["rot"])
+	var half := Vector2(absf(cos(rot)) * sz.x + absf(sin(rot)) * sz.y,
+			absf(sin(rot)) * sz.x + absf(cos(rot)) * sz.y) * 0.5
+	return Rect2((s["pos"] as Vector2) - half, half * 2.0)
+
+
+func _named_by(side: String, up: Array) -> Array:
+	"""The blocks a commander's name stands by: the largest body of his standing
+	men — those in one part of the line, or those held back together. Where two
+	bodies are as large: the line before the reserve, the centre before a wing.
+	(FUNB1-29: a corps with one block sent in and one waiting wore its name
+	between the two, on top of the one that waited; a corps on both wings wore
+	it in the centre, over another's.)"""
+	var mid: float = (_depth_y(side, "line", 0) + _depth_y(side, "reserve", 0)) / 2.0
+	var third: float = maxf(_sheet_rect.size.x / 3.0, 1.0)
+	var bodies := {}          # 0, 1, 2: a part of the line as it lies on screen; 3: held back
+	for s in up:
+		var at: Vector2 = (s as Dictionary)["pos"]
+		var behind: bool = (at.y > mid) == (side == _low)
+		var body: int = 3 if behind else clampi(int((at.x - _sheet_rect.position.x) / third), 0, 2)
+		if not bodies.has(body):
+			bodies[body] = []
+		(bodies[body] as Array).append(s)
+	var best: Array = []
+	for body in [1, 0, 2, 3]:          # the first of the largest
+		var men: Array = bodies.get(body, [])
+		if men.size() > best.size():
+			best = men
+	return best
+
+
+func _standing(spots: Dictionary) -> Array:
+	"""Every block that stands on the field, as a rectangle of the sheet: what a
+	commander's name may not lie over."""
+	var out: Array = []
+	for id in spots:
+		var s: Dictionary = spots[id]
+		if float(s["alpha"]) > 0.01 and int(s["mood"]) != BROKEN:
+			out.append(_block_rect(s))
+	return out
+
+
+func _clear_of(r: Rect2, others: Array, pad: float) -> bool:
+	var wide := r.grow(pad)
+	for o in others:
+		if wide.intersects(o as Rect2):
+			return false
+	return true
+
+
+func _tag_rects(spots: Dictionary) -> Dictionary:
+	"""Where each commander's name stands for these spots — "side|name" ->
+	{"shown", "dead", "rect"}. Nothing on screen moves.
+
+	A name stands by the blocks where most of his standing men are
+	(`_named_by`): under ours, over theirs. It lies over no standing block and
+	no other name, inside the sheet. Where that place has no room — two corps
+	side by side in one part (FUNB1-10); the reserve, a locket's height from
+	the sheet's edge (FUNB1-29) — it steps further from the line, and where
+	that has none either it stands beside its blocks, away from the middle
+	first. With no room anywhere it keeps the first place, held inside the
+	sheet."""
+	var out := {}
+	var solid := _standing(spots)
+	var colours: float = _block_size(1, 1, true, 1.0).y * POLE + 4.0
+	var want: Array = []          # [key, the places to try in order, dead, the name's size]
+	for side in ["attacker", "defender"]:
+		for corps in _corps_of(str(side)):
+			var key: String = str(side) + "|" + str(corps.get("name", ""))
+			if not _tags.has(key):
+				continue
+			var dim: Vector2 = ((_tags[key] as Dictionary)["box"] as Control).size
+			var seen: Array = []          # his blocks on the field
+			var up: Array = []            # ... those still standing
+			for id in corps.get("blocks", []):
+				if not spots.has(id):
+					continue
+				var s: Dictionary = spots[id]
+				if float(s["alpha"]) <= 0.01:
+					continue
+				seen.append(s)
+				if int(s["mood"]) != BROKEN:
+					up.append(s)
+			if seen.is_empty():
+				out[key] = {"shown": false, "dead": false, "rect": Rect2(Vector2.ZERO, dim)}
+				continue
+			var dead: bool = up.is_empty()
+			var by: Array = seen if dead else _named_by(str(side), up)
+			var around := _block_rect(by[0])
+			var mid_x := 0.0
+			for s in by:
+				around = around.merge(_block_rect(s))
+				mid_x += ((s as Dictionary)["pos"] as Vector2).x
+			mid_x /= float(by.size())
+			var below: bool = (str(side) == _low) != dead
+			var away: float = 1.0 if below else -1.0
+			var x: float = clampf(mid_x - dim.x / 2.0, _sheet_rect.position.x + 2.0,
+					maxf(_sheet_rect.end.x - dim.x - 2.0, _sheet_rect.position.x + 2.0))
+			var y: float = (around.end.y + 5.0) if below \
+					else (around.position.y - 5.0 - dim.y - (0.0 if dead else colours))
+			var level: float = around.get_center().y - dim.y / 2.0
+			var left := Vector2(around.position.x - 6.0 - dim.x, level)
+			var right := Vector2(around.end.x + 6.0, level)
+			var outward_left: bool = mid_x < _sheet_rect.get_center().x
+			want.append([key, [Vector2(x, y), Vector2(x, y + away * (dim.y + 3.0)),
+					Vector2(x, y + away * (dim.y + 3.0) * 2.0),
+					left if outward_left else right, right if outward_left else left], dead, dim])
+	# left to right, each name takes the first of its places that is free
+	want.sort_custom(func(a, b): return ((a[1] as Array)[0] as Vector2).x < ((b[1] as Array)[0] as Vector2).x)
+	var room := _sheet_rect.grow(-1.5)
+	var placed: Array = []
+	for row in want:
+		var dim: Vector2 = row[3]
+		var places: Array = row[1]
+		var first: Vector2 = places[0]
+		var at := Vector2(first.x, clampf(first.y, _sheet_rect.position.y + 2.0,
+				_sheet_rect.end.y - dim.y - 2.0))
+		for p in places:
+			var r := Rect2(p as Vector2, dim)
+			if room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, placed, 2.0):
+				at = p
+				break
+		placed.append(Rect2(at, dim))
+		out[str(row[0])] = {"shown": true, "dead": bool(row[2]), "rect": Rect2(at, dim)}
+	return out
+
+
+func _place_tags(spots: Dictionary, over: float) -> void:
+	"""Each commander's name to where `_tag_rects` stands it — at once, or
+	gliding there over `over` seconds."""
+	var rects := _tag_rects(spots)
+	for key in rects:
+		var row: Dictionary = rects[key]
+		var tag: Dictionary = _tags[key]
+		var box: Control = tag["box"]
+		box.visible = bool(row["shown"])
+		if not box.visible:
+			continue
+		var dead: bool = bool(row["dead"])
+		if dead != bool(tag["dead"]):
+			tag["dead"] = dead
+			var locket: PortraitLocket = tag["locket"]
+			if dead:
+				locket.set_dead(over > 0.0)
+			else:
+				locket._apply_dead(0.0)
+		box.modulate.a = 0.6 if dead else 1.0
+		var to: Vector2 = (row["rect"] as Rect2).position
+		if over <= 0.0:
+			box.position = to
+		else:
+			var tw := _child_tween()
+			tw.tween_property(box, "position", to, over).set_trans(Tween.TRANS_SINE)
+
+
+func layouts() -> Array:
+	"""Where every standing block and every commander's name stands at rest —
+	before the first hour (hour 0) and at the end of each hour: [{"hour",
+	"blocks": {id: [x, y, w, h]}, "names": {"side|name": [x, y, w, h]}}].
+	Nothing on screen moves; the walk's claims read it (FUNB1-29: the end's
+	frame was the only one a claim had read)."""
+	var keep := _last_x.duplicate()
+	var out: Array = []
+	for i in range(-1, _timeline.size()):
+		var spots := _spots(i)
+		var blocks := {}
+		for id in spots:
+			var s: Dictionary = spots[id]
+			if float(s["alpha"]) > 0.01 and int(s["mood"]) != BROKEN:
+				blocks[str(id)] = _plain(_block_rect(s))
+		var names := {}
+		var rects := _tag_rects(spots)
+		for key in rects:
+			if bool((rects[key] as Dictionary)["shown"]):
+				names[key] = _plain((rects[key] as Dictionary)["rect"] as Rect2)
+		out.append({"hour": i + 1, "blocks": blocks, "names": names})
+	_last_x = keep
+	return out
+
+
+func _plain(r: Rect2) -> Array:
+	return [snappedf(r.position.x, 0.1), snappedf(r.position.y, 0.1),
+			snappedf(r.size.x, 0.1), snappedf(r.size.y, 0.1)]
+
+
+func _set_clock() -> void:
+	var hours := int(_rec.get("hours", 8))
+	var h := hour_shown()
+	_clock.text = ("Hour %d of %d" % [h, hours]) if h > 0 else "Before the first hour"
+	if _after_now > 0 and not _ended:
+		_clock.text = "The pursuit"
+	_clock.reset_size()
+	_clock.position.x = _view().x / 2.0 - _clock.size.x / 2.0
+	_track.now = h
+	_track.queue_redraw()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# An hour, played
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _brief() -> bool:
+	var script = _data.get("script")
+	var form := str((script as Dictionary).get("form", "")) if script is Dictionary else ""
+	return UiSettings.get_battle_scenes() == "brief" or form == "brief"
+
+
+func _hour_s() -> float:
+	return HOUR_S_BRIEF if _brief() else HOUR_S
+
+
+func _speed() -> float:
+	return float(UiSettings.BATTLE_SPEED_FACTORS.get(UiSettings.get_battle_speed(), 1.0))
+
+
+func _child_tween() -> Tween:
+	var tw := create_tween()
+	tw.set_speed_scale(_speed())
+	_live.append(tw)
+	return tw
+
+
+func _begin_hour(i: int) -> void:
+	_live = _live.filter(func(t): return t != null and t.is_valid() and t.is_running())
+	var entry: Dictionary = _timeline[i]
+	var before := _snapshot(i - 1)
+	var now := _snapshot(i)
+	_hour_now = i
+	_set_clock()
+	_said.text = str(entry.get("said", ""))
+	_said.modulate.a = 0.0
+	_child_tween().tween_property(_said, "modulate:a", 1.0, 0.25)
+	var hs := _hour_s()
+	var spots := _spots(i)
+	for id in _blocks:
+		if not spots.has(id):
+			continue
+		var b: FieldBlock = _blocks[id]
+		var s: Dictionary = spots[id]
+		var to: Vector2 = s["pos"]
+		var marched: bool = before.has(id) and now.has(id) \
+				and str((before[id] as Array)[2]) != str((now[id] as Array)[2]) \
+				and str((now[id] as Array)[2]) in PARTS
+		if marched and b.modulate.a > 0.5:
+			_trail(b.position, to, b.color, hs)
+		var tw := _child_tween()
+		tw.set_parallel(true)
+		tw.tween_property(b, "position", to, hs * (0.42 if marched else 0.6)) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(b, "size", s["size"], hs * 0.85)
+		tw.tween_property(b, "rotation", float(s["rot"]), hs * 0.5)
+		tw.tween_property(b, "modulate:a", float(s["alpha"]), hs * 0.5)
+		if int(s["mood"]) != b.mood:
+			tw.tween_callback(b.set_mood.bind(int(s["mood"]))).set_delay(hs * 0.55)
+	_place_tags(spots, hs * 0.6)
+	_fire(before, hs)
+	_tell_events(entry, hs)
+	var count := _child_tween()
+	count.tween_method(_count.bind(_lost_at(i - 1), _lost_at(i)), 0.0, 1.0, hs * 0.85)
+
+
+func _read_after() -> Array:
+	"""What the battle's own telling adds after the last hour — the pursuit (a
+	corps' ability; the reserve of a day of battle): its line, and the men it
+	cost the beaten side. The words and the names are the script's own, so
+	what it may not name of another crown's corps is not named here."""
+	var out: Array = []
+	var script = _data.get("script")
+	if not (script is Dictionary):
+		return out
+	var acts = (script as Dictionary).get("acts")
+	if not (acts is Array):
+		return out
+	for act in acts:
+		if not (act is Dictionary):
+			continue
+		var beats = (act as Dictionary).get("beats")
+		if not (beats is Array):
+			continue
+		for beat in beats:
+			if not (beat is Dictionary) or str((beat as Dictionary).get("kind", "")) != "pursue":
+				continue
+			var men := int((beat as Dictionary).get("damage", 0))
+			if men <= 0:
+				continue
+			out.append({"side": _other(str((beat as Dictionary).get("side", "attacker"))),
+					"men": men, "text": str((beat as Dictionary).get("text", ""))})
+	return out
+
+
+func _lost_with(k: int) -> Dictionary:
+	"""Each side's men lost when the first `k` beats of the pursuit have been told."""
+	var out := _lost_at(_timeline.size() - 1)
+	for j in mini(k, _after.size()):
+		var e: Dictionary = _after[j]
+		out[str(e["side"])] = int(out[str(e["side"])]) + int(e["men"])
+	return out
+
+
+func _after_s() -> float:
+	return _hour_s() * 0.9
+
+
+func _begin_after(k: int) -> void:
+	"""A beat of the pursuit: its line, the riders, and the beaten side's count rising."""
+	_live = _live.filter(func(t): return t != null and t.is_valid() and t.is_running())
+	var entry: Dictionary = _after[k]
+	var s := _after_s()
+	_after_now = k + 1
+	_set_clock()
+	_said.text = str(entry["text"])
+	_said.modulate.a = 0.0
+	_child_tween().tween_property(_said, "modulate:a", 1.0, 0.25)
+	_cue("cavalry")
+	_ride(str(entry["side"]), s)
+	var count := _child_tween()
+	count.tween_method(_count.bind(_lost_with(k), _lost_with(k + 1)), 0.0, 1.0, s * 0.8)
+
+
+func _ride(beaten: String, s: float) -> void:
+	"""The victor's horse — his foot, where he has none standing — rides at the
+	beaten army's rear."""
+	var snap := _snapshot(_timeline.size() - 1)
+	var horse: Array = []
+	var foot: Array = []
+	for id in _order:
+		if not snap.has(id) or not _blocks.has(id):
+			continue
+		var row: Dictionary = _info[id]
+		var st: Array = snap[id]
+		if str(row.get("side", "")) == beaten or int(st[1]) == BROKEN:
+			continue
+		if not (str(st[2]) in PARTS) and str(st[2]) != RESERVE:
+			continue
+		if str(row.get("arm", "")) == "cavalry":
+			horse.append(id)
+		else:
+			foot.append(id)
+	var rear_y := _depth_y(beaten, REAR, 0)
+	for id in (horse if not horse.is_empty() else foot):
+		var b: FieldBlock = _blocks[id]
+		_trail(b.position, Vector2(b.position.x, rear_y), b.color, s)
+
+
+func _count(t: float, was: Dictionary, now: Dictionary) -> void:
+	_lost_low.text = Utils.format_number(int(lerpf(float(was[_low]), float(now[_low]), t)))
+	_lost_high.text = Utils.format_number(int(lerpf(float(was[_other(_low)]), float(now[_other(_low)]), t)))
+
+
+func _trail(from: Vector2, to: Vector2, color: Color, hs: float) -> void:
+	var trail := Trail.new()
+	trail.a = from
+	trail.b = to
+	trail.color = Color(color.r, color.g, color.b, 0.75)
+	trail.width = clampf(_sheet_rect.size.y * 0.008, 2.0, 5.0)
+	_fx.add_child(trail)
+	var tw := _child_tween()
+	tw.tween_interval(hs * 0.35)
+	tw.tween_property(trail, "modulate:a", 0.0, hs * 0.55)
+	tw.tween_callback(trail.queue_free)
+
+
+func _fire(before: Dictionary, hs: float) -> void:
+	"""Smoke along both lines wherever the two armies stand face to face."""
+	var any := false
+	var u: float = _sheet_rect.size.y / 440.0
+	for part in PARTS:
+		var faced := {"attacker": [], "defender": []}
+		for id in _order:
+			if not before.has(id):
+				continue
+			var st: Array = before[id]
+			if str(st[2]) == part and int(st[1]) != BROKEN:
+				(faced[str((_info[id] as Dictionary).get("side", "attacker"))] as Array).append(id)
+		if (faced["attacker"] as Array).is_empty() or (faced["defender"] as Array).is_empty():
+			continue
+		any = true
+		for side in ["attacker", "defender"]:
+			for id in (faced[side] as Array):
+				var b: FieldBlock = _blocks[id]
+				for k in (2 if _brief() else 4):
+					var puff := Puff.new()
+					puff.r = (7.0 if b.arm != "artillery" else 11.0) * u
+					var front: float = (-b.size.y / 2.0 - puff.r * 0.4) if b.faces_up else (b.size.y / 2.0 + puff.r * 0.4)
+					puff.position = b.position + Vector2(_rng.randf_range(-b.size.x / 2.0, b.size.x / 2.0), front)
+					_fx.add_child(puff)
+					puff.go(_rng.randf_range(0.0, hs * 0.75) / _speed(), 1.5 / _speed())
+	if any:
+		_cue("cannon" if hour_shown() <= 1 else "musket_volley")
+
+
+func _tell_events(entry: Dictionary, _hs: float) -> void:
+	"""The hour's happenings that are heard."""
+	var heard := {}
+	for e in entry.get("events", []):
+		if not (e is Dictionary):
+			continue
+		var cue := ""
+		match str(e.get("t", "")):
+			"commit":
+				cue = "bugle_charge" if int(e.get("charge", 0)) == 1 else "march_step"
+			"arrive", "wheel":
+				cue = "march_step"
+			"break":
+				cue = "drum_sting"
+			"give_way":
+				cue = "bugle_retreat"
+			"pursue":
+				cue = "cavalry" if int(e.get("horse", 0)) == 1 else ""
+		if cue != "" and not heard.has(cue):
+			heard[cue] = true
+			_cue(cue)
+
+
+func _cue(cue: String) -> void:
+	if _host != null:
+		_host._cue(cue)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# The day's end
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _show_end(on: bool) -> void:
+	"""The buttons and the words of the day's end (or their absence while it
+	plays); the field is laid again under them, since the foot changes size."""
+	_btn_close.visible = on
+	_btn_replay.visible = on
+	_skip_hint.visible = not on
+	_banner.visible = on
+	_banner_plate.visible = on
+	_verdict.visible = on
+	for part in PARTS:
+		(_feature_labels[part] as Label).visible = not on
+	_tiers = []
+	_tiers_shown = 0
+	_banner_in_row = false
+	if on and _host != null:
+		var register := str(_data.get("register", ""))
+		_banner.text = str(_host._banner_text(register))
+		_banner.add_theme_color_override("font_color", _host._banner_color(register))
+		_tiers = _end_tiers()
+		_said.text = _end_words()
+	_layout()
+	_apply(_hour_now)
+	if on:
+		if _banner_covers_the_field():
+			# FUNB1-9: it would lie over the men or their names (a small window):
+			# it takes the battle's name's place at the head, and the field is laid again
+			_banner_in_row = true
+			_layout()
+			_apply(_hour_now)
+		# what decided the day, and the truth of the battle: the payload's own
+		# figure for the men each side lost
+		_said.text = _end_words()
+		_said.modulate.a = 1.0
+		for pair in [[_lost_low, _low], [_lost_high, _other(_low)]]:
+			var side = _data.get(str(pair[1]))
+			if side is Dictionary and (side as Dictionary).has("casualties_total"):
+				(pair[0] as Label).text = Utils.format_number(int((side as Dictionary)["casualties_total"]))
+
+
+func _end_tiers() -> Array:
+	"""The end's words under the field, most telling first: the game's own
+	reasons, Berthier's reading of the day, the enemy's voice."""
+	var out: Array = []
+	var why = _data.get("why")
+	if why is Array and not (why as Array).is_empty():
+		var parts: PackedStringArray = []
+		for w in why:
+			parts.append(str(w))
+		out.append("[center]Why: " + "; ".join(parts) + ".[/center]")
+	else:
+		out.append("")
+	if _host != null:
+		for line in str(_host._verdict_bbcode()).split("\n", false):
+			out.append(str(line))
+	return out
+
+
+func _end_words() -> String:
+	"""What decided the day, then what the pursuit added to it."""
+	var parts: PackedStringArray = []
+	var why := str(_rec.get("why", ""))
+	if why != "":
+		parts.append(why)
+	for e in _after:
+		if str((e as Dictionary).get("text", "")) != "":
+			parts.append(str((e as Dictionary)["text"]))
+	return " ".join(parts)
+
+
+func _on_close() -> void:
+	if _host != null:
+		_host._on_close_pressed()
+
+
+func _on_replay() -> void:
+	if _host != null:
+		_host._on_replay_pressed()
+
+
+func _on_speed() -> void:
+	var faster := _speed() <= 1.0
+	if _host != null:
+		_host.keep_battle_speed("x2" if faster else "x1")
+	_btn_speed.text = "Speed ×2" if faster else "Speed ×1"
+	if _seq != null and _seq.is_valid():
+		_seq.set_speed_scale(_speed())
+	for tw in _live:
+		if tw != null and tw.is_valid():
+			tw.set_speed_scale(_speed())

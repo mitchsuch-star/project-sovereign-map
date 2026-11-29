@@ -62,6 +62,27 @@ import pytest
 os.environ["LLM_MODE"] = "mock"
 
 # ═══════════════════════════════════════════════════════════════════════
+# THE FIELD IS DOWN (row FUN, Session FUN-B1, November 28, 2026)
+# ═══════════════════════════════════════════════════════════════════════
+# In a played 1805 campaign a field battle is fought on the field
+# (`backend/game_logic/battle_field.py`): its losses come from eight hours on
+# three parts of a battlefield, not from the one throw. Every served 1805
+# board in this suite — the driver's forty-turn children, the staged battles
+# of row BA, the row IC boards, the sandboxed backends — was recorded on the
+# one throw, and its subject is something else (a beat, a letter, a chip, a
+# screen). So the suite pins the field DOWN, as it pins the no-scenario
+# sentinel and the historical seed: through the ENVIRONMENT, because that
+# reaches what a patch cannot (a child process, a sandboxed backend). The one
+# throw stays in the game — the bare world, the tutorials, a cavalry charge,
+# any board with the seam held down — so these boards go on testing a live
+# road. The field's own tests raise it (`monkeypatch.setenv("INK_IRON_FIELD",
+# "1")`), whole campaigns included: tests/test_funb1_the_field_fights.py.
+# Two layers, as for LLM_MODE: the assignment here (module- and class-scoped
+# fixtures stage their boards before any function-scoped fixture runs) and
+# the autouse fixture `_the_field_is_down`.
+os.environ["INK_IRON_FIELD"] = "0"
+
+# ═══════════════════════════════════════════════════════════════════════
 # THE SAVE FLOOR (IQ-7 review round, September 18, 2026)
 # ═══════════════════════════════════════════════════════════════════════
 # `_isolate_save_dir` below is FUNCTION-scoped, and pytest builds module- and
@@ -163,6 +184,10 @@ ENGINE_LANES = {
         "test_ba2_the_walls_and_the_guns",
         # Row BA, BA-3: the day's panel, the same harness on the day scenes
         "test_ba3_the_days_panel",
+        # Row FUN, FUN-B1: the battle window with the field laid over it, five
+        # battles in fourteen shots, headless, one engine start
+        # (tools/funb1_field_probe.gd)
+        "test_funb1_the_field_on_screen",
     }),
     "engine_panels": frozenset({
         # the CN-3 region-panel harness and its kin (tests/_chip_census.render)
@@ -405,6 +430,14 @@ def _pin_llm_mode_mock(monkeypatch):
     guard refuses anything else.
     """
     monkeypatch.setenv("LLM_MODE", "mock")
+
+
+@pytest.fixture(autouse=True)
+def _the_field_is_down(monkeypatch):
+    """Pin INK_IRON_FIELD=0 for every test (row FUN, FUN-B1 — the block above):
+    a battle of a served 1805 board is the one throw unless the test raises
+    the field itself (its own setenv runs after this one)."""
+    monkeypatch.setenv("INK_IRON_FIELD", "0")
 
 
 @pytest.fixture(autouse=True)

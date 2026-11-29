@@ -1,4 +1,112 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet (read the first block); then FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-B2: the order of battle and the hand (read the first block); then FUN-B3, FUN-4, FUN-5, S16, row TU, Session H
+
+> **▶ NEXT: row FUN, Session FUN-B2 — the order of battle and the hand.** Its owning doc is
+> `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.4 "Your hand"; §6 the FUN-B2 row; §8 FUN-B1's landing record). Open in
+> Plan Mode (the user's standing preference); the forks below are pre-decided — say in the plan which you keep,
+> each one line to reverse. Before it: the user's play of FUN-B1, one question — **"Is it a battle you want to
+> watch?"** (a "no" becomes rows fixed before FUN-B2; what he says about the LOOK — the blocks, the pace, the
+> words — is this session's first input). **ANSWERED November 28, 2026, the day it was built: "Yes"** — one
+> word, on the next-step box; he said nothing of the look.
+>
+> **Why:** FUN-B1 made the battle real and watchable, and gave the player nothing to do in it. The review's point:
+> the player's part is the part Napoleon played — before the battle, who commands where and where the weight goes;
+> during it, a few points spent at the turning points — and each marshal then fights his wing as the man he is.
+> The game's own hook (marshals with natures, jealousies, a pecking order) would at last be played where the main
+> event is.
+>
+> **The pre-decided design:**
+> 1. **One card before a KEY battle** (today's bar, 50,000 men — `GREAT_BATTLE_THRESHOLD`; a small battle keeps
+>    FUN-B1's field with no card): who commands the left, the centre, the right and the reserve — FILLED IN as
+>    FUN-B1 deploys them today, so one press fights — and the plan: where the weight goes (left, centre or right)
+>    and whether to attack or receive; or "Leave it to <the lead>". The enemy chooses his by the same rules and
+>    neither side sees the other's (golden rule 5).
+> 2. **Each marshal fights his wing by his nature, on the field** — the natures FUN-B1 uses only for the reserve
+>    become what a wing DOES: a bold man presses and takes ground, a careful one holds and gives it grudgingly,
+>    a man who goes to the letter does what the plan says and no more. The rules that already exist are played
+>    here: Murat serving under Ney, a senior man passed over for the place of honour (`precedence.py`,
+>    `jealousy.py`), Bernadotte who may come late. Nothing new is invented about a marshal.
+> 3. **The battle's own points, spent on the field** — the day's points (`battle_day.py`: two, three under a
+>    great captain) buy what a commander of the day could do: send the reserve to a wing, send in the Guard, mass
+>    the guns on one part, loose the horse, tell a wing to hold or give ground, break off. The man there answers
+>    as the man he is. **This replaces the old table's menu**: after FUN-B2 a key battle never leaves the field
+>    (FUN-B1's interim — the field, then the old table and its menu — ends here).
+> 4. **The line that says why names the hand**: "You gave Ney the right; he carried it in the third hour."
+> 5. **FUN-B1's laws stand** (`battle_field.py`'s docstring): the field replaces only the two loss figures; no
+>    bonus is worked out on the field (a wing's nature moves WHERE and WHEN the weight tells, never how much the
+>    resolver gave); an army gives way only when the game's own morale rule sends it off (law 7 — every new road
+>    that can end a wing goes through it); one draw from the battle's dice; ints only in the record.
+>
+> **The one fork to settle in Plan Mode — how the stops are fought** (the review said "at most three stops";
+> FUN-B1's fight is one shot):
+> - **A. Rounds, re-fought on the same dice (recommended).** A key battle's day on the field is three rounds
+>   (hours 1–3, 4–6, 7–8). The first reply plays round one and stops; each word the player gives is one more
+>   request, and the backend fights the day again FROM THE START with every word so far — the same dice give the
+>   same first rounds, so nothing of the field has to be saved between requests but the words. The battle is
+>   applied to the world on the last round (the naval expedition's quote-then-confirm road is the pattern; the
+>   pending battle is one hard-stop dialogue). It fits his ruling "the table offers commands between rounds".
+> - **B. Standing instructions.** The card also takes the points as instructions given before the battle ("the
+>   Guard goes in where a wing wavers"); the field carries them out at the turning point and says so. One
+>   request, no pending battle; less of a hand.
+> - **C. The menu moved, nothing else.** Keep the day as it is (clash by clash) and draw its choices on the
+>   field's end frame. Smallest; the card of point 1 still lands.
+> **And one the user has ruled (FUNB1-12 — November 28, 2026: "Yes, open it first"):** the enemy's-turn list
+> names a battle's result and losses in its row before the player has opened it. BUILD: a dramatic enemy attack
+> on the player's corps (the list's own bar) opens on the field FIRST, and its row is written into the list
+> after. The row is OPEN in the ledger; its strict pin is `tests/test_funb2_the_hand_on_the_field.py` (opened
+> by FUN-B1: a read of `main.gd`'s road to the list) — it turns red the day this lands; replace it with the
+> DRIVEN claim: in the real window the row's losses are absent from the list until the battle window has closed.
+>
+> **The measure, the rules written before the data:** (1) FUN-B1's two rules hold UNCHANGED with the card left
+> as filled in and no point spent (`tools/_funb1_measure.py` — the default card must be FUN-B1's deployment byte
+> for byte, so the tuning rule and the 499-of-499 agreement need no new harvest to hold; run them once on the
+> final tree anyway). (2) In ten seeded key battles, changing who holds a wing changes what happens on that wing
+> in a way a fresh reader can name from the screen alone (bar 8 of 10, the key written first). (3) The hand must
+> not be a free win: over the same ten battles, the best card the player can give beats the filled-in one by no
+> more than the game's own reward for a plan today (the Act I plan's bonus — read it off `battle_script.py` /
+> `battle_day.py` before the data and write the bound down); a card that makes every battle a rout fails.
+> The France band reported, never gated.
+>
+> **Done when:** the three rules hold; `tests/test_funb2_the_hand_on_the_field.py` (opened by FUN-B1 with
+> FUNB1-12's pin) passes with that pin made a plain driven test and FUNB1-12 closed; the old table's day menu is reached by no field battle (its tests re-seated, its walk of record kept
+> for sieges and the sea); every new word plain (golden rule 11); pressed in the real game at 5120×1440 / 1.8
+> and a small window; a build the user plays with one question — **"Did who you put where change what you saw?"**
+> Then FUN-B3 (the roads onto the field: a corps arrives from the side its province lies and in its own hour, a
+> corps behind the enemy cuts his road, each marshal's gift shown on the field — it must keep the script's fog
+> law, the field never shows where an ENEMY corps marched from; `tests/test_funb3_the_roads_to_the_field.py`),
+> FUN-4 (the turn diet, plus the strip of what is coming — its brief is kept below), FUN-5, S16, row TU, Session H.
+>
+> **Before the commit hook (FUN-B1's lessons, on top of FUN-2b's and FUN-3's below):** PRESS THE REAL GAME — the
+> field did not cover the window there (the log, with the battle's report already written, stood readable beside
+> it) and no stand-alone probe could see it; the probe now reads the cover's rectangle, but only the real client
+> has a game behind the window. Stage REAL battles for the walk (`tools/funb1_field_walk.py --stage`): the first
+> staged defence showed an army running that the game found standing — 31 battles in 100 — which no unit test
+> had asked. Walk THREE window shapes (1600×900 at 1.0 and at 2.0, 5120×1440 at 1.8): the small one at 200% broke
+> the end screen. Look at the frames yourself: a flag drawn on its side and two names over each other passed
+> every claim then written. Look at them AT THE USER'S SCREEN and in every hour, not the end alone: two
+> misplaced names stood in the opening hours of the showpiece battle through three walks and the review
+> (FUNB1-29) — a claim on where things stand reads the field's own `layouts()`, every hour's rest. The walk fails on any engine ERROR / WARNING line but the two at quit. The suite
+> holds the field DOWN (`INK_IRON_FIELD=0` in `tests/conftest.py`); a test of the field raises it; a tool run by
+> hand has it up — pass `--seam backend.game_logic.battle_field:the_field_fights=False` for an arm that must
+> reproduce an older record. THE SHELL'S HEREDOC EATS BACKSLASHES (`\\n` arrives as a newline): write every
+> script and every multi-line edit with the Write or Edit tool. After any `.gd` edit run every `ENGINE_LANES`
+> module at `-n 3 --dist loadgroup` and refresh `tools/godot_parse_report.json`. A NEW client file is bound by
+> the client's colour rules (no dim text token, no one-off grey `Color(...)` — take colours from `Utils.UI_*`):
+> run `tests/test_uxr3_s12_fixes.py`, three seconds, the moment one is written — FUNB1-28 was met only by the
+> 36-minute lanes. Commit and push only at the user's word.
+>
+> **Row FUN, Session FUN-B1 ✅ BUILT November 28, 2026** (`SYSTEMS_REFERENCE.md` §243; `BUG_FIXES.md` §"Row FUN,
+> Session FUN-B1"): a field battle of a played 1805 campaign fought on three parts and a reserve, hour by hour
+> (`backend/game_logic/battle_field.py` — seven laws in its docstring), in place of the resolver's two loss
+> figures and nothing else; played in the battle window as moving blocks that fill the screen
+> (`battle_field.gd`, `battle_field_host.gd`); nothing of the result before it is watched. The measure: the
+> tuning rule met on 499 fresh campaign battles in all six bands (worst miss 0.60 of the bar); the army the
+> field shows giving way is the army the game sends off, 499 of 499; the France band 28 / 28 / 25 with the field
+> off and 26 / 27 / 28 with it on; the series unchanged. NOT committed when this was written — commit and push
+> at the user's word.
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet — AFTER FUN-B3 since November 28, 2026 (the brief as it was decided, kept; add §5.1 of the November 28 review, the strip of what is coming)
 
 > **▶ NEXT: row FUN, Session FUN-4 — the turn diet.** Its owning doc is `docs/GAMEPLAY_REVIEW_2026_11_25.md` (§2 P3
 > "a turn is mostly reading", P6 "everything at once"; §3 items 5–6; §5 the FUN-4 row). Open in Plan Mode (the user's
@@ -50,7 +158,7 @@
 > NEXT GOAL and IF JUDGED TODAY under THE PEACE, told once (the order's reply, or the morning report), the typed
 > answers and Help & Keys. The measure: three blind readers 10 / 10 / 10 on round 1 (bar 9); the band 28 / 28 / 25 on
 > both arms; the series unchanged. Committed at the user's word (“Commit the working tree changes with a sensible
-> message”, November 28); push at the user's word.
+> message”, November 28) and pushed.
 
 ---
 

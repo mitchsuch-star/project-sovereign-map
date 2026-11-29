@@ -202,6 +202,39 @@ def decisiveness_morale_penalty(loser_casualties: float,
                    (ratio - DECISIVENESS_EXCHANGE_PIVOT) * DECISIVENESS_MORALE_SLOPE))
 
 
+# ═══════ Row FUN, Session FUN-B1 (November 28, 2026): the morale law, asked ═══════
+# `battle_field` fights a battle hour by hour and must know, each hour, whether
+# an army would be forced from the field on the losses so far. That is the law
+# `resolve_battle` applies AFTER a battle (and `_build_deferred_result` mirrors
+# for a coordinated one): the loser of a tactical defeat pays the casualty-
+# scaled loss on a base of 10 plus the lopsided-exchange penalty, a drawn day
+# costs a base of 5, and a non-victor at or under his rout threshold is forced
+# to retreat. `_morale_loss` is the nested `_scaled_morale_loss`' arithmetic,
+# line for line (pinned: tests/test_funb1_the_field_fights.py).
+
+
+def _morale_loss(casualty_rate: float, base_loss: int) -> int:
+    severity = min(casualty_rate / 0.15, 2.5)  # 15% = 1.0x, 37.5% = 2.5x cap
+    return max(base_loss, int(base_loss * severity))
+
+
+def would_rout(marshal, own_casualties, enemy_casualties, bodies, defending: bool) -> bool:
+    """Would this lead be forced from the field on these losses? Pure reads:
+    nothing is written to the marshal."""
+    own, his = float(own_casualties), float(enemy_casualties)
+    if his > own * 1.5:
+        return False                      # he has the better of it: a victor is never routed
+    losing = own > his * 1.5
+    loss = _morale_loss(own / max(int(bodies), 1), 10 if losing else 5)
+    if defending:
+        loss = int(round(loss * DEFENDER_MORALE_CURVE_FACTOR))
+    if losing:
+        from backend.game_logic.doctrines import scaled_defeat_penalty
+        loss += scaled_defeat_penalty(marshal, decisiveness_morale_penalty(own, his))[0]
+    return (float(getattr(marshal, "morale", 100)) - loss
+            <= marshal.get_rout_threshold(FORCED_RETREAT_THRESHOLD))
+
+
 # ═══════ AAR32-D1 (Score Mandate Chunk 4 reserve, Sept 26 2026) ═══════
 # The resolver's four SKILL terms, named so the muster's band can weigh the
 # generals with the resolver's own arithmetic instead of a copy of it. The
@@ -332,9 +365,16 @@ class CombatResolver:
             attacker_bodies: int = 0,
             defender_bodies: int = 0,
             rng=None,
+            field=None,
     ) -> Dict:
         """
         Resolve a battle between two marshals using 2d6 dice system.
+
+        Row FUN, FUN-B1: `field` is the field this battle is fought on
+        (`battle_field.setup`, built by the executor where the campaign fights
+        on one), or None — the one throw, byte for byte. With a field the two
+        loss figures are the field's; what was fought is left on the setup
+        itself (`field["fought"]`), never in this result.
 
         WS-11: `rng` is the battle's own stream on a rolled campaign seed
         (`campaign_variance.battle_rng`); None draws from this module's
@@ -806,6 +846,25 @@ class CombatResolver:
             * defense_multiplier        # Defender's defense reduces damage
             * attacker_roll['multiplier']  # Dice roll affects damage
         )
+
+        # ════════════════════════════════════════════════════════════
+        # THE FIELD (row FUN, FUN-B1): where the campaign fights on a field the
+        # two figures above are the field's instead — the same law paid hour by
+        # hour and part by part, on the strengths and the prices worked out
+        # above (golden rule 1: nothing is worked out again there). Everything
+        # below reads them as it read the throw's.
+        # ════════════════════════════════════════════════════════════
+        if field is not None:
+            from backend.game_logic import battle_field as _battle_field
+            _fought = _battle_field.fight(
+                field, (atk_bodies, def_bodies), (attacker_effective, defender_effective),
+                (attacker_defense_mult,
+                 shock_multiplier * defense_multiplier * attacker_roll['multiplier']),
+                rng=rng,
+                routs=(lambda own, his: would_rout(attacker, own, his, atk_bodies, False),
+                       lambda own, his: would_rout(defender, own, his, def_bodies, True)))
+            attacker_casualties = int(_fought["attacker"])
+            defender_casualties = int(_fought["defender"])
 
         # ════════════════════════════════════════════════════════════
         # GLORIOUS CHARGE (Phase 3): 2x damage dealt AND taken

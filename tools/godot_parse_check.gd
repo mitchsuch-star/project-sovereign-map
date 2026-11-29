@@ -125,6 +125,10 @@ const SETTLEMENT_CRITICAL_SCRIPTS = [
 	# --import` pass first after a fresh clone).
 	"res://scripts/battle_acts.gd",
 	"res://scripts/diorama_plinth.gd",
+	# Row FUN, FUN-B1: the field (the battlefield the hours play on) and the
+	# battle window that lays it over the table.
+	"res://scripts/battle_field.gd",
+	"res://scripts/battle_field_host.gd",
 	# Row IC, the desk (November 19, 2026): THE PEACE / THE WAR / TO DECIDE at
 	# the head of the command desk, the list as the turn ends, and the map's
 	# key (its 13th entry — the danger mark; main.gd loads all three by path).
@@ -167,6 +171,7 @@ const SCENE_INSTANTIATION_CHECKS = [
 	"res://scenes/main.tscn",
 	"res://scenes/europe_map_smoke.tscn",
 	"res://scenes/battle_diorama.tscn",  # BD: runtime-registered modal
+	"res://scenes/battle_field.tscn",    # FUN-B1: the window the game registers (table + field)
 	# Main Menu pass (position 6): the project's NEW main scene + the shared
 	# Settings component it instantiates at runtime (IGR-E gap class).
 	"res://scenes/main_menu.tscn",

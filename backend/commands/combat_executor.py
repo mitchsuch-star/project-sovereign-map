@@ -1388,6 +1388,10 @@ class AttackContext:
     # rolled campaign seed, None on `historical` (every draw then stays on the
     # module `random`). Set at the head of stage 10, before the first draw.
     battle_rng: Any = field(init=False)
+    # Row FUN, FUN-B1: the field this battle is fought on (`battle_field.setup`)
+    # or None for the one throw — set at the head of stage 13; what was fought
+    # is left on it (`["fought"]`) for the split and the tableau's payload.
+    field_setup: Any = field(init=False)
     # Row BA, BA-5 (BA5-X1): the enemy lead of the day OUR lead of this battle
     # held when it began ("" = none) - `battle_day.note_the_day_he_holds`, set
     # at the head of stage 10 on a served campaign, before anyone advances.
@@ -3511,7 +3515,7 @@ class CombatExecutor:
             if code == "shares_the_field":
                 shared_casualty_note = (
                     f"{m.name} shares the field at {battle_region} — his men "
-                    f"will absorb part of any losses."
+                    f"{self._shared_losses_words(world)}"
                 )
             # ══════════════════════════════════════════════════════════
             # A5, the second half: a marshal who marches but WITHHOLDS.
@@ -5651,6 +5655,67 @@ class CombatExecutor:
     # CASUALTY DISTRIBUTION (Phase 7, Session 62)
     # Distributes raw casualties proportionally among participating marshals.
     # ════════════════════════════════════════════════════════════════════════════
+
+    # ── Row FUN, Session FUN-B1: the field (`battle_field`) ─────────────────
+    def _field_for(self, ctx):
+        """The field this attack is fought on, or None (the one throw). Each
+        side's corps with the men it ENGAGED — the lead's whole corps, a
+        reinforcer's committed share (`_committed_weight`, the split's own
+        arithmetic) — read before the resolver moves a strength."""
+        from backend.game_logic import battle_field as _battle_field
+        if not _battle_field.fights(ctx.world):
+            return None
+        coordinated = bool(ctx.is_coordinated_battle)
+        sides = []
+        for lead, parts, rows in (
+                (ctx.marshal, ctx.atk_participants, ctx.attacker_reinforcements),
+                (ctx.enemy_marshal, ctx.def_participants, ctx.defender_reinforcements)):
+            late = last_hour_names(rows) if coordinated else frozenset()
+            corps = []
+            for p in (parts or [lead]):
+                is_lead = p is lead or p.name == lead.name
+                men = (float(p.strength) if (is_lead or not coordinated)
+                       else self._committed_weight(lead, p, late))
+                if men >= 1:
+                    corps.append(_battle_field.corps_row(
+                        p, men, is_lead, p.name in late, ctx.world, FORCED_RETREAT_THRESHOLD))
+            sides.append(corps)
+        return _battle_field.setup(ctx.world, ctx.battle_region_name, ctx.battle_terrain,
+                                   sides[0], sides[1])
+
+    def _field_split(self, ctx) -> None:
+        """Where the field fought, each corps' losses are its own blocks'
+        (`battle_field`'s split, which sums to the side's figure), capped at
+        the corps as `_distribute_casualties` caps its shares."""
+        fought = (ctx.field_setup or {}).get("fought")
+        if not fought:
+            return
+        for side, parts, attr in (("attacker", ctx.atk_participants, "atk_distribution"),
+                                  ("defender", ctx.def_participants, "def_distribution")):
+            split = fought["split"][side]
+            setattr(ctx, attr, {p.name: min(int(split.get(p.name, 0)), int(p.strength))
+                                for p in parts if p.strength > 0})
+
+    @staticmethod
+    def _shared_losses_words(world) -> str:
+        """What the muster says of a corps standing on the field. Under the one
+        throw every participant takes a share of the losses; on the field a
+        corps bleeds where its own blocks stand — a corps held in reserve and
+        never sent in loses nobody (FUNB1-19: the promise shown before the
+        click is the promise kept)."""
+        from backend.game_logic import battle_field as _battle_field
+        if _battle_field.fights(world):
+            return ("fight there too: in the line they take losses; held in reserve, "
+                    "only if they are sent in.")
+        return "will absorb part of any losses."
+
+    @staticmethod
+    def _field_on_the_table(ctx) -> dict:
+        """The field's hour-by-hour record for the tableau's payload ({} for
+        the one throw). The payload itself is the fog gate: it exists only
+        where the player fought or sees the province in full."""
+        fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
+        return {"battlefield": fought["record"]} if fought else {}
 
     def _get_casualty_participants(self, primary, battle_region: str, nation: str,
                                     world: WorldState) -> list:
@@ -11440,6 +11505,9 @@ class CombatExecutor:
         # other attack: `battle_day.guard_shock` reads the day's own word).
         from backend.game_logic import battle_day as _battle_day
         _battle_day.guard_shock(ctx)
+        # FUN-B1: the field, or None (the one throw) — read AFTER the Guard's
+        # shock, so the blocks' nerve is the morale the battle is fought at (FUNB1-15)
+        ctx.field_setup = self._field_for(ctx)
         # Row BA, BA-5: ...and what each side would still hold with this word
         # paid for — the reserve that pursues if the clash decides the day
         _battle_day.count_the_reserve(ctx)
@@ -11533,6 +11601,7 @@ class CombatExecutor:
                 defender_bodies=self._committed_bodies(
                     ctx.enemy_marshal, ctx.def_participants, **_hour_def),
                 **({"rng": ctx.battle_rng} if ctx.battle_rng is not None else {}),  # WS-11
+                **({"field": ctx.field_setup} if ctx.field_setup else {}),  # FUN-B1
             )
             if _hour_cut:
                 ctx.battle_result["last_hour"] = _hour_cut      # §15.5.7: told as applied
@@ -11545,6 +11614,7 @@ class CombatExecutor:
             ctx.def_distribution = self._distribute_casualties(
                 ctx.battle_result["defender_raw_casualties"], ctx.def_participants,
                 lead=ctx.enemy_marshal, **_hour_def)
+            self._field_split(ctx)   # FUN-B1: on the field each corps bleeds its own blocks
 
             # F1a fix: resolve_battle builds the outcome description BEFORE the
             # caller distributes casualties, so it bakes the WHOLE-CORPS raw total
@@ -11882,6 +11952,7 @@ class CombatExecutor:
                 flanking_message=ctx.flanking_message,
                 fortification_bonus=ctx.fort_bonus,
                 **({"rng": ctx.battle_rng} if ctx.battle_rng is not None else {}),  # WS-11
+                **({"field": ctx.field_setup} if ctx.field_setup else {}),  # FUN-B1
             )
             # IQ-5 review (F), the solo path: both sides fought alone, and a
             # corps the rubble rule (or the overkill cap) destroyed had its
@@ -13102,6 +13173,7 @@ class CombatExecutor:
                 _bd_payload["why"] = _why
             if _battle_day.speaks_plainly():
                 _bd_payload["plain"] = True   # the table's own captions follow (the dice lines)
+            _bd_payload.update(self._field_on_the_table(ctx))   # FUN-B1: the field's hours
             ctx.result["battle_diorama"] = _bd_payload
             ctx.result["events"][0]["diorama"] = _bd_payload
 

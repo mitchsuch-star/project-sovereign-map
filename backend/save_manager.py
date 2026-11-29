@@ -503,6 +503,9 @@ def _rebuild_world(world_data: Dict, filepath: Path) -> WorldState:
     # Row FUN, Session FUN-3: a pre-FUN-3 save whose scenario NOW authors the
     # goal ladder gains it — every goal already met stamped done, nothing paid.
     _backfill_goals(world)
+    # Row FUN, Session FUN-B1: a save from before the field, whose scenario NOW
+    # authors the `battlefield` block, fights its battles on the field.
+    _backfill_battlefield(world)
     # Session G4 (docs/DYNAMISM_SPEC.md §7d): the deck rides the save, so a
     # campaign saved before the proclamation bar gains the scenario's
     # `forms.at` / `forms.first` on its own deck entries.
@@ -851,6 +854,7 @@ def _backfill_moments(world: WorldState) -> None:
     from backend.game_logic.awakening import STORE_KEY as _AWAKENING
     from backend.game_logic.crowns import STORE_KEY as _CROWNS
     from backend.game_logic.goal_ladder import STORE_KEY as _GOALS
+    from backend.game_logic.battle_field import STORE_KEY as _BATTLEFIELD
     for path in candidates:
         try:
             with open(path, encoding="utf-8") as fh:
@@ -861,7 +865,7 @@ def _backfill_moments(world: WorldState) -> None:
         if store:
             # DY-2 / DY-4 / DY-6 / FUN-3: the sibling stores ride the same key —
             # carried across the rebuild, never rebuilt.
-            for sibling in (_QUESTIONS, _AWAKENING, _CROWNS, _GOALS):
+            for sibling in (_QUESTIONS, _AWAKENING, _CROWNS, _GOALS, _BATTLEFIELD):
                 carried = (existing or {}).get(sibling) if isinstance(existing, dict) else None
                 if isinstance(carried, dict) and carried:
                     store[sibling] = carried
@@ -1016,6 +1020,30 @@ def _backfill_goals(world: WorldState) -> None:
         except (OSError, ValueError):
             continue
         _goal_ladder.backfill(world, data)
+        return
+
+
+def _backfill_battlefield(world: WorldState) -> None:
+    """Row FUN, Session FUN-B1: a save of a scenario that NOW authors the
+    `battlefield` block, from before the field, gains it on load (the
+    `_backfill_goals` idiom); a save carrying the store is never overwritten."""
+    from backend.game_logic import battle_field as _battle_field
+    if _battle_field.armed(world):
+        return
+    parts = _BACKFILL_SCENARIOS.get(str(getattr(world, "scenario_name", "") or ""))
+    if not parts:
+        return
+    candidates = [Path(__file__).resolve().parents[1].joinpath(*parts)]
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        candidates.append(Path(base).joinpath(*parts))
+    for path in candidates:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        _battle_field.backfill(world, data)
         return
 
 

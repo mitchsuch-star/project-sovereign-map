@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle_field_host.gd" id="1_script"]
+
+; Row FUN, Session FUN-B1 — the battle window the GAME opens: the table
+; (`battle_diorama.gd`, layer 121, built in its script) with the field laid
+; over it when a battle was fought on one (`battle_field_host.gd`). The node
+; keeps the table's name: the tools that read the screen know it by it.
+; `battle_diorama.tscn` stays the table alone (row BA's walks play it).
+[node name="BattleDiorama" type="CanvasLayer"]
+layer = 121
+visible = false
+script = ExtResource("1_script")

@@ -1038,6 +1038,30 @@ The same rows run from the CLI, keyless: `python -m backend.ai.parser_eval
   its own meta road). The Table walked on October 24, 2026
   (`TABLE_LESSON_SPEC.md` §17).
 
+## The battlefield's instruments (row FUN, FUN-B1 — November 28, 2026)
+
+A field battle of a played 1805 campaign is fought on a field (`backend/game_logic/battle_field.py`,
+`SYSTEMS_REFERENCE.md` §243) and played in the battle window (`scenes/battle_field.tscn`). Four tools:
+
+| tool | what it does |
+|---|---|
+| `tools/funb1_field_walk.py --stage <dir>` | Fights five REAL battles on the 1805 board — a campaign the game holds, the field up, through the real attack road (the boards are row BA's stage's) — and writes each tableau payload with a manifest (the dice kept, and why): a great battle won with a pursuit, a small battle, the enemy's attack thrown back (the player defends), another court's battle, and a day of battle that hangs. |
+| `tools/funb1_field_walk.py --walk <dir> --out <dir> [--windowed --size WxH --scale S]` | Plays the fourteen shots of the walk in the real battle window (`tools/funb1_field_probe.gd`, one engine start; headless, or a real window parked off the desktop at 5200,20) and checks every claim against the engine's own record: nothing of the result before it is watched, the hours in order, the pursuit played, skip and replay, the settings, the pace, the cover over the game behind, every name and block in its place at the end, and at EVERY hour's rest no name over another or over a standing block (read off the field's own `layouts()` — FUNB1-29). Walk three shapes before a commit: `1600x900` at `1.0`, `1600x900` at `2.0`, `5120x1440` at `1.8`. It fails on any engine `ERROR:` / `WARNING:` line but the two at quit. |
+| `tools/_funb1_measure.py --harvest`, then `--judge --fights 10 [--record]` | The field against the one throw on the battles played campaigns fight, by band of odds (the rule in its docstring, written before the data), and — battle by battle on the real attack road — whether the army the field shows giving way is the army the game sends from the field. `--sweep NAME=a,b` tries figures. |
+| `tools/_funb1_band_measure.py`, `tools/_funb1_series_arms.py` | The France band and the forty-turn series with the field's seam down (arm 0 — must reproduce the reading before the session) and as shipped. |
+
+**Mind the switch.** The suite holds the field down; these tools raise it for themselves. A tool that stages the
+TABLE's records — `tools/ba1_stage_battles.py` (row BA's walk of record), `tools/ba4_mode_c_walk.py`,
+`tools/iq10_capture_payloads.py` — serves a 1805 campaign and would now fight its battles on the field when run
+by hand: **run those with `INK_IRON_FIELD=0`** (their files are fingerprinted by the walks of record and were
+not edited; in the suite the pin does it).
+
+**Press the real game too** (`tools/dd_b_play.py`, below): the stand-alone probe has nothing behind the battle
+window. FUN-B1's first press found the field not covering the window — the log, with the battle's report already
+written, readable beside it.
+
+---
+
 ## Mode C — the full client (the visual pass)
 
 Use for visual sign-offs, popup rendering, map/piece checks — the things
@@ -1154,6 +1178,7 @@ only the screen can verify.
 | `SOVEREIGN_SMOKE_START` | settlement smoke presets — set to `""` by the driver | `""` |
 | `SOVEREIGN_MAP` | `legacy` = 19-region rollback — set to `europe` by the driver | `europe` |
 | `SOVEREIGN_PARSE_TRACE` | `1` puts the parse trace (`parse_trace`, DD-0 S3 — `SYSTEMS_REFERENCE.md` §100) on every `/command` reply; a request can ask for it alone with `"trace": true`, and a typed `why` prints the last line's trace without either. `tools/unrehearsed_census.py --trace` stores it per row. | unset |
+| `INK_IRON_FIELD` | **the battlefield (row FUN, FUN-B1, November 28, 2026 — `SYSTEMS_REFERENCE.md` §243):** `0` holds it DOWN and every battle is the one throw; unset or anything else, a played 1805 campaign's field battles are fought on the field (`battle_field.fights`: the switch, the scenario's `battlefield` block and a campaign the game holds). The test suite pins it to `0` (`tests/conftest.py`), so every recorded board there is the one throw's; a tool run by hand has it up. `meta.json` `resolved.env` records it. For an arm that must reproduce a record made before November 28, 2026 pass the driver `--seam backend.game_logic.battle_field:the_field_fights=False`. | unset (the field fights) |
 | `PYTHONHASHSEED` | `0` for byte-identity work (M1–M7/BASELINE_SERIES idiom) | `0` (the driver re-execs itself with it when unset; recorded in `meta.json`) |
 | `ANTHROPIC_API_KEY` | required by `--llm anthropic`; **without it that arm cannot run at all** and must be reported as NOT RUN rather than skipped. **The escalation path's HANDLING is gated keylessly by the replay gate** (`tests/test_iq9_keyless_parser_gate.py`, IQ-9 — the 0.7 gate's live arms, the SDK ladder, the `stop_reason` discard, validation, the CR-5 arms, the call count per request); `--llm anthropic` still owes the MODEL'S OWN ANSWERS. The suite itself pins `LLM_MODE=mock` and refuses every non-loopback connection (`tests/conftest.py` T0), so a key in `.env` can no longer make a test go live. | — |
 
@@ -1167,8 +1192,8 @@ any repo `.env` that named one (demonstrated: popped → `None`, imported →
 `settlement_losing`). A present variable is never overridden, `""` is the
 engine's own no-op for the scenario and smoke variables, and `europe` is the
 map default (an empty map value would print `[WARN] Unknown SOVEREIGN_MAP`
-on every boot). `meta.json` `resolved.env` records the six variables as the
-engine read them, after the import.
+on every boot). `meta.json` `resolved.env` records the six variables — and, since row FUN's
+FUN-B1, `INK_IRON_FIELD` — as the engine read them, after the import.
 
 ---
 

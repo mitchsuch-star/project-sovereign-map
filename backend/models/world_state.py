@@ -10746,6 +10746,10 @@ class WorldState:
         # block; nothing where none is authored.
         from backend.game_logic import goal_ladder as _goal_ladder
         _goal_ladder.install(world, data)
+        # Row FUN, Session FUN-B1: the field — a save's `moments.battlefield`
+        # or the scenario's top-level `battlefield` block; nothing elsewhere.
+        from backend.game_logic import battle_field as _battle_field
+        _battle_field.install(world, data)
         # S14d (docs/TABLE_LESSON_SPEC.md §3): the first-open store — ids are
         # validated by the reader; values coerced to int; a bad value dropped.
         _first_opens: Dict[str, int] = {}

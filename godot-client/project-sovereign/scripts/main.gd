@@ -536,7 +536,10 @@ func _ready():
 
 	# BD: the Battle Diorama. Dismissal continues the control-return chain
 	# exactly like the Proclamation (stash → raise when control returns).
-	battle_diorama = dialog_manager.register("battle_diorama", "res://scenes/battle_diorama.tscn")
+	# Row FUN, FUN-B1: the window is the table with the field laid over it
+	# (`battle_field_host.gd` — the table's own script, extended); a payload
+	# that carries no field plays the table as before.
+	battle_diorama = dialog_manager.register("battle_diorama", "res://scenes/battle_field.tscn")
 	if battle_diorama:
 		battle_diorama.dismissed.connect(_on_battle_diorama_dismissed)
 		battle_diorama.word_given.connect(_on_battle_word_given)   # row BA, BA-3: the day's chips
@@ -5419,6 +5422,7 @@ func _day_raise_over_list() -> bool:
 
 
 func _on_battle_diorama_dismissed():
+	_say_the_goals_held()   # row FUN, FUN-B1: what the battle won is told once it is watched
 	if _day_parking:
 		return  # BA3-X22: a silent park, not a dismissal
 	if not _diorama_standalone:
@@ -5451,7 +5455,24 @@ func _on_view_field_requested(payload: Dictionary) -> void:
 	if battle_diorama == null or not (payload is Dictionary):
 		return
 	_diorama_standalone = false
+	# Row FUN, FUN-B1 (FUNB1-8): a battle watched from the list is not played a
+	# second time when the chain raises it after the list's Continue — it comes
+	# up as it ended (a day's table and its menu, at once). Seen in the real
+	# game: Charles's attack at Milan, watched for its eight hours, played again.
+	if pending_diorama_data is Dictionary and _the_same_battle(pending_diorama_data, payload):
+		_day_settled_for = pending_diorama_data
 	battle_diorama.show_diorama(_day_fresh(payload), true)   # BA-3: a day's chips are read again
+
+
+func _the_same_battle(a: Dictionary, b: Dictionary) -> bool:
+	"""Two tableau payloads of one battle: the same object, or the same name,
+	turn and province."""
+	if is_same(a, b):
+		return true
+	for key in ["battle_name", "turn", "region"]:
+		if str(a.get(key, "")) == "" or str(a.get(key, "")) != str(b.get(key, "")):
+			return false
+	return true
 
 
 func _on_output_meta_clicked(meta) -> void:
@@ -5552,6 +5573,7 @@ func _return_control_to_player() -> void:
 		return   # BA3-X22: the answer's table, over the enemy phase's list
 	if _raise_pending_surfaces():
 		return
+	_say_the_goals_held()   # row FUN, FUN-B1: nothing was raised — nothing is held back
 	_maybe_recover_dropped_redemption()
 	set_input_enabled(true)
 	command_input.grab_focus()
@@ -8134,7 +8156,13 @@ func _take_goals_met(response: Dictionary) -> void:
 		if line == "":
 			line = str(r.get("title", ""))
 		var reward := str(r.get("reward", ""))
-		ToastLayer.say("Goal met: " + str(r.get("title", "")) + (" — " + reward if reward != "" else ""), "letter")
+		var said := "Goal met: " + str(r.get("title", "")) + (" — " + reward if reward != "" else "")
+		# Row FUN, FUN-B1: a battle is about to be shown — its result is not
+		# told over it; the goal is said when the battle's window closes.
+		if _a_battle_waits_to_be_watched():
+			_goals_said_later.append(said)
+		else:
+			ToastLayer.say(said, "letter")
 		# The review (lanes 2 and 3): the box is written AFTER the order's own
 		# report (its battle, its result) — the HUD sync runs before them, so
 		# the box waits for the end of this frame's handling.
@@ -8148,6 +8176,8 @@ func _flush_goals_met() -> void:
 	"""Row FUN, Session FUN-3: the GOAL MET boxes this reply earned, written
 	after everything the reply's handler printed (`_take_goals_met`)."""
 	_goals_flush_queued = false
+	if _a_battle_waits_to_be_watched():
+		return   # FUN-B1: the box waits with the toast (`_say_the_goals_held`)
 	for line in _goals_pending:
 		add_output("")
 		add_output("[color=#" + Utils.COLOR_GOLD + "]┌─── GOAL MET ───┐[/color]")
@@ -8155,6 +8185,25 @@ func _flush_goals_met() -> void:
 		add_output("[color=#" + Utils.COLOR_GOLD + "]└────────────────┘[/color]")
 		add_output("")
 	_goals_pending.clear()
+
+
+func _a_battle_waits_to_be_watched() -> bool:
+	"""Row FUN, FUN-B1: a battle of this reply is stashed to be shown, or its
+	window stands — whatever tells its result waits for the window to close."""
+	return pending_diorama_data != null or (battle_diorama != null and battle_diorama.visible)
+
+
+func _say_the_goals_held() -> void:
+	"""Row FUN, FUN-B1: the goals a battle met, said now that it has been
+	watched (or skipped) — the toast, then the GOAL MET box."""
+	if _a_battle_waits_to_be_watched():
+		return
+	for said in _goals_said_later:
+		ToastLayer.say(str(said), "letter")
+	_goals_said_later.clear()
+	if not _goals_pending.is_empty() and not _goals_flush_queued:
+		_goals_flush_queued = true
+		_flush_goals_met.call_deferred()
 
 
 func _signed_number(value: int) -> String:
@@ -16973,6 +17022,7 @@ var _ic_desk: Dictionary = {}        # the last reply's `desk`
 var _goals_told := {}                # row FUN, Session FUN-3: goal id -> true, told in this campaign
 var _goals_pending: Array = []       # row FUN, Session FUN-3: GOAL MET lines waiting for the reply's end
 var _goals_flush_queued := false
+var _goals_said_later: Array = []    # row FUN, FUN-B1: goal toasts held while a battle waits to be watched
 var _ic_danger_warned := {}          # province -> true: a turn's end has named it
 var _ic_strike_warned := {}          # row id -> true: this turn's gate has named him
 var _ic_first_line_said := false
@@ -17135,6 +17185,7 @@ func _ic_forget_the_board() -> void:
 	"""A load or a new campaign: the lines, the marks and every latch go."""
 	_ic_desk = {}
 	_goals_told.clear()   # row FUN, Session FUN-3
+	_goals_said_later.clear()   # row FUN, FUN-B1
 	_goals_pending.clear()
 	_ic_danger_warned.clear()
 	_ic_strike_warned.clear()

@@ -7,6 +7,42 @@
 
 ---
 
+> **▶ ▶ ▶ ROW FR, SESSION FR-2 — THE READERS' TWELVE FINDS (WS-R) — ✅ BUILT November 23, 2026 (committed at your word — “Commit the working tree changes with a sensible message”, November 24; pushed November 26 with FUN-1, at your word, “Push it”)** (your "FR-2 is next … do it"; the plan approved in Plan Mode, find 12's rule amended before any run; the rules `SYSTEMS_REFERENCE.md` §238; the ledger `BUG_FIXES.md` WS-R and WS-R1 … WS-R12; the landing record `docs/WEAK_SPOT_FINDS_SPEC.md` §7; the reading `docs/audits/fr2_client/BLIND_READING_KEY.md`)
+> - **All twelve in one session.** Each find was read in the code and proved by a test. Ten were real — some narrower than reported, some wider — and are fixed. One was not (find 6: every answer you can give after an objection is priced before it is taken). Find 12 was settled by a measure.
+> - **The battle report shows what the battle used (find 3).** Every bonus is noted at the moment the battle applies it, and the report reads those notes, so the two cannot disagree. No battle comes out any different.
+>   - Rows that were missing now show: "Jealous lone attack", "Pride after proving himself", "Cavalry momentum (charged again today)" and "Defence limit (the bonuses multiply to +81%; the limit is +75%)".
+>   - The old "Forced march momentum" row named a cause nothing grants; it reads "Confidence in his orders".
+>   - The battle's own lines quote the true totals: a Bold man's +15 %, +5 % and +5 % make +27 %, not "+25%".
+> - **An enemy marshal's bonus rides the attack it was judged for (find 4).** It used to wait for his next attack, however late. Your own marshals' half was already fixed in row IC.
+> - **A corps shelled to nothing is gone at once (find 5)**, killed by the guns, with its grave at the field. Before, it stood on the map with no men until nightfall.
+> - **A remnant under 1,000 men no longer counts as a corps (find 7)** for what others draw from it: combined arms, the ally next door, coordination, the march to the guns, the guns' cover, a flank.
+> - **Bombardment and the war score (find 12): it was a farm.** It was measured by a rule written before the data. On all three test campaigns, guns earned France 65 to 409 war-score points per 1,000 of its own dead, against about 1 for won battles. Now a salvo counts as a won battle only past 5,000 dead (a battle's floor is 1,000), and its dead still count for the war. Measured again, it is no longer a farm on any campaign.
+> - **The roads and the read-back:**
+>   - a march or chase with no road to the enemy says so ("No road reaches Mack from Rhineland") instead of "No foe is in sight" (find 2; possible only on a modded map);
+>   - "attack" and "pursue" agree about a man last seen on a neutral court's soil — both offer to chase him from where he was seen — and no answer says "No intelligence" while you hold a sighting (find 10);
+>   - an attack or charge on a man out of sight no longer gives away his ground through a barred crossing (find 1).
+> - **The server and the client:** two requests crossing can no longer silence the server's log (find 8); the read-back scans the map's intelligence once per board, not on every keystroke (find 11); the Diplomatic Ledger and the war page no longer redraw on every step of a window resize (find 9).
+> - **The world measured:** the standing forty-turn record is unmoved with each fix alone, all of them, and none. Your band reads 28 / 28 / 26 (the standing 28 / 25 / 26): on one campaign the enemy's judged attacks now carry their bonus, and the war turns on it.
+> - **Pressed in the real game** at your setup and at the small window — Soult's attack on Mack: "Why: you had more men — 130,000 against 52,000; your confidence in his orders +15%; the Emperor commands in person +10%." Pressing found the verdict saying "your the Emperor commands in person"; fixed.
+> - **The blind reading of the new rows:** three rounds of three fresh readers. Round 1 missed on three labels, which were rewritten. Rounds 2 and 3 read every row right in meaning (15 of 15 each); in round 3 two answers still guessed at a detail (why +81 % cut to +75 % shows −3 %: the bonuses multiply). Help & Keys saying so is row TU's.
+> - **The battle walk of record** was shot again in the real game, because this session changed the battle's script and its telling.
+> - **Reviewed** on a frozen copy, in three lanes (the combat fixes; the roads and the read-back; the client and the tools). It found four defects in this session's own fixes; all four are fixed, each with a test:
+>   - the worst (FR2-1): typing a province with an enemy hidden in it got his name back, across a barred crossing or on a neutral court's soil, so a player could find hidden enemies by typing provinces. A province now answers the same whether or not anyone hidden stands in it;
+>   - the Nations page with Explanations on the page reflows again when the window is resized (FR2-2);
+>   - a corps killed by its own side's stray shells is credited to nobody, and its own guns never roll the Emperor's death (FR2-3);
+>   - the defence-limit row says when coordination fed its total, since coordination has no row of its own (FR2-4).
+>
+>   Find 12's rule has its limits written down: one of its two clauses never came into play.
+> - **Tests:** the whole suite, run as the commit hook runs it, on the code with the review's fixes: 43,788 passed, 10 failed. All ten were checks written for the old rules, and each was re-seated by measuring it with this session's switches held down one at a time:
+>   - the seven butcher's-bill checks on a 500-man corps — the remnant floor (find 7);
+>   - the volte-face campaign — the court's bonus (find 4). With it held down, the beat returns on turn 26;
+>   - Bug 5's bombardment check — find 12, by design;
+>   - the Nations page's source check — FR2-2.
+>
+>   Each re-seated check has a new companion that checks the shipped behaviour. Those files then ran green (292 passed, and the volte-face campaign 1 passed). Lint is clean. The commit's own run is the hook's.
+> - **Open defect rows: none.** WS-R is closed; the census lists no open defect row.
+> - **Next:** row TU (the tutorial brought up to date), then Session H, the deploy (`docs/NEXT_SESSION_PROMPT.md`).
+
 > **▶ ▶ ▶ ROW FR, SESSION FR-1 — THE FOUR ROWS ON YOUR SCREEN — ✅ BUILT November 23, 2026 (committed as 8dd99217 at your "commit done?"; pushed at your word, "Push it")** (your "choose which to scope assure others get slotted in status and have design doc"; the plan approved in Plan Mode; the rules `SYSTEMS_REFERENCE.md` §237; the ledger `BUG_FIXES.md` §"Row FR, Session FR-1" and the four rows' own; the probe, the reading and its frames `docs/audits/fr1_client/`)
 > - **The order of the three sessions:** FR-1 first, because the tutorial must describe the keys and screens it changes. FR-2 and row TU now have design docs of their own:
 >   - `docs/WEAK_SPOT_FINDS_SPEC.md` — each of the twelve finds read in the code, find 12's rule written before the data, likely two sessions;

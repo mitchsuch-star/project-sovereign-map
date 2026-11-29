@@ -1439,6 +1439,31 @@ def _validate_fear(result, data: dict) -> None:
         result.add_error("fear.leave", "Must be below `join`")
 
 
+def _validate_battlefield(result, data: dict) -> None:
+    """Row FUN, FUN-B1 ("the field fights"): the top-level `battlefield` block
+    arms the field — an object (empty allowed: the code defaults) whose `hours`
+    (a day's length) and `block_men` (the men one block stands for) are
+    integers inside `battle_field._BOUNDS`; an unknown key is an ERROR (the
+    `fear` idiom). Absent = every battle is the one throw."""
+    if "battlefield" not in data:
+        return
+    block = data.get("battlefield")
+    if not isinstance(block, dict):
+        result.add_error("battlefield", f"Must be an object, got {type(block).__name__}")
+        return
+    from backend.game_logic.battle_field import _BOUNDS
+    allowed = set(_BOUNDS)
+    for key in sorted(set(block) - allowed):
+        result.add_error(f"battlefield.{key}",
+                         "Unknown key (allowed: " + ", ".join(sorted(allowed)) + ")")
+    for key, (lo, hi) in sorted(_BOUNDS.items()):
+        if key not in block:
+            continue
+        value = block.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or not (lo <= value <= hi):
+            result.add_error(f"battlefield.{key}", f"Must be an integer in [{lo}, {hi}]")
+
+
 def _validate_crowns(result, data: dict) -> None:
     """DY-6 (DYNAMISM_SPEC.md §6, Tier 8): the top-level `crowns` block —
     an object; `princes` a list of at most six distinct non-empty names
@@ -4424,6 +4449,7 @@ def validate_scenario(
     # DY-4 (DYNAMISM_SPEC §5): the authored `awakening` block.
     _validate_awakening(result, data)
     _validate_fear(result, data)       # row FUN, FUN-2
+    _validate_battlefield(result, data)   # row FUN, FUN-B1
 
     # DY-6 (DYNAMISM_SPEC §6): the authored `crowns` block (the princes, the
     # recognition rule); each template's `crown` block is checked beside it.

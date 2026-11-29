@@ -19570,3 +19570,288 @@ modifier applied within 1e-9, and `consume=False` spends nothing. Four rows were
   entries 66 → 67, the "Goals" entry), `test_uxr_d4_the_side_desk.py` (the designs door classified among the
   sites that close the open screens — a Cabinet door, like every other), `test_dd1_sign_ability_sweep.py`
   (its records re-recorded, §242.5).
+
+## §243 Row FUN, Session FUN-B1 — THE FIELD FIGHTS: a field battle fought on three parts and a reserve, hour by hour, and played as moving blocks that fill the screen (November 28, 2026)
+
+> The user, November 28: "look at the battles please its just numbers ticking look at dominokn 4 another lowe
+> budget game we want massive improvments". The review (`docs/GAMEPLAY_REVIEW_2026_11_28.md` §1) found why: a
+> battle had no ground and no positions — one throw of two dice between two totals, told afterwards as a story.
+> Its plan (§6) was adopted by "Yes, start FUN-B1". This session is the FIRST of three: the battle is really
+> fought on a field and WATCHED. Who commands which wing, the plan and the battle's points on the field are
+> FUN-B2; a corps coming onto the field from the side it marched from is FUN-B3. The rules
+> `backend/game_logic/battle_field.py` (its docstring states seven laws); the tests
+> `tests/test_funb1_the_field_fights.py`, `tests/test_funb1_the_field_on_screen.py`; the seam
+> `tests/_funb1_seams.py`; the ledger `BUG_FIXES.md` §"Row FUN, Session FUN-B1"; the frames and the walks of
+> record `docs/audits/funb1_client/`.
+
+### 243.1 Where it fights (armed, served, and a switch)
+- `battle_field.fights(world)` is three conditions, all needed: **the seam** `the_field_fights()` (a function —
+  the environment's `INK_IRON_FIELD` is not `"0"`); **the block** — the scenario authors `battlefield`
+  (`MODDING_FORMAT.md`; the 1805 campaign file alone: `{"hours": 8, "block_men": 8000}`, validated by
+  `_validate_battlefield`, stored as `world.moments["battlefield"]`, back-filled into an older 1805 save and
+  carried by the moments rebuild); and **a campaign the game itself holds**
+  (`campaign_variance.campaign_is_served`: the boot, New Campaign, a load, the driver's `/new_game`).
+- The bare flag world, both tutorials, the legacy map and every harness that builds its own world keep the one
+  throw byte for byte.
+- **The suite holds the field DOWN** (`tests/conftest.py` pins `INK_IRON_FIELD=0`, at import and per test, so it
+  reaches every child process): every campaign board the suite recorded was recorded on the one throw and stays
+  so. The field's own tests raise it for themselves. A tool run by hand has it UP unless it passes the seam
+  (`--seam backend.game_logic.battle_field:the_field_fights=False`, folded into `tests/_oct27_seams.py`).
+- **Not fought on the field** (each keeps its own rules and screen): storming walls, a cannonade, the cavalry's
+  glorious charge, the reckless auto-charge (charging or balked by the ground — it runs at the turn's start,
+  outside the attack road, and has never had a battle window; FUNB1-25), a battle at sea.
+
+### 243.2 What a battle is now
+- **The field** — three parts, left · centre · right, named in the attacker's own frame (his left faces the
+  defender's right), and a reserve behind each line. **The day** is eight hours.
+- **Blocks** — each corps stands as one to four blocks, about one per 8,000 men it ENGAGED (the lead's whole
+  corps; a corps that marched to the guns, the share it committed — `_committed_weight`, the old split's own
+  arithmetic), foot, horse or guns by the corps' arm. Nothing new for the player to manage.
+- **The deployment** (automatic this session) — the lead's corps in the centre, the next two by size on the
+  wings, the rest behind; horse, and a sovereign's corps that does not lead, in reserve; a line of three blocks
+  or more leaves no part empty; a small force holds the centre.
+- **The exchange** — the same law as the one throw, paid in space and time. The throw says a side loses
+  `0.15 × enemy strength ÷ own strength` of its men (0.6 at most), times its price; said another way, a side's
+  loss is the ENEMY'S FIRE over its own per-man worth. Each hour, in each part, that is paid by the blocks
+  actually in the line there, with a small fortune of the hour (±15%). So a day in which every block stands in
+  line and none breaks ends on the throw's own two figures (pinned). **No bonus is worked out here** (golden
+  rule 1): the two strengths and the two prices arrive from the resolver, made of `marshal.get_attack_modifier`
+  / `get_defense_modifier`, the dice, the ground and the skills, as before.
+- **Nerve** — a block that has bled enough WAVERS, then BREAKS and leaves the line (sooner with an enemy on its
+  flank or a neighbour gone). A part with no line left is CARRIED: its victor turns on the flank of the part
+  beside it. The ground gained is shown by the lines moving.
+- **The reserve** — each commander feeds his, one block an hour, by his nature: a bold man from the second
+  hour, where the enemy wavers; a careful man when his own line is shaken or from the fifth; any other from
+  mid-day, where he is hardest pressed. The Guard goes last. Nothing else differs between the two sides, or
+  between the player's army and the computer's (golden rule 5).
+- **The ground** — the province's terrain puts a feature (a ridge, a village, a wood, heights, a town, a ford)
+  in one part — the same part every time that province is fought on. It moves the defender's advantage between
+  the parts where he stands and adds nothing to it (§243.4, FUNB1-5).
+- **A corps that came up at the last hour** enters at hour six, straight into the line where its side is
+  hardest pressed, and gives in the hours left what the line gave in the day (the game already cuts its weight
+  for its lateness and then counts it for the whole battle).
+- **Its own dice** — one draw is taken from the battle's stream (the campaign's seeded dice, or the module's on
+  an unseeded board) and seeds a private stream: the same save fights the same battle, and no later roll of
+  that battle depends on how many draws the field made.
+
+### 243.3 Who leaves the field — the game's own rule, and nothing else (FUNB1-4)
+- **An army gives way on the field only when the resolver's own morale law says it would rout on the losses so
+  far** (`combat.would_rout`, the arithmetic the resolver applies after the battle — pinned against the
+  resolver over a grid of losses). A centre driven in and a wing gone are losses and flanks, never a verdict.
+- **The last block of a side's line wavers and STANDS**: an army the game finds standing is on the field at
+  dusk.
+- **The day is fought again where its end would not bear the rout out.** An army that gives way early pays the
+  rest of the day's price as it runs (both sides pay what the throw had left — no more, no less; with fresh
+  horse behind it, the beaten side 15% more). The law reads the two losses against each other, so the day's
+  whole losses can fail to bear the rout out; the game would then find that army standing. `fight` fights the
+  day again ON THE SAME DICE with that army holding until a later hour, until the army the field shows running
+  is one the law, on the final losses, sends from the field. An army that gives way in the last hour pays
+  nothing more, so the last pass always agrees.
+- Where a drawn day wears out BOTH armies, the field shows the first to go and its line says the other "was
+  worn out as well, and left the field too".
+- **Why this is a law of the module:** the first staged defence showed Bernadotte's army running, chased for two
+  hours, while the game said "Neither line gives way: the day hangs" and offered the day's choices. Measured on
+  the kept campaign battles before the rule: **in 31 of 100 the field showed an army running that the game then
+  found standing** (almost all from a rule of the field's own — "a centre and a wing gone is a field lost").
+
+### 243.4 The measure — two rules, each written before its data (`tools/_funb1_measure.py`, record `tools/_funb1_field_2026_11_28.json`)
+- **The first rule** (the review's §3.5, made exact in the tool's docstring before any battle was kept): take the
+  field battles that played 1805 campaigns fight — the commanded script and hands-off campaigns, seven seeds
+  each — and for each compare what the field gives with what the one throw gives ON THE SAME INPUTS (the men,
+  the two strengths and the two prices the resolver worked out). By band of odds (attacker's strength over
+  defender's: under 0.67 · 0.67–0.9 · 0.9–1.1 · 1.1–1.5 · 1.5–2.5 · over 2.5), in every band holding thirty
+  battles or more, each side wins (the other loses more than one and a half times what it does) within FIVE
+  POINTS IN A HUNDRED of the throw, and each side's losses, averaged over the band, stay within A TENTH.
+- **The second rule** (FUNB1-4, written the same day before its harvest): in EVERY field battle of the harvest,
+  on the real attack road, the army the field shows giving way is the army the game sends from the field, and
+  no other — a single disagreement is the rule missed. (A lead KILLED at the head of his corps, his men passed
+  to another, is no army leaving the field: the measure reads the fate roll. The rule's words are unchanged.)
+- **Three harvests, the tree changing between them:**
+  1. *468 battles, the first rules.* The first rule met after tuning (worst miss 0.87 of the bar). The second
+     rule was not yet written — the staged defence then showed the fault of §243.3.
+  2. *414 battles, fresh campaigns on law 7.* The second rule read 413 of 414 (the one: Kutuzov killed at
+     Swabia by the fate roll — the measure's reading, corrected). **The first rule MISSED**: defender wins
+     +6.5 points at odds 1.1–1.5, attacker wins −5.1 at 1.5–2.5 (losses within 2% everywhere). The battles
+     that flipped were the same battles every time — three flaws, each giving or taking weight the game had
+     not (FUNB1-5): the ground's edge was not scaled over where the defender STOOD (a small defender whose
+     whole line stood where the heights were had a fifth more than the game gave him; a tenth less where they
+     were not); a corps that came up late was fed in from the reserve a block an hour and brought a third of
+     the weight the game counts; a corps already shaken (morale under its breaking point) ran in the first
+     hour before a shot, taking a third off its enemy's losses. Fixed at the cause, each by a rule that can be
+     said in a line, not by a figure.
+  3. *499 battles, fresh campaigns on the final tree — out of sample for those fixes; ten fights each, 4,990
+     seeded fights.* **The first rule MET in all six bands** (every band now holds thirty battles): worst miss
+     0.60 of the bar (defender wins +3.0 points at 0.67–0.9); win rates within 3 points and losses within 2%
+     everywhere. **The second rule MET: 499 of 499** (one a drawn day that wore out both). The same campaigns
+     were played once more on the final tree, after the review's fixes (§243.7): the same 499 battles and the
+     same readings — the record is that run.
+- **The figures the field keeps** (each a named constant with its meaning beside it): the day's price against
+  the throw's 1.02; an hour's fortune ±0.15; a block that has turned a flank fires 1.15; nerve lost 1.4 for
+  each hundredth of a block's men, 3 an hour flanked, 5 for a neighbour gone; a block wavers 20 above the nerve
+  it breaks at and stands at least 10 above it when the day opens; the rout is chased for two hours.
+- **The France band** (`tools/_funb1_band_measure.py`, record `tools/_funb1_band_2026_11_28.json`): arm 0 (the
+  seam down — every battle the one throw) **28 / 28 / 25**, FUN-3's reading reproduced: the session moved
+  nothing but the field. The shipped arm (the field fighting) **26 / 27 / 28** — inside the guard's 23–28 on
+  every seed; the same four goals met on each. Reported, not gated: a campaign's battles now fall differently
+  and its course with them.
+- **The forty-turn series** (`tools/_funb1_series_arms.py`, record `tools/_funb1_series_arms_final.json`): byte
+  for byte the prior on BOTH arms; the seam was asked at each of its 39 battles and the answer did not matter
+  (that world is not a played campaign). Nothing re-pinned.
+- **The sign-ability sweep** (`tools/sign_ability_sweep.py`, run by hand with the field up, its records kept
+  out of the tree): **A 0, B 0 on all nine arms** (3,262 promises shown). The committed records stand as they
+  are: the suite reads them with the field down.
+
+### 243.5 The seam into the game (what was touched, and what was not)
+- `combat.CombatResolver.resolve_battle(..., field=None)`: with a field, the two loss figures are
+  `battle_field.fight`'s — after the resolver's own three draws, before everything else. Morale, the outcome's
+  class, the forced retreat, capture, the pursuit, the reports, the day of battle and the enemy's use of the
+  same road all read those two figures as they always did. Without a field the code is what it was, draw for
+  draw (pinned).
+- `combat_executor`: `_field_for(ctx)` (the setup, or None), `_field_split(ctx)` (each corps' losses are its own
+  blocks' — the guns behind the line take half, as the old split had it — capped at the corps), and
+  `_field_on_the_table(ctx)` (the hour-by-hour record onto the tableau's payload as `battlefield`). The stage
+  `_attack_resolve_combat` gained four lines and no stage was added.
+- **The record** rides the reply's `battle_diorama` and is never saved; it is ints and strings only (golden
+  rule 2). The payload is itself the fog gate: it exists only where the player fought or sees the province in
+  full. It names every corps that fought (the table seated three a side and counted the rest — FUNB1-26).
+- **The muster's line** for a corps standing on the field says what the field keeps (`_shared_losses_words`,
+  FUNB1-19): "his men fight there too: in the line they take losses; held in reserve, only if they are sent
+  in." Under the one throw the old line stands ("will absorb part of any losses").
+- **A run's record says which battle it fought**: `tools/playtest_driver.py` writes `INK_IRON_FIELD` into
+  `meta.json` (`resolved.env`, FUNB1-21).
+- Untouched, so their walks and pins stand: `battle_diorama.gd`, `battle_acts.gd`, `utils.gd`,
+  `battle_diorama.py`, `battle_script.py`, `battle_day.py`.
+
+### 243.6 What the player sees (`battle_field.gd`, `battle_field_host.gd`, `scenes/battle_field.tscn`)
+- **The window the game opens** is `battle_field.tscn` (registered in `main.gd` under the table's old name): the
+  old table with the field laid over it whenever a battle carries the field's record. An old payload, a siege,
+  a cannonade, a charge or a sea battle plays the table as before.
+- **The field fills the window** and covers everything behind it (FUNB1-6): the period survey sheet for that
+  ground, cropped never stretched, with the ground drawn on it; the player's army along the BOTTOM whichever
+  side he fought (a watched battle: the attacker); each corps' blocks as rows of battalions in its nation's
+  colour — horse cut by a diagonal, guns carrying round shot — the corps' colours flying over its first block
+  and its commander's face, name and nature beside it; on a wide screen, each side's flag, men and the corps
+  that did not come in the margins.
+- **Where a commander's name stands** (FUNB1-29): by the largest body of his standing men — one part of the
+  line, or those held back together; where two are as large, the line before the reserve and the centre
+  before a wing (`_named_by`). Under our blocks, over theirs; over no standing block and no other name,
+  inside the sheet. Where that place has no room (two corps side by side in one part; the reserve, less than
+  a portrait's height from the sheet's edge) the name steps further from the line, and where that has none
+  either it stands beside its blocks, away from the middle first. One function works the places out and
+  moves nothing (`_tag_rects`): the window places by it, and `layouts()` gives every hour's rest to the walk.
+- **Hour by hour**: smoke where two lines face each other, a block thinning as it bleeds, wavering (it will not
+  stand still), breaking (grey, scattered, to the rear), a reserve marching up (a trail), a victor wheeling
+  onto a flank (the block turned, its colours still upright), the lines moving with the ground gained; the
+  hour on a clock with a pip for each hour (the hours of a rout in red); ONE plain line for the hour's
+  heaviest happening, never the line the hour before had; each side's losses counting up, never down.
+- **The pursuit is played, not added** (FUNB1-3): a corps' pursuit (Murat's 5,000) and the reserve's of a day of
+  battle are an existing rule applied after the battle; they are told after the last hour — "The pursuit" on
+  the clock, the battle's own line, the riders' trails, the beaten side's count rising — so the count ends on
+  the battle's own total with nothing unexplained.
+- **Nothing of the result before it is watched**: no banner, no verdict, no Close until the last hour has
+  played or the player has skipped; a goal the battle met is told when the window closes (`main.gd`:
+  `_a_battle_waits_to_be_watched`, `_say_the_goals_held` — FUNB1-1).
+- **The end**: the banner, what decided the day in one line that is true because the field did it ("Mack's army
+  gave way in the seventh hour under its losses.", "Lannes's left was driven in, but his army held till
+  night."), the pursuit's line, Berthier's reading, the enemy's voice, the game's own reasons ("Why: …"),
+  Replay and Close. On a small window the banner takes the battle's name's place at the head wherever it would
+  lie over the men or their names, and the words under the field keep the most telling lines — the game's
+  reasons first (FUNB1-9).
+- **Pace**: a small battle about ten seconds (measured 10.0), a great one 28; Speed ×2 halves it; a click
+  anywhere skips to the end; Replay plays it again. Settings are kept: Battle scenes (brief / last frame only),
+  Reduce motion (the last frame at once), battle sound, text size, the interface scale; the window refits live.
+- **A day of battle** (a key battle that does not decide): the clash plays on the field, then the old table
+  stands with the day's lines and its menu of choices; each further clash plays on the field again. FUN-B2
+  moves the choices onto the field.
+- **A battle already watched from the enemy's list** comes up as it ended after Continue — it is not played a
+  second time (FUNB1-8).
+
+### 243.7 Pressed in the real client, and what pressing found
+- **The press** (`tools/dd_b_play.py`, 5120×1440 at 1.8, a rolled campaign seed, three runs): the opening attack
+  on the field; a click to skip; Replay; the day's table after it; "Attack again" — the second clash on the
+  field, Mack's army giving way in its first hour; the decided day's table; Close, and the goal told then
+  ("Goal met: Beat Mack — 2,000 gold" with the GOAL MET box); End Turn; Charles's attack on Masséna opened from
+  the enemy's list, mirrored; the day's table; Continue. The last run: 0 script errors, 0 engine errors.
+- **Found there and fixed:** the field did not cover the window — the log stood readable beside it with the
+  battle's report already written (FUNB1-6: the stand-alone probe had nothing behind it and could not see
+  this; it now reads the cover's own rectangle); a locket drawn at no size wrote the engine's "p_size <= 0"
+  line once a battle (FUNB1-7; the walk now fails on any engine error line but the two older ones at quit); a
+  battle watched from the list was played again (FUNB1-8).
+- **The walks of record** (`tools/funb1_field_walk.py`, a real window parked off the desktop; five battles fought
+  fresh, fourteen shots, every claim read off the engine's own record): 1600×900 at 1.0, 1600×900 at 2.0 and
+  5120×1440 at 1.8 — every claim holds at all three. The small window at 2.0 failed first (FUNB1-9), and the
+  frames showed two faults no claim then read (FUNB1-10: a flanking block's tricolour drawn on its side, two
+  names over each other) — each now has its claim.
+- **Its review** (three lanes on a frozen copy — the rules, the screen and its words, the sibling sweep; one
+  fuzzed 6,000 fights, one read the lines of 3,500): no finding a player would have met as a wrong result, a
+  crash or a leak. Fifteen rows (FUNB1-13 … FUNB1-27), twelve fixed with tests and three ruled and kept. The two
+  a player would have noticed were words: "his army gave way in the fifth." (the noun lost) and "Archduke
+  Charles's centre breaks and runs." said of one block in four — a line now says the whole only where the whole
+  went. The rest: a save's `Infinity`, a corps charged a man more than it had, the field's corps read before
+  the Guard's shock, "his left" and "at the last hour", the muster's promise of shared losses (on the field a
+  corps held in reserve and never sent in loses nobody — the line shown before the click now says so), two
+  older walks that knew the battle window by the table's script alone, a run's record that did not say whether
+  the field fought, the hour's line on a narrow window, a resize in mid-play, a window hidden while it plays.
+  Ruled and kept: the reckless auto-charge stays the one throw; the field names every corps that fought (not a
+  fog leak — a corps that fights is seen, and the payload exists only where the player fought or sees the
+  province in full); the count's last step of one to five whole men.
+- **The suite's window tests, on the finished tree,** failed two, both the client's own colour rules
+  (`tests/test_uxr3_s12_fixes.py`) reading the new screen file (FUNB1-28): three one-off greys (the bare
+  sheet, a broken block, a flag's pole) and the skip hint in the dim step kept for named captions. Each now
+  comes from the shared palette — `Utils.UI_DIORAMA_BAIZE`, `Utils.UI_TOPPLE_TINT`, the sheet's own ink,
+  `Utils.toned(Utils.UI_TEXT_DIM)` — and the three walks of record were walked again on the file as it ships.
+- **The last look at the frames, at the first player's screen,** found the names (FUNB1-29): before the first
+  hour "Murat · Bold" cut off by the Emperor's portrait, and from the second hour Murat's name on his own
+  waiting block. Three walks and the review had passed it, because only the END's frame had a claim that read
+  where a name stands. The walk now reads every hour's rest off the field's own layout (no name over another,
+  none over a standing block, each name where the layout says as the window opens); the small window at 2.0
+  failed that claim first — a corps on both wings wore its name between them — and named the second half of
+  the rule (§243.6). The three walks were walked again; the press in the real game was not repeated for
+  FUNB1-28 and FUNB1-29, which change colours and where names stand inside the field's own script — the
+  script the walks play in a real window.
+
+### 243.8 What this session does not do, and where each thing lands (golden rule 9)
+- **Who commands which wing, the plan, and the battle's points spent on the field** — FUN-B2 "the order of
+  battle and the hand" (`PRE_DEPLOY_PLAN.md` §2 row FUN; `docs/NEXT_SESSION_PROMPT.md`, its first block; test
+  `tests/test_funb2_the_hand_on_the_field.py`, opened by FUN-B1 with FUNB1-12's pin and filled by that
+  session). Until then a key battle's choices stay
+  on the old table, shown after the field.
+- **A corps arriving from the side its road comes from, and in its own hour** — FUN-B3 "the roads onto the
+  field" (the same row; `tests/test_funb3_the_roads_to_the_field.py`). It must keep the script's fog law: the
+  field never shows where an ENEMY corps marched from.
+- **The enemy's-turn list names a battle's result and losses in its row before the player opens it** — the list
+  is the enemy turn's report and the battle is one press away. Put to the user, and RULED by him the same
+  day ("Yes, open it first"): a dramatic enemy attack on his corps opens on the field BEFORE the list, and
+  its row is written after. FUN-B2 builds it — FUNB1-12, an OPEN row; strict pin
+  `tests/test_funb2_the_hand_on_the_field.py::TestTheEnemysAttackOpensOnTheFieldFirst` (opened by FUN-B1),
+  to be replaced there by the driven claim: the row's losses absent from the list until the battle window
+  has closed.
+- **The tutorials keep the one throw** (they author no `battlefield` block): row TU decides whether the School
+  of War's battle is fought on the field (`docs/TUTORIAL_UPDATE_SPEC.md`), and arms it if so.
+- **The suite's recorded boards are not re-recorded**: they are held on the one throw (§243.1). What pins the
+  field is its own two test files and the measure.
+
+### 243.9 Tests
+- `tests/test_funb1_the_field_fights.py` (65): the same law in space and time; the dice (one draw, the same
+  battle on the same dice, the re-fought day on the same dice); the split and the record (ints only); the
+  deployment and the mirror; the commander's nature; the end of the day; **no verdict the game does not give**
+  (a line driven in is not a rout, the last block stands, a break the day's losses do not bear out is fought
+  again — and, end to end through the resolver over 120 mixes of odds, morale and dice, the army the field
+  shows giving way is the army the resolver forces to retreat, and no other); the throw's weight is the
+  field's (the ground adds nothing, the late corps brings its weight, the shaken corps fights first); the
+  ground; the words; the seam, the block and the served campaign (and the suite's own pin); the save, the
+  backfill and the validator; the resolver with and without a field; the attack road on a served 1805 board;
+  eight commanded turns on the field with the second rule read on every battle; the client's seams.
+- `tests/test_funb1_the_field_on_screen.py` (45; the engine lane `engine_frames`): the real battle window,
+  headless — five battles fought fresh, fourteen shots, every claim of the walk; each promise read directly
+  (nothing of the result before it is watched; the hours in order; the pursuit played; skip, replay; the
+  settings; a small battle in about ten seconds; the player's line along the bottom; a day's table after the
+  field; an old payload on the table; at every hour's rest no name over another or over a standing block,
+  and each name by the larger body of its commander's men — FUNB1-29); **every claim broken on a copy of the
+  record and named** (a claim that
+  cannot fail is no claim); the harness and the four fixes pressing found.
+- `tests/test_funb2_the_hand_on_the_field.py` (2 — one plain, one strict xfail), opened for FUN-B2: FUNB1-12's
+  pin (the road to the enemy's list does not yet read the battle stashed for the player).
+- Re-seated: `test_dy6_the_crown_erected.py` (the moments store's fifth sibling); `tests/conftest.py` (the
+  field's pin; the new module in the engine lane); `test_godot_parse_harness.py` and
+  `tools/godot_parse_check.gd` (the two scripts and the scene).

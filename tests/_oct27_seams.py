@@ -255,6 +255,14 @@ from tests._fun3_seams import FUN3_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUN3_SEAMS_BY_ROW for spec in FUN3_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-B1 "the field fights" (November 28, 2026): in a played
+# 1805 campaign a field battle's losses are the field's — eight hours on three
+# parts of a battlefield — not the one throw's. A board recorded before the
+# session is replayed with it down. The seam's own row: `tests/_funb1_seams.py`.
+from tests._funb1_seams import FUNB1_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB1_SEAMS_BY_ROW for spec in FUNB1_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

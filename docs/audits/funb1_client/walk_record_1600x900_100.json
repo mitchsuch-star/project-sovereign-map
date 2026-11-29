@@ -1,0 +1,100 @@
+{
+ "size": "1600x900",
+ "scale": 1.0,
+ "time_scale": 4.0,
+ "windowed": true,
+ "shots": [
+  "ulm__full",
+  "ulm__skip",
+  "ulm__skip_then_replay",
+  "ulm__settled",
+  "ulm__speed_x2",
+  "ulm__last_frame_only",
+  "ulm__reduce_motion",
+  "ulm__text_130",
+  "ulm__no_record",
+  "small__full",
+  "repulse__full",
+  "watched__full",
+  "day__full",
+  "day__settled"
+ ],
+ "exit": 0,
+ "script_errors": [],
+ "engine_errors": [],
+ "failed": {},
+ "settled_at": {
+  "ulm__full": 27.99,
+  "ulm__skip": 4.01,
+  "ulm__skip_then_replay": 30.3,
+  "ulm__settled": 0.6,
+  "ulm__speed_x2": 14.02,
+  "ulm__last_frame_only": 0.58,
+  "ulm__reduce_motion": 0.6,
+  "ulm__text_130": 0.6,
+  "ulm__no_record": 21.19,
+  "small__full": 9.98,
+  "repulse__full": 25.31,
+  "watched__full": 9.99,
+  "day__full": 10.09,
+  "day__settled": 0.47
+ },
+ "view": {
+  "ulm__full": [
+   1600.0,
+   900.0
+  ],
+  "ulm__skip": [
+   1600.0,
+   900.0
+  ],
+  "ulm__skip_then_replay": [
+   1600.0,
+   900.0
+  ],
+  "ulm__settled": [
+   1600.0,
+   900.0
+  ],
+  "ulm__speed_x2": [
+   1600.0,
+   900.0
+  ],
+  "ulm__last_frame_only": [
+   1600.0,
+   900.0
+  ],
+  "ulm__reduce_motion": [
+   1600.0,
+   900.0
+  ],
+  "ulm__text_130": [
+   1600.0,
+   900.0
+  ],
+  "ulm__no_record": [
+   1600.0,
+   900.0
+  ],
+  "small__full": [
+   1600.0,
+   900.0
+  ],
+  "repulse__full": [
+   1600.0,
+   900.0
+  ],
+  "watched__full": [
+   1600.0,
+   900.0
+  ],
+  "day__full": [
+   1600.0,
+   900.0
+  ],
+  "day__settled": [
+   1600.0,
+   900.0
+  ]
+ }
+}

@@ -214,8 +214,12 @@ NO_HEADLINE = "(no headline)"
 
 # The variables that shape the board, recorded AFTER `import backend.main` (so
 # the record is what the engine read, `.env` included).
+# (Row FUN, FUN-B1: `INK_IRON_FIELD` — "0" holds the battlefield down and every
+# battle is the one throw; unset or anything else, a played 1805 campaign's
+# field battles are fought on the field. A run made before November 28, 2026
+# has no such key and was the one throw.)
 BOARD_ENV_KEYS = ("SOVEREIGN_SCENARIO", "SOVEREIGN_SMOKE_START", "SOVEREIGN_MAP",
-                  "SOVEREIGN_SEED", "LLM_MODE", "DEBUG_MODE")
+                  "SOVEREIGN_SEED", "LLM_MODE", "DEBUG_MODE", "INK_IRON_FIELD")
 # What THE_DRIVER_SETS_THE_BOARD_ENV sets. Each is the engine's own no-op:
 # `_resolve_scenario_path` / `_build_new_world` `.strip()` the scenario and the
 # smoke preset and read "" as unset; `europe` is `_resolve_sovereign_map`'s
