@@ -981,9 +981,16 @@ def _board(snap) -> WorldState:
 
 
 def _order(client, line):
+    """The order — and, since FUN-B2, a pitched battle that waits for the
+    player's word is LEFT TO ITS LEAD (`POST /battle_hand`, "leave"): the day
+    as the marshal fights it, which is the battle these tests read. The card
+    and the stops themselves are `tests/test_funb2_the_hand_on_the_field.py`'s."""
     random.seed(1805)
     with _quiet():
-        return client.post("/command", json={"command": line, "typed": True}).json()
+        body = client.post("/command", json={"command": line, "typed": True}).json()
+        if body.get("battle_hand"):
+            body = client.post("/battle_hand", json={"action": "leave"}).json()
+    return body
 
 
 class TestTheAttackRoad:

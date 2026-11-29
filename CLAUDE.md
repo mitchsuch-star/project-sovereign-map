@@ -33,12 +33,12 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 > its plans are `docs/CODE_HEALTH_PLAN.md` and `docs/UX_UI_REVIEW_PLAN.md`.
 > **`docs/STATUS.md` ▶ NEXT UP says what is next, what landed last and what the
 > user owes — read it first, every session.** S14b–S14k (§152–§160); RE ✅ Nov 2; AU ✅ Nov 3–6;
-> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); IC desk, directives, v6, Sessions 2–4b Nov 19–23 (§229–§236); row IC ✅; FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–3, B1 ✅ Nov 25–28 (§239–§243); then FUN-B2–3, 4–5, S16, TU, H**.
+> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–3, B1–2 ✅ Nov 25–29 (§239–§244); then FUN-B3–4, 4–5, S16, TU, H**.
 
-**▶ LIVE STATE (Nov 28, 2026).** Last three rows:
-- **Row FUN FUN-B1 (Nov 28) — a battle fought on a field (§243)**.
+**▶ LIVE STATE (Nov 29, 2026).** Last three rows:
+- **Row FUN FUN-B2 (Nov 29) — the hand on the field (§244)**.
+- **Row FUN FUN-B1 (Nov 28) — the field fights (§243)**.
 - **Row FUN FUN-3 (Nov 27) — the goal ladder (§242)**.
-- **Row FUN FUN-2b (Nov 27) — every province priced (§241)**.
 
 **Open with the user:** the certificate (a purchase).
 
@@ -152,7 +152,7 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | `*_popup.gd` (7 files) | Modal popups: coalition_declaration, incoming_proposal, talleyrand_objection, sabotage_discovery, talleyrand_redemption, vassal_rebellion, alliance_paradox. CanvasLayer 100-119 |
 | `mailbox_panel.gd` | Browsable mailbox inbox: CanvasLayer 119, click-to-activate rows |
 | `war_status_panel.gd` | War Status HUD (CanvasLayer 25) + `war_detail_popup.gd` (CanvasLayer 30) |
-| `battle_diorama.gd`, `battle_acts.gd`, `diorama_plinth.gd`, `battle_field.gd`, `battle_field_host.gd` | Battle tableau; row BA's acts, plinths; the field |
+| `battle_diorama.gd`, `battle_acts.gd`, `diorama_plinth.gd`, `battle_field.gd`, `battle_field_host.gd`, `battle_hand.gd` | Battle tableau; row BA's acts, plinths; the field, card |
 | `region_panel.gd` | Region Action Panel (UI-6, CanvasLayer 26): map province click → fog-honest info + typed-command chips (recruit/build/repair/negotiate/marshal orders) |
 | `diplomacy_wizard.gd` | Diplomacy Button wizard (Session B): F1 hotkey, 2-step nation→action flow, own HTTPRequest, command handoff, `open_for_nation()` for war panel handoff |
 | UI-5 kit: `audio_manager` `keys` `toast_layer` `busy_chip` `illustrations` `codex_view` `save_dialog` | sound, keys (`Keys.canonical`), toasts, pictures, help, saves (`MUSIC_SOUND_SPEC.md` §6) |
@@ -181,7 +181,7 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | Supply attrition | `world_state.py` (process_supply_attrition), `region.py` (supply_capacity) |
 | Strategic commands | `strategic.py`, `strategic_parser.py`, `strategic_executor.py` (`_execute_strategic_command` = 11 `_strategic_*` stages, _execute_cancel, objection handling) |
 | Objection V2 system | `objection_v2.py`, `docs/OBJECTION_V2.md`, `docs/V2B_DEFIANCE_SPEC.md` |
-| Battle tableau / acts / battle dice | `docs/BATTLE_DIORAMA_SPEC.md` §15 (§15.10–25 FIRST), SYSTEMS_REFERENCE §219–225, §243 (`battle_field.py`), `battle_script.py`, `battle_day.py`, `battle_telling.py`, `siege_diorama.py`, `battle_acts.gd`, `campaign_variance.battle_rng` |
+| Battle tableau / acts / battle dice | `docs/BATTLE_DIORAMA_SPEC.md` §15 (§15.10–25 FIRST), SYSTEMS_REFERENCE §219–225, §243–244 (`battle_field.py`, `battle_hand.py`), `battle_script.py`, `battle_day.py`, `battle_telling.py`, `siege_diorama.py`, `battle_acts.gd`, `campaign_variance.battle_rng` |
 | Fog of war | `docs/FOG_OF_WAR_SPEC.md`, `intel.py`, `intel_report.py`, `intel_surfaces.py`, `battle_news.py`, `map.gd`. Use `get_visible_enemies()` for player-facing, `get_enemies_of_nation()` for omniscient only |
 | Manpower / recruitment | `world_state.py` (manpower constants), `economy_executor.py` (_execute_recruit), `enemy_ai.py` (P1/P4.5/P7) |
 | Artillery / bombardment | `marshal.py` (artillery flag), `combat.py` (cavalry counter, fort degradation), `combat_executor.py` (_execute_bombardment, _distribute_casualties), `enemy_ai.py` (_score_artillery_position) |

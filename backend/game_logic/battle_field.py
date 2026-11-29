@@ -55,6 +55,39 @@ bare flag world, the tutorials and the legacy map author none and keep the one
 throw byte for byte. And only where a campaign is PLAYED
 (`campaign_variance.campaign_is_served`), so a harness that builds its own
 world keeps the series it pins.
+
+ROW FUN, SESSION FUN-B2 — "the order of battle and the hand" (November 28,
+2026; `docs/SYSTEMS_REFERENCE.md` §244). The seven laws stand. On top of them:
+
+ 8. Each part of a line has a COMMANDER (the corps with the most men there) and
+    he fights it as the man he is: a bold man presses, a careful one holds
+    until he has the odds, a man who goes to the letter does what the plan
+    says. A commander's wish sets the PACE of his part — and the pace moves
+    WHERE a side's losses of the hour fall, never how many: each side's losses
+    are shared between the parts by the pace and scaled, side by side, so the
+    side's sum is the unpaced one (law 3, to the letter). Every field battle,
+    both sides (golden rule 5).
+ 9. THE HAND rides the setup (`setup["hand"]`, a side each): the card's SEATS
+    (the corps EXCHANGE the places the army was deployed in — the card never
+    leaves a part of the line empty, never holds back more than was held
+    back, and the Guard stays held back; untouched, the deployment is
+    FUN-B1's byte for byte), the PLAN (where the weight goes; attack or
+    receive), the battle's POINTS and the WORDS given at the two STOPS (after
+    the third and the sixth hour of eight). A word moves blocks or changes a
+    wing's posture; it adds no fire. A commander left to it — and every enemy
+    commander — gives his words by the same rule, as the man he is.
+10. The Guard's blow is the game's own (`battle_day.GUARD_SHOCK`: the heart of
+    the lead it falls on), and law 7 reads it: from the hour the Guard goes
+    in, the morale law is asked with that heart gone. Nothing else here ends
+    an army's day. An attack broken off ends the day at a stop with the losses
+    so far; no army has left the field.
+11. A day asked to WAIT for a word (`ask`) halts at the first stop its player
+    has not CLOSED ("go on", or the attack broken off) and returns the hours
+    fought so far, the words he has given there already said; fought again
+    with his next answer it is the same day to that hour (the same dice, the
+    same words) — so the rounds a player has watched are the rounds of the
+    battle applied. A day he leaves to his lead at a stop is his up to that
+    stop's hour and the lead's from the hour after it.
 """
 from __future__ import annotations
 
@@ -105,6 +138,20 @@ GAIN_SCALE = 900         # ground gained for a hundredth more of the enemy's lin
 GAIN_AN_HOUR = 16        # ... in one hour, at most (of a hundred: the part carried)
 GAIN_TOLD = 7            # an hour's gain worth a line of its own
 
+# Row FUN, FUN-B2 — the hand's figures (`tools/_funb2_measure.py`, the rules
+# written before their data: SYSTEMS_REFERENCE §244.5).
+PRESS = 1.3              # a pressing commander's wish for the pace of his part
+HOLD = 0.75              # a holding one's
+BACK = 0.5               # a wing told to give ground
+CAREFUL_ODDS = 1.25      # a careful man holds until his fire there is this much the enemy's
+TOLD_HOURS = 3           # a bold man told to hold or give ground does so this long
+POSTURE_STEP = 8         # ground a wing giving ground yields in an hour (of a hundred; shown)
+# what a word costs of the battle's points (`battle_day.PRICES` prices the
+# Guard at two and every other priced word at one)
+WORD_PRICES = {"reserve": 1, "guard": 2, "guns": 1, "horse": 1, "hold": 1, "back": 1,
+               "break_off": 0, "stand": 0}
+WORDS_TO_A_PART = ("reserve", "guard", "guns", "horse", "hold", "back")
+
 # kind -> (the feature of one part, the word for the other two, the defender's
 # edge there, his edge elsewhere). The three edges average one: the ground
 # shifts the defender's advantage between the parts and never changes its sum.
@@ -146,6 +193,43 @@ def the_field_fights() -> bool:
     sandboxed backends — so every board recorded before the field replays
     under the rules it was recorded under; the field's own tests raise it."""
     return os.environ.get("INK_IRON_FIELD", "") != "0"
+
+
+def a_wing_fights_by_its_nature() -> bool:
+    """FUN-B2's seam (a function). Up: a part's commander sets its pace by his
+    nature (law 8). Down: every part fights at one pace — FUN-B1's exchange,
+    loss for loss (pinned)."""
+    return True
+
+
+def the_hand_is_given() -> bool:
+    """FUN-B2's seam (a function). Up: a key battle the player orders waits
+    for his card and stops for his words (`battle_hand`), and both commanders
+    hold the battle's points. Down: no battle waits and no point is spent —
+    every field battle is fought whole, as FUN-B1 fought it."""
+    return True
+
+
+def a_field_battle_opens_no_day() -> bool:
+    """FUN-B2's seam (a function). Up: a battle fought on the field opens no
+    day of clashes on the old table — its eight hours ARE the day
+    (`combat_executor._after_the_battle_no_day_on_the_field`). Down: a field
+    battle that does not decide opens the day's table, as FUN-B1 left it."""
+    return True
+
+
+def guard_shock() -> int:
+    """The Guard's blow on the lead it falls on — the game's own figure
+    (`battle_day.GUARD_SHOCK`, NP-D1), 0 with its numbers switched off."""
+    from backend.game_logic import battle_day
+    return int(battle_day.GUARD_SHOCK) if battle_day.the_guards_numbers_bite() else 0
+
+
+def stops_of(hours: int) -> List[int]:
+    """The hours after which the day stops for a word: three rounds (after
+    the third and the sixth hour of eight)."""
+    hours = max(1, int(hours))
+    return sorted({max(1, hours * 3 // 8), max(2, hours * 3 // 4)} - {hours})
 
 
 def _int_or(value: Any, default: int) -> int:
@@ -352,6 +436,26 @@ class _Field:
         self.price = [max(0.0, float(price[0])), max(0.0, float(price[1]))]
         self.routs = list(routs) + [None, None]
         self.not_before = [int(not_before[0]), int(not_before[1])]   # law 7(c)
+        # FUN-B2 (law 9): the hand — a side each; {} is FUN-B1's day
+        hand = setup_.get("hand") if isinstance(setup_.get("hand"), dict) else {}
+        self.hand = [dict(hand.get(name) or {}) if isinstance(hand.get(name), dict) else {}
+                     for name in SIDES]
+        self.seats = [dict(h.get("seats") or {}) if isinstance(h.get("seats"), dict) else {}
+                      for h in self.hand]
+        self.plan = [(str(h.get("weight") or ""), str(h.get("mode") or "")) for h in self.hand]
+        self.purse = [max(0, _int_or(h.get("points"), 0)) for h in self.hand]
+        self.purse_of = list(self.purse)
+        self.told: List[Dict[str, tuple]] = [{}, {}]      # part -> (word, the hour it was given)
+        self.guard_in = [0, 0]                            # the hour each side's Guard went in
+        self.halted = 0                                   # law 11: the stop the day waits at
+        self.at_card = False                              # ... or the card, before the first hour
+        self.broke_off: Optional[int] = None
+        self.next_events: List[Dict[str, Any]] = []
+        self.words_said: List[Dict[str, Any]] = []
+        self.holder: Dict[tuple, int] = {}                # (side, part) -> the corps that commands it
+        self.posture: List[Dict[str, str]] = [{}, {}]
+        self.pace: Dict[str, int] = {}
+        self.posture_told: set = set()
         self.spent: Optional[int] = None
         self.ground = ground_of(setup_.get("terrain"), setup_.get("region"))
         self.blocks: List[_Block] = []
@@ -375,6 +479,14 @@ class _Field:
             self._deploy(side)
         self.opening = {b.id: b.at for b in self.blocks}
         self.edge = self._edges()
+        self.stops = stops_of(self.hours)
+        self.dawn_seats = [self.seats_now(side) for side in (0, 1)]
+        self.dawn_command: Dict[tuple, str] = {}       # (side, part) -> who commanded it at dawn
+        for side in (0, 1):
+            for part in PARTS:
+                row = self._commander(side, part)
+                if row is not None:
+                    self.dawn_command[(side, part)] = str(row["name"])
 
     # ── the men ──────────────────────────────────────────────────────────
 
@@ -450,13 +562,168 @@ class _Field:
         for b in self._of(side):
             if b.at in PARTS:
                 self.stood[(side, b.at)] = True
+        self._seat(side)
+
+    # ── the card (FUN-B2, law 9) ─────────────────────────────────────────
+
+    def seat_of(self, side: int, row: Dict[str, Any]) -> str:
+        """Where a corps stands, for the card: the place most of its blocks
+        hold (the line before the reserve, the centre before a wing); a corps
+        not yet on the field, where it will go in ("" — hardest pressed)."""
+        if row.get("late"):
+            seat = self.seats[side].get(row["name"])
+            return seat if seat in PARTS else ""
+        by_id = {b.id: b for b in self.blocks}
+        here = [by_id[i].at for i in row["blocks"]]
+        if not here:
+            return RESERVE
+        return max(sorted(set(here)), key=lambda p: (here.count(p), p != RESERVE, p == "centre"))
+
+    def seats_now(self, side: int) -> Dict[str, str]:
+        return {row["name"]: self.seat_of(side, row) for row in self.rows[side]}
+
+    def guard_of(self, side: int) -> set:
+        """The corps that is this side's Guard: a sovereign's corps that does
+        not lead the army. It is the last reserve — the card never seats it in
+        the line (law 9)."""
+        return {i for i, row in enumerate(self.rows[side])
+                if row.get("sovereign") and not row.get("lead")}
+
+    def _seat(self, side: int) -> None:
+        """The card's seats laid over the deployment. The card EXCHANGES
+        PLACES: the seats are the ones the army was deployed in (FUN-B1's — a
+        corps to each part of the line it holds, the rest held back), and the
+        card says which corps takes which. A corps named to a seat changes
+        places with the corps that holds it — first with one the card sends
+        the other way, then with one it sends elsewhere, then with one it does
+        not name; a seat whose holder the card keeps there stays his. The
+        Guard stays held back. So the card never leaves a part of the line
+        empty, never holds back more than was held back, and never fights the
+        Guard as a corps of the line — the three seatings the first measure of
+        the real build found to be a free win (rule 3, x1.13 against x1.075;
+        `docs/SYSTEMS_REFERENCE.md` §244.5). No seats, or every seat as filled
+        in: the deployment is untouched."""
+        seats = self.seats[side]
+        if not seats:
+            return
+        rows = self.rows[side]
+        by_id = {b.id: b for b in self.blocks}
+        filled = {i: self.seat_of(side, row) for i, row in enumerate(rows) if not row.get("late")}
+        guard = self.guard_of(side)
+        want = dict(filled)
+
+        def asked(j: int) -> str:
+            seat = seats.get(rows[j]["name"])
+            return seat if seat in PARTS + (RESERVE,) else ""
+
+        for i in sorted(filled):
+            seat = asked(i)
+            if i in guard or not seat or seat == want[i]:
+                continue
+            there = [j for j in sorted(want) if j != i and j not in guard and want[j] == seat]
+            other = (next((j for j in there if asked(j) == want[i]), None)
+                     if there else None)
+            if other is None:
+                other = next((j for j in there if asked(j) and asked(j) != seat), None)
+            if other is None:
+                other = next((j for j in there if not asked(j)), None)
+            if other is None:
+                continue                                   # its holder is kept there: the seat stays his
+            want[i], want[other] = seat, want[i]
+        if want == filled:
+            return                                         # every seat as filled in
+        for i, seat in want.items():
+            for block_id in rows[i]["blocks"]:
+                by_id[block_id].at = seat
+        in_line = [b for b in self._of(side) if b.at in PARTS]
+        mine = ("centre", "right", "left") if side == 0 else ("centre", "left", "right")
+        if len(in_line) >= 3:                              # no part left empty that can be held
+            for part in mine:
+                if any(b.at == part for b in in_line):
+                    continue
+                fullest = max(mine, key=lambda p: (sum(1 for b in in_line if b.at == p), p == "centre"))
+                donors = [b for b in in_line if b.at == fullest]
+                if len(donors) >= 2:
+                    donors[-1].at = part
+        for key in [k for k in self.stood if k[0] == side]:
+            del self.stood[key]
+        for b in self._of(side):
+            if b.at in PARTS:
+                self.stood[(side, b.at)] = True
+
+    # ── who commands a part, and what he makes of it (FUN-B2, law 8) ─────
+
+    def _commander(self, side: int, part: str) -> Optional[Dict[str, Any]]:
+        """The corps that commands a part: the one with the most men standing
+        there when it was first asked, for as long as any of his stand there."""
+        blocks = self._engaged(side, part)
+        if not blocks:
+            return None
+        key = (side, part)
+        held = self.holder.get(key)
+        if held is None or not any(b.corps == held for b in blocks):
+            by: Dict[int, int] = {}
+            for b in blocks:
+                by[b.corps] = by.get(b.corps, 0) + b.men
+            held = max(sorted(by), key=lambda i: (by[i], bool(self.rows[side][i].get("lead"))))
+            self.holder[key] = held
+        return self.rows[side][held]
+
+    def _wish(self, side: int, part: str) -> tuple:
+        """(what he does, the pace he wishes his part) — a word given him
+        first, answered as the man he is; then his nature; then the plan."""
+        row = self._commander(side, part)
+        if row is None:
+            return ("even", 1.0)
+        nature = str(row.get("nature") or "")
+        told = self.told[side].get(part)
+        if told:
+            word, since = told
+            if not (nature == "aggressive" and self.hour > since + TOLD_HOURS):
+                return ("back", BACK) if word == "back" else ("hold", HOLD)
+        if nature == "aggressive":
+            return ("press", PRESS)
+        if nature == "cautious":
+            return ("hold", HOLD) if self._balance(side, part) < CAREFUL_ODDS else ("even", 1.0)
+        weight, mode = self.plan[side]
+        if mode == "attack" and weight == part:
+            return ("press", PRESS)
+        if mode == "receive":
+            return ("hold", HOLD)
+        return ("even", 1.0)
+
+    def _paces(self) -> Dict[str, float]:
+        """Each contested part's pace as its two commanders wish it (their
+        wishes multiplied) — not yet scaled; and what each commander does."""
+        raw: Dict[str, float] = {}
+        paced = a_wing_fights_by_its_nature()
+        before = [dict(self.posture[0]), dict(self.posture[1])]
+        self.posture = [{}, {}]
+        for part in PARTS:
+            if not self._engaged(0, part) or not self._engaged(1, part):
+                continue
+            wishes = (self._wish(0, part), self._wish(1, part)) if paced else (("even", 1.0),) * 2
+            for side in (0, 1):
+                self.posture[side][part] = wishes[side][0]
+                was = before[side].get(part)
+                told = self.told[side].get(part)
+                if (told and was in ("hold", "back") and wishes[side][0] == "press"):
+                    # the word has lapsed: a bold man will be held no longer
+                    self.events.append({"t": "lapse", "side": SIDES[side], "part": part,
+                                        "corps": self._commander(side, part)["name"]})
+                    del self.told[side][part]
+            raw[part] = wishes[0][1] * wishes[1][1]
+        return raw
 
     # ── an hour ──────────────────────────────────────────────────────────
 
     def play(self) -> None:
+        if any(h.get("ask") and h.get("card") for h in self.hand):
+            self.at_card = True                    # law 11: the card is still being set —
+            return                                 # the field is laid and nothing is fought
         for hour in range(1, self.hours + 1):
             self.hour = hour
-            self.events = []
+            self.events, self.next_events = self.next_events, []
             self.edge = self._edges()
             self._arrive()
             self._wheel()
@@ -476,6 +743,8 @@ class _Field:
             if loser is not None:
                 self._rout(loser)
                 break
+            if hour in self.stops and not self._stop(hour):
+                break                              # the day waits for a word, or is broken off
 
     def _arrive(self) -> None:
         """A corps that came up at the last hour. The game counts the weight it
@@ -490,7 +759,9 @@ class _Field:
                 if not row.get("late"):
                     continue
                 held = [p for p in PARTS if self._engaged(side, p)] or ["centre"]
-                part = min(held, key=lambda p: (self._balance(side, p), p != "centre", p))
+                seat = self.seats[side].get(row["name"])       # FUN-B2: where the card sends him
+                part = (seat if seat in held
+                        else min(held, key=lambda p: (self._balance(side, p), p != "centre", p)))
                 for b in self._of(side):
                     if b.id in row["blocks"] and b.at == OFF:
                         b.at = part
@@ -531,21 +802,45 @@ class _Field:
         return max(worth, 1e-9)
 
     def _exchange(self) -> None:
+        """The hour's exchange, part by part. FUN-B2 (law 8): each side's
+        losses of the hour are SHARED between the contested parts by the pace
+        their commanders set, and scaled, side by side, so that the side's sum
+        is the unpaced one — the pace moves where the losses fall, never how
+        many. With every pace one (no nature at work, or the seam down) this
+        is FUN-B1's exchange, loss for loss."""
         self.edge = self._edges()
         base = DAY_RATE * TEMPO / float(self.hours)
+        pace = self._paces()
         best = ("", 0)
+        due: Dict[str, List[float]] = {}
         for part in PARTS:
             ours, theirs = self._engaged(0, part), self._engaged(1, part)
             if not ours or not theirs:
                 continue
             tilt = self.rng.uniform(1.0 - TILT, 1.0 + TILT)
             fire = [self._fire(0, ours, part) * tilt, self._fire(1, theirs, part) / tilt]
+            due[part] = [base * self.price[0] * fire[1] / self._worth(0, part),
+                         base * self.price[1] * fire[0] / self._worth(1, part)]
+        scale = [1.0, 1.0]
+        for side in (0, 1):
+            plain = sum(due[p][side] for p in due)
+            paced = sum(due[p][side] * pace.get(p, 1.0) for p in due)
+            if paced > 0.0:
+                scale[side] = plain / paced
+        self.pace = {p: int(round(100.0 * pace.get(p, 1.0) * (scale[0] + scale[1]) / 2.0)) for p in due}
+        for part in PARTS:
+            if part not in due:
+                continue
+            ours, theirs = self._engaged(0, part), self._engaged(1, part)
             stood = [float(sum(b.men for b in ours)) or 1.0, float(sum(b.men for b in theirs)) or 1.0]
             before = list(self.lost)
-            self._bleed(0, ours, base * self.price[0] * fire[1] / self._worth(0, part))
-            self._bleed(1, theirs, base * self.price[1] * fire[0] / self._worth(1, part))
+            self._bleed(0, ours, due[part][0] * pace.get(part, 1.0) * scale[0])
+            self._bleed(1, theirs, due[part][1] * pace.get(part, 1.0) * scale[1])
             gain = ((self.lost[1] - before[1]) / stood[1]) - ((self.lost[0] - before[0]) / stood[0])
             step = max(-GAIN_AN_HOUR, min(GAIN_AN_HOUR, int(round(gain * GAIN_SCALE))))
+            for side in (0, 1):                    # a wing giving ground yields it, seen
+                if self.posture[side].get(part) == "back":
+                    step += POSTURE_STEP if side == 1 else -POSTURE_STEP
             self._shift(part, step)
             if abs(step) > abs(best[1]):
                 best = (part, step)
@@ -622,11 +917,13 @@ class _Field:
             self.carried[part] = winner
             self.push[part] = 100 if winner == 0 else -100
             taken = bool(self.stood.get((1 - winner, part)))
+            head = self._engaged(winner, part)[0]
             if taken:
-                self.first_carry.setdefault(1 - winner, (part, self.hour))
+                # (the part, the hour, who took it — FUN-B2: the line that says why names him)
+                self.first_carry.setdefault(
+                    1 - winner, (part, self.hour, self.rows[winner][head.corps]["name"]))
             for b in self._engaged(winner, part):
                 b.free = True
-            head = self._engaged(winner, part)[0]
             self.events.append({"t": "carry", "side": SIDES[winner], "part": part,
                                 "corps": self.rows[winner][head.corps]["name"],
                                 "open": 0 if taken else 1})
@@ -661,22 +958,30 @@ class _Field:
         """A commander feeds his reserve, one block an hour, by his nature:
         bold — early, where the enemy wavers; careful — late, where his own
         line wavers; any other — from mid-day, where he is hardest pressed."""
+        rows = self.rows[side]
         reserve = [b for b in self._of(side) if b.at == RESERVE]
+        if self._emperor(side):
+            # FUN-B2: where the player himself commands, the Guard moves at his
+            # word alone; and until the last stop so does the whole reserve —
+            # his words send it (the stops would else offer him nothing: a bold
+            # lead has it all in by the third hour) — unless his PLAN sends it.
+            # After the last stop the lead brings in what was left, his way.
+            reserve = [b for b in reserve if not rows[b.corps].get("sovereign")]
+            if not self.plan[side][0] and self.stops and self.hour <= self.stops[-1]:
+                return
+        elif self.purse_of[side] >= WORD_PRICES["guard"]:
+            # ... and wherever a commander holds the battle's points, his Guard
+            # goes in at HIS word (two points, and its blow with it: law 10) —
+            # never as one more block of the reserve (the same rule, both sides)
+            reserve = [b for b in reserve if not rows[b.corps].get("sovereign")]
         if not reserve:
             return
         foe = 1 - side
-        held = [p for p in PARTS if self.carried.get(p) != foe and self._engaged(side, p)]
-        if not held:
-            held = [p for p in PARTS if p not in self.carried]
+        held = self._held(side)
         if not held:
             return
-
-        def shaken(who: int, part: str) -> bool:
-            return (bool(self.gone.get((who, part)))
-                    or any(b.mood == WAVERING for b in self._engaged(who, part)))
-
-        own = [p for p in held if shaken(side, p)]
-        his = [p for p in held if shaken(foe, p) and self._engaged(foe, p)]
+        own = [p for p in held if self._shaken(side, p)]
+        his = [p for p in held if self._shaken(foe, p) and self._engaged(foe, p)]
         pressed = sorted(held, key=lambda p: (self._balance(side, p), p != "centre", p))
         nature = str(self._lead(side).get("nature") or "")
         if nature == "aggressive":
@@ -685,11 +990,28 @@ class _Field:
             go, where = bool(own) or self.hour >= 5, (own or pressed)
         else:
             go, where = bool(own) or self.hour >= 4, (own or his or pressed)
-        if not go:
-            return
-        part = "centre" if "centre" in where and where is not pressed else where[0]
+        weight, mode = self.plan[side]
+        if weight:
+            # FUN-B2, the plan: the reserve goes where the weight is set — at
+            # once on the attack; on the counter-stroke when he wavers there,
+            # to mend our own line, or late
+            target = weight if weight in held else pressed[0]
+            if mode == "receive":
+                if target in his:
+                    go, part = True, target
+                elif own:
+                    go, part = True, (target if target in own else own[0])
+                else:
+                    go, part = self.hour >= 5, target
+            else:
+                go, part = self.hour >= 2, target
+            if not go:
+                return
+        else:
+            if not go:
+                return
+            part = "centre" if "centre" in where and where is not pressed else where[0]
         charge = part in his and part not in own
-        rows = self.rows[side]
 
         def keep_back(b: _Block) -> tuple:
             guard = bool(rows[b.corps].get("sovereign"))
@@ -705,12 +1027,244 @@ class _Field:
                             "charge": 1 if (charge and block.arm == "cavalry") else 0,
                             "guard": 1 if rows[block.corps].get("sovereign") else 0})
 
+    # ── the stops and the words (FUN-B2, laws 9 and 11) ──────────────────
+
+    def _shaken(self, who: int, part: str) -> bool:
+        return (bool(self.gone.get((who, part)))
+                or any(b.mood == WAVERING for b in self._engaged(who, part)))
+
+    def _held(self, side: int) -> List[str]:
+        """The parts this side can still send men to."""
+        foe = 1 - side
+        held = [p for p in PARTS if self.carried.get(p) != foe and self._engaged(side, p)]
+        if not held:
+            held = [p for p in PARTS if p not in self.carried]
+        return held
+
+    def _left_from(self, side: int) -> int:
+        """When this side's day was left to its lead. 0: never. 1: from the
+        card — he commands the whole day. k + 1: at stop k — the player
+        commanded up to that stop's hour, the lead from the hour after it."""
+        leave = self.hand[side].get("leave")
+        return 1 if leave is True else max(0, _int_or(leave, 0))
+
+    def _emperor(self, side: int) -> bool:
+        """Does the PLAYER himself command this side at this hour? His hand
+        asks (or brings words), and he has not left the day to his lead."""
+        hand = self.hand[side]
+        if not (hand.get("ask") or hand.get("words")):
+            return False
+        leave = self._left_from(side)
+        if not leave:
+            return True
+        if leave < 2 or not self.stops:
+            return False
+        return self.hour <= self.stops[min(leave - 1, len(self.stops)) - 1]
+
+    def _nature_words(self, side: int, index: int) -> List[tuple]:
+        """What a commander left to it says at a stop — one word at most, as
+        the man he is. Ours when the day is left to him, and every enemy's:
+        the same rule (golden rule 5)."""
+        purse = self.purse[side]
+        if purse <= 0:
+            return []
+        rows = self.rows[side]
+        foe = 1 - side
+        reserve = [b for b in self._of(side) if b.at == RESERVE]
+        guard = [b for b in reserve if rows[b.corps].get("sovereign")]
+        horse = [b for b in reserve if b.arm == "cavalry" and b not in guard]
+        foot = [b for b in reserve if b not in guard and b not in horse]
+        contested = [p for p in self._held(side) if self._engaged(foe, p) and self._engaged(side, p)]
+        if not contested:
+            return []
+        own = [p for p in contested if self._shaken(side, p)]
+        his = [p for p in contested if self._shaken(foe, p)]
+        by_odds = sorted(contested, key=lambda p: (self._balance(side, p), p != "centre", p))
+        pressed, strongest = by_odds[0], by_odds[-1]
+        nature = str(self._lead(side).get("nature") or "")
+        last = index >= len(self.stops)
+        can_guard = bool(guard) and purse >= WORD_PRICES["guard"]
+        # a word to a wing is not paid for with the Guard's two points while the
+        # Guard still waits and a later stop may want it
+        spare = last or not guard or purse - WORD_PRICES["hold"] >= WORD_PRICES["guard"]
+        if nature == "aggressive":                       # he strikes where he is winning
+            if last and can_guard:
+                return [("guard", (his or [strongest])[0])]
+            if horse and his:
+                return [("horse", his[0])]
+            if foot:
+                return [("reserve", (his or [strongest])[0])]
+            if horse and last:
+                return [("horse", strongest)]
+            return []
+        if nature == "cautious":                         # he mends where he is hurt
+            if own and foot:
+                return [("reserve", own[0])]
+            if foot and self._balance(side, pressed) < 1.0:
+                return [("reserve", pressed)]
+            if last and can_guard and "centre" in own:
+                return [("guard", "centre")]
+            if (not foot and spare and self._balance(side, pressed) < 0.8
+                    and pressed not in self.told[side]):
+                return [("back", pressed)]
+            return []
+        if own and foot:                                 # to the letter: no more than he must
+            return [("reserve", own[0])]
+        if last and foot:
+            return [("reserve", pressed)]
+        if last and can_guard and own:
+            return [("guard", own[0])]
+        if not foot and spare and own and own[0] not in self.told[side]:
+            return [("hold", own[0])]                    # nothing to send: the hurt wing holds
+        return []
+
+    def _moved_by(self, side: int, word: str, part: str) -> List[_Block]:
+        """The blocks a word would move to a part."""
+        rows = self.rows[side]
+        reserve = [b for b in self._of(side) if b.at == RESERVE]
+        if word == "reserve":
+            return [b for b in reserve if not rows[b.corps].get("sovereign") and b.arm != "cavalry"]
+        if word == "guard":
+            return [b for b in reserve if rows[b.corps].get("sovereign")]
+        if word == "horse":
+            return [b for b in reserve if b.arm == "cavalry" and not rows[b.corps].get("sovereign")]
+        if word == "guns":
+            return [b for b in self._of(side) if b.arm == "artillery" and b.mood != BROKEN
+                    and (b.at in PARTS or b.at == RESERVE) and b.at != part]
+        return []
+
+    def cannot(self, side: int, word: str, part: str = "") -> str:
+        """Why this word cannot be given now, in plain words — "" when it can."""
+        price = WORD_PRICES.get(word)
+        if price is None:
+            return "No such word."
+        if price > self.purse[side]:
+            return ("The battle's points are spent." if self.purse[side] <= 0 else
+                    f"That asks {price} points; {self.purse[side]} is left.")
+        if word == "stand":
+            return ""
+        if word == "break_off":
+            return "" if side == 0 else "Only the attacker can break off."
+        if part not in PARTS:
+            return "Name the part of the field."
+        rows = self.rows[side]
+        if word in ("hold", "back"):
+            if not self._engaged(side, part):
+                return "No line of yours stands there."
+            if not self._engaged(1 - side, part):
+                return "No enemy stands before your line there."
+            told = self.told[side].get(part)
+            if told and told[0] == word:
+                return "He has that word already."
+            return ""
+        if part not in self._held(side):
+            return "That part of the field is lost."
+        if self._moved_by(side, word, part):
+            return ""
+        if word == "reserve":
+            # FUNB2-26, seen in the real game: "No reserve is left to send." under
+            # Murat's horse and the Guard, both standing held back on the screen
+            horse = bool(self._moved_by(side, "horse", part))
+            guard = bool(self._moved_by(side, "guard", part))
+            if horse and guard:
+                return "Only the horse and the Guard are held back: each goes in at its own word."
+            if horse:
+                return "Only the horse is held back: it goes in at its own word."
+            if guard:
+                return "Only the Guard is held back: it goes in at its own word."
+            return "No reserve is left to send."
+        if word == "guard":
+            guard = [b for b in self._of(side) if rows[b.corps].get("sovereign")]
+            return "The Guard is already in." if guard else "The Guard is not on this field."
+        if word == "horse":
+            return "No horse is held back."
+        guns = [b for b in self._of(side) if b.arm == "artillery" and b.mood != BROKEN]
+        return "The guns already stand there." if guns else "There are no guns on this field."
+
+    def _say(self, side: int, word: str, part: str, yours: bool) -> bool:
+        """Give a word. It moves blocks or changes a wing's posture; it adds no
+        fire (law 9). False, and nothing spent, when it cannot be given."""
+        if self.cannot(side, word, part):
+            return False
+        rows = self.rows[side]
+        corps = ""
+        if word in ("reserve", "guard", "horse", "guns"):
+            moved = self._moved_by(side, word, part)
+            for b in moved:
+                b.at = part
+            self.stood[(side, part)] = True
+            corps = rows[max(moved, key=lambda b: (b.men, b.id)).corps]["name"]
+            if word == "guard":
+                self.guard_in[side] = self.hour + 1
+        elif word in ("hold", "back"):
+            self.told[side][part] = (word, self.hour)
+            corps = (self._commander(side, part) or {}).get("name", "")
+        elif word == "break_off":
+            self.broke_off = side
+        self.purse[side] -= WORD_PRICES[word]
+        said = {"hour": int(self.hour), "side": SIDES[side], "word": word, "part": part,
+                "corps": corps, "yours": 1 if yours else 0}
+        self.words_said.append(said)
+        if word != "stand":
+            self.next_events.append(dict(said, t="word"))
+        return True
+
+    def _stop(self, hour: int) -> bool:
+        """The stop after `hour`. Both commanders give their words on the field
+        as it stands — neither hears the other's first.
+
+        A side whose player commands (`ask`) has the day WAIT at the stop until
+        he CLOSES it — "go on" (the word "stand") or the attack broken off: the
+        words he has given there so far are said, so what he may say next and
+        the points left are as they stand, and the day halts for his next word
+        (law 11). The run that is applied (`final`) never waits: a stop he has
+        not closed is closed as it stands. A day left to the lead at this stop
+        or before it is his from here: he adds his own word, as the man he is.
+
+        False: the day goes no further now — it waits, or it is broken off."""
+        index = self.stops.index(hour) + 1
+        said: List[List[tuple]] = []
+        waits = False
+        for side in (0, 1):
+            hand = self.hand[side]
+            given = [(str(w[1]), str(w[2]), True) for w in (hand.get("words") or [])
+                     if isinstance(w, (list, tuple)) and len(w) >= 3 and _int_or(w[0], 0) == index]
+            leave = self._left_from(side)
+            if hand.get("ask") and not (leave and index >= leave - 1):
+                closed = any(word in ("stand", "break_off") for word, _part, _yours in given)
+                waits = waits or not (closed or hand.get("final"))
+                said.append(given)
+            else:
+                said.append(given + [(word, part, False)
+                                     for word, part in self._nature_words(side, index)])
+        for side in (0, 1):
+            if waits and not self.hand[side].get("ask"):
+                continue                           # his words are his when the day goes on
+            for word, part, yours in said[side]:
+                self._say(side, word, part, yours)
+        if waits:
+            self.halted = hour
+            return False
+        return self.broke_off is None
+
     # ── the end of the day ───────────────────────────────────────────────
 
     def would_rout(self, side: int) -> bool:
-        """The resolver's morale law, on the losses as they stand."""
+        """The resolver's morale law, on the losses as they stand — asked, from
+        the hour the enemy's Guard went in, with that blow to this side's
+        heart (law 10)."""
         rout = self.routs[side]
-        return bool(rout and rout(int(self.lost[side]), int(self.lost[1 - side])))
+        if not rout:
+            return False
+        own, his = int(self.lost[side]), int(self.lost[1 - side])
+        since = self.guard_in[1 - side]
+        shock = guard_shock() if (since and self.hour >= since) else 0
+        if shock:
+            try:
+                return bool(rout(own, his, -shock))
+            except TypeError:                  # a law that takes no lift (a test's own)
+                return bool(rout(own, his))
+        return bool(rout(own, his))
 
     def _gives_way(self) -> Optional[int]:
         """Law 7(a): an army gives way when the resolver's own morale law says
@@ -732,6 +1286,7 @@ class _Field:
             if b.at in PARTS:
                 b.was = b.at
             b.mood, b.at = BROKEN, REAR
+        self.posture = [{}, {}]                # no wing presses or holds once a line is gone
 
     def _rest(self, side: int) -> float:
         """What is left of the day's price for a side at this hour: the one
@@ -764,12 +1319,32 @@ class _Field:
 
     # ── what is handed back ──────────────────────────────────────────────
 
+    def _wings(self, as_told: bool = False) -> Dict[str, Dict[str, List[str]]]:
+        """Each side's contested parts: who commands there and what he does
+        (FUN-B2 — "press", "hold", "back", or "even"): in the hour just fought,
+        or (`as_told`, at a stop) as he will fight the next — with the words
+        given him there."""
+        out: Dict[str, Dict[str, List[str]]] = {}
+        paced = a_wing_fights_by_its_nature()
+        for side, name in enumerate(SIDES):
+            out[name] = {}
+            parts = dict(self.posture[side])
+            if as_told:
+                parts = {part: (self._wish(side, part)[0] if paced else "even") for part in PARTS
+                         if self._engaged(0, part) and self._engaged(1, part)}
+            for part, does in parts.items():
+                row = self._commander(side, part)
+                if row is not None:
+                    out[name][part] = [str(row["name"]), str(does)]
+        return out
+
     def _tell(self) -> None:
         self.timeline.append({
             "hour": self.hour,
             "events": [dict(e) for e in self.events],
             "blocks": {b.id: [b.men, b.mood, b.at] for b in self.blocks},
             "push": dict(self.push),
+            "wings": self._wings(),
             "said": _said(self),
         })
 
@@ -791,10 +1366,11 @@ class _Field:
                            "men": int(row["men"]), "lead": bool(row.get("lead")),
                            "sovereign": bool(row.get("sovereign")),
                            "late": LATE_HOUR if row.get("late") else 0,
+                           "seat": str(self.dawn_seats[side].get(row["name"], "")),
                            "blocks": list(row["blocks"])}
                           for row in self.rows[side]],
             }
-        return {
+        out = {
             "v": RECORD_VERSION,
             "hours": self.hours,
             "ended": self.hour,
@@ -809,6 +1385,37 @@ class _Field:
             "spent": SIDES[self.spent] if self.spent is not None else "",
             "why": _why(self),
         }
+        hand = self._hand_record()
+        if hand:
+            out["hand"] = hand                 # FUN-B2: only where a hand rode the setup
+        return out
+
+    def _hand_record(self) -> Dict[str, Any]:
+        """The hand as the day keeps it: the stops, each purse, the words said
+        — and, where the day waits (law 11), what the asking side may say."""
+        if not any(self.hand) or not any(self.purse_of):
+            return {}
+        out: Dict[str, Any] = {
+            "stops": [int(h) for h in self.stops],
+            "halted": int(self.halted),
+            "at_card": 1 if self.at_card else 0,
+            "points": {SIDES[s]: [int(self.purse[s]), int(self.purse_of[s])] for s in (0, 1)},
+            "said": [dict(word) for word in self.words_said],
+            "guard": {SIDES[s]: int(self.guard_in[s]) for s in (0, 1)},
+            "broke_off": SIDES[self.broke_off] if self.broke_off is not None else "",
+        }
+        asks = next((s for s in (0, 1) if self.hand[s].get("ask")), None)
+        if asks is not None:
+            out["asks"] = SIDES[asks]
+            out["plan"] = [self.plan[asks][0], self.plan[asks][1]]
+            if self.halted:
+                out["offer"] = _offer(self, asks)
+                # the field as it stands at the stop, after the words given there
+                # so far: a block a word moved is where it now stands, a wing is
+                # as it was told (the hour's own frame is from before the words)
+                out["now"] = {"blocks": {b.id: [b.men, b.mood, b.at] for b in self.blocks},
+                              "wings": self._wings(as_told=True)}
+        return out
 
     def result(self) -> Dict[str, Any]:
         return {
@@ -816,6 +1423,12 @@ class _Field:
             "defender": int(self.lost[1]),
             "split": {"attacker": self.split(0), "defender": self.split(1)},
             "record": self.record(),
+            # FUN-B2: the day waits at this hour for a word (0: it was fought whole);
+            # the hour each side's Guard went in (the resolver applies its blow) —
+            # 0 where the day ended before that hour came (a word given, then the
+            # attack broken off: the Guard never went in)
+            "halted": int(self.halted),
+            "guard": [int(g) if g and g <= self.hour else 0 for g in self.guard_in],
         }
 
 
@@ -860,8 +1473,8 @@ def fight(setup_: Dict[str, Any], bodies: Sequence[float], strength: Sequence[fl
 # The words (golden rule 11: everyday words; names as the map shows them)
 # ═══════════════════════════════════════════════════════════════════════
 
-_EVENT_RANK = ("give_way", "pursue", "carry", "break", "wheel", "commit", "arrive",
-               "waver", "night", "gain")
+_EVENT_RANK = ("give_way", "pursue", "word", "carry", "break", "wheel", "commit", "arrive",
+               "lapse", "waver", "night", "gain")
 
 
 def _name(raw: Any) -> str:
@@ -943,6 +1556,10 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
         return f"{corps}'s men waver." if whole_corps else f"Some of {corps}'s men waver."
     if kind == "night":
         return "Night falls; neither army has left the field."
+    if kind == "word":
+        return _word_line(event, side, lead, corps)
+    if kind == "lapse":
+        return f"{corps} will be held no longer: he presses again."
     if kind == "gain":
         where = _WHERE.get(str(field.ground["features"].get(part) or ""), "")
         if corps == lead:
@@ -951,53 +1568,270 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
     return ""
 
 
+def _word_line(event: Dict[str, Any], side: int, lead: str, corps: str) -> str:
+    """A word given at a stop (FUN-B2). The player's own is said as his —
+    "You send in the Guard at the centre." — a commander's as the commander's."""
+    word = str(event.get("word") or "")
+    part = str(event.get("part") or "")
+    where = _where(side, part) if part else ""
+    yours = bool(event.get("yours"))
+    if word == "reserve":
+        return f"You send the reserve in {where}." if yours else f"{lead} sends his reserve in {where}."
+    if word == "guard":
+        return f"You send in the Guard {where}." if yours else f"{lead} sends in the Guard {where}."
+    if word == "guns":
+        return f"You mass the guns {where}." if yours else f"{lead} masses his guns {where}."
+    if word == "horse":
+        return f"You loose the horse {where}." if yours else f"{lead} looses his horse {where}."
+    if word == "hold":
+        if yours:
+            return f"You tell {corps} to hold {where}."
+        return f"{lead} holds {where}." if corps == lead else f"{lead} tells {corps} to hold {where}."
+    if word == "back":
+        if yours:
+            return f"You tell {corps} to give ground {where}."
+        return (f"{lead} gives ground {where}." if corps == lead
+                else f"{lead} has {corps} give ground {where}.")
+    if word == "break_off":
+        return "You break off the attack." if yours else f"{lead} breaks off the attack."
+    return ""
+
+
+_POSTURE_VERBS = {"press": "presses", "hold": "holds", "back": "gives ground"}
+
+
+def _posture_lines(field: "_Field") -> List[str]:
+    """Who presses, who holds, who gives ground — each said once in a day, in a
+    quiet hour (FUN-B2, law 8): "Ney's centre presses.", "Davout holds on
+    Ney's right." A corps that stands on BOTH wings and does the same on each
+    is said once, of both (FUNB2-21: "Massena presses on Ney's left." was said
+    of a man whose name stood on the right, by the larger body of his men)."""
+    out: List[str] = []
+    for side in (0, 1):
+        lead = _name(field._lead(side)["name"])
+        does: Dict[str, tuple] = {}
+        for part in PARTS:
+            verb = _POSTURE_VERBS.get(field.posture[side].get(part, ""))
+            row = field._commander(side, part) if verb else None
+            if row is not None:
+                does[part] = (_name(row["name"]), verb)
+        both = "left" in does and does.get("left") == does.get("right") and does["left"][0] != lead
+        for part in PARTS:
+            if part not in does or (both and part == "right"):
+                continue
+            corps, verb = does[part]
+            wing = _wing(side, part)
+            if corps == lead:
+                line = f"{lead}'s {wing} {verb}."
+            elif part == "centre":
+                line = f"{corps} {verb} in {lead}'s centre."
+            elif both:
+                line = f"{corps} {verb} on both of {lead}'s wings."
+            else:
+                line = f"{corps} {verb} on {lead}'s {wing}."
+            if line not in field.posture_told:
+                out.append(line)
+    return out
+
+
 _QUIET_HOURS = ("The firing goes on along the line.", "Neither line gives ground.",
                 "The guns answer one another.", "Both lines hold; the smoke thickens.")
 
 
 def _said(field: "_Field") -> str:
     """The hour's one line: its heaviest happening — and never the line the
-    hour before it had (a second hour of the same thing is said another way)."""
+    hour before it had (a second hour of the same thing is said another way).
+    FUN-B2: a quiet hour says who presses and who holds, each once, before it
+    says that ground was gained."""
     last = field.timeline[-1]["said"] if field.timeline else ""
     events = sorted(field.events,
                     key=lambda e: _EVENT_RANK.index(e["t"]) if e.get("t") in _EVENT_RANK else 99)
-    lines = [line for line in (_line_for(field, e) for e in events) if line]
-    if field.hour == 1 and not any(e.get("t") != "gain" for e in events):
+    heavy = [e for e in events if e.get("t") != "gain"]
+    lines = [line for line in (_line_for(field, e) for e in heavy) if line]
+    if field.hour == 1 and not heavy:
         lines.insert(0, f"The lines close: {_name(field._lead(0)['name'])} "
                         f"against {_name(field._lead(1)['name'])}.")
     if events and events[0].get("t") == "pursue" and lines and lines[0] == last:
         lines.insert(0, "The pursuit goes on until dark.")
+    postures = _posture_lines(field)
+    lines += postures
+    lines += [line for line in (_line_for(field, e) for e in events if e.get("t") == "gain") if line]
     lines += [_QUIET_HOURS[(field.hour + k) % len(_QUIET_HOURS)] for k in range(len(_QUIET_HOURS))]
     for line in lines:
         if line != last:
+            if line in postures:
+                field.posture_told.add(line)
             return line
     return lines[0]
 
 
+def _ordinal(hour: int) -> str:
+    return _ORDINALS[max(0, min(int(hour), len(_ORDINALS) - 1))]
+
+
+def _given(field: "_Field", side: int, part: str, corps: str = "") -> str:
+    """The man the PLAYER gave this part of his line — as the map shows his
+    name — or "": only where the player's own card stood for this side, and
+    (with `corps`) only when it is that man."""
+    hand = field.hand[side]
+    if not (hand.get("ask") or hand.get("words")) or field._left_from(side) == 1:
+        return ""
+    held = field.dawn_command.get((side, part), "")
+    if not held or (corps and held != corps):
+        return ""
+    return _name(held)
+
+
+def _guard_said(field: "_Field", side: int, lead: List[str]) -> str:
+    """ " You sent in the Guard at the centre after the sixth hour." — or ""."""
+    word = next((w for w in field.words_said
+                 if w.get("word") == "guard" and w.get("side") == SIDES[side]), None)
+    if word is None:
+        return ""
+    who = "You" if word.get("yours") else lead[side]
+    return (f" {who} sent in the Guard {_where(side, str(word.get('part') or ''))} "
+            f"after the {_ordinal(int(word.get('hour') or 0))} hour.")
+
+
 def _why(field: "_Field") -> str:
-    """What decided the day, in one line that is true because the field did it."""
+    """What decided the day, in one line that is true because the field did
+    it. FUN-B2: where the player's own card stood, the line names his hand —
+    the man he gave the wing that decided it; the Guard he sent in."""
     lead = [_name(field._lead(side)["name"]) for side in (0, 1)]
+    if field.broke_off is not None:
+        side = field.broke_off
+        yours = any(w.get("word") == "break_off" and w.get("yours") for w in field.words_said)
+        return (f"{'You' if yours else lead[side]} broke off the attack after the "
+                f"{_ordinal(field.hour)} hour; neither army had left the field.")
     if field.gave_way is None:
+        # the player's own Guard, sent in on a day no army left the field: said too
+        guard = "".join(_guard_said(field, side, lead) for side in (0, 1)
+                        if field.guard_in[side] and field.guard_in[side] <= field.hour
+                        and any(w.get("word") == "guard" and w.get("yours") and w.get("side") == SIDES[side]
+                                for w in field.words_said))
         hurt = [side for side in (0, 1) if field.first_carry.get(side)]
         if len(hurt) == 2:
-            return "Both lines were broken into, and both armies held till night."
+            return "Both lines were broken into, and both armies held till night." + guard
         if hurt:
-            part = field.first_carry[hurt[0]][0]
-            return (f"{lead[hurt[0]]}'s {_wing(hurt[0], part)} was driven in, "
-                    f"but his army held till night.")
-        return "Neither line broke before night."
+            side = hurt[0]
+            part, when, taker = field.first_carry[side]
+            mine = _given(field, 1 - side, part, taker)
+            if mine:
+                return (f"You gave {mine} the {_wing(1 - side, part)}; he took {lead[side]}'s "
+                        f"{_wing(side, part)} in the {_ordinal(when)} hour, but {lead[side]}'s "
+                        f"army held till night.") + guard
+            lost = _given(field, side, part)
+            if lost:
+                return (f"You gave {lost} the {_wing(side, part)}; it was driven in, "
+                        f"but {lead[side]}'s army held till night.") + guard
+            return (f"{lead[side]}'s {_wing(side, part)} was driven in, "
+                    f"but his army held till night.") + guard
+        return "Neither line broke before night." + guard
     loser = field.gave_way
-    hour = _ORDINALS[min(field.gave_way_hour, len(_ORDINALS) - 1)]
+    hour = _ordinal(field.gave_way_hour)
     first = field.first_carry.get(loser)
     if not first:
         line = f"{lead[loser]}'s army gave way in the {hour} hour under its losses."
     else:
-        part, when = first
-        line = f"{lead[loser]}'s {_wing(loser, part)} broke in the {_ORDINALS[min(when, len(_ORDINALS) - 1)]} hour"
-        if field.turned.get(loser):
-            line += " and his line was hit in the flank"
-        line += ("; his army gave way." if when == field.gave_way_hour
-                 else f"; his army gave way in the {hour} hour.")
+        part, when, taker = first
+        mine = _given(field, 1 - loser, part, taker)
+        lost = "" if mine else _given(field, loser, part)
+        if mine or lost:
+            line = (f"You gave {mine} the {_wing(1 - loser, part)}; he took {lead[loser]}'s "
+                    f"{_wing(loser, part)} in the {_ordinal(when)} hour" if mine else
+                    f"You gave {lost} the {_wing(loser, part)}; it broke in the {_ordinal(when)} hour")
+            if field.turned.get(loser):
+                line += f", {lead[loser]}'s line was hit in the flank"
+            line += (f", and {lead[loser]}'s army gave way." if when == field.gave_way_hour
+                     else f", and {lead[loser]}'s army gave way in the {hour} hour.")
+        else:
+            line = f"{lead[loser]}'s {_wing(loser, part)} broke in the {_ordinal(when)} hour"
+            if field.turned.get(loser):
+                line += " and his line was hit in the flank"
+            line += ("; his army gave way." if when == field.gave_way_hour
+                     else f"; his army gave way in the {hour} hour.")
+    if field.guard_in[1 - loser] and field.gave_way_hour >= field.guard_in[1 - loser]:
+        line += _guard_said(field, 1 - loser, lead)
     if field.spent is not None:
         line += f" {lead[field.spent]}'s army was worn out as well, and left the field too."
     return line
+
+
+def _listed(names: List[str]) -> str:
+    names = [n for n in names if n]
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _offer(field: "_Field", side: int) -> List[Dict[str, Any]]:
+    """What the side asked may say at this stop: every word with its price,
+    whether it can be given and why not, and what it will DO — in everyday
+    words, said before it is pressed (golden rule 11)."""
+    lead = _name(field._lead(side)["name"])
+    foe = _name(field._lead(1 - side)["name"])
+    rows = field.rows[side]
+    out: List[Dict[str, Any]] = []
+    purse = int(field.purse[side])
+    later = [h for h in field.stops if h > field.halted]
+    until = f"the {_ordinal(later[0])} hour" if later else "nightfall"
+
+    def add(word: str, part: str, label: str, does: str) -> None:
+        why = "" if word == "leave" else field.cannot(side, word, part)
+        out.append({"word": word, "part": part, "price": int(WORD_PRICES.get(word, 0)),
+                    "ok": 0 if why else 1, "why": why, "label": label, "does": does})
+
+    def who(word: str, part: str) -> str:
+        moved = field._moved_by(side, word, part)
+        seen: List[str] = []
+        for b in moved:
+            name = _name(rows[b.corps]["name"])
+            if name not in seen:
+                seen.append(name)
+        return _listed(seen)
+
+    shock = guard_shock()
+    for part in PARTS:
+        where = _where(side, part)
+        to = "to the centre" if part == "centre" else f"to the {_wing(side, part)}"
+        men = who("reserve", part)
+        add("reserve", part, f"Send the reserve {to}",
+            f"{men}'s men go in {where} now, all at once." if men
+            else f"The men held back go in {where} now, all at once.")
+        add("guard", part, f"Send in the Guard {where}",
+            f"The Guard goes in {where}. {foe} loses heart"
+            + (f" ({shock} off his morale)" if shock else "")
+            + ". If your army is beaten after it, every corps of yours that fought loses heart too.")
+        men = who("horse", part)
+        add("horse", part, f"Loose the horse {where}",
+            f"{men}'s horse charges {where}." if men else f"The horse held back charges {where}.")
+        men = who("guns", part)
+        add("guns", part, f"Mass the guns {where}",
+            f"{men}'s guns move {to}." if men else f"The guns move {to}.")
+    for part in PARTS:
+        row = field._commander(side, part)
+        if row is None:
+            continue
+        man = _name(row["name"])
+        where = _where(side, part)
+        bold = str(row.get("nature") or "") == "aggressive"
+        spell = (f" He is a bold man: after {TOLD_HOURS} hours he presses again." if bold else "")
+        add("hold", part, f"Tell {man} to hold {where}",
+            f"{man} holds: fewer of his men fall there, and more fall elsewhere in your line.{spell}")
+        add("back", part, f"Tell {man} to give ground {where}",
+            f"{man} gives ground: far fewer of his men fall there, more fall elsewhere, "
+            f"and {foe} gains ground on that wing.{spell}")
+    add("break_off", "", "Break off the attack",
+        "The battle ends now with the losses so far. Nobody is driven off: both armies "
+        "stay on this field.")
+    add("stand", "", "Go on", f"No more words here. The battle goes on to {until}.")
+    # (FUNB2-35: it did not say that a battle left to him is his — the Guard too)
+    guard_waits = purse >= WORD_PRICES["guard"] and any(
+        b.at == RESERVE and rows[b.corps].get("sovereign") for b in field._of(side))
+    add("leave", "", f"Leave the rest to {lead}",
+        (f"{lead} commands the rest of the day, and spends the {purse} "
+         f"point{'' if purse == 1 else 's'} left as the man he is"
+         + (" — he may send in the Guard. " if guard_waits else ". ") if purse
+         else f"{lead} commands the rest of the day. ")
+        + "The battle stops no more.")
+    return out

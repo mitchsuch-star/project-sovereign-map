@@ -129,6 +129,9 @@ const SETTLEMENT_CRITICAL_SCRIPTS = [
 	# battle window that lays it over the table.
 	"res://scripts/battle_field.gd",
 	"res://scripts/battle_field_host.gd",
+	# Row FUN, FUN-B2: the card and the stops under the field (the order of
+	# battle and the hand; the field loads it by path).
+	"res://scripts/battle_hand.gd",
 	# Row IC, the desk (November 19, 2026): THE PEACE / THE WAR / TO DECIDE at
 	# the head of the command desk, the list as the turn ends, and the map's
 	# key (its 13th entry — the danger mark; main.gd loads all three by path).

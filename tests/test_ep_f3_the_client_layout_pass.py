@@ -569,6 +569,19 @@ class TestTheTurnStartRaisesNoRecap:
     def test_the_enemy_phase_still_shows(self, driven):
         assert driven["enemy_phase_raised"] is True
 
+    def test_a_dramatic_attack_of_the_turn_stood_before_the_list(self, driven, payloads):
+        """Row FUN, Session FUN-B2 (FUNB1-12, the user's "Yes, open it first"):
+        where the reply's enemy phase carries a dramatic attack on a corps of
+        ours, its battle stands BEFORE the list and the list follows its Close —
+        and where it carries none, the list stands at once."""
+        dramatic = False
+        for nation in (payloads["end_turn"].get("enemy_phase") or {}).get("nations", {}).values():
+            for action in nation.get("actions") or []:
+                tableau = action.get("battle_diorama") or action.get("naval_diorama") if isinstance(action, dict) else None
+                if isinstance(tableau, dict) and tableau.get("player_side") and tableau.get("dramatic"):
+                    dramatic = True
+        assert driven["end_turn_battle_opened_first"] is dramatic
+
     def test_the_recap_never_stands_after_the_enemy_phase(self, driven):
         """The retired modal is never raised. What MAY stand is a surface a
         control-return tail legitimately raises (a stashed diorama, a

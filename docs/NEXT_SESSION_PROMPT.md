@@ -1,6 +1,163 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-B2: the order of battle and the hand (read the first block); then FUN-B3, FUN-4, FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-B3: the roads onto the field (read the first block); then FUN-B4, FUN-4, FUN-5, S16, row TU, Session H
 
-> **▶ NEXT: row FUN, Session FUN-B2 — the order of battle and the hand.** Its owning doc is
+> **▶ NEXT: row FUN, Session FUN-B3 — the roads onto the field.** Its owning doc is
+> `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.2 "The direction you come from is the flank you hit"; §6 the FUN-B3
+> row); the field's rules are `SYSTEMS_REFERENCE.md` §243 (laws 1 to 7) and §244 (laws 8 to 11). Open in Plan
+> Mode (the user's standing preference); the forks below are pre-decided — say in the plan which you keep, each
+> one line to reverse. Before it: the user's play of FUN-B2, one question — **"Did who you put where change what
+> you saw?"** (a "no" becomes rows fixed before FUN-B3; what he says of the card, the stops and the look is this
+> session's first input).
+>
+> **Why:** where a corps stood on the big map does not yet show in the battle. A corps that marched to the guns
+> enters "at the sixth hour, where its side is hardest pressed" (FUN-B1's interim, kept by FUN-B2 — the card
+> says "Comes up late: he goes in at the sixth hour."). The review's point is Napoleon's whole art: march
+> apart, arrive together, fall on the flank — and it needs no finer map.
+>
+> **The pre-decided design:**
+> 1. **A corps comes onto the field from the side its province lies, and in its own hour.** The side is read
+>    off the map the game already has (the registry's province anchors: where the corps' province lies against
+>    the line from the lead's province to the battle's); the hour off the march the game already counts (a
+>    corps in the battle's own province stands in the line from the first hour; one that marched to the guns
+>    comes later). The card says both before the battle ("Davout comes up on your right in the fourth hour").
+> 2. **A corps that arrives behind the enemy stands across his road** — the rule already in the game by which
+>    Mack was taken; on the field it is a thing that happens, and the line that says why says it.
+> 3. **Each marshal's gift and title shown on the field** where it tells (Murat's pursuit is already played;
+>    the others as the game already has them — `personality_modifiers.py`, `marshal_overview._WIRED_ABILITY_
+>    MARSHALS`). Nothing new is invented about a marshal.
+> 4. **The fog law of the script is kept:** the field never shows where an ENEMY corps marched from.
+> 5. **The eleven laws stand** (`battle_field.py`'s docstring). The side a corps comes from moves WHERE and WHEN
+>    its weight tells, never how much the resolver gave (law 3); anything that can end an army's day goes
+>    through the game's morale rule (law 7); a nature still fights its wing (law 8); the card's seats are the
+>    deployed ones (law 9) — so say in the plan how a late corps' place on the card and the side it comes from
+>    fit together (the fork below).
+>
+> **The fork to settle in Plan Mode — a late corps on the card:** today a late corps "goes in where the card
+> sends it". Once it has a side: (A, recommended) it comes in on the side its road gives, the card shows that
+> place as its own and offers the other places closed with the reason ("his road comes in on the right"); (B)
+> the player may still send it anywhere and it arrives an hour later for the march across the rear; (C) the
+> card is unchanged and only the picture shows the side. Each one line to reverse.
+>
+> **Two things seen in FUN-B2's play of the real game, older than it, to put to the user in Plan Mode (they
+> belong here: this session decides how much of a corps comes onto the field, and when):**
+> - *Two figures for a corps' men.* The card and the field's blocks show the men a corps BRINGS to this field
+>   (a corps that marches to the guns brings a share: Davout 15,600 of his 26,000), while the end screen's
+>   figure by each flag and the line that says why count every corps WHOLE (`battle_diorama` `committed_total`,
+>   `battle_telling._committed` — "Why: you had more men — 100,000 against 52,000"). In the opening battle the
+>   card adds up to 65,700 and the end says 100,000. Recommended: one figure — the men who stood on the field —
+>   on the end screen and in the line that says why, and the whole corps named beside it where only a part
+>   came ("15,600 of Davout's 26,000"); the other way is to show both on the card. The game's rules for who
+>   was outnumbered (WS-13) read the whole figure today: changing what is SAID must not change what is ruled.
+> - *The banner over a drawn day.* Where the game's verdict is that the field was lost and no army gave way on
+>   it, the end reads "THE FIELD IS LOST" over the field's own line "Neither line broke before night."
+>   Recommended: the field's line says how the day was lost when no line broke (the lead drew off at
+>   nightfall), in the game's own words.
+>
+> **The measure, the rules written before the data:** (1) FUN-B1's two rules hold UNCHANGED with the hand laid
+> aside (`tools/_funb1_measure.py --judge` on the kept 499 and on a fresh harvest; the second rule on every
+> battle). (2) On the 1805 opening the corps come onto Mack's field from the sides their provinces lie, and a
+> blind reader says from which side each French corps came — bar 4 of 5, the key written first. (3) Where a
+> corps stood must matter and must not be a free win: write the bound before the data, as FUN-B2's rule 3 did.
+> The France band reported, never gated; an arm with the session's seams down must read FUN-B2's shipped
+> 26 / 24 / 28 exactly.
+>
+> **Done when:** the rules hold; `tests/test_funb3_the_roads_to_the_field.py` passes; every new word plain
+> (golden rule 11); pressed in the real game at 5120×1440 / 1.8 and a small window, the frames looked at in
+> every hour at that size; a build the user plays with one question — **"Did where your corps stood on the map
+> matter in the battle?"** Then FUN-B4 (the hand on the defence — its brief is the block below), FUN-4 (the turn
+> diet, plus the strip of what is coming), FUN-5, S16, row TU, Session H.
+>
+> **Before the commit hook (FUN-B2's lessons, on top of FUN-B1's in the block further below):**
+> - PRESS THE REAL GAME, and early. After the last hour and Close the battle came up again and played from its
+>   first hour (FUNB2-24): the reply carried the battle's picture twice and one copy was marked seen. No
+>   stand-alone walk can see what lies between the window and the game. The real game is now DRIVEN for the
+>   battle window (`tests/test_dd_b_the_client_hands.py::TestRowFunB2TheHandInTheRealGame` and
+>   `::TestRowFunB2TheHandAtTheSmallWindow` — the instrument's children are given `INK_IRON_FIELD=1`): extend
+>   those two walks; a new campaign there rolls its own seed, so read only what every road gives.
+> - A WALK RUNS AT THE GAME'S OWN TEXT SIZE (115 %, the user's). FUN-B2's first walks ran at 100 % and passed a
+>   card whose longest line the real game then cut (FUNB2-16, FUNB2-23).
+> - A MEASURE'S TEST SET CHOSEN BY STRUCTURE CAN HOLD CASES WHERE THE THING MEASURED DOES NOT EXIST. Rule 2
+>   missed twice on that (a walkover; a wing with no enemy opposite; a bold man put for a bold man) before its
+>   third round was written against the game's own record (`tools/_funb2_measure.py --differs` prints what the
+>   record has a commander doing, hour by hour). Write the set's test against the record first. A reading by a
+>   fresh sonnet agent costs about 105,000 tokens with four pictures of two stacked frames (120,000 with
+>   eight): one fresh agent a battle a reader.
+> - EVERY RULE OF THE SESSION SITS BEHIND A NAMED SEAM — also a rule that only takes something away ("no day
+>   after a field battle" had none, and the band's arm could not reproduce FUN-B1 until it did, FUNB2-14).
+> - A SCRIPT WRITTEN THROUGH THE SHELL'S HEREDOC BREAKS ON AN APOSTROPHE as well as eating backslashes: write
+>   every script with the Write tool and run the file. When copying `.gd` lines out of a read, check the
+>   indentation with `cat -A` — a tab too many matched nothing and the patch stopped half-way.
+> - Three laws of the hand to keep in mind: a look ahead must leave no trace (the dice, the report's
+>   observation counts and the square notice are held and put back — `battle_hand._run`); NOTHING else moves
+>   the board while a battle waits (the gate stands at the door: every POST but `battle_hand.OPEN_POSTS` is
+>   refused with the card again — a new endpoint is closed there until it is opened by name); the battle
+>   applied is the battle watched (law 11). And the card tells nothing of the enemy's army, in the data as on
+>   the screen (FUNB2-31): what a card or a stop sends is scrubbed in `battle_hand._block`.
+> - RUN THE WHOLE SUITE BEFORE THE HAND-OVER, AS THE HOOK RUNS IT, with `env -u PYTHONDONTWRITEBYTECODE`.
+>   FUN-B2's first whole run failed 21 tests (FUNB2-38) though every module it had touched passed: older tests
+>   pin or count what a session changes — the scripts that handle Esc, the sites that close the screens, the
+>   keys a blocking route reads, every scripted scroll's reserved bar, the Help entries, the words row IC
+>   reserves ("on his own"), the attack door's first wrapper (WS-15), the one sync of the HUD on an answer's
+>   road, who may write Berthier's rotation. And an order of things changed on purpose re-seats every harness
+>   that fed the old order: with FUNB1-12 a dramatic enemy attack opens BEFORE the enemy's list — a harness
+>   that reads the list first closes that battle by its own Close (which says `dismissed`; a bare `hide()`
+>   does not, and the list then never comes).
+> - A REVIEW ON A FROZEN COPY, three readers (the rules and the road; the screen; the words and the tests),
+>   each finding read against the code before anything changes, found what the session's own tests had not:
+>   FUNB2-30 … FUNB2-37. Give it its hour before the suite's last run.
+> Commit and push only at the user's word.
+>
+> **Row FUN, Session FUN-B2 ✅ BUILT November 28–29, 2026** (`SYSTEMS_REFERENCE.md` §244; `BUG_FIXES.md` §"Row
+> FUN, Session FUN-B2", FUNB2-1 … FUNB2-39): the card before a pitched battle the player orders, three rounds
+> with a stop after the third and the sixth hour, the battle's points spent in words, each wing of every field
+> battle fought by its commander as the man he is, no day of clashes after a field battle, a dramatic enemy
+> attack opened on the field before the enemy's list (FUNB1-12 closed). The measure: rule 1 met; rule 3 missed
+> in its first round and met in its second (×1.057 against ×1.075); rule 2 missed in two rounds on the choice of
+> battles and met in its third (three readers, ten of ten each); the France band 26 / 24 / 28. Committed at
+> the user's word ("Commit the working tree changes with a sensible message", November 29), not pushed.
+> FUN-B1 is committed (78c65219, at his word, "Yes, commit it") and not pushed.
+
+---
+
+## (homed) Row FUN, Session FUN-B4 — the hand on the defence: AFTER FUN-B3, before FUN-4 (the user's ruling of November 28, 2026: "Marshal commands")
+
+> **What he ruled** (FUN-B2's Plan Mode, to "In a battle that starts while the turn turns — the enemy attacks
+> your corps, or your marshal attacks at the end of a march — who commands?"): **"Marshal commands"** — there the
+> lead commands, as FUN-B2 built it; the hand in those battles is a session of its own, homed here (golden
+> rule 9).
+>
+> **What it lands:** the card and the stops in a KEY battle (50,000 men or more engaged) that begins while the
+> turn turns — the enemy attacks a corps of ours; our marshal attacks at the end of a march, or on his own.
+> Today such a battle plays on the field with the marshal commanding (and a dramatic enemy attack opens before
+> the enemy's list).
+>
+> **How (proven for one attack in FUN-B2, to be proven for a whole turn FIRST):** the enemy's turn is fought
+> ahead on a copy of the world and run again with each word — `battle_hand._run`'s road for an order, widened
+> to `TurnManager`'s phase. The first thing to show, before anything is built on it: a whole enemy turn fought
+> ahead and then for real gives the same world byte for byte, on a rolled seed and the default seed (FUN-B2's
+> "a look ahead leaves no trace" test, for a turn). If it does not hold, say so and bring the alternatives
+> (the battle alone held back and the turn resumed after it; standing instructions given on the card before
+> End Turn) to the user before building.
+>
+> **Done when:** such a battle waits for the player's card and the turn goes on after his last word, the same
+> turn byte for byte whether he watched or left it to the marshal; the strict-xfail pin
+> `tests/test_funb2_the_hand_on_the_field.py::TestTheHandOnTheDefenceIsHomed::
+> test_a_key_battle_the_enemy_brings_waits_for_the_players_card` turns green and is promoted into
+> `tests/test_funb4_the_hand_on_the_defence.py`; pressed in the real game at the user's setup; one question for
+> his play — **"When the enemy fell on you, was the battle yours to fight?"**
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-B2: the order of battle and the hand — ✅ BUILT November 28–29, 2026 (the brief as it was decided, kept)
+
+> **As built, against this brief** (`SYSTEMS_REFERENCE.md` §244): fork A was his answer ("Three rounds"). Changed
+> by the measure and by pressing: the card EXCHANGES the deployed places (any seating was a free win — rule 3's
+> first round); a stop waits until it is closed, so several words may be given at one; where a commander holds
+> the points his Guard goes in at his word alone; no "place of honour" rule exists in the game and none was
+> invented (the card shows the rules that do: a senior under a junior, a rival's half weight, a late corps);
+> the six words of the brief and no "tell a wing to press"; the panel stands beside the field on a wide window.
+> FUNB1-12's driven claim is read in the real game where the dice give a dramatic enemy attack.
+>
+> **(as decided) Row FUN, Session FUN-B2 — the order of battle and the hand.** Its owning doc is
 > `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.4 "Your hand"; §6 the FUN-B2 row; §8 FUN-B1's landing record). Open in
 > Plan Mode (the user's standing preference); the forks below are pre-decided — say in the plan which you keep,
 > each one line to reverse. Before it: the user's play of FUN-B1, one question — **"Is it a battle you want to
@@ -101,8 +258,8 @@
 > (`battle_field.gd`, `battle_field_host.gd`); nothing of the result before it is watched. The measure: the
 > tuning rule met on 499 fresh campaign battles in all six bands (worst miss 0.60 of the bar); the army the
 > field shows giving way is the army the game sends off, 499 of 499; the France band 28 / 28 / 25 with the field
-> off and 26 / 27 / 28 with it on; the series unchanged. NOT committed when this was written — commit and push
-> at the user's word.
+> off and 26 / 27 / 28 with it on; the series unchanged. Committed (78c65219) at the user's word ("Yes, commit
+> it", November 28); not pushed.
 
 ---
 

@@ -1338,9 +1338,17 @@ func _terms(q: Dictionary) -> String:
 				else " No road lies open behind him."
 		# BA-4: a key battle short of the game's great one (80,000 men) is a pitched battle
 		var battle_said := "A pitched battle" if bool(day.get("pitched", false)) else "A great battle"
-		lines.append("[color=#" + Utils.COLOR_GOLD + "]" + battle_said + " — "
-			+ (commander if commander != "" else "your lead") + " commands the day: "
-			+ Utils.plural(int(day.get("points", 0)), "point") + "." + his_road_said + "[/color]")
+		if bool(day.get("hand", false)):
+			# Row FUN, FUN-B2: on the battlefield it is ONE day, and his own — the
+			# card says what will happen when the order is given, and promises
+			# nothing of the old day of clashes (its road sentence with it)
+			lines.append("[color=#" + Utils.COLOR_GOLD + "]" + battle_said
+				+ " — you set your order of battle first, and hold "
+				+ Utils.plural(int(day.get("points", 0)), "point") + " to spend in it.[/color]")
+		else:
+			lines.append("[color=#" + Utils.COLOR_GOLD + "]" + battle_said + " — "
+				+ (commander if commander != "" else "your lead") + " commands the day: "
+				+ Utils.plural(int(day.get("points", 0)), "point") + "." + his_road_said + "[/color]")
 	# S14G-X165: what a win here adds to Europe's alarm (the muster preview's own sentence).
 	var alarm := str(q.get("alarm", ""))
 	if alarm != "":

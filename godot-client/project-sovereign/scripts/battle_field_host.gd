@@ -13,21 +13,37 @@ extends "res://scripts/battle_diorama.gd"
 ##   a settled raise    the field as it stood when the day ended
 ##   no record          the table, exactly as before (an old payload, a siege,
 ##                      a cannonade, a cavalry charge, a battle at sea)
-##   a day of battle    the clash plays on the field, then the table stands
-##                      with the day's lines and its menu (FUN-B2 moves the
-##                      menu onto the field)
+##   a day of battle    (an old save's open day) the clash plays on the field,
+##                      then the table stands with the day's lines and its menu
+##
+## Row FUN, Session FUN-B2 — "the order of battle and the hand":
+##
+##   a battle that waits   a key battle the player ordered opens on the field
+##                         with its CARD under it (`show_hand`), is fought in
+##                         rounds that stop for his word, and plays on to its
+##                         end after his last one (`hand_final`). What he
+##                         presses goes out as `hand_given`; the window asks the
+##                         game nothing itself. While the battle waits the
+##                         window cannot be closed: it is answered.
 ##
 ## `main.gd` reaches for `show_diorama`, `_data`, `_acts`, `visible`,
-## `_on_close_pressed`, `dismissed` and `word_given`; all are the table's own.
+## `_on_close_pressed`, `dismissed` and `word_given` (all the table's own), and
+## for `show_hand`, `hand_refused`, `hand_unreached`, `hand_final`, `end_hand`,
+## `is_hand_open` and `hand_given`.
+
+signal hand_given(body: Dictionary)   # FUN-B2: what the player pressed on the card or at a stop
 
 const FieldView := preload("res://scripts/battle_field.gd")
 
 var _field: Control = null
 var _field_up := false           # the field, not the table, is what stands on screen
+var _hand_open := false          # FUN-B2: a battle waits for the player (its card, a round, a stop)
+var _hand_may_close := false     # ... and an answer never reached the game: Esc may put the window away
 
 
 func show_diorama(data: Dictionary, cinematic := true) -> void:
 	_field_stop()
+	_hand_open = false
 	if not _has_field(data):
 		_field_down()
 		super(data, cinematic)
@@ -54,10 +70,19 @@ func _has_day(data: Dictionary) -> bool:
 
 func _open_field(data: Dictionary, play: bool) -> void:
 	"""The field takes the stage: the table is cleared away under it."""
+	_raise_field(data, not play)
+	if play:
+		_field.play()
+	else:
+		_field.settle()
+
+
+func _raise_field(data: Dictionary, final: bool) -> void:
+	"""The window up, the table cleared away, the field laid for this battle."""
 	_kill_sequence()
 	_data = data
 	_acts = null
-	_final = not play
+	_final = final
 	set_day_room(0.0)
 	_tray.visible = false
 	show()
@@ -73,14 +98,11 @@ func _open_field(data: Dictionary, play: bool) -> void:
 		_field.name = "Field"
 		_root.add_child(_field)
 		_field.finished.connect(_on_field_finished)
+		_field.hand_act.connect(_on_field_hand_act)
 		visibility_changed.connect(_on_host_visibility)
 	_field.visible = true
 	_field_up = true
 	_field.open(data, self)
-	if play:
-		_field.play()
-	else:
-		_field.settle()
 
 
 func _on_field_finished() -> void:
@@ -93,6 +115,7 @@ func _on_host_visibility() -> void:
 	sounding, and raise the window again at a day's end."""
 	if not visible:
 		_field_stop()
+		_hand_open = false       # FUN-B2: the game sends the card again with its next answer
 
 
 func _field_done() -> void:
@@ -123,6 +146,9 @@ func _field_down() -> void:
 
 
 func _skip_to_final() -> void:
+	if _field_up and _hand_open:
+		_field.skip_round()      # FUN-B2: a click while a round plays — its stop, at once
+		return
 	if _field_up:
 		_field_done()
 		return
@@ -145,3 +171,96 @@ func refit() -> void:
 	super()
 	if _field != null and _field.visible:
 		_field.refit()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FUN-B2: a battle that waits for the player
+# ─────────────────────────────────────────────────────────────────────────────
+
+func is_hand_open() -> bool:
+	return _hand_open
+
+
+func show_hand(block: Dictionary) -> void:
+	"""The game's answer while a key battle waits: its card (before the first
+	hour), or a stop. The first answer raises the window on the field; each
+	later one is the next for the same battle."""
+	var rec = block.get("record")
+	if not (rec is Dictionary):
+		return
+	_hand_may_close = false      # the game answered
+	if not (_hand_open and _field_up and visible):
+		_hand_open = true
+		_raise_field({
+			"battle_name": str(block.get("battle_name", "")), "region": str(block.get("region", "")),
+			"turn": int(block.get("turn", 0)), "player_side": "attacker",
+			"attacker_nation": str(block.get("attacker_nation", "")),
+			"defender_nation": str(block.get("defender_nation", "")),
+			"battlefield": rec}, false)
+	_field.hand(block)
+
+
+func hand_refused(message: String) -> void:
+	"""The game would not take the answer: said on the panel; he presses again."""
+	if _field != null and _hand_open:
+		_field.hand_refused(message)
+
+
+func hand_unreached(message: String) -> void:
+	"""The answer never reached the game (no reply to read — FUNB2-33): the
+	panel says so and can be pressed again, and Esc now puts the window away,
+	so a game that has stopped answering does not hold the player in it. A
+	battle that still waits is shown again with the game's next answer."""
+	if _field != null and _hand_open:
+		_hand_may_close = true
+		_field.hand_refused(message)
+
+
+func hand_final(data: Dictionary) -> void:
+	"""His last word is given and the battle is applied: it plays on in the
+	open window from the hour he has watched, to its end."""
+	var was_open: bool = _hand_open and _field_up and visible
+	_hand_open = false
+	_hand_may_close = false
+	if not was_open:
+		show_diorama(data, true)     # the window was lost on the way: the whole battle plays
+		return
+	_data = data
+	_final = false
+	_field.finish_with(data)
+
+
+func end_hand() -> void:
+	"""The battle no longer waits (called off; or nothing was waiting): the
+	window can be put away."""
+	_hand_open = false
+	_hand_may_close = false
+
+
+func _on_field_hand_act(body: Dictionary) -> void:
+	hand_given.emit(body)
+
+
+func _on_close_pressed() -> void:
+	if _hand_open and not _hand_may_close:
+		return                   # a battle that waits is answered, not closed
+	_hand_open = false
+	_hand_may_close = false
+	super()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and _hand_open and _field != null:
+		if _hand_may_close and event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_on_close_pressed()      # FUNB2-33: the game did not answer — the window is put away
+			return
+		var panel = _field.hand_panel()
+		if panel != null and panel.visible and panel.key(event):
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
+			get_viewport().set_input_as_handled()
+			_field.skip_round()      # while a round plays: its stop (the window does not close)
+			return
+	super(event)

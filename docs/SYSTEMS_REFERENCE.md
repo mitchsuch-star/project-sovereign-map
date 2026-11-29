@@ -19855,3 +19855,289 @@ modifier applied within 1e-9, and `consume=False` spends nothing. Four rows were
 - Re-seated: `test_dy6_the_crown_erected.py` (the moments store's fifth sibling); `tests/conftest.py` (the
   field's pin; the new module in the engine lane); `test_godot_parse_harness.py` and
   `tools/godot_parse_check.gd` (the two scripts and the scene).
+
+---
+
+## §244 Row FUN, Session FUN-B2 — THE ORDER OF BATTLE AND THE HAND: a card before a pitched battle, three rounds with a stop for the Emperor's word, each wing fought by its commander as the man he is (November 28–29, 2026)
+
+The user's words (November 28, 2026): after FUN-B1's play — **"Is it a battle you want to watch?" — "Yes"**. His
+four answers in this session's Plan Mode: **"Three rounds"** (the stops), **"Field first"** (a dramatic enemy
+attack opens on the field before the enemy's list — FUNB1-12, which he had ruled "Yes, open it first"),
+**"Marshal commands"** (in a battle that starts while the turn turns the marshal commands; the hand there is a
+session of its own, FUN-B4), **"Yes, commit it"** (FUN-B1, committed from this session as 78c65219, not
+pushed). Owning docs: `docs/GAMEPLAY_REVIEW_2026_11_28.md` §3.4, §6, §8; the ledger `BUG_FIXES.md` §"Row FUN,
+Session FUN-B2", FUNB2-1 … FUNB2-39; the screen's record `docs/audits/funb2_client/`. FUN-B1's seven laws (§243) stand; nothing here changes a bonus, the dice,
+morale, who retreats, prisoners or the reports.
+
+### 244.1 What a battle is now (laws 8 to 11, `backend/game_logic/battle_field.py`)
+
+- **Law 8 — each wing is fought by its commander as the man he is.** Each part of a line (left, centre, right)
+  has a commander: the corps with the most men there. A bold man presses; a careful one holds until his fire
+  there is 1.25 times the enemy's (`CAREFUL_ODDS`), then fights as the line does; a man who goes to the letter
+  does what the plan says (presses where the weight is set to attack, holds on a plan to receive). His wish
+  sets the PACE of his part (`PRESS` 1.3, `HOLD` 0.75, giving ground `BACK` 0.5) — and a pace moves WHERE a
+  side's losses of the hour fall, never how many: each side's losses are shared between the parts by the pace
+  and scaled, side by side, so the side's sum is the unpaced one. Every field battle, both sides. Where no
+  enemy stands opposite a wing, or the day is over inside two hours, a nature has no part (FUNB2-28).
+- **Law 9 — the hand rides the setup** (`setup["hand"]`, a side each): the card's seats, the plan, the battle's
+  points, the words given at the stops.
+  - *The card exchanges places.* The seats are the ones the army was deployed in; a corps named to a place
+    changes with the corps that holds it. The card never leaves a part empty, never holds back more than was
+    held back, and the Guard stays held back. Untouched, the deployment is FUN-B1's byte for byte.
+  - *The plan:* where the weight goes (the reserve is sent there) and attack or receive; or none ("as the lead
+    would have it").
+  - *The points* are the battle's own (`battle_day.points_for`: two, three under a great captain) and both
+    commanders hold them. *The words* (`WORD_PRICES`): send the reserve (1) · send in the Guard (2) · mass the
+    guns (1) · loose the horse (1) · tell a wing to hold (1) · tell a wing to give ground (1) · break off the
+    attack (free, the attacker's only) · go on (free). A word moves blocks or changes a wing's posture; it adds
+    no fire. A bold man told to hold holds for three hours (`TOLD_HOURS`) and then will be held no longer.
+  - *A commander left to it — and every enemy commander — gives his words by the same rule, as the man he is*
+    (`_nature_words`): a bold man the Guard at the last stop and the horse where the enemy is shaken; a careful
+    man the reserve where he is hurt, ground given when hard pressed; a man who goes to the letter no more than
+    he must. Where a commander holds two points or more his Guard goes in at HIS word only.
+- **Law 10 — the Guard's blow is the game's own** (`battle_day.GUARD_SHOCK`: the heart of the lead it falls
+  on, and the same heart off its own side if it is thrown back — `combat_executor._field_guard_recoil`). Law 7
+  reads it: from the hour the Guard goes in, the morale law is asked with that heart gone
+  (`combat.would_rout(..., lift)`). Nothing else ends an army's day. An attack broken off ends the day at a
+  stop with the losses so far; no army has left the field.
+- **Law 11 — a stop waits.** The stops are after the third and the sixth hour of eight (`stops_of`). A day asked
+  to wait halts at the first stop its player has not closed ("Go on", or the attack broken off); the words he
+  has given there are said at once. Fought again with his next answer it is the same day to that hour — the
+  same dice, the same words — so the rounds watched are the rounds of the battle applied. A day left to the
+  lead at a stop is the player's to that hour and the lead's after it (`leave`: 0 never, 1 from the card, k+1
+  at stop k).
+- **No day of clashes after a field battle.** The field's eight hours are the day: a battle that does not decide
+  ends on the field at nightfall ("Night falls; neither army has left the field."). Sieges, cannonades, the
+  cavalry's charge, the sea, and a day a game saved before this session left open keep the old table
+  (`combat_executor._after_the_battle_no_day_on_the_field`; the old table's files are not edited).
+- **The seams** (functions, `tests/_funb2_seams.py`, folded into `tests/_oct27_seams.py`): `NATURE`
+  `a_wing_fights_by_its_nature`, `HAND` `the_hand_is_given`, `NODAY` `a_field_battle_opens_no_day`. With all
+  three down a field battle and a campaign are FUN-B1's, loss for loss and province for province (§244.5).
+
+### 244.2 The road (`backend/game_logic/battle_hand.py`, new)
+
+- **Who gets the card:** a pitched battle (50,000 men or more engaged — the game's own key bar) that the PLAYER
+  orders: typed, clicked, or confirmed after an objection or Berthier's muster question; a list of orders waits
+  on it. Not: defiance, a marshal on his own, a march's attack on arrival, the cavalry's charge, the enemy's
+  attacks — there the lead commands (the user's ruling; FUN-B4 homes the hand on the defence, §244.8).
+- **The look ahead is the real road.** The order is fought AHEAD on a copy of the world (`copy.deepcopy`, the
+  whole attack road, quiet), with the dice, the report's observation counts and the executor's square notice
+  held and put back; the battle that waits is `world._pending_battle` (in memory only — never saved; a save is
+  refused while a battle waits). Each answer fights the day again from the start on the same dice with every
+  word so far; the last answer runs the real attack once, with the hand. A look ahead leaves no trace: dry,
+  then real, against a control that never looked ahead — the same world byte for byte, on a rolled seed and
+  the default seed. A look ahead never breaks the order either: where the copy cannot be made the order is
+  fought as an order (FUNB2-34).
+- **Nothing else moves the board while it waits** (FUNB2-30). Each look fights on a fresh copy of the world
+  as it stands, so the gate stands at the door: every POST but the battle's own answers and the few that move
+  nothing (`battle_hand.OPEN_POSTS`, each with its reason) is answered with the refusal and the card again,
+  before its body is read (`main._a_battle_waits_at_the_door`) — a road added later is closed until it is
+  opened by name. On the command line an order is refused and a free read answered; the three stages that
+  take a typed answer before the parse stand aside; a take-back is refused, typed or pressed. The battle's
+  own answers keep a kept order; the battle applied closes the take-back.
+- **The card tells nothing of the enemy's army** (FUNB2-31) — on the screen, and in what the game sends: the
+  card's record holds our army alone, and names the enemy the order named. His blocks and his names come
+  with the first hour's record; his points left are his own until the last reply.
+- **The endpoint:** `POST /battle_hand` (`look` — the card with a seat or the plan changed · `fight` · `word`
+  · `leave` · `cancel`). The order's own reply carries `battle_hand` (the card) and nothing has happened: no
+  action is spent, no trust, no dice. `cancel` ("Call it off") is free. After an objection the player
+  overruled, the card has no "Call it off" — the marshal's trust was spent when he was overruled — and offers
+  "Leave it to <lead>". While a battle waits every other order, End Turn and a save are refused in plain
+  words that name what can still be done (`battle_hand.waits_line`: at the card "fight it, or call it off";
+  after an objection overruled "fight it, or leave it to <lead>"; at a stop "give it, or go on").
+- **The hook** is a second decorator on `CombatExecutor._execute_attack` (`_waits_for_the_hand`); the attack's
+  twenty stages are untouched. `order_quotes` says before the click: "A pitched battle — you set your order
+  of battle first, and hold 2 points to spend in it."
+- **The driver** leaves a waiting battle to its lead (`tools/playtest_driver.py`, the scan's first arm — a
+  waiting battle is answered before any other question of the same reply, and alone; the dial
+  `--battle-hand`), so every measure plays the game as a player who watches.
+
+### 244.3 What the player sees (`battle_hand.gd` new; `battle_field.gd`, `battle_field_host.gd`, `main.gd`)
+
+- **The card** opens on the field before the first hour: our line laid as it will stand, the enemy's not yet
+  shown. Each corps a row — its name, nature and men; four places (Left · Centre · Right · Reserve), the chosen
+  one in solid gold; the line that says what its man will do there ("He presses whatever stands before him.",
+  "He holds his wing, and goes forward only with the odds.", "The Guard: it stays held back, and goes in at
+  your word alone (2 points)."). The plan's row. The staff's warnings, one man a line, in the court's own
+  words. Fight · Leave it to <lead> · Call it off. Every button says what it will do before it is pressed (the
+  line under the rows, and its tooltip).
+- **The rounds and the stops.** While the hours play the panel says the order of battle as it stands (each
+  corps, its men, where it stands and what it does). At a stop: "HOUR 3 — THE BATTLE WAITS FOR YOUR WORD", the
+  points left, the words as numbered buttons (a closed one says why), then the wing — a button, a digit key, or
+  a click on that third of the field; "Given here: …"; Break off the attack · Leave the rest to <lead> · Go
+  on. Enter presses the main button. The window cannot be closed while the battle waits; a click during a
+  round skips to its stop and no further. One way out is kept: an answer that never reaches the game (the
+  game gone silent) is said on the panel, which can be pressed again — and Esc then puts the window away
+  (FUNB2-33); a battle that still waits is shown again with the game's next answer.
+- **Each wing stands as its man fights it** (law 8, drawn): a wing that presses stands nearer the enemy
+  (`STANCE` +0.038 of the sheet's height), one that holds further off (−0.022), one that gives ground further
+  still (−0.052); thicker smoke where it presses; the word by the commander's name ("Ney · Bold · presses");
+  the hour's line ("Davout holds on Ney's left.", "Massena presses on both of Ney's wings.").
+- **The line that says why names the hand:** "You gave Ney the right; he took Mack's left in the third hour, and
+  Mack's army gave way.",
+  "You sent in the Guard at the centre after the sixth hour.", "You broke off the attack after the third
+  hour; neither army had left the field."
+- **Where the panel stands:** BESIDE the field on a wide window (1,500 px or more and 2.2 times as wide as
+  high — the first player's 5120×1440 at 1.8 is 2,844 by 800: a third of the width, 640 to 1,000 px, the field
+  keeping its whole height); UNDER the hour's line anywhere else, carrying the battle's bottom row (the speed,
+  the skip hint), the field keeping 200 px. Under 900 px of panel the words shorten ("Points: 2", "HOUR 3 —
+  YOUR WORD", "Break off", "×1"). One plate, one place, one size from the card to the last word.
+- **The enemy's attack opens on the field first** (FUNB1-12): where the map plays the enemy's turn, after its
+  march has shown him coming and before its plaques tell the end, a dramatic attack on a corps of ours opens
+  on the field; the enemy's list follows when the window closes, and its own link opens a battle already
+  watched as it ended.
+- **Help & Keys:** a new entry, "Order of battle"; "The day's points" now says it is what a game saved before
+  the battlefield still holds.
+
+### 244.4 What was touched, and what was not
+
+- `battle_field.py` (laws 8 to 11, the record's `hand` and `wings`), `battle_hand.py` (new), `combat.py` (the
+  morale law takes the Guard's lift; the Guard's blow written once on the lead it fell on),
+  `combat_executor.py` (the hook, the field's hand, no day on the field, the Guard's recoil), `executor.py` /
+  `meta_executor.py` / `group_orders.py` / `strategic.py` / `order_quotes.py` / `main.py` (the gate while a
+  battle waits, the endpoint, the keys carried). Client: `battle_hand.gd` (new), `battle_field.gd`,
+  `battle_field_host.gd`, `api_client.gd`, `main.gd`, `order_confirm_card.gd`, `codex_terms.gd`.
+- **Nothing is saved**: the hand lives on the battle's setup and in `world._pending_battle`; the save format is
+  unchanged. **Not edited** (fingerprinted): `battle_day.py`, `battle_acts.gd`, `battle_diorama.gd`,
+  `diorama_plinth.gd`, `utils.gd`. The suite holds the field down, so its 44,000 tests fight as before; every
+  new branch asks `battle_field.fights(world)` first.
+
+### 244.5 The measure — three rules, each written before its data
+
+(The texts, as written: `tools/_funb1_measure.py` and `tools/_funb2_measure.py`, their docstrings.)
+
+- **Rule 1 — FUN-B1's two rules, with the card as filled in and no point spent** (`tools/_funb1_measure.py
+  --judge`; the record `tools/_funb2_field_2026_11_28.json`). On FUN-B1's kept 499 battles: **MET**, worst
+  miss 0.53 of the bar, six bands. On a fresh harvest (fourteen campaigns, 397 field battles — fewer than
+  FUN-B1's 499 because no day of clashes follows a field battle): **MET**, worst miss 0.41 of the bar, five
+  bands judged; and in 397 of 397 the army the field shows giving way is the army the game sends off.
+  **One band said plainly (FUNB2-20):** odds 0.67–0.9 holds 29 battles there — one short of the thirty the
+  rule judges — and reads 7 points in a hundred over for the defender (the bar is 5; 7.4 at forty fights a
+  battle). The same 29 read 6 over under FUN-B1's laws, four of them sit a hair under the line that counts a
+  win, and on the 499 the band (30 battles) reads +2.7. Reported, not judged, by the rule's own words.
+  With each battle's hand as it was fought (reported, never gated): the same table.
+- **Rule 3 — the hand is no free win** (`tools/_funb2_measure.py --rule3`). Ten key battles; the best hand
+  (every card the game allows × the plan, and for the five best cards every script of words the purse affords;
+  chosen on dice 0–19, scored on 20–39) may better the exchange by at most ×1.075 — the game's largest reward
+  for a plan today — and turn at most two of ten from "his army stood" to "gave way".
+  **Round 1: MISSED, ×1.130** (`tools/_funb2_hand_round1_2026_11_28.json`) — the gain was the card's alone and
+  came from three seatings (FUNB2-1). The design changed: the card exchanges places. **Round 2: MET, ×1.057**
+  (`tools/_funb2_hand_2026_11_28.json`): the best card alone ×1.031, the worst card ×0.894, none of ten turned.
+- **Rule 2 — who holds a wing can be named from the screen** (`tools/_funb2_measure.py --plays`; every answer
+  word for word in `tools/_funb2_readers_2026_11_28.json`). One wing's commander is changed for a man of the
+  other nature; a fresh reader sees the real window's frames, Play 1 above Play 2, an hour a picture, and is
+  asked on which wing the commander differs and what the man in Play 2 does differently. Three readers, each
+  8 of 10 or more.
+  **Round 1: MISSED** — the first reader 6 of 10. **Round 2** (odds under 2.5; a man of the other nature
+  free): **MISSED** — the first reader 7 of 10. In neither round were the other two readers run: 8 from every
+  reader was out of reach. **What the game's record holds:** in 12 of the 20 battles read the record has the
+  two men doing something different, and the reader named the wing and the difference 12 times; in the other
+  8 the game itself makes no difference (no enemy opposite that wing in 4, the enemy broken inside two hours
+  in 3, a bold man for a bold man in 1) and the reader said so in 7. Both rounds were missed on the choice of
+  battles. **Round 3** (its rule written before its data: the ten where the record has the changed commander
+  doing something different in three of the first four hours; four pictures a battle): **MET — three readers,
+  ten of ten each.** Reported beside it: one more reader with every name plate and the hour's line painted
+  out — 8 of 10 by the key, and in the other two the changed corps stands on both wings and the reader named
+  the other one (10 of 10 name a wing the changed man commands and what he does there).
+- **The France band** (the deploy gate's guard, 23–28; `tools/_funb2_band_measure.py`, the record
+  `tools/_funb2_band_2026_11_28.json`): with every seam down **28 / 28 / 25** (row FUN-3's reading, exactly);
+  with this session's three down and the field up **26 / 27 / 28** (FUN-B1's shipped reading, exactly — the
+  session moved a board only through its seams); as shipped **26 / 24 / 28**.
+
+### 244.6 Pressed in the real game, and what pressing found
+
+- **The press** (`tools/dd_b_play.py`, a rolled campaign seed; 5120×1440 at 1.8 twice, 1600×900 at 200 % once):
+  the opening attack typed → the card → a seat changed → Fight → the first stop (a wing told to hold by a click
+  on that third of the field) → the second (the horse loosed by a digit key) → the end → Close, and the goal
+  told then ("Goal met: Beat Mack — 2,000 gold"); a card called off (the window closes, 4 of 4 actions still
+  in hand, "The attack is called off, Sire. Ney stands where he was; nothing was spent."); End Turn — Charles's
+  attack on Bernadotte at Franconia on the field BEFORE the enemy's list, the list after Close; a second
+  pitched battle left to its lead from the card; the Guard sent in at the small window. Each run: no script
+  error (the engine's one line at quit is the older one).
+- **Found there and fixed:** Close raised the battle just watched and played it again from its first hour
+  (FUNB2-24 — the stand-alone window walk could not see it: the fault lay between the window and the game);
+  the Guard's line cut off at the panel's edge (FUNB2-23); a staff warning cut in two (FUNB2-25); "No reserve
+  is left to send." under the horse and the Guard standing held back (FUNB2-26).
+- **The walks of record** (`tools/funb2_hand_walk.py`: seven real conversations had with the game through the
+  real `/command` and `/battle_hand`, then played in the real battle window by pressing the panel's own
+  buttons — thirteen shots (the thirteenth: Fight pressed into a game that does not answer), every claim read
+  off the engine's own record; what the window sends at each press is checked against what the game was
+  sent): 1600×900 at 100 %, 1600×900 at 200 % and 5120×1440 at 1.8, at the game's own text size (115 %) —
+  every claim holds at all three. The frames were looked at hour by hour at 5120×1440 / 1.8, and again after
+  the review's fixes (§244.10).
+- **Now driven in the real game** (`tests/test_dd_b_the_client_hands.py`, the real client against a sandboxed
+  backend with the field up, at both window shapes): the card, a card called off, the stops, the end, Close —
+  and the battle not played a second time. The test fails with the old line put back.
+
+### 244.7 Boundaries, said plainly
+
+- A battle under 50,000 men engaged gets no card: it is fought whole, as FUN-B1 fought it, each wing still by
+  its commander's nature.
+- In a walkover, and on a wing with no enemy opposite, who holds the wing changes nothing to see (FUNB2-28).
+- At a window of 800 by 450 units the card shows about one corps' row at a time and scrolls (FUNB2-27); a
+  commander's name can stand there on the reserve's little flag (FUNB2-39: keeping names clear of flags, and
+  stepping a name sideways off one, were each built and measured on the three walks, and each lost names
+  elsewhere).
+- The tutorials keep the old battle until row TU decides (as §243.8).
+
+### 244.8 What this session does not do, and where each thing lands (golden rule 9)
+
+- **The hand on the defence — Session FUN-B4** (the user's ruling, November 28, 2026: "Marshal commands" — in a
+  battle that starts while the turn turns the marshal commands, and the hand there is a session of its own).
+  Owner: row FUN (`PRE_DEPLOY_PLAN.md` §2), after FUN-B3 and before FUN-4; its brief in
+  `docs/NEXT_SESSION_PROMPT.md`. What it lands: the card and the stops in a key battle that begins while the
+  turn turns (the enemy attacks a corps of ours; our marshal attacks at the end of a march or on his own).
+  How: the enemy's turn fought ahead on a copy and run again with each word — proven here for one attack, to
+  be proven for a whole turn first. Done when such a battle waits for the player's card and the turn goes on
+  after his last word, the same turn byte for byte whether he watched or left it to the marshal. STATUS line
+  under ▶ NEXT UP. Test: the strict-xfail pin `tests/test_funb2_the_hand_on_the_field.py::
+  TestTheHandOnTheDefenceIsHomed`, promoted by FUN-B4 into `tests/test_funb4_the_hand_on_the_defence.py`.
+- **The roads onto the field — Session FUN-B3** (§243.8, unchanged): a corps arrives from the side its
+  province lies and in its own hour; `tests/test_funb3_the_roads_to_the_field.py`.
+
+### 244.9 Tests
+
+- `tests/test_funb2_the_hand_on_the_field.py` (140): FUN-B1 untouched with the seams down (36 recorded fights
+  of 78c65219, loss for loss); each wing fought by its commander; the card (all 24 ways of exchanging the
+  places); the stops (law 11 for every way a stop is answered); the Guard's blow; the field's new words; the
+  seams; the order answers with the card; the three rounds through the endpoint; a look ahead leaves no trace;
+  calling it off; who gets the hand; no day on the field; the roads that carry the card (an objection
+  overruled, the muster, a list); the driver; every new word plain — every line of a real card and a real
+  stop, and the refusals; the hand on the defence homed (one strict xfail). The review's: nothing else moves
+  the board while it waits (every POST route of the app read off the app and pressed; a take-back; a typed
+  answer to another marshal's question); the refusal names what can be done; the card tells nothing of the
+  enemy's army; a look ahead that fails.
+- `tests/test_funb2_the_hand_on_screen.py` (72; the engine lane `engine_panels`): the real battle window,
+  headless — thirteen shots at three shapes of window; each promise read directly; every claim broken on a
+  copy of the record and named.
+- `tests/test_dd_b_the_client_hands.py::TestRowFunB2TheHandInTheRealGame`, `::TestRowFunB2TheHandAtTheSmallWindow`
+  (17): the real client, the field up. `::TestRowPWTheEnemysMovesArePlayedOnTheMap` re-seated (FUNB1-12 in
+  the real game with the field down: the turn's battle between the march and the plaques).
+- Re-seated: `tests/test_funb1_the_field_fights.py` (65) and `tests/test_funb1_the_field_on_screen.py` (47; the
+  "night" scene, a broken block on the sheet); `tests/test_pc15_10_b0_petition_channel.py`
+  (`/battle_hand`); `tests/test_godot_parse_harness.py` and `tools/godot_parse_check.gd` (the panel);
+  `tests/conftest.py` (the lane); `tests/test_the_plan_homes_every_row.py` (FUN-B4). By the whole suite's
+  first run (FUNB2-38): `tests/test_pw2_the_enemys_moves.py`, `tests/test_ep_f3_the_client_layout_pass.py`,
+  `tests/test_ge2_the_client.py`, `tests/test_uxr_d4_the_side_desk.py`, `tests/test_s14f_the_remeasure_rows.py`,
+  `tests/test_s14h_the_third_measure_rows.py`, `tests/test_pw_plain_words.py`,
+  `tests/test_wo_slice15_capture_question_holds.py` and three harnesses under `tools/`.
+
+### 244.10 The review, and the whole suite's first run (November 29, 2026)
+
+- **The review:** three readers on a frozen copy outside the project — the rules and the road, the screen, the
+  words and the tests — each asked for real faults a player would meet, and each finding read against the code
+  before anything was changed. Upheld and fixed: FUNB2-30 (nothing else moves the board while a battle waits —
+  the gate at the door), FUNB2-31 (the card tells nothing of the enemy's army, in the data as on the screen),
+  FUNB2-32 (the refusal names what can still be done), FUNB2-33 (a way out when the game does not answer),
+  FUNB2-34 (a look ahead never breaks the order; the endpoint's error keeps the card), FUNB2-35 (five lines of
+  the card and the stop), FUNB2-36 (three guards on the window). Ruled and kept with the reason: FUNB2-37.
+  Refuted by the code: a Load or New Game with a battle waiting does hide its window (`dialog_manager.hide_all`).
+- **The whole suite, as the hook runs it:** the first run failed 21 of 44,381 (FUNB2-38: six small faults of
+  the session, thirteen older tests re-seated on what the session changed on purpose, two the shell's own
+  setting). The second run: 44,407 passed and none failed, in 38 min 50 s (28 skipped; 14 pins that wait for a later session).
+- **After the fixes, read again:** the harvest the measure was read on is the kept one byte for byte (14 of 14
+  files — the gate, the card's data and the driver's order moved no measured battle; the field's arithmetic is
+  untouched, its fingerprint of 36 recorded fights the same); the France band reads 28 / 28 / 25, 26 / 27 / 28
+  and 26 / 24 / 28, every figure and every goal as before; the real game pressed again by its tests at both
+  window shapes with the field up, and the enemy's moves walked with the field down; the three windowed walks
+  re-shot, thirteen shots each, every claim holding.

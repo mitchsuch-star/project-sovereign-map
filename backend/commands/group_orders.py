@@ -220,6 +220,8 @@ def question_pending(world) -> bool:
     for m in _field_marshals(world):
         if getattr(m, "pending_interrupt", None):
             return True
+    if getattr(world, "_pending_battle", None) is not None:
+        return True          # row FUN, FUN-B2: a battle waits for the player's card (`battle_hand`)
     try:
         from backend.commands.clarification import CLARIFICATION_DIALOGUE_TYPE
         top = world.dialogue_manager.peek()
@@ -1169,6 +1171,7 @@ _QUESTION_CARRY = (
     "clarification", "clarification_kind", "clarification_registered", "options", "question",
     "pending_strategic_objection", "pending_interrupt", "requires_input", "interrupt",
     "pending_glorious_charge", "pending_capture_choice", "muster_preview", "massed_strength",
+    "battle_hand",       # row FUN, FUN-B2: the card of a battle that waits for the player
 )
 
 

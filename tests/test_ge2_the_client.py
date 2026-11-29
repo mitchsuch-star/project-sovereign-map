@@ -859,6 +859,15 @@ class TestTheClientDriven:
         assert driven["after_swap_input_enabled"] is True
 
     def test_the_verdict_waits_behind_the_enemy_phase_then_continues(self, driven, payloads):
+        # Row FUN, Session FUN-B2 (FUNB1-12, the user's "Yes, open it first"): the
+        # turn's dramatic attack on a corps of ours stood BEFORE the enemy's list
+        # (closed by its own Close); the list follows it, and the card the list.
+        dramatic = any(
+            isinstance(tableau, dict) and tableau.get("player_side") and tableau.get("dramatic")
+            for nation in (payloads["verdict"].get("enemy_phase") or {}).get("nations", {}).values()
+            for action in nation.get("actions") or [] if isinstance(action, dict)
+            for tableau in [action.get("battle_diorama") or action.get("naval_diorama")])
+        assert driven["verdict_battle_opened_first"] is dramatic
         assert driven["verdict_enemy_phase_raised"] is True
         assert driven["verdict_screen_before_dismiss"] is False
         s = driven["verdict"]

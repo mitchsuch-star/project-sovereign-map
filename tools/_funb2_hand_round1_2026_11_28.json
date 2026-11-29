@@ -1,0 +1,557 @@
+{
+ "_note": "ROUND 1 (the first card of the real build: any seating, one corps to a part, at least one corps in the line) - MISSED, and kept as it was read. Row FUN, Session FUN-B2 - rule 3, the hand is no free win (the rule in tools/_funb2_measure.py's docstring, written before this data). Each row: a key battle of a commanded campaign France attacked; its exchange (enemy losses / ours) under the filled-in hand left to the lead and under the best hand found - every card, then every script of words for the five best cards and the filled-in one, chosen on dice 0-19 - both scored on dice 20-39.",
+ "harvest": "tools/playtest_runs/funb2_measure",
+ "bound": 1.075,
+ "turned_at_most": 2,
+ "battles": 10,
+ "geometric_mean": 1.1297,
+ "geometric_mean_best_card": 1.1277,
+ "geometric_mean_worst_card": 0.5852,
+ "turned": 0,
+ "met": false,
+ "table": [
+  {
+   "battle": "commanded_historical#0",
+   "field": "Swabia",
+   "lead": "Ney",
+   "enemy": "Mack",
+   "men": [
+    64050,
+    52000
+   ],
+   "odds": 1.324,
+   "points": 2,
+   "corps": [
+    "Ney",
+    "Davout",
+    "Lannes",
+    "Murat",
+    "Napoleon"
+   ],
+   "cards_tried": 504,
+   "scripts_tried": 145,
+   "chosen_on_0_19": {
+    "filled": 4.3061,
+    "best_card": 4.9066,
+    "best": 4.9465
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 4.298,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 4.8617,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best": {
+     "exchange": 4.9241,
+     "gave_way": 20,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 3.0059,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.1457,
+   "ratio_best_card": 1.1312,
+   "ratio_worst_card": 0.6994,
+   "turned": false,
+   "best_hand": "[Ney right, Davout centre, Lannes reserve, Napoleon left; weight right, attack] stop 1: back left",
+   "best_card_said": "[Ney right, Davout centre, Lannes reserve, Napoleon left; weight right, attack] left to the lead",
+   "seconds": 27.8
+  },
+  {
+   "battle": "commanded_austerlitz#2",
+   "field": "Munich",
+   "lead": "Ney",
+   "enemy": "Mack",
+   "men": [
+    72906,
+    21700
+   ],
+   "odds": 7.859,
+   "points": 2,
+   "corps": [
+    "Ney",
+    "Davout",
+    "Massena",
+    "Napoleon",
+    "Teulie"
+   ],
+   "cards_tried": 945,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 21.8275,
+    "best_card": 23.9398,
+    "best": 23.9398
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 21.8168,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 23.9121,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best": {
+     "exchange": 23.9121,
+     "gave_way": 20,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 21.8167,
+     "gave_way": 20,
+     "of": 20
+    }
+   },
+   "ratio": 1.096,
+   "ratio_best_card": 1.096,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Ney right, Davout reserve, Massena reserve, Napoleon reserve, Teulie reserve; no plan] left to the lead",
+   "best_card_said": "[Ney right, Davout reserve, Massena reserve, Napoleon reserve, Teulie reserve; no plan] left to the lead",
+   "seconds": 13.6
+  },
+  {
+   "battle": "commanded_marengo#12",
+   "field": "Munich",
+   "lead": "Murat",
+   "enemy": "ArchdukeJohn",
+   "men": [
+    39920,
+    25257
+   ],
+   "odds": 1.444,
+   "points": 2,
+   "corps": [
+    "Murat",
+    "Massena",
+    "Teulie"
+   ],
+   "cards_tried": 231,
+   "scripts_tried": 513,
+   "chosen_on_0_19": {
+    "filled": 1.6142,
+    "best_card": 1.725,
+    "best": 1.7468
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 1.6104,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 1.7234,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 1.7322,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 1.013,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0756,
+   "ratio_best_card": 1.0702,
+   "ratio_worst_card": 0.629,
+   "turned": false,
+   "best_hand": "[Murat right, Massena centre, Teulie left; no plan] stop 1: break_off",
+   "best_card_said": "[Murat right, Massena centre, Teulie left; no plan] left to the lead",
+   "seconds": 29.3
+  },
+  {
+   "battle": "commanded_ulm#3",
+   "field": "Franconia",
+   "lead": "Davout",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    36859,
+    49268
+   ],
+   "odds": 0.524,
+   "points": 3,
+   "corps": [
+    "Davout",
+    "Ney",
+    "Bernadotte"
+   ],
+   "cards_tried": 231,
+   "scripts_tried": 740,
+   "chosen_on_0_19": {
+    "filled": 0.395,
+    "best_card": 0.4822,
+    "best": 0.4822
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.4046,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.481,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.481,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.252,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.1889,
+   "ratio_best_card": 1.1889,
+   "ratio_worst_card": 0.6227,
+   "turned": false,
+   "best_hand": "[Davout right, Ney reserve, Bernadotte reserve; weight left, attack] left to the lead",
+   "best_card_said": "[Davout right, Ney reserve, Bernadotte reserve; weight left, attack] left to the lead",
+   "seconds": 42.8
+  },
+  {
+   "battle": "commanded_wagram#8",
+   "field": "Franconia",
+   "lead": "Ney",
+   "enemy": "ArchdukeJohn",
+   "men": [
+    37928,
+    19079
+   ],
+   "odds": 1.778,
+   "points": 2,
+   "corps": [
+    "Ney",
+    "Lannes",
+    "Napoleon"
+   ],
+   "cards_tried": 231,
+   "scripts_tried": 69,
+   "chosen_on_0_19": {
+    "filled": 3.1406,
+    "best_card": 3.5083,
+    "best": 3.5083
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 3.0188,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 3.3749,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 3.3749,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.9503,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.118,
+   "ratio_best_card": 1.118,
+   "ratio_worst_card": 0.3148,
+   "turned": false,
+   "best_hand": "[Ney left, Lannes right, Napoleon centre; no plan] left to the lead",
+   "best_card_said": "[Ney left, Lannes right, Napoleon centre; no plan] left to the lead",
+   "seconds": 9.4
+  },
+  {
+   "battle": "commanded_lodi#7",
+   "field": "Swabia",
+   "lead": "Davout",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    87677,
+    24428
+   ],
+   "odds": 8.419,
+   "points": 3,
+   "corps": [
+    "Davout",
+    "Ney",
+    "Lannes",
+    "Murat",
+    "Massena",
+    "Napoleon",
+    "Teulie"
+   ],
+   "cards_tried": 2499,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 14.1738,
+    "best_card": 15.4926,
+    "best": 15.4926
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 14.1282,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 15.452,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best": {
+     "exchange": 15.452,
+     "gave_way": 20,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 14.1282,
+     "gave_way": 20,
+     "of": 20
+    }
+   },
+   "ratio": 1.0937,
+   "ratio_best_card": 1.0937,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Davout right, Ney reserve, Lannes reserve, Murat reserve, Massena reserve, Napoleon reserve, Teulie reserve; no plan] left to the lead",
+   "best_card_said": "[Davout right, Ney reserve, Lannes reserve, Murat reserve, Massena reserve, Napoleon reserve, Teulie reserve; no plan] left to the lead",
+   "seconds": 36.1
+  },
+  {
+   "battle": "commanded_historical#6",
+   "field": "Tyrol",
+   "lead": "Davout",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    43294,
+    52324
+   ],
+   "odds": 0.54,
+   "points": 3,
+   "corps": [
+    "Davout",
+    "Massena",
+    "Teulie"
+   ],
+   "cards_tried": 231,
+   "scripts_tried": 1771,
+   "chosen_on_0_19": {
+    "filled": 0.4644,
+    "best_card": 0.4913,
+    "best": 0.4913
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.4671,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.494,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.494,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.2636,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0575,
+   "ratio_best_card": 1.0575,
+   "ratio_worst_card": 0.5643,
+   "turned": false,
+   "best_hand": "[Davout right, Massena left, Teulie reserve; weight centre, attack] left to the lead",
+   "best_card_said": "[Davout right, Massena left, Teulie reserve; weight centre, attack] left to the lead",
+   "seconds": 85.2
+  },
+  {
+   "battle": "commanded_austerlitz#7",
+   "field": "Franche-Comte",
+   "lead": "Davout",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    62743,
+    37192
+   ],
+   "odds": 1.646,
+   "points": 3,
+   "corps": [
+    "Davout",
+    "Murat",
+    "Massena",
+    "Napoleon"
+   ],
+   "cards_tried": 504,
+   "scripts_tried": 1215,
+   "chosen_on_0_19": {
+    "filled": 2.0325,
+    "best_card": 2.432,
+    "best": 2.432
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 2.0378,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 2.4345,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 2.4345,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 1.3877,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.1947,
+   "ratio_best_card": 1.1947,
+   "ratio_worst_card": 0.681,
+   "turned": false,
+   "best_hand": "[Davout centre, Murat reserve, Massena right, Napoleon left; weight right, attack] left to the lead",
+   "best_card_said": "[Davout centre, Murat reserve, Massena right, Napoleon left; weight right, attack] left to the lead",
+   "seconds": 70.4
+  },
+  {
+   "battle": "commanded_ulm#7",
+   "field": "Nivernais",
+   "lead": "Murat",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    45996,
+    29396
+   ],
+   "odds": 1.907,
+   "points": 2,
+   "corps": [
+    "Murat",
+    "Massena",
+    "Napoleon",
+    "Teulie"
+   ],
+   "cards_tried": 504,
+   "scripts_tried": 349,
+   "chosen_on_0_19": {
+    "filled": 2.5369,
+    "best_card": 3.1028,
+    "best": 3.1028
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 2.5642,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 3.0586,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 3.0586,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 1.4421,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.1928,
+   "ratio_best_card": 1.1928,
+   "ratio_worst_card": 0.5624,
+   "turned": false,
+   "best_hand": "[Murat reserve, Massena left, Napoleon right, Teulie centre; weight left, attack] left to the lead",
+   "best_card_said": "[Murat reserve, Massena left, Napoleon right, Teulie centre; weight left, attack] left to the lead",
+   "seconds": 37.3
+  },
+  {
+   "battle": "commanded_wagram#9",
+   "field": "Franconia",
+   "lead": "Murat",
+   "enemy": "ArchdukeJohn",
+   "men": [
+    47824,
+    11358
+   ],
+   "odds": 5.927,
+   "points": 2,
+   "corps": [
+    "Murat",
+    "Davout",
+    "Lannes",
+    "Bernadotte",
+    "Napoleon"
+   ],
+   "cards_tried": 945,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 7.5995,
+    "best_card": 8.6888,
+    "best": 8.6888
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 7.6544,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 8.7569,
+     "gave_way": 20,
+     "of": 20
+    },
+    "best": {
+     "exchange": 8.7569,
+     "gave_way": 20,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 1.9343,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.144,
+   "ratio_best_card": 1.144,
+   "ratio_worst_card": 0.2527,
+   "turned": false,
+   "best_hand": "[Murat reserve, Davout reserve, Lannes left, Bernadotte reserve, Napoleon right; no plan] left to the lead",
+   "best_card_said": "[Murat reserve, Davout reserve, Lannes left, Bernadotte reserve, Napoleon right; no plan] left to the lead",
+   "seconds": 14.2
+  }
+ ],
+ "round": 1
+}

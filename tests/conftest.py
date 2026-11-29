@@ -184,8 +184,8 @@ ENGINE_LANES = {
         "test_ba2_the_walls_and_the_guns",
         # Row BA, BA-3: the day's panel, the same harness on the day scenes
         "test_ba3_the_days_panel",
-        # Row FUN, FUN-B1: the battle window with the field laid over it, five
-        # battles in fourteen shots, headless, one engine start
+        # Row FUN, FUN-B1: the battle window with the field laid over it, six
+        # battles in sixteen shots, headless, one engine start
         # (tools/funb1_field_probe.gd)
         "test_funb1_the_field_on_screen",
     }),
@@ -210,6 +210,11 @@ ENGINE_LANES = {
         # Row PW part 2: the played board that finishes itself, headless
         # (tools/pw2_played_board_probe.gd)
         "test_pw2_the_played_board",
+        # Row FUN, FUN-B2: the battle window driven through a battle that waits
+        # for the player — its card, its rounds, its stops — from real
+        # conversations with the game, nine shots, headless, one engine start
+        # (tools/funb2_hand_probe.gd)
+        "test_funb2_the_hand_on_screen",
         # four 40-turn driver children at once and no engine: it rode the one
         # lane, and it stays in one so its load never lands on all three
         "test_sf_page_the_front_page_of_the_peace",

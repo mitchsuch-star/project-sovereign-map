@@ -1,0 +1,165 @@
+{
+ "_note": "Row FUN, Session FUN-B1 - the field against the one throw on the battles played campaigns fight (the rule in tools/_funb1_measure.py's docstring, written before this data). Per band: n fights, how often each side wins and its losses under the throw and on the field, how often each lead would be forced from the field (reported, not judged). second_rule: battle by battle on the real attack road, the army the field showed giving way beside the army the game sent from the field (FUNB1-4).",
+ "battles_kept": 397,
+ "fights_each": 10,
+ "harvest": "tools/playtest_runs/funb2_measure",
+ "hand": "laid aside",
+ "figures": {
+  "TEMPO": 1.02,
+  "TILT": 0.15,
+  "WAVER_FIRE": 1.0,
+  "FLANK_FIRE": 1.15,
+  "NERVE_PER_LOSS": 1.4,
+  "WAVER_MARGIN": 20,
+  "DAWN_NERVE": 10,
+  "FLANKED_NERVE": 3,
+  "NEIGHBOUR_NERVE": 5,
+  "BLOCK_SPENT": 0.6,
+  "ROUT_HOURS": 2,
+  "LOSER_REST": 1.0,
+  "VICTOR_REST": 1.0,
+  "ROUT_HORSE": 1.15
+ },
+ "rule": {
+  "win_points": 5.0,
+  "loss_share": 0.1,
+  "judged_from": 30
+ },
+ "table": {
+  "under 0.67": {
+   "n": 540,
+   "battles": 54,
+   "throw": {
+    "A": 0,
+    "D": 470,
+    "a": 2734270,
+    "d": 869980,
+    "ra": 210,
+    "rd": 10
+   },
+   "field": {
+    "A": 9,
+    "D": 470,
+    "a": 2766177,
+    "d": 878005,
+    "ra": 216,
+    "rd": 10,
+    "gave": 226
+   }
+  },
+  "0.67-0.9": {
+   "n": 290,
+   "battles": 29,
+   "throw": {
+    "A": 10,
+    "D": 90,
+    "a": 1045500,
+    "d": 773080,
+    "ra": 10,
+    "rd": 0
+   },
+   "field": {
+    "A": 9,
+    "D": 111,
+    "a": 1043530,
+    "d": 778625,
+    "ra": 14,
+    "rd": 0,
+    "gave": 14
+   }
+  },
+  "0.9-1.1": {
+   "n": 340,
+   "battles": 34,
+   "throw": {
+    "A": 50,
+    "D": 10,
+    "a": 1153440,
+    "d": 1375740,
+    "ra": 10,
+    "rd": 10
+   },
+   "field": {
+    "A": 57,
+    "D": 10,
+    "a": 1166716,
+    "d": 1410286,
+    "ra": 10,
+    "rd": 10,
+    "gave": 20
+   }
+  },
+  "1.1-1.5": {
+   "n": 420,
+   "battles": 42,
+   "throw": {
+    "A": 270,
+    "D": 10,
+    "a": 1245340,
+    "d": 2747400,
+    "ra": 20,
+    "rd": 100
+   },
+   "field": {
+    "A": 265,
+    "D": 6,
+    "a": 1270456,
+    "d": 2765666,
+    "ra": 20,
+    "rd": 94,
+    "gave": 114
+   }
+  },
+  "1.5-2.5": {
+   "n": 860,
+   "battles": 86,
+   "throw": {
+    "A": 740,
+    "D": 0,
+    "a": 1863410,
+    "d": 5140200,
+    "ra": 10,
+    "rd": 220
+   },
+   "field": {
+    "A": 753,
+    "D": 0,
+    "a": 1873617,
+    "d": 5223434,
+    "ra": 10,
+    "rd": 261,
+    "gave": 271
+   }
+  },
+  "over 2.5": {
+   "n": 1520,
+   "battles": 152,
+   "throw": {
+    "A": 1520,
+    "D": 0,
+    "a": 1067500,
+    "d": 8103170,
+    "ra": 0,
+    "rd": 1250
+   },
+   "field": {
+    "A": 1520,
+    "D": 0,
+    "a": 1077742,
+    "d": 8041142,
+    "ra": 0,
+    "rd": 1267,
+    "gave": 1267
+   }
+  }
+ },
+ "worst_miss": 0.412,
+ "met": true,
+ "second_rule": {
+  "battles": 397,
+  "agree": 397,
+  "both_spent": 0,
+  "disagree": [],
+  "met": true
+ }
+}

@@ -102,9 +102,12 @@ BATTLE_KEYS = ("battle_report", "battle_diorama", "combat_result", "battle_day",
 
 # The POSTs that leave a kept order kept: the command road itself, the
 # take-back, and the ones that move nothing on the board (a save, a line of
-# help marked read, a notice dismissed, a preview, the parser's setting).
+# help marked read, a notice dismissed, a preview, the parser's setting) — and
+# the answers to a battle that waits (row FUN, FUN-B2): a card laid again or
+# called off moves nothing; the battle APPLIED forgets for itself
+# (`main.post_battle_hand`).
 KEEPING_POSTS = frozenset({"/command", "/undo", "/save", "/first_open", "/notifications/dismiss",
-                           "/diplomatic_preview", "/config/llm"})
+                           "/diplomatic_preview", "/config/llm", "/battle_hand"})
 
 # The typed line that asks for it ("undo", "take that back", "oops").
 _LINE_RX = re.compile(

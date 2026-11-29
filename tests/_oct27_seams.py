@@ -263,6 +263,16 @@ from tests._funb1_seams import FUNB1_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUNB1_SEAMS_BY_ROW for spec in FUNB1_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-B2 "the order of battle and the hand" (November 28,
+# 2026): each part of a line fought as its commander is the man to fight it,
+# and a key battle the player orders waiting for his card and his words. A
+# board recorded before the session is replayed with both down (where no battle
+# is fought on a field neither bites). The seams' own rows:
+# `tests/_funb2_seams.py`.
+from tests._funb2_seams import FUNB2_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB2_SEAMS_BY_ROW for spec in FUNB2_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

@@ -431,3 +431,33 @@ never over a block or another name — and the check that reads where names stan
 of every staged battle, where it had read only the end (FUNB1-29).
 
 **Your play, the same day — "Is it a battle you want to watch?": "Yes".**
+
+---
+
+## 9. FUN-B2's landing record — what was built against §3.4 (November 28–29, 2026)
+
+The rules are `docs/SYSTEMS_REFERENCE.md` §244; the ledger `docs/BUG_FIXES.md` §"Row FUN, Session FUN-B2".
+
+| §3.4 said | What was built |
+|---|---|
+| "Before a key battle, one card: who commands the left, the centre, the right and the reserve — filled in." | Built for a pitched battle you order (50,000 men or more). The card EXCHANGES the places your marshal chose — a corps given a place changes with the one that holds it, and the Guard stays held back — because a free seating was a free win (the measure's first round: ×1.13 against a bound of ×1.075). |
+| "Each marshal then fights his wing as the man he is." | Built for every field battle and both sides: a bold man presses, a careful one holds until he has the odds, a man who goes to the letter does what the plan says. It moves where a side's losses fall, never how many. |
+| "A few points spent at the turning points." | Three rounds; a stop after the third and the sixth hour; the battle's own points buy six words (the reserve, the Guard, the guns, the horse, hold, give ground) and the attack can be broken off. The Guard goes in at your word alone. |
+| "The line that says why names the hand." | "You sent in the Guard at the centre after the sixth hour." · "You gave Ney the right; he took Mack's left in the third hour, and Mack's army gave way." |
+| The old table's menu | Gone from field battles: a pitched battle that does not decide ends on the field at nightfall. |
+| The enemy's attack named in his list before it is shown (§5.2) | A dramatic enemy attack on your corps opens on the field first (your ruling, "Yes, open it first"). |
+| Your hand in a battle that starts while the turn turns | Not built: the marshal commands there (your ruling, "Marshal commands"). Homed as Session FUN-B4. |
+
+What pressing the real game found that no test had asked: after the last hour and Close the battle came up
+again and played from the start; a line of the card was cut off at your screen size (the window walk had run
+with text at 100 %, yours is 115 %). Each is fixed, and the real game is now pressed by a test.
+
+What the session's own review found (three readers on a frozen copy, each finding read against the code):
+while a battle waited the game still took some other answers — a take-back, a title, a letter's reply — which
+your window cannot send then but a script could; the card's data named the enemy's whole army with its numbers
+though the screen showed none; and a game that stopped answering left no way out of the battle window. Each is
+fixed (rows FUNB2-30 to FUNB2-36). And what the whole test suite found on its first run: 21 failures — six
+small faults of the session, thirteen older tests re-seated on the new order of the enemy's turn and the new
+card, two from the shell's own setting (FUNB2-38).
+
+**Your play — one question: "Did who you put where change what you saw?"**

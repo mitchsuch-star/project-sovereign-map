@@ -837,6 +837,18 @@ def reset_observation_rotation() -> None:
     _OBSERVATION_COUNTS.clear()
 
 
+def hold_rotation() -> Dict[tuple, int]:
+    """The rotation as it stands — for a battle fought AHEAD on a copy of the
+    world (row FUN, FUN-B2: `battle_hand._run`), which leaves it as it found it."""
+    return dict(_OBSERVATION_COUNTS)
+
+
+def put_back_rotation(held: Dict[tuple, int]) -> None:
+    """Put the rotation back as `hold_rotation` gave it (a look ahead's own picks undone)."""
+    _OBSERVATION_COUNTS.clear()
+    _OBSERVATION_COUNTS.update(held)
+
+
 class _BankRotator:
     """A `choice()` that walks a bank instead of rolling it: index = (base +
     n) mod len, where `base` is derived from the pair (so different pairs start

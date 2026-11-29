@@ -496,6 +496,12 @@
       "errors": [],
       "load_ok": true,
       "parse_ok": true,
+      "path": "res://scripts/battle_hand.gd"
+    },
+    {
+      "errors": [],
+      "load_ok": true,
+      "parse_ok": true,
       "path": "res://scripts/desk_lines.gd"
     },
     {
@@ -757,5 +763,5 @@
       "path": "res://../../tools/ba4_mode_c_walk.gd"
     }
   ],
-  "timestamp": "2026-11-28T21:32:20Z"
+  "timestamp": "2026-11-29T07:26:38Z"
 }

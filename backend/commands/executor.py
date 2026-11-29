@@ -380,6 +380,15 @@ def spent_day_sentence(world, command, parsed_command) -> str:
 # declaration keeps the order.
 
 
+def a_battle_waits_in(result) -> bool:
+    """Row FUN, FUN-B2: this result is an attack whose KEY battle waits for
+    the player's card (`battle_hand`) — it says `success`, as the muster's
+    question does, but the order has not run: nothing was fought, nothing was
+    spent, and what an order that REACHED a marshal does must wait for it."""
+    return bool(isinstance(result, dict) and result.get("battle_hand")
+                and not result.get("battle_result"))
+
+
 def order_was_not_carried_out(result) -> bool:
     """The new order never ran: refused (`strategic.attack_was_refused` —
     `success is False` and no battle), or held for a declaration the player
@@ -388,6 +397,8 @@ def order_was_not_carried_out(result) -> bool:
     from backend.commands.strategic import attack_was_refused
     if attack_was_refused(result):
         return True
+    if a_battle_waits_in(result):
+        return True          # row FUN, FUN-B2: the order has not run — its battle waits for the card
     if not (isinstance(result, dict) and result.get("awaiting_diplomatic_response")):
         return False
     events = result.get("events") or []
@@ -1478,7 +1489,8 @@ class CommandExecutor:
                 _world.vindication_tracker.settle_held(
                     _marshal_name, _entry,
                     new_order_ran=bool(isinstance(result, dict)
-                                       and result.get("success")))
+                                       and result.get("success")
+                                       and not a_battle_waits_in(result)))
         if _depth == 0:
             result = self._attach_square_break(result, game_state)
         return result
@@ -1764,6 +1776,19 @@ class CommandExecutor:
                 "awaiting_diplomatic_response": True,
                 "diplomatic_dialogue": dialogue,
             }
+
+        # ============================================================
+        # Row FUN, FUN-B2: A BATTLE WAITS for the player's word
+        # (`battle_hand`). Nothing else is ordered, saved or ended until he
+        # fights it or calls it off — another battle meanwhile would change
+        # the dice it was shown on. The battle's own re-issue carries its
+        # hand and passes; so do the free reads, the cheat and the AI.
+        # ============================================================
+        from backend.game_logic import battle_hand as _battle_hand
+        if (_battle_hand.waits(world) and not is_ai_command and action != "cheat"
+                and action not in OBJECTION_FREE_READS
+                and command.get("_hand") is None):
+            return _battle_hand.refusal(world)     # the plain line, and the card again
 
         st.command, st.action = command, action
         return None
@@ -3720,6 +3745,7 @@ class CommandExecutor:
         if (is_player_action and marshal_name
                 and not command.get("_jealousy_autonomous")
                 and action != "wait"
+                and not a_battle_waits_in(result)      # FUN-B2: the order has not run yet
                 and (result.get("success")
                      or result.get("pending_objection"))):
             _warned_marshal = world.get_marshal(marshal_name)
@@ -3738,7 +3764,7 @@ class CommandExecutor:
         # turn (§7). Today's order is one that reached him and was carried
         # out — never the game's own carrying-out of a standing order, a
         # read, or "stay put".
-        if is_player_action:
+        if is_player_action and not a_battle_waits_in(result):
             from backend.commands import if_thens as _if_thens
             _if_thens.ordered_by_hand(world, marshal_name, action, command, result)
 

@@ -201,6 +201,18 @@ func _screen_state() -> Dictionary:
 	}
 
 
+func _close_the_turns_battle() -> bool:
+	"""Row FUN, FUN-B2 (FUNB1-12, the user's "Yes, open it first"): a dramatic
+	enemy attack on a corps of ours opens on the battle window BEFORE the
+	enemy's list. It is closed here as the live window closes — its own Close,
+	which says `dismissed` — and the list follows. True when one stood."""
+	var battle = _main.get("battle_diorama")
+	if battle == null or not battle.visible:
+		return false
+	battle.call("_on_close_pressed")
+	return true
+
+
 func _dismiss_ahead_of_the_card() -> Array:
 	"""Dismiss the surfaces the control-return tail raises AHEAD of the end
 	screen (the battle tableau; the retired strategic-report modal), through
@@ -279,6 +291,7 @@ func _run():
 	# ── 3. The end-turn road: the Verdict rides behind the enemy phase.
 	_main.call("_on_command_result", _spec.get("verdict", {}).duplicate(true))
 	var enemy_dialog = _main.get("enemy_phase_dialog")
+	_out["verdict_battle_opened_first"] = _close_the_turns_battle()
 	_out["verdict_enemy_phase_raised"] = enemy_dialog != null and enemy_dialog.visible
 	_out["verdict_screen_before_dismiss"] = ce != null and ce.visible
 	if enemy_dialog != null:
@@ -300,6 +313,7 @@ func _run():
 	}
 	# The same end-turn response again: the cause is shown, nothing re-raises.
 	_main.call("_on_command_result", _spec.get("verdict", {}).duplicate(true))
+	_close_the_turns_battle()
 	if enemy_dialog != null:
 		enemy_dialog.hide()
 	_main.call("_on_enemy_phase_dismissed")

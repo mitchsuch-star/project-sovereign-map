@@ -919,6 +919,11 @@ func _settle() -> void:
 		await process_frame
 		_replay_watch()
 		before = _note_moves(before)
+		# Row FUN, FUN-B2 (FUNB1-12): the turn's dramatic battle stands in the
+		# middle of the telling (after its march, before its plaques) — the
+		# telling waits for the player to close it, and so the settle ends here
+		if _the_turns_battle_stands():
+			break
 	if waited:
 		var after := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - after < SETTLE_REAL_MS:
@@ -929,6 +934,14 @@ func _settle() -> void:
 func _replay_running() -> bool:
 	var main := _main()
 	return main != null and bool(main.get("_pw_replay_running"))
+
+
+func _the_turns_battle_stands() -> bool:
+	var main := _main()
+	if main == null:
+		return false
+	var battle = main.get("battle_diorama")
+	return battle != null and bool(battle.visible)
 
 
 func _replay_watch() -> void:

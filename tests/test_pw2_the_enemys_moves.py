@@ -164,13 +164,24 @@ class TestTheReportWaitsForTheMap:
 
     def test_the_report_opens_when_the_telling_ends(self):
         result = _func(self.MAIN, "_on_command_result")
-        branch = result.split("pending_enemy_phase_response = response  # Store for post-enemy-phase flow", 1)[1][:400]
+        branch = result.split("pending_enemy_phase_response = response  # Store for post-enemy-phase flow", 1)[1]
+        branch = branch.split("_update_war_panel_visibility()", 1)[0]
         assert "if not _pw_replay_board.is_empty():" in branch
         assert "_pw_play_then_report(response.enemy_phase, turn, wyw)" in branch
         assert "_show_enemy_phase_dialog(response.enemy_phase, turn, wyw)" in branch
         play = _func(self.MAIN, "_pw_play_then_report")
-        assert "_pw_replay_then = _show_enemy_phase_dialog.bind(enemy_phase, turn, digest)" in play
-        assert play.index("create_timer(PW_REPLAY_MARCH_S)") < play.index("map_area.finish_play()") \
+        # Row FUN, FUN-B2 (FUNB1-12, the user's "Yes, open it first"): the report
+        # opens when the telling ends — AFTER the turn's dramatic battle, where
+        # there is one that has not been watched (`_list_after_the_battle`); on
+        # the map's road that battle is watched after the march has shown the
+        # enemy coming and before the plaques tell its end.
+        assert "_list_after_the_battle(response.enemy_phase, turn, wyw)" in branch
+        assert "_pw_replay_then = _list_after_the_battle.bind(enemy_phase, turn, digest)" in play
+        after = _func(self.MAIN, "_list_after_the_battle")
+        assert after.rstrip().endswith("_show_enemy_phase_dialog(enemy_phase, turn, digest)")
+        assert after.index("if _phase_battle_opens_first():") < after.index("_show_enemy_phase_dialog(")
+        assert play.index("create_timer(PW_REPLAY_MARCH_S)") < play.index("if _phase_battle_opens_first():") \
+            < play.index("map_area.finish_play()") \
             < play.index("_pw_replay_plaques_show(plaques)") < play.index("_pw_replay_finish(false)")
         finish = _func(self.MAIN, "_pw_replay_finish")
         assert "map_area.finish_play()" in finish and "then.call()" in finish
@@ -178,7 +189,10 @@ class TestTheReportWaitsForTheMap:
 
     def test_any_press_ends_it(self):
         head = _func(self.MAIN, "_input").split("_ui6_press_outside_folds_the_log(event)", 1)[0]
-        assert "if _pw_replay_running and _pw_replay_skips(event):" in head
+        # (row FUN, FUN-B2 — FUNB1-12: a press on the turn's battle, open in the
+        # middle of the telling, is the battle's own and ends nothing on the map)
+        assert ("if _pw_replay_running and _pw_replay_skips(event) \\\n"
+                "\t\t\tand not (battle_diorama != null and battle_diorama.visible):") in head
         assert "_pw_replay_finish(true)" in head and "get_viewport().set_input_as_handled()" in head
         skips = _func(self.MAIN, "_pw_replay_skips")
         assert "MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT" in skips and "event.echo" in skips

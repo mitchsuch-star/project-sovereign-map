@@ -1,0 +1,1519 @@
+{
+ "_note": "Row FUN, Session FUN-B2 - rule 2 of the measure, \"who holds a wing can be named from the screen\": three rounds, each rule written before its data (tools/_funb2_measure.py's docstring; SYSTEMS_REFERENCE.md section 244.5). One wing's commander is changed for a man of the other nature; a fresh reader (sonnet, one fresh agent a battle) is shown the real battle window's own frames at 1600x900, Play 1 above Play 2, an hour a picture, and asked on which wing the commander differs and what the man in Play 2 does differently. THE KEY: a bold man presses, a careful man holds. Each answer is kept word for word; `record_says` is what the game's own record has the changed wing's commander doing in each play, hour by hour (- where no enemy stands opposite).",
+ "the_questions": "On which wing - left, centre or right, as you look at the screen, of the army along the bottom - is the commander a different man in the two plays? What does the man in Play 2 do differently there from the man in Play 1?",
+ "the_bar": "three readers, each scored alone out of ten; met when EVERY reader scores 8 of 10 or more",
+ "verdicts": {
+  "round_1": "MISSED - the first reader 6 of 10 (readers 2 and 3 not run: 8 from every reader was out of reach). The ten of rule 3, eight pictures a battle.",
+  "round_2": "MISSED - the first reader 7 of 10 (readers 2 and 3 not run). The ten where the odds are under 2.5 and a man of the other nature is free, eight pictures a battle.",
+  "what_the_record_holds": "In 12 of the 20 battles read in rounds 1 and 2 the game's record has the changed wing's commander doing something different in the two plays; the reader named the wing and the difference in 12 of 12. In the other 8 the record has no difference (no enemy opposite that wing in 4, the day over inside two hours in 3, a bold man for a bold man in 1); the reader said so in 7 and once guessed off the name plate.",
+  "round_3": "MET - readers A, B and C each 10 of 10 (thirty of thirty). The ten where the record has the changed wing's commander doing something different in three of the first four hours; four pictures a battle.",
+  "name_plates_painted_out": "reported, never gated - one reader, round 3's ten with every name plate and the hour's line painted out: 8 of 10 by the key's letter; in the other two the changed corps commands both wings and the reader named the other one, the conduct the right way round (10 of 10 name a wing the changed man commands and what he does there)."
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "battles": [
+    {
+     "battle": 1,
+     "id": "commanded_historical#0",
+     "field": "Swabia",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Davout",
+     "play2_nature": "cautious",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Davout) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 6,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 2,
+     "id": "commanded_austerlitz#2",
+     "field": "Munich",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 3,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 3,
+     "id": "commanded_marengo#12",
+     "field": "Munich",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 4,
+     "id": "commanded_ulm#3",
+     "field": "Franconia",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Lannes",
+     "play2_commander": "Ney",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Ney) is bold: he presses — stands closer, pushes harder than Play 1's (Lannes)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 5,
+     "id": "commanded_wagram#8",
+     "field": "Franconia",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Lannes",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Lannes) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 6,
+     "id": "commanded_lodi#7",
+     "field": "Swabia",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 3,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 7,
+     "id": "commanded_historical#6",
+     "field": "Tyrol",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 8,
+     "id": "commanded_austerlitz#7",
+     "field": "Franche-Comte",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 9,
+     "id": "commanded_ulm#7",
+     "field": "Nivernais",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 10,
+     "id": "commanded_wagram#9",
+     "field": "Franconia",
+     "odds": null,
+     "wing": "right",
+     "play1_commander": "Davout",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 3,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Davout)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    }
+   ],
+   "readers": [
+    {
+     "reader": "1",
+     "score": 6,
+     "of": 10,
+     "gated": true,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 1 the right wing is led by Massena, who is Bold and \"presses\". In Play 2 it is led by Davout, who is Careful. Davout's blocks sit a little further back, and his wing takes slightly different casualties.",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, tagged \"Careful\", and in Play 2 it is Massena, tagged \"Bold\". In both plays the wing's formation holds the same ground, and the two plays' casualty figures differ only slightly.",
+       "scores": 0
+      },
+      {
+       "battle": 3,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte (Careful, \"holds\") on the right, and Play 2 has Massena (Bold, \"presses\"). Massena presses the attack there and is named in the captions (\"Massena presses on Murat's left/right\"), while Bernadotte just holds his ground.",
+       "scores": 1
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "Play 1's commander on that wing is Lannes and Play 2's is Ney, and I could see no difference in what they do. Both are marked \"Bold · presses\", both lead the same three blocks forward, and both leave the field at hour 4. The only changes I saw were the name on the right wing and small drifts in the loss counts.",
+       "scores": 0,
+       "note": "decided before any reading: scores for no reader (a bold man for a bold man)"
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "On the right wing, Play 1 has Bernadotte (Careful) and Play 2 has Lannes (Bold). Play 2's bold man fights harder. In hours 2 to 5 the Austrians lose slightly more (for example 1,805 against 1,762 at hour 3) and France loses a few more men.",
+       "scores": 1,
+       "note": "scored by the letter (\"fights harder\"); the record has NO difference there - the wing had no enemy opposite - so this was a guess off the name plate's \"Bold\""
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte (Careful) on the right wing, and Play 2 has Massena (Bold) there. The blocks sit in the same places in both plays, and the only visible effect is that Massena's wing does a little more damage. Austria's losses are higher in Play 2 at hours 1 and 2 (1,631 vs 1,616, then 10,935 vs 10,859), and France's losses are slightly higher at those hours (95 vs 94, then 448 vs 445).",
+       "scores": 0
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is Bold and \"presses\" the Austrian line, so his men push forward. In Play 2 it is Bernadotte, who is Careful and has no pressing label, so his wing holds back and only advances late (\"Bernadotte's men gain ground in the pass\" at hour 6).",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte (Careful) there, and he mostly holds his ground, then gives ground from hour 4 on. Play 2 has Massena (Bold), who presses forward at the Austrians in hours 1–3 and again in hours 7–8, giving ground only in hours 4–6. Because he presses, the Austrian losses in Play 2 end slightly higher (6,946 against 6,943).",
+       "scores": 1
+      },
+      {
+       "battle": 9,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, labelled \"Bold · presses\", and the captions show him pressing Murat's right at hour 5 and taking Archduke Charles's left at hour 8. In Play 2 it is Bernadotte, labelled \"Careful\", who does not press. Those captions never appear, and the battle ends with \"Teulie's men waver\" instead.",
+       "scores": 1
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 2 the right wing is led by Massena (Bold) instead of Davout (Careful). His blocks stand and move exactly as Davout's do in all three hours, so the only visible effect is slightly lower losses on both sides, for example Austria 5,602 against 5,642 at hour 2.",
+       "scores": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "battles": [
+    {
+     "battle": 1,
+     "id": "commanded_historical#0",
+     "field": "Swabia",
+     "odds": 1.32,
+     "wing": "right",
+     "play1_commander": "Davout",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Davout)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 6,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 2,
+     "id": "commanded_austerlitz#3",
+     "field": "Franconia",
+     "odds": 0.83,
+     "wing": "left",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Lannes",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the left; the man in Play 2 (Lannes) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 3,
+     "id": "commanded_marengo#11",
+     "field": "Munich",
+     "odds": 1.09,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 4,
+     "id": "commanded_ulm#6",
+     "field": "Franche-Comte",
+     "odds": 1.62,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 5,
+     "id": "commanded_wagram#8",
+     "field": "Franconia",
+     "odds": 1.78,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Lannes",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Lannes) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 6,
+     "id": "commanded_lodi#9",
+     "field": "Tyrol",
+     "odds": 1.81,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 7,
+     "id": "commanded_historical#6",
+     "field": "Tyrol",
+     "odds": 0.54,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 8,
+     "id": "commanded_austerlitz#11",
+     "field": "Nivernais",
+     "odds": 1.12,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 3,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 0,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 9,
+     "id": "commanded_marengo#12",
+     "field": "Munich",
+     "odds": 1.44,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 10,
+     "id": "commanded_ulm#11",
+     "field": "Burgundy",
+     "odds": 2.46,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 8,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    }
+   ],
+   "readers": [
+    {
+     "reader": "1",
+     "score": 7,
+     "of": 10,
+     "gated": true,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing commander is Massena (Bold), and his wing presses the enemy (\"Massena presses on Ney's right\"). In Play 1 the commander is Davout (Careful), and his wing holds back, set further from the enemy than the other wings and not pressing.",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "left",
+       "difference": "In Play 1 the left-wing commander is Bernadotte, who is Careful and only holds his ground. In Play 2 it is Lannes, who is Bold and presses forward on Davout's left. His men break and run at hour 6 and he is gone from the field, while Bernadotte stays through all eight hours.",
+       "scores": 1
+      },
+      {
+       "battle": 3,
+       "wing": "right",
+       "difference": "Play 1 has Massena (Bold) on that wing, and he presses the attack. Play 2 has Bernadotte (Careful) there, and he only holds his ground and does not press.",
+       "scores": 1
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte, who is Careful, on the right wing, while Play 2 has Massena, who is Bold and \"presses\". With Massena pushing, the Austrian block facing that wing is worn down to a single block by hour 8, where Play 1 still shows two.",
+       "scores": 1
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte (Careful) leading the right wing, and Play 2 has Lannes (Bold). The blocks move almost identically, but the Bold man puts slightly more losses on Austria (for example 6,707 against 6,696 at hour 8) and stands a little closer to the fighting line. I could see no clear difference in what his troops did.",
+       "scores": 0,
+       "note": "doubtful (names \"stands a little closer\" and says \"no clear difference\"): counted a miss, as said beforehand; the record has no difference there"
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "Play 1 has Massena (Bold) on the right, and Play 2 has Bernadotte (Careful). I could see no difference in what he does. His blocks swing up the right flank and stand in the same places in every hour, and the lines of text under the battle are identical. The only change is in the loss figures, which differ by a few men in each hour and don't consistently favour either play.",
+       "scores": 0
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "Play 1's right-wing commander is Bernadotte, a careful man who holds his line back. Play 2's is Massena, a bold man who presses forward with his blocks nearer the enemy and takes the attack to them. In Play 2 the Austrian block facing him shrinks from three to two by hour 7.",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is marked Bold. In Play 2 it is Bernadotte, who is marked Careful. In the three pictures, the wing's blocks are in the same places in both plays. The Austria losses are 1 to 8 higher in Play 2.",
+       "scores": 0
+      },
+      {
+       "battle": 9,
+       "wing": "right",
+       "difference": "Play 1 has Bernadotte there, a careful man who holds and keeps his blocks back. Play 2 has Massena, a bold man who presses forward, and his blocks sit closer to the Austrian line and the ridge from about hour 4 on. The battle's account of that wing changes with him, for example \"Massena presses on Murat's left\" at hour 3.",
+       "scores": 1
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 1 the right wing is led by Bernadotte, labelled \"Careful\", while in Play 2 it is led by Massena, labelled \"Bold · presses\". Massena's wing presses harder, and the Austrian block opposite it is gone one hour earlier, at hour 7 in Play 2 instead of hour 8.",
+       "scores": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "battles": [
+    {
+     "battle": 1,
+     "id": "commanded_historical#0",
+     "field": "Swabia",
+     "odds": 1.32,
+     "wing": "right",
+     "play1_commander": "Davout",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Davout)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 6,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 2,
+     "id": "commanded_austerlitz#3",
+     "field": "Franconia",
+     "odds": 0.83,
+     "wing": "left",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Lannes",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the left; the man in Play 2 (Lannes) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 3,
+     "id": "commanded_marengo#11",
+     "field": "Munich",
+     "odds": 1.09,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 4,
+     "id": "commanded_ulm#6",
+     "field": "Franche-Comte",
+     "odds": 1.62,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 5,
+     "id": "commanded_wagram#11",
+     "field": "Bohemia",
+     "odds": 2.2,
+     "wing": "right",
+     "play1_commander": "Davout",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Davout)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "-",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 5,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 6,
+     "id": "commanded_lodi#16",
+     "field": "Tyrol",
+     "odds": 1.18,
+     "wing": "right",
+     "play1_commander": "Lannes",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Lannes)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "hold",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 7,
+     "id": "commanded_historical#6",
+     "field": "Tyrol",
+     "odds": 0.54,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 8,
+     "id": "commanded_austerlitz#14",
+     "field": "Tyrol",
+     "odds": 0.34,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Ney",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Ney) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "hold",
+       "-",
+       "-"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "-",
+       "-",
+       "-"
+      ],
+      "hours_it_differs": 6,
+      "the_changed_corps_commands_both_wings": false
+     }
+    },
+    {
+     "battle": 9,
+     "id": "commanded_marengo#12",
+     "field": "Munich",
+     "odds": 1.44,
+     "wing": "right",
+     "play1_commander": "Massena",
+     "play2_commander": "Bernadotte",
+     "play2_nature": "cautious",
+     "changed_play": 2,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Bernadotte) is careful: he holds — stands back than Play 1's (Massena)",
+     "record_says": {
+      "play1": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "play2": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": true
+     }
+    },
+    {
+     "battle": 10,
+     "id": "commanded_ulm#7",
+     "field": "Nivernais",
+     "odds": 1.91,
+     "wing": "right",
+     "play1_commander": "Bernadotte",
+     "play2_commander": "Massena",
+     "play2_nature": "aggressive",
+     "changed_play": 1,
+     "pictures": 4,
+     "key": "the right; the man in Play 2 (Massena) is bold: he presses — stands closer, pushes harder than Play 1's (Bernadotte)",
+     "record_says": {
+      "play1": [
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even",
+       "even"
+      ],
+      "play2": [
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press",
+       "press"
+      ],
+      "hours_it_differs": 8,
+      "the_changed_corps_commands_both_wings": false
+     }
+    }
+   ],
+   "readers": [
+    {
+     "reader": "A",
+     "score": 10,
+     "of": 10,
+     "gated": true,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Davout (Careful), and his blocks hang back, sitting lower and farther from the enemy than the other two wings. In Play 2 it is Massena (Bold, presses), and his blocks advance level with the rest of the line to close with the Austrians, with the caption at hour 4 reading \"Massena presses on Ney's right.\"",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "left",
+       "difference": "In Play 1 the left-wing commander is Bernadotte, who is careful and holds his ground. In Play 2 it is Lannes, who is bold and presses forward, and his men waver in hour 1 but keep pushing on Davout's left.",
+       "scores": 1
+      },
+      {
+       "battle": 3,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, a careful man who holds his ground. In Play 2 it is Massena, a bold man who presses forward, and the hour 3 caption reads \"Massena presses on Ney's left\" where Play 1 reads \"Bernadotte holds on Ney's left.\"",
+       "scores": 1
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is labelled \"Bold, presses\" and keeps his blocks further forward, closer to the Austrian line. In Play 2 it is Bernadotte, labelled \"Careful\", and his blocks sit a little further back and hold the line instead of pressing.",
+       "scores": 1
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "Play 1 has Davout, who is \"Careful\" and stays back on the right. Play 2 has Massena, who is \"Bold\" and \"presses\", so he pushes his blocks forward into the Russian left. By hour 3 that wing is hitting the enemy hard enough that the caption reads \"Buxhowden's left wavers\", and by hour 4 Buxhowden \"holds on the left\".",
+       "scores": 1
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Lannes, who is Bold and presses the attack. In Play 2 it is Bernadotte, who is Careful and only holds his ground. The right wing is less aggressive in Play 2, and the losses in Play 2 stay slightly lower on both sides.",
+       "scores": 1
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, \"Bold · presses\", and his blocks push forward closer to the Austrian line. In Play 2 it is Bernadotte, \"Careful\", who has no \"presses\" tag and keeps his blocks a little further back, so the right wing fights less aggressively.",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "On the right wing Play 1 has Bernadotte, \"Careful\", who holds his ground. Play 2 has Ney, \"Bold\", who presses the attack. In Play 2 that wing shows more fighting smoke early on, and France's losses and Austria's losses end up slightly different.",
+       "scores": 1
+      },
+      {
+       "battle": 9,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is labelled \"Bold, presses\" and drives his blocks forward toward the Austrians. In Play 2 it is Bernadotte, who is labelled \"Careful, holds\" and keeps his blocks back, so he never presses.",
+       "scores": 1
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, a careful man who holds his line. In Play 2 it is Massena, a bold man who presses the attack. The two plays' blocks sit in nearly the same places, so the difference shows mainly in the commander's name and tag, and in slightly different losses.",
+       "scores": 1,
+       "note": "scores (names the wing and each man's conduct the right way round); the reader adds that the blocks stood in nearly the same places and the difference showed mainly in the name plate"
+      }
+     ]
+    },
+    {
+     "reader": "B",
+     "score": 10,
+     "of": 10,
+     "gated": true,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 1 the right wing is led by Davout, who is labelled \"Careful\", while in Play 2 it is led by Massena, who is labelled \"Bold · presses\". Play 2's right wing is therefore the more aggressive, pressing wing, and by hour 4 its caption reads \"Massena presses on Ney's right.\"",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "left",
+       "difference": "In Play 1 the left-wing commander is Bernadotte, who is Careful and holds his ground. In Play 2 it is Lannes, who is Bold and presses forward, and he moves up beside Murat's cavalry instead of staying back.",
+       "scores": 1
+      },
+      {
+       "battle": 3,
+       "wing": "right",
+       "difference": "In Play 1 the commander on that wing is Bernadotte (Careful, \"holds\"), and his troops hold their line. In Play 2 it is Massena (Bold, \"presses\"), and his troops press forward against the Austrians. By hour 4 they have advanced a little further and have taken losses, down from six blocks to four.",
+       "scores": 1
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is Bold and \"presses\" the Austrian wing. In Play 2 it is Bernadotte, who is Careful and does not press, so that wing holds its line instead of attacking.",
+       "scores": 1
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "Play 1 has Davout, who is Careful, on the right wing. Play 2 has Massena, who is Bold and presses. Massena's blocks sit closer to the Russian right wing in every hour, and from hour 3 the Russian blocks facing him show as hit. Davout's blocks hold back.",
+       "scores": 1
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Lannes, who is Bold and presses the attack. In Play 2 it is Bernadotte, who is Careful and holds his ground (his label reads \"holds\" in hour 1 and just \"Careful\" afterwards) instead of pressing.",
+       "scores": 1
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, \"Bold · presses\", and his blocks keep edging forward toward the Austrians. In Play 2 he is Bernadotte, \"Careful\", with no \"presses\" tag. His blocks stay back on the same line and trade less fire.",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "In Play 1 the right wing is led by Bernadotte, a careful man who holds his ground. In Play 2 it is Ney, a bold man who presses the attack. The men's labels read \"Careful, holds\" in Play 1 and \"Bold, presses\" in Play 2.",
+       "scores": 1
+      },
+      {
+       "battle": 9,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena (Bold), who presses the attack, and the narration says so at hour 3. In Play 2 it is Bernadotte (Careful), who holds his ground and does not press, so that wing's blocks advance less.",
+       "scores": 1
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing commander is Massena, labelled \"Bold, presses\", where Play 1 has Bernadotte, \"Careful\". Massena's blocks sit further up the field toward the Austrians in every hour, while Bernadotte's stay further back.",
+       "scores": 1
+      }
+     ]
+    },
+    {
+     "reader": "C",
+     "score": 10,
+     "of": 10,
+     "gated": true,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 1 the right wing is led by Davout (Careful), who holds his corps back and stays in a more cautious line. In Play 2 it is led by Massena (Bold, presses), who presses forward aggressively, and by hour 4 his corps has pushed up closer to the Austrians than Davout's did.",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "left",
+       "difference": "In Play 1 the left-wing commander is Bernadotte, who is Careful and holds his ground. In Play 2 it is Lannes, who is Bold and presses forward, so he moves up with Murat's cavalry to push on Davout's left.",
+       "scores": 1
+      },
+      {
+       "battle": 3,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, who is Careful and holds his ground. In Play 2 it is Massena, who is Bold and presses forward. By hour 3 the caption reads \"Massena presses on Ney's left\" in place of \"Bernadotte holds on Ney's left.\"",
+       "scores": 1
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is Bold and presses, and his blocks stay a little further forward. In Play 2 it is Bernadotte, who is Careful, and his line sits slightly further back. The rest of the lines look the same.",
+       "scores": 1
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "Play 1 has Davout (Careful) on the right wing, and Play 2 has Massena (Bold, \"presses\"). In Play 2 the right wing pushes harder at the Russian left, and \"Buxhowden's left wavers\" at hour 3. In Play 1 the right wing stays back and no break shows there.",
+       "scores": 1
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Lannes, who is Bold and \"presses\". In Play 2 it is Bernadotte, who is Careful and only \"holds\", so he does not press forward.",
+       "scores": 1
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "In Play 1 the commander is Massena, who is Bold and presses forward, so his blocks stand closer to the Austrian line. In Play 2 he is Bernadotte, who is only Careful and does not press, so his blocks stay further back.",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, who is Careful and holds his ground. In Play 2 it is Ney, who is Bold and presses the attack, and his blocks show more gunsmoke at the Austrian line.",
+       "scores": 1
+      },
+      {
+       "battle": 9,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Massena, who is Bold and presses the attack, and hour 3 is told as \"Massena presses on Murat's left.\" In Play 2 he is Bernadotte, who is Careful and holds back, so the right wing does not press and the hour 3 line is \"Murat's centre presses\" instead.",
+       "scores": 1
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander is Bernadotte, who is \"Careful\" and has no pressing label. In Play 2 it is Massena, who is \"Bold\" and \"presses\", and his blocks sit a little further forward toward the Austrians and show more gunsmoke.",
+       "scores": 1
+      }
+     ]
+    },
+    {
+     "reader": "masked",
+     "score": 8,
+     "of": 10,
+     "gated": false,
+     "answers": [
+      {
+       "battle": 1,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing blocks hold back, standing noticeably behind the line of the left and centre, so they stay farther from the white line. In Play 2 the right wing moves up level with the rest of the line and closes on the enemy, with more smoke along its front in the later hours.",
+       "scores": 1
+      },
+      {
+       "battle": 2,
+       "wing": "left",
+       "difference": "In Play 2 the left-wing commander keeps his blocks spread out in four separate pieces by hour 3, and from hour 3 into hour 4 smoke hangs thick over his blocks, so they are firing and fighting hard. In Play 1 the same wing is bunched into fewer, wider blocks with little smoke, so it holds back and fires less.",
+       "scores": 1
+      },
+      {
+       "battle": 3,
+       "wing": "left",
+       "difference": "In Play 1 the left-wing blocks hold back at their starting distance, so there's little smoke there. In Play 2 the left-wing blocks push forward close to the Austrian line and engage, with heavy smoke from hour 1 onward.",
+       "scores": 0,
+       "note": "names the LEFT; the key says right. The changed corps commands BOTH wings in this battle (the record's own `wings`), and the conduct is the right way round: a true answer, a miss by the key's letter"
+      },
+      {
+       "battle": 4,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing commander keeps his blocks about a block-height further back from the enemy line in every hour, so he closes in more slowly. That wing shows less smoke in the opening hour, which means less fighting there.",
+       "scores": 1
+      },
+      {
+       "battle": 5,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing line stands about one block-height closer to the enemy in every hour, so he presses forward and closes the gap. In Play 1 he holds his line further back. The smoke on that wing also sits closer to the enemy line in Play 2.",
+       "scores": 1
+      },
+      {
+       "battle": 6,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing commander moves his blocks up closer to the enemy line and trades fire sooner, with smoke on both sides at hours 1 and 2. In Play 2 his blocks stay further back from the enemy and hold off, with less smoke on the right wing, so the enemy's right wing is still at full strength (three blocks) at hour 2.",
+       "scores": 1
+      },
+      {
+       "battle": 7,
+       "wing": "right",
+       "difference": "In Play 1 the right-wing blocks stand about 30 pixels closer to the Austrian line at every hour. They also carry heavier smoke from hour 1, so they are pressing the attack. In Play 2 the same blocks hold further back and show less smoke, so the commander there is more cautious and engages less.",
+       "scores": 1
+      },
+      {
+       "battle": 8,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing blocks stand about 40 pixels nearer the enemy line in every hour. They are already forward and in the smoke at hour 1, where Play 1's right wing is still back. Play 1's right wing sits further back and only creeps forward slowly, so the Play 2 commander is the more aggressive one, pushing that wing forward.",
+       "scores": 1
+      },
+      {
+       "battle": 9,
+       "wing": "left",
+       "difference": "In Play 2 the left-wing commander keeps his blocks and reserve further back, away from the Austrian line, and fires less smoke in the first hour. In Play 1 the left wing stands closer and is already in the smoke at hour 1. This is my best reading, not a certain one: the right wing also sits slightly further back in Play 2, but the left wing's gap is clearly the larger one at hour 1.",
+       "scores": 0,
+       "note": "names the LEFT (\"my best reading\"; says the right also sits further back); the changed corps commands BOTH wings in this battle: a true answer, a miss by the key's letter"
+      },
+      {
+       "battle": 10,
+       "wing": "right",
+       "difference": "In Play 2 the right-wing commander keeps his blocks pushed further forward, closer to the Austrian line, in hours 1 to 3. His line is also wrapped in heavier smoke, so he presses the attack. In Play 1 his blocks stay further back with less smoke. The left wing and centre match in both plays.",
+       "scores": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

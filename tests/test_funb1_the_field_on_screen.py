@@ -4,10 +4,10 @@
 The backend half — the field itself — is `tests/test_funb1_the_field_fights.py`.
 
 DRIVEN: the real battle window (`scenes/battle_field.tscn`, the scene `main.gd`
-registers), headless, the scene run eight times faster. Five battles are
+registers), headless, the scene run eight times faster. Six battles are
 fought fresh on the 1805 board — a campaign the game holds, the field raised,
 through the real attack road (`tools/funb1_field_walk.py`: the boards are row
-BA's) — and the window plays them in fourteen shots:
+BA's) — and the window plays them in sixteen shots:
 
     a great battle won          in full · skipped · skipped then replayed ·
                                 raised settled · at speed x2 · "last frame
@@ -18,7 +18,12 @@ BA's) — and the window plays them in fourteen shots:
     back
     another court's battle      in full
     a day of battle             in full (the field, then the table and its
-                                menu) · raised settled (the table at once)
+                                menu) · raised settled (the table at once) —
+                                fought under the rule from before FUN-B2: what
+                                a game saved then still holds
+    the enemy's attack, neither in full · raised settled (row FUN, FUN-B2: a
+    line broken                 battle on the field opens no day — it ends on
+                                the field at nightfall, no table after it)
 
 The claims are `funb1_field_walk.check`'s, read off the engine's own record of
 what the window showed — never a picture.
@@ -27,6 +32,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -66,18 +72,23 @@ class TestTheFieldOnScreen:
         import os
         assert os.environ.get("INK_IRON_FIELD") == "0"
 
-    def test_five_battles_were_fought_for_it(self, driven):
-        assert set(driven["manifest"]) == set(WALK.SCENES) == {"ulm", "small", "repulse", "watched", "day"}
+    def test_six_battles_were_fought_for_it(self, driven):
+        assert set(driven["manifest"]) == set(WALK.SCENES) == {"ulm", "small", "repulse", "watched", "day",
+                                                               "night"}
         for name, row in driven["manifest"].items():
             assert "error" not in row and row["why"], name
         assert driven["manifest"]["ulm"]["gave_way"] == "defender"
         assert driven["manifest"]["repulse"]["gave_way"] == "attacker"
+        # the one scene fought under the rule from before FUN-B2 (an old save's day) ...
         assert driven["manifest"]["day"]["day"] is True and driven["manifest"]["day"]["gave_way"] == ""
+        assert WALK.SCENES["day"][2] is True and len(WALK.SCENES["night"]) == 2
+        # ... and the same board under today's: no line broken, and no day opened
+        assert driven["manifest"]["night"]["day"] is False and driven["manifest"]["night"]["gave_way"] == ""
 
     def test_the_engine_ran_clean(self, driven):
         assert driven["errors"] == [] and driven["exit"] == 0
         assert list(driven["records"]) == [shot for shot, _scene, _change in WALK.WALK]
-        assert len(driven["records"]) == 14
+        assert len(driven["records"]) == 16
         assert all(not record.get("error") for record in driven["records"].values())
 
     def test_every_claim_of_the_walk_holds(self, driven):
@@ -85,7 +96,7 @@ class TestTheFieldOnScreen:
 
     def test_a_fresh_battle_tells_nothing_of_its_result_before_it_is_watched(self, driven):
         """The review's finding: the result was told before the show."""
-        for shot in ("ulm__full", "small__full", "repulse__full", "watched__full", "day__full"):
+        for shot in ("ulm__full", "small__full", "repulse__full", "watched__full", "day__full", "night__full"):
             record = driven["records"][shot]
             opened = record["opened"]
             assert record["opened_field"] and not record["opened_final"], shot
@@ -153,8 +164,27 @@ class TestTheFieldOnScreen:
         assert end["lost"][0] == f"{payload['defender']['casualties_total']:,}"
         assert end["sides"][0].startswith("FRANCE")
 
+    def test_a_battle_neither_line_broke_ends_on_the_field(self, driven):
+        """Row FUN, FUN-B2: the field's eight hours ARE the day — a battle
+        fought on it opens none. Night falls, the field stands with its end's
+        words, and no table with a day's menu follows it."""
+        payload = driven["payloads"]["night__full"]
+        assert "day" not in payload and payload["battlefield"]["gave_way"] == ""
+        played = driven["records"]["night__full"]
+        assert played["opened_field"] and played["hours"][-1]["hour"] == payload["battlefield"]["ended"] == 8
+        end = played["end"]
+        assert end["field_up"] and not end["tray_visible"] and end["day_room"] == 0 and not end["acts"]
+        assert end["ended"] and end["close"] and end["replay"] and end["banner"]
+        assert end["said"].startswith(payload["battlefield"]["why"])
+        settled = driven["records"]["night__settled"]
+        assert settled["opened_field"] and settled["opened_final"] and settled["end"]["field_up"]
+
     def test_a_day_of_battle_plays_its_clash_then_stands_its_table(self, driven):
-        """The interim this session keeps (FUN-B2 moves the menu to the field)."""
+        """What a game saved before FUN-B2 still holds — a day left open by a
+        field battle (the scene is fought under that rule: `WALK.SCENES["day"]`):
+        the window still plays its clash on the field and then stands the
+        table with the day's lines and its menu."""
+        assert driven["payloads"]["day__full"]["day"]["open"]
         played = driven["records"]["day__full"]
         assert played["opened_field"] and played["hours"][-1]["hour"] == 8
         assert not played["end"]["field_up"] and played["end"]["tray_visible"]
@@ -179,7 +209,7 @@ class TestTheFieldOnScreen:
         hour it stood on his own waiting block. Only the END's frame had a
         claim to read it. Read here off the field's own layout of every hour's
         rest, for every battle played fresh — and each name whole on the sheet."""
-        for shot in ("ulm__full", "small__full", "repulse__full", "watched__full", "day__full"):
+        for shot in ("ulm__full", "small__full", "repulse__full", "watched__full", "day__full", "night__full"):
             record = driven["records"][shot]
             rec = driven["payloads"][shot]["battlefield"]
             layouts = record["layouts"]
@@ -270,6 +300,35 @@ class TestTheClaimsCanFail:
         misses = self._miss(driven, "ulm__full", change)
         assert any("stands off the field" in miss for miss in misses)
         assert any("lie over each other" in miss for miss in misses)
+
+    def test_a_broken_block_whose_corner_runs_over_the_fields_edge(self, driven):
+        """Row FUN, FUN-B2 (FUNB2-22), seen in a frame laid for the readers:
+        when the army along the bottom broke, its blocks' tilted corners lay
+        over the hour's line under the field. A broken block stays on the sheet."""
+        field = (REPO / "godot-client" / "project-sovereign" / "scripts" / "battle_field.gd").read_text(
+            encoding="utf-8")
+        assert "const BROKEN_TILT := 0.21" in field
+        assert "rear_y = clampf(rear_y, _sheet_rect.position.y + half, _sheet_rect.end.y - half)" in field
+        # every broken block of every battle walked stands whole on the sheet at the end
+        broken = 0
+        for shot, record in driven["records"].items():
+            end = record.get("end") or {}
+            if not end.get("field_up") or not end.get("blocks"):
+                continue
+            top, height = end["sheet"][1], end["sheet"][3]
+            for _block, (_x, y, w, h, mood, alpha, rot) in end["blocks"].items():
+                if mood != 2 or alpha <= 0.01:
+                    continue
+                broken += 1
+                half = (abs(math.sin(rot)) * w + abs(math.cos(rot)) * h) / 2.0
+                assert top - 1 <= y - half and y + half <= top + height + 1, shot
+        assert broken >= 4
+
+        def change(record):
+            end = record["end"]
+            block = next(b for b, row in end["blocks"].items() if row[5] > 0.01)
+            end["blocks"][block][1] = end["sheet"][1] + end["sheet"][3] - 2.0
+        assert any("body runs over the field's edge" in miss for miss in self._miss(driven, "ulm__full", change))
 
     def test_the_wrong_side_along_the_bottom(self, driven):
         def change(record):

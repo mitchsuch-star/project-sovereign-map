@@ -1315,6 +1315,14 @@ def attack_quote(world, marshal, enemy, *, memo: Optional[dict] = None) -> Dict[
             held = _day.the_day_he_holds(world, marshal.name)
             if held is None:
                 q["day"] = great
+                # Row FUN, FUN-B2: where the field fights, a key battle is ONE
+                # day on the field — the player sets his order of battle first
+                # and spends the points in it (`battle_hand`). The card says
+                # so (`hand`), and promises nothing of the old day of clashes.
+                from backend.game_logic import battle_field as _battle_field
+                if (_battle_field.fights(world) and _battle_field.the_hand_is_given()
+                        and not _day.open_days(world)):
+                    q["day"] = dict(great, hand=True)
             else:
                 # The session's review (lane 3): one day a lead — the card
                 # says what the rule will do with a second battle of his.

@@ -1,0 +1,374 @@
+{
+ "_note": "Row FUN, Session FUN-B2 - the France band on the commanded arms (the deploy gate's difficulty guard, 23-28): score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row. Arm 0 holds the field's seam and this session's three down and must read 28 / 28 / 25 (row FUN-3's reading); arm B1 holds this session's three down with the field up and must read 26 / 27 / 28 (FUN-B1's shipped reading); arm ALL is the shipped tree, every battle that waits left to its lead - reported. `goals` per run: each goal met and closed, read off the last desk row. Written by tools/_funb2_band_measure.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "0": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 25
+  },
+  "B1": {
+   "CMD-H": 26,
+   "CMD-A": 27,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "0": {
+   "seams": [
+    "backend.game_logic.battle_field:the_field_fights=False",
+    "backend.game_logic.battle_field:a_wing_fights_by_its_nature=False",
+    "backend.game_logic.battle_field:the_hand_is_given=False",
+    "backend.game_logic.battle_field:a_field_battle_opens_no_day=False"
+   ],
+   "CMD-H": 28,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       34,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       2,
+       "night"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 28,
+   "CMD-M": 25,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "B1": {
+   "seams": [
+    "backend.game_logic.battle_field:a_wing_fights_by_its_nature=False",
+    "backend.game_logic.battle_field:the_hand_is_given=False",
+    "backend.game_logic.battle_field:a_field_battle_opens_no_day=False"
+   ],
+   "CMD-H": 26,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       34,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       2,
+       "night"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 27,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 26,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       31,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       9,
+       "reply"
+      ],
+      [
+       "pressburg",
+       9,
+       "reply"
+      ],
+      [
+       "tilsit",
+       9,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       9
+      ],
+      [
+       "vienna",
+       9
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 24,
+   "CMD-M": 28,
+   "_holds": true
+  }
+ }
+}

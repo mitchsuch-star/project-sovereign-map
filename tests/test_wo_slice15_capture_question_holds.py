@@ -805,6 +805,14 @@ class TestWO30TheLoadedSaveRaisesIt:
             # screen"), never as the payload a modal renders
             "strategic_reports": "an end-turn tail, not blocking state",
             "enemy_phase": "an end-turn tail, not blocking state",
+            # row FUN, FUN-B2 (November 28–29, 2026): a battle that waits for
+            # the player's card lives beside the world in memory
+            # (`world._pending_battle`), never in a save — a save is refused
+            # while it waits (`battle_hand.OPEN_POSTS`), and what the world
+            # would save is the board from before the order. A loaded game
+            # has no battle waiting; the order is given again.
+            "battle_hand": "a battle that waits: in memory only, never saved "
+                           "(a save is refused meanwhile)",
         }
         # WO-36 (slice 18) had `redemption_event` here — recovered by the
         # PT-B1 once-per-turn poll rather than attached at load. WO-41 moved

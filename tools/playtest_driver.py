@@ -3717,6 +3717,31 @@ class Answerer:
         if response.get("peace_ratification_summary") and hasattr(self.d, "ratified"):
             self.d.ratified(response["peace_ratification_summary"])
 
+        # 2b FIRST. Row FUN, FUN-B2: a key battle waits for the card and the
+        # words (`battle_hand`, POST /battle_hand) — and while it waits the game
+        # answers nothing else (FUNB2-30), so it is answered before any other
+        # question of the same reply and ALONE: the rest are asked again once it
+        # is settled. The dial `battle_hand` (absent = leave): leave = the lead
+        # commands the whole day, no stop; fight = the card as filled in and no
+        # word at any stop; cancel = the attack called off (a card that cannot
+        # be called off is left to the lead).
+        block = _as_dict(response.get("battle_hand"))
+        if block:
+            mode = str(self.policy.get("battle_hand") or "leave")
+            if block.get("state") == "stop":
+                answer = ({"action": "leave"} if mode != "fight" else
+                          {"action": "word", "word": {"word": "stand", "part": ""}})
+            elif mode == "cancel" and block.get("can_cancel"):
+                answer = {"action": "cancel"}
+            elif mode == "fight":
+                answer = {"action": "fight"}
+            else:
+                answer = {"action": "leave"}
+            self.d.popup("battle_hand", _summ(block, "state", "stop", "battle_name", "lead"),
+                         str(answer["action"]))
+            followups.append(self.t.post("/battle_hand", answer))
+            return followups
+
         # 0. The three blocking DECISIONS that used to be filed display-only
         #    (FA-N35). Answered like the client: action id + dialogue_id.
         #    Deduped per chain against the dialogue arm below, because the
@@ -3867,6 +3892,8 @@ class Answerer:
                                       or payload.get("type", "")),
                     "choice": str(choice),
                 }))
+
+        # (2b, a battle that waits, is answered FIRST and alone: the scan's head)
 
         # 3. Capture / estate choice ------------------------------------------
         if response.get("pending_capture_choice"):
@@ -6193,6 +6220,10 @@ class MissionAdvisor:
 # battle's day (docs/PLAYTESTING.md). ABSENT from POLICY_DEFAULTS (pinned by
 # tests/test_affairs_client.py); read with `policy.get("rounds", "none")`.
 ROUNDS_MODES = ("none", "press", "guard", "dig_in", "break_off", "leave", "sense")
+# Row FUN, FUN-B2: the dial of a battle that waits for the player's card
+# (`battle_hand`). ABSENT from POLICY_DEFAULTS, like `rounds`; read with
+# `policy.get("battle_hand") or "leave"` (the scan's arm 2b).
+BATTLE_HAND_MODES = ("leave", "fight", "cancel")
 MAX_WORDS_PER_DAY = 8
 
 
@@ -6492,7 +6523,7 @@ POLICY_FLAG_KEYS = ("redemption", "petition", "audience", "paradox", "rebellion"
                     "sabotage", "reward", "last_stand", "contact",
                     "declare_war", "missions", "client_petition",
                     "settlement", "decline_from", "decline_until_latch", "moment",
-                    "affair", "rounds")
+                    "affair", "rounds", "battle_hand")
 
 
 def resolve_policy(args, script: dict) -> dict:
@@ -6671,6 +6702,11 @@ def main():
                          "press / guard / dig_in / break_off / leave, or sense (read who is "
                          "ahead: press, break off or dig in); none = silent, the game closes "
                          "an unanswered day at end turn. Absent = every arm unchanged")
+    ap.add_argument("--battle-hand", dest="battle_hand", default="", choices=["", *BATTLE_HAND_MODES],
+                    help="FUN-B2: how a key battle that waits for France's card is answered — "
+                         "leave (the lead commands the whole day, no stop), fight (the card as "
+                         "filled in and no word at any stop: the Guard is never sent in), "
+                         "cancel (the attack called off). Absent = leave")
     ap.add_argument("--stop-on-ending", dest="stop_on_ending", action="store_true",
                     help="GE-2: stop the run when a MARKED ending (the Verdict, "
                          "a Humbled Peace) is stamped; a Fall stops it anyway")

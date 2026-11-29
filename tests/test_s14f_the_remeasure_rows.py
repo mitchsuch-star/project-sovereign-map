@@ -19095,9 +19095,12 @@ class TestS14EX194:
     `_group.attach(response, …)` sites were followed by no scrub."""
 
     def test_both_resume_sites_scrub_the_merged_events(self):
+        """(Row FUN, FUN-B2 added a third road that resumes an army order: the
+        last answer to a battle that waited, `/battle_hand` — scrubbed the same.)"""
         src = _W17_MAIN.read_text(encoding="utf-8")
         sites = [m.start() for m in re.finditer(r"_group\.attach\(response, _group\.resume\(", src)]
-        assert len(sites) == 2, sites
+        assert len(sites) == 3, sites
+        assert src[:sites[0]].rfind('@app.post("/battle_hand")') > src[:sites[0]].rfind('@app.post("/command")')
         for pos in sites:
             tail = src[pos:pos + 600]
             assert 'response["events"] = _events_for_wire(response.get("events"))' in tail, tail

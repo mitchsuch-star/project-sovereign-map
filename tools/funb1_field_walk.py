@@ -30,6 +30,7 @@ import argparse
 import contextlib
 import io
 import json
+import math
 import os
 import pathlib
 import random
@@ -123,8 +124,19 @@ def _want_day(payload):
         return ""
     if rec.get("gave_way") or not (day.get("chips") or []) or payload.get("player_side") != "defender":
         return ""
-    return (f"the enemy's attack on our corps, neither line broken: the day hangs, awaiting our "
-            f"word ({len(day['chips'])} chips)")
+    return (f"a day of battle as a game saved before FUN-B2 holds it — the enemy's attack on our "
+            f"corps, neither line broken: the day hangs, awaiting our word ({len(day['chips'])} chips)")
+
+
+def _want_night(payload):
+    """Row FUN, FUN-B2: a battle fought on the field is the whole day — it opens none."""
+    rec = _rec(payload)
+    if rec is None or _day(payload) or payload.get("player_side") != "defender":
+        return ""
+    if rec.get("gave_way"):
+        return ""
+    return ("the enemy's attack on our corps, neither line broken: night falls and the battle "
+            "ends on the field — no table and no day's menu after it")
 
 
 def _board_repulse(STAGE, world, executor):
@@ -138,13 +150,16 @@ def _board_repulse(STAGE, world, executor):
 
 
 # name -> (the board: one of row BA's stage scenes by name, or a function here;
-#          what the battle must show)
+#          what the battle must show[; True: fought under the rule from before
+#          FUN-B2, when a field battle that decided nothing opened a day — what
+#          a game saved then still holds, and the window still plays])
 SCENES = {
     "ulm": ("ulm_full", _want_ulm),
     "small": ("ordinary_brief", _want_small),
     "repulse": (_board_repulse, _want_repulse),
     "watched": ("observed_full", _want_watched),
-    "day": ("defeat_defending", _want_day),
+    "day": ("defeat_defending", _want_day, True),
+    "night": ("defeat_defending", _want_night),
 }
 
 
@@ -157,7 +172,8 @@ def fight(name: str, dice: int):
     sys.path.insert(0, str(ROOT / "tools"))
     import ba1_stage_battles as STAGE
     from backend.game_logic import battle_field, campaign_variance, first_open
-    board, wanted = SCENES[name]
+    board, wanted = SCENES[name][:2]
+    old_day = len(SCENES[name]) > 2 and bool(SCENES[name][2])
     world, executor = STAGE._board()
     campaign_variance.serve_campaign(world)
     first_open.seen(world)["battle_day"] = int(getattr(world, "current_turn", 0) or 0) - 1
@@ -169,9 +185,17 @@ def fight(name: str, dice: int):
     if staged is None:
         return None, ""
     attacker, target = staged
-    with _quiet():
-        result = executor._execute_attack(world.marshals[attacker], target, world,
-                                          {"world": world, "executor": executor})
+    kept = battle_field.a_field_battle_opens_no_day
+    if old_day:
+        # the rule from before FUN-B2 (its seam held down): a field battle
+        # that hangs opens the old table's day
+        battle_field.a_field_battle_opens_no_day = lambda: False
+    try:
+        with _quiet():
+            result = executor._execute_attack(world.marshals[attacker], target, world,
+                                              {"world": world, "executor": executor})
+    finally:
+        battle_field.a_field_battle_opens_no_day = kept
     if not isinstance(result, dict) or not isinstance(result.get("battle_diorama"), dict):
         return None, ""
     STAGE._settle(world, executor, result)          # the server's own road after a battle
@@ -227,6 +251,8 @@ WALK = (
     ("watched__full", "watched", {}),
     ("day__full", "day", {}),
     ("day__settled", "day", {"cinematic": False}),
+    ("night__full", "night", {}),
+    ("night__settled", "night", {"cinematic": False}),
 )
 
 
@@ -342,9 +368,15 @@ def _field_end_claims(job, payload, state, view, out) -> None:
     sx, sy, sw, sh = state["sheet"]
     if sh < 80 or sw < 200:
         out.append(f"the field is {sw:.0f} by {sh:.0f}: too small to read")
-    for block, (x, y, _w, _h, _mood, alpha, _rot) in state["blocks"].items():
+    for block, (x, y, w, h, _mood, alpha, rot) in state["blocks"].items():
         if alpha > 0.01 and not (sx - 1 <= x <= sx + sw + 1 and sy - 1 <= y <= sy + sh + 1):
             out.append(f"block {block} stands off the field at the end ({x:.0f}, {y:.0f})")
+        # FUNB2-22: ... and no block's body runs over the sheet's edge (a broken
+        # block's tilted corner lay over the hour's line under the field)
+        half = (abs(math.sin(rot)) * w + abs(math.cos(rot)) * h) / 2.0
+        if alpha > 0.01 and not (sy - 1 <= y - half and y + half <= sy + sh + 1):
+            out.append(f"block {block}'s body runs over the field's edge at the end "
+                       f"({y - half:.0f} to {y + half:.0f}; the field is {sy:.0f} to {sy + sh:.0f})")
     for key, (_text, shown, x, y, w, h, _dead) in state["labels"].items():
         if shown and not (sx - 1 <= x and x + w <= sx + sw + 3 and sy - 1 <= y and y + h <= sy + sh + 1):
             out.append(f"the name of {key} hangs off the field at the end")

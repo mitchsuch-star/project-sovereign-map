@@ -320,6 +320,15 @@ func post_battle_day_word(enemy: String, word: String, callback: Callable):
 	_send_post("/battle_day/word", {"enemy": enemy, "word": word}, callback)
 
 
+func post_battle_hand(body: Dictionary, callback: Callable):
+	"""Row FUN, FUN-B2: the player's answer to a key battle that waits for him
+	(`POST /battle_hand`) — `{"action": "look" | "fight" | "word" | "leave" |
+	"cancel", "card": {seats, weight, mode}, "word": {word, part}}`. Every
+	answer but the last returns the card or the stop again; the last returns
+	the battle itself, as an order's reply does."""
+	_send_post("/battle_hand", body, callback)
+
+
 func send_objection_response(choice: String, callback: Callable):
 	_send_post("/respond_to_objection", {"choice": choice}, callback)
 

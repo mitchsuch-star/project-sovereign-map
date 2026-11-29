@@ -1,0 +1,920 @@
+extends Control
+# Row FUN, Session FUN-B2 — "the order of battle and the hand": the panel that
+# stands under the field while a key battle waits for the player.
+#
+# Three faces. THE CARD, before the first hour: each corps on one line with its
+# four places (left, centre, right, reserve), the plan, the staff's warnings,
+# and Fight · Leave it to <lead> · Call it off. The card EXCHANGES PLACES: the
+# places are the ones the army was deployed in, and a corps given a place
+# changes with the corps that holds it; the Guard stays held back; a place no
+# corps holds cannot be taken (the game's own rule — `battle_field._seat`).
+# A STOP, after the third and the sixth hour: the battle's words as buttons
+# (a word that needs a wing asks for the wing next — a button, or a click on
+# that third of the field), the words already given there, then Break off ·
+# Leave the rest to <lead> · Go on. A ROUND, while hours play: the order of
+# battle as it stands (each corps, where it is, what its commander does).
+#
+# A VIEW ONLY. It shows what the game sent (`battle_hand`) and says what was
+# pressed (`act`); it asks the game nothing itself — the window's owner sends.
+# Every button says what it will do before it is pressed: on its hover and its
+# focus the line under the buttons reads it out (golden rule 11).
+
+signal act(body: Dictionary)
+signal speed_asked            # the battle's speed button, when it stands on this panel (a small window)
+
+const PLACES := ["left", "centre", "right", "reserve"]
+const PLACE_WORDS := {"left": "Left", "centre": "Centre", "right": "Right", "reserve": "Reserve"}
+const BUTTON_H := 30.0
+const NAME_W := 240.0
+const NARROW_W := 900.0       # under this width the rows narrow: shorter names, no line beside the places
+const NAME_W_NARROW := 150.0
+const PLACE_W := 76.0         # a place's button on a panel that is not narrow
+
+var _block: Dictionary = {}
+var _state := ""              # "card", "stop", "wing" (a word asks which wing) or "round"
+var _busy := false
+var _seats: Dictionary = {}   # corps -> place: the card as the player has it now
+var _weight := ""
+var _mode := ""
+var _kind: Dictionary = {}    # the word whose wing is being asked
+var _narrow := false          # the panel is narrow: its rows are laid for it
+var _tight := false           # the room is short: the help takes one line
+var _fit_w := 0.0             # the width the rows were last laid for
+var _status_line := ""
+var _status_rows: Array = []
+var _speed_words := ""        # the battle's speed, as the field words it ("Speed ×1")
+var _voice: Font = null
+var _secondary: Array = []    # [normal, hover] faces for a secondary button
+
+var _plate: PanelContainer
+var _scroll: ScrollContainer
+var _rows: VBoxContainer
+var _head: Label
+var _purse: Label
+var _help: Label
+var _foot: HBoxContainer      # the answers (Fight, Go on, ...), set to the right
+var _tools: HBoxContainer     # on a small window: the battle's speed and the skip hint, set to the left
+var _speed: Button = null
+var _hint: Label = null
+var _numbered: Array = []     # the buttons the digit keys press, in order
+var _primary: Button = null
+
+
+func setup(voice: Font, normal_face: StyleBox, hover_face: StyleBox) -> void:
+	"""The window's own voice font and the face of its secondary buttons."""
+	_voice = voice
+	_secondary = [normal_face, hover_face]
+	if _plate != null:
+		return
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_plate = PanelContainer.new()
+	var face := StyleBoxFlat.new()
+	face.bg_color = Utils.UI_POPUP_BG
+	face.border_color = Utils.UI_GOLD
+	face.set_border_width_all(1)
+	face.set_content_margin_all(8)
+	_plate.add_theme_stylebox_override("panel", face)
+	add_child(_plate)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	_plate.add_child(box)
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_head = _label(top, "", &"Lead", Utils.UI_GOLD_BRIGHT)
+	_head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_purse = _label(top, "", &"Lead", Utils.UI_GOLD)
+	_scroll = ScrollContainer.new()
+	# UI6-X22 (every scripted scroll): the bar's room is kept whether or not it
+	# shows, so no row's width follows the bar
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_scroll)
+	_rows = VBoxContainer.new()
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows.add_theme_constant_override("separation", 3)
+	_scroll.add_child(_rows)
+	# what the button under the cursor will do: two lines' room, always — and
+	# never more (a wrapping label that has no width yet asks a line for every
+	# word; seen in the first frame at 5120x1440: the card stood taller than the
+	# window and its own Fight was off the screen)
+	_help = _label(box, "", &"Caption", Utils.UI_GOLD_BRIGHT)
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help.max_lines_visible = 2
+	_help.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_help.custom_minimum_size = Vector2(0.0, 38.0)
+	var last := HBoxContainer.new()
+	last.add_theme_constant_override("separation", 8)
+	box.add_child(last)
+	_tools = HBoxContainer.new()
+	_tools.add_theme_constant_override("separation", 8)
+	last.add_child(_tools)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	last.add_child(gap)
+	_foot = HBoxContainer.new()
+	_foot.alignment = BoxContainer.ALIGNMENT_END
+	_foot.add_theme_constant_override("separation", 8)
+	last.add_child(_foot)
+
+
+func _label(parent: Node, text: String, variation: StringName, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = variation
+	l.add_theme_color_override("font_color", color)
+	if _voice != null:
+		l.add_theme_font_override("font", _voice)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func _button(parent: Node, text: String, does: String, pressed: Callable,
+		primary := false, enabled := true, why := "") -> Button:
+	"""A button that says what it will do: `does` on its hover and its focus,
+	and — where it cannot be pressed — why not."""
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0.0, BUTTON_H)
+	b.focus_mode = Control.FOCUS_ALL
+	if primary:
+		b.theme_type_variation = &"PrimaryButton"
+	elif _secondary.size() == 2 and _secondary[0] != null:
+		b.add_theme_color_override("font_color", Utils.UI_GOLD)
+		b.add_theme_color_override("font_hover_color", Utils.UI_GOLD_BRIGHT)
+		b.add_theme_color_override("font_pressed_color", Utils.UI_GOLD_BRIGHT)
+		b.add_theme_color_override("font_disabled_color", Utils.UI_DISABLED_TEXT)
+		b.add_theme_stylebox_override("normal", _secondary[0])
+		b.add_theme_stylebox_override("hover", _secondary[1])
+	var said: String = does if enabled else (why if why != "" else does)
+	b.tooltip_text = said
+	b.disabled = not enabled or _busy
+	b.set_meta("says", said)
+	b.set_meta("can", enabled)
+	b.mouse_entered.connect(_say.bind(said))
+	b.focus_entered.connect(_say.bind(said))
+	if enabled:
+		b.pressed.connect(pressed)
+	parent.add_child(b)
+	return b
+
+
+func _choose(b: Button, on: bool) -> void:
+	"""Mark a button as the one chosen of its row (a corps' place, the plan):
+	a solid gold face with dark words — seen in the first frames, the engine's
+	own pressed face (dark, white words) was too faint to find at a glance."""
+	b.set_meta("on", on)
+	if not on:
+		return
+	var face := StyleBoxFlat.new()
+	face.bg_color = Utils.UI_GOLD
+	face.border_color = Utils.UI_GOLD_BRIGHT
+	face.set_border_width_all(1)
+	face.set_content_margin_all(4)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(state, face)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, Utils.UI_POPUP_BG)
+
+
+func _say(text: String) -> void:
+	_help.text = text
+
+
+func _clear(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# What the window's owner calls
+# ─────────────────────────────────────────────────────────────────────────────
+
+func state() -> String:
+	return _state
+
+
+func is_asking_wing() -> bool:
+	"""A word has been chosen and waits for its wing."""
+	return _state == "wing" and not _busy
+
+
+func show_card(block: Dictionary) -> void:
+	_block = block
+	_state = "card"
+	_busy = false
+	_seats.clear()
+	for corps in block.get("corps", []):
+		if corps is Dictionary:
+			_seats[str(corps.get("name", ""))] = str(corps.get("seat", ""))
+	var plan = block.get("plan", {})
+	_weight = str((plan as Dictionary).get("weight", "")) if plan is Dictionary else ""
+	_mode = str((plan as Dictionary).get("mode", "")) if plan is Dictionary else ""
+	_lay_card()
+
+
+func show_stop(block: Dictionary) -> void:
+	_block = block
+	_state = "stop"
+	_busy = false
+	_kind = {}
+	_lay_stop()
+
+
+func show_status(line: String, rows: Array) -> void:
+	"""Hours are playing: nothing to press. The order of battle as it stands —
+	each corps, where it is and what its commander does this hour — and one
+	line that says how far the battle goes before it stops again."""
+	_state = "round"
+	_busy = false
+	_kind = {}
+	_clear(_foot)
+	_numbered.clear()
+	_primary = null
+	_head.text = "THE BATTLE GOES ON"
+	_purse.text = _points_words() if not _block.is_empty() else ""
+	_help.text = line
+	_status_line = line
+	if _hint != null:
+		_hint.text = "click anywhere to skip ▸"
+	set_status(rows)
+
+
+func set_status(rows: Array) -> void:
+	"""The hour's own rows (the face stays; only what each corps does changes)."""
+	if _state != "round":
+		return
+	_status_rows = rows
+	_clear(_rows)
+	for row in rows:
+		if not (row is Dictionary):
+			continue
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 6)
+		_rows.add_child(line)
+		var who := _label(line, str(row.get("who", "")), &"Caption", Utils.UI_GOLD_BRIGHT)
+		who.custom_minimum_size = Vector2(_name_w() + (60.0 if _narrow else 0.0), BUTTON_H)
+		who.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		who.clip_text = true
+		var does := _label(line, str(row.get("does", "")), &"Caption", Utils.UI_GOLD)
+		does.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		does.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		does.clip_text = true
+
+
+func set_tools(speed_words: String, hint: String) -> void:
+	"""On a small window the battle's bottom row stands here: its speed button
+	and the skip hint ("" for none — the field keeps them under itself)."""
+	if speed_words == "":
+		if _speed != null:
+			_clear(_tools)
+			_speed = null
+			_hint = null
+		return
+	if _speed == null:
+		_speed = Button.new()
+		_speed.custom_minimum_size = Vector2(0.0, BUTTON_H)
+		_speed.tooltip_text = "How fast the battle plays: ×1 or ×2."
+		_speed.set_meta("says", _speed.tooltip_text)
+		_speed.set_meta("can", true)
+		_speed.set_meta("tool", true)
+		_speed.pressed.connect(func(): speed_asked.emit())
+		_tools.add_child(_speed)
+		_hint = _label(_tools, "", &"Caption", Utils.UI_GOLD)
+	_speed_words = speed_words
+	_show_speed()
+	_hint.text = hint if _state == "round" else ""
+
+
+func set_speed_words(words: String) -> void:
+	_speed_words = words
+	_show_speed()
+
+
+func _show_speed() -> void:
+	"""The speed button's words — its figure alone on a narrow panel (the
+	answers' row ran off a small window's edge with text at 130 %)."""
+	if _speed == null:
+		return
+	_speed.text = ("×2" if "2" in _speed_words else "×1") if _narrow else _speed_words
+
+
+func set_busy(on: bool) -> void:
+	"""A request is on its way: nothing can be pressed until its answer."""
+	_busy = on
+	for b in _all_buttons(self):
+		if bool((b as Button).get_meta("tool", false)):
+			continue                 # the speed is no answer: it stays open
+		(b as Button).disabled = on or not bool((b as Button).get_meta("can", true))
+
+
+func refuse(message: String) -> void:
+	"""The game would not take the answer: say why, and let him press again."""
+	set_busy(false)
+	_help.text = message
+
+
+func pick_part(part: String) -> bool:
+	"""The wing a chosen word goes to, named by a click on the field. True when
+	the click was this panel's to take (a word is waiting for its wing)."""
+	if not is_asking_wing():
+		return false
+	for row in _kind.get("parts", []):
+		if row is Dictionary and str(row.get("part", "")) == part:
+			if int(row.get("ok", 0)) == 1:
+				_on_word(str(row.get("word", "")), part)
+			else:
+				_say(str(row.get("why", "")))
+			return true
+	return true
+
+
+func fit(width: float, room: float) -> void:
+	"""Lay the panel for this width and this room: on a narrow window its rows
+	narrow (seen at 1600x900 with the interface at 200 %: the plan's row ran
+	off the window's edge and took Fight with it); where the room is short the
+	help takes one line, so a row more is in view; and where not even one row
+	would show beside it the help line is let go (every button keeps what it
+	says as its tooltip)."""
+	if _plate == null:
+		return
+	var narrow: bool = width < NARROW_W
+	var was_tight: bool = _tight
+	# (the card's rows are laid FOR a width: a corps' line stands beside its
+	# buttons where it fits and under them where it does not)
+	var resized: bool = absf(width - _fit_w) > 0.5
+	_fit_w = width
+	_tight = false
+	_help.visible = true
+	var tight: bool = wanted_height(width) > room + 0.5
+	_tight = tight
+	var bare := false
+	if tight:
+		var fixed: float = wanted_height(width) - _rows_height(maxf(width - 16.0 - _bar_w(), 1.0))
+		bare = room - fixed < BUTTON_H + 4.0
+	_help.visible = not bare
+	_help.max_lines_visible = 1 if tight else 2
+	if narrow == _narrow and tight == was_tight and not (resized and _state == "card"):
+		return
+	_narrow = narrow
+	_show_speed()
+	_relay()
+
+
+func _relay() -> void:
+	"""The same face again (its rows laid for the width as it now is)."""
+	if _busy:
+		return
+	if _state == "card":
+		_lay_card()
+	elif _state == "stop" or _state == "wing":
+		_lay_stop()
+	elif _state == "round":
+		set_status(_status_rows)
+
+
+func _name_w() -> float:
+	return NAME_W_NARROW if _narrow else NAME_W
+
+
+func _bar_w() -> float:
+	"""The room the rows' scroll bar keeps beside them (kept whether or not it shows)."""
+	if _scroll == null:
+		return 0.0
+	return _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+
+
+func wanted_height(width: float) -> float:
+	"""The room the panel would like at this width, its scroll area unbounded.
+	A row of buttons that wraps is measured here, at this width: the engine
+	knows a wrapping row's height only after it has been laid out once."""
+	if _plate == null:
+		return 0.0
+	# the help's own lines of type, whatever it says now (a label's line height
+	# is its tallest shaped line's: it moved the panel by two pixels)
+	var face: Font = _help.get_theme_font("font")
+	var lines: float = 38.0
+	if face != null:
+		lines = ceilf(face.get_height(_help.get_theme_font_size("font_size"))) * (1.0 if _tight else 2.0) + 4.0
+	_help.custom_minimum_size = Vector2(0.0, lines)
+	var body: float = _rows_height(maxf(width - 16.0 - _bar_w(), 1.0))
+	_plate.custom_minimum_size = Vector2(width, 0.0)
+	return _plate.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y + body
+
+
+func _rows_height(inner: float) -> float:
+	"""The height the rows want at this width (a wrapping row measured at it)."""
+	var body := 0.0
+	var rows := 0
+	for child in _rows.get_children():
+		if not (child is Control) or child.is_queued_for_deletion():
+			continue
+		if child is HFlowContainer:
+			body += _flow_height(child, inner)
+		else:
+			body += (child as Control).get_combined_minimum_size().y
+		rows += 1
+	return body + 3.0 * float(maxi(rows - 1, 0))
+
+
+func _flow_height(flow: Control, width: float) -> float:
+	"""A wrapping row's height at this width: its children laid left to right,
+	a new line when the next would not fit."""
+	var h_sep := float(flow.get_theme_constant("h_separation"))
+	var v_sep := float(flow.get_theme_constant("v_separation"))
+	var x := 0.0
+	var line := 0.0
+	var total := 0.0
+	for child in flow.get_children():
+		if not (child is Control) or not (child as Control).visible:
+			continue
+		var want: Vector2 = (child as Control).get_combined_minimum_size()
+		if x > 0.0 and x + h_sep + want.x > width:
+			total += line + v_sep
+			x = 0.0
+			line = 0.0
+		x += (h_sep if x > 0.0 else 0.0) + want.x
+		line = maxf(line, want.y)
+	return total + line
+
+
+func place(at: Rect2) -> void:
+	"""Stand in this rectangle; what does not fit scrolls inside it."""
+	position = at.position
+	size = at.size
+	if _plate != null:
+		_plate.custom_minimum_size = Vector2.ZERO
+		_plate.position = Vector2.ZERO
+		_plate.size = at.size
+
+
+func key(event: InputEvent) -> bool:
+	"""Enter presses the main button; a digit presses the numbered one; Esc
+	steps back from the wing to the words. True when the key was taken."""
+	if not visible or _busy or not (event is InputEventKey) or not event.pressed or event.echo:
+		return false
+	var code: int = (event as InputEventKey).keycode
+	if code == KEY_ENTER or code == KEY_KP_ENTER:
+		if _primary != null and not _primary.disabled:
+			_primary.pressed.emit()
+			return true
+		return false
+	if code == KEY_ESCAPE and _state == "wing":
+		_on_back()
+		return true
+	var digit := -1
+	if code >= KEY_1 and code <= KEY_9:
+		digit = code - KEY_1
+	elif code >= KEY_KP_1 and code <= KEY_KP_9:
+		digit = code - KEY_KP_1
+	if digit >= 0 and digit < _numbered.size():
+		var b: Button = _numbered[digit]
+		if not b.disabled:
+			b.pressed.emit()
+		else:
+			_say(str(b.get_meta("says", "")))
+		return true
+	return false
+
+
+func read() -> Dictionary:
+	"""What the panel shows, for the walk's claims: its face, its buttons (the
+	words on them, whether they can be pressed, what they say they will do),
+	the seats as they stand, its lines."""
+	var buttons: Array = []
+	for b in _all_buttons(self):
+		var btn: Button = b
+		if bool(btn.get_meta("tool", false)):
+			continue                 # the speed: no answer of the battle's
+		buttons.append({"text": btn.text, "can": not btn.disabled, "says": str(btn.get_meta("says", "")),
+				"on": bool(btn.get_meta("on", false)), "seat": str(btn.get_meta("seat", "")),
+				"plan": str(btn.get_meta("plan", "")), "answer": str(btn.get_meta("answer", "")),
+				"kind": str(btn.get_meta("kind", "")),
+				"rect": [btn.global_position.x, btn.global_position.y, btn.size.x, btn.size.y]})
+	var lines: Array = []
+	var clipped: Array = []            # a line of the rows whose words do not fit the room it was given
+	var under: Array = []              # a corps' line that stands under its buttons (it did not fit beside them)
+	for l in _all_labels(_rows):
+		var label: Label = l
+		lines.append(str(label.text))
+		if bool(label.get_meta("under", false)):
+			under.append(str(label.text))
+		var face: Font = label.get_theme_font("font")
+		if label.clip_text and face != null and label.size.x > 1.0 and face.get_string_size(
+				label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x \
+				> label.size.x + 1.0:
+			clipped.append(str(label.text))
+	return {"state": _state, "head": _head.text if _head != null else "",
+			"purse": _purse.text if _purse != null else "", "help": _help.text if _help != null else "",
+			"help_shown": _help != null and _help.visible,
+			"help_lines": _help.max_lines_visible if _help != null else 0,
+			"seats": _seats.duplicate(), "weight": _weight, "mode": _mode, "buttons": buttons,
+			"lines": lines, "clipped": clipped, "under": under,
+			"busy": _busy, "speed": _speed.text if _speed != null else "",
+			"hint": _hint.text if _hint != null else "",
+			"foot": [_foot.global_position.x, _foot.global_position.y, _foot.size.x, _foot.size.y],
+			"rows_room": _scroll.size.y if _scroll != null else 0.0,
+			"rect": [global_position.x, global_position.y, size.x, size.y]}
+
+
+func press(text: String) -> bool:
+	"""Press the button that wears these words (the walk's hand). False when
+	there is none, or it cannot be pressed."""
+	for b in _all_buttons(self):
+		var btn: Button = b
+		if btn.text == text and not btn.disabled:
+			btn.pressed.emit()
+			return true
+	return false
+
+
+func _all_buttons(node: Node) -> Array:
+	var out: Array = []
+	for child in node.get_children():
+		if child is Button:
+			out.append(child)
+		out.append_array(_all_buttons(child))
+	return out
+
+
+func _all_labels(node: Node) -> Array:
+	var out: Array = []
+	for child in node.get_children():
+		if child is Label:
+			out.append(child)
+		out.append_array(_all_labels(child))
+	return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# The card
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _card() -> Dictionary:
+	return {"seats": _seats.duplicate(), "weight": _weight, "mode": _mode}
+
+
+func _points_words() -> String:
+	var points = _block.get("points", [0, 0])
+	var left: int = int((points as Array)[0]) if points is Array and (points as Array).size() > 0 else 0
+	# (narrow: the short words — the head's two labels made the plate wider than
+	# a small window's panel with text at 130 %)
+	return ("Points: %d" % left) if _narrow else ("Points to spend in this battle: %d" % left)
+
+
+func _lay_card() -> void:
+	_clear(_rows)
+	_clear(_foot)
+	_numbered.clear()
+	if _hint != null:
+		_hint.text = ""
+	var lead := str(_block.get("lead_shown", "your marshal"))
+	_head.text = "YOUR ORDER OF BATTLE"
+	_purse.text = _points_words()
+	_help.text = "Change who stands where — a corps given a place changes with the one that holds it — then fight."
+	for corps in _block.get("corps", []):
+		if not (corps is Dictionary):
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_rows.add_child(row)
+		var corps_name := str(corps.get("name", ""))
+		var words := str(corps.get("shown", corps_name))
+		if str(corps.get("nature", "")) != "":
+			words += " · " + str(corps.get("nature", ""))
+		words += " · " + Utils.format_number(int(corps.get("men", 0))) + " men"
+		var who := _label(row, words, &"Caption", Utils.UI_GOLD_BRIGHT)
+		who.custom_minimum_size = Vector2(_name_w(), 0.0)
+		who.clip_text = true
+		who.tooltip_text = words
+		who.mouse_filter = Control.MOUSE_FILTER_PASS
+		for p in PLACES:
+			var why := _seat_closed(corps, str(p))
+			var b := _button(row, PLACE_WORDS[p], _seat_says(corps, str(p), lead),
+					_on_seat.bind(corps_name, str(p)), false, why == "", why)
+			_choose(b, _seats.get(corps_name, "") == str(p))
+			b.custom_minimum_size = Vector2(58.0 if _narrow else PLACE_W, BUTTON_H)
+			b.set_meta("seat", corps_name + "|" + str(p))
+		var note := str(corps.get("wing_line", ""))
+		if str(corps.get("note", "")) != "":
+			note = (note + " " if note != "" else "") + str(corps.get("note", ""))
+		if not _narrow and note != "":   # (narrow: each place's button says it, and the name's tooltip)
+			var said := _label(row, note, &"Caption", Utils.UI_GOLD)
+			said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			said.clip_text = true
+			said.tooltip_text = note
+			said.mouse_filter = Control.MOUSE_FILTER_PASS
+			# FUNB2-23, seen in the real game at 5120x1440 / 1.8: the Guard's line
+			# was cut off at the panel's edge ("... at your word alone (2 p"). A
+			# line that does not fit beside its buttons stands under them.
+			var face: Font = said.get_theme_font("font")
+			var beside: float = _fit_w - 16.0 - _bar_w() - _name_w() - 6.0 \
+					- float(PLACES.size()) * (PLACE_W + 6.0) - 12.0
+			if face != null and _fit_w > 0.0 and face.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					said.get_theme_font_size("font_size")).x > beside:
+				row.remove_child(said)
+				var under := HBoxContainer.new()
+				under.add_theme_constant_override("separation", 6)
+				_rows.add_child(under)
+				var indent := Control.new()
+				indent.custom_minimum_size = Vector2(_name_w(), 0.0)
+				indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				under.add_child(indent)
+				under.add_child(said)
+				said.set_meta("under", true)
+	# the plan: where the weight goes, and attack or receive
+	var plan_row := HBoxContainer.new()
+	plan_row.add_theme_constant_override("separation", 6)
+	_rows.add_child(plan_row)
+	# (narrow: the row is headed "weight", and each button wears the wing alone —
+	# at 800x450 with text at 130 % the long row pushed Fight off the window)
+	var plan_head := _label(plan_row, "The plan · weight" if _narrow else "The plan", &"Caption",
+			Utils.UI_GOLD_BRIGHT)
+	plan_head.custom_minimum_size = Vector2(_name_w(), 0.0)
+	var none := _button(plan_row, "No plan", _plan_says("", ""), _on_plan.bind("", ""))
+	_choose(none, _weight == "")
+	none.set_meta("plan", "|")
+	for part in ["left", "centre", "right"]:
+		var mode := _mode if _mode != "" else "attack"
+		var b := _button(plan_row, str(part).capitalize() if _narrow else "Weight: " + str(part),
+				_plan_says(str(part), mode),
+				_on_plan.bind(str(part), mode))
+		_choose(b, _weight == str(part))
+		b.set_meta("plan", str(part) + "|" + mode)
+	for mode in ["attack", "receive"]:
+		var can: bool = _weight != ""
+		var b := _button(plan_row, str(mode).capitalize(), _plan_says(_weight, str(mode)),
+				_on_plan.bind(_weight, str(mode)), false, can, "Choose where the weight goes first.")
+		_choose(b, can and _mode == str(mode))
+		b.set_meta("plan", _weight + "|" + str(mode))
+	for line in _block.get("warnings", []):
+		var warned := _label(_rows, "! " + str(line), &"Caption", Utils.UI_WARNING)
+		warned.clip_text = true
+		warned.tooltip_text = str(line)
+		warned.mouse_filter = Control.MOUSE_FILTER_PASS
+	if bool(_block.get("can_cancel", false)):
+		_button(_foot, "Call it off", "The attack is not made. Nothing has happened yet, and nothing is spent.",
+				_on_act.bind({"action": "cancel"})).set_meta("answer", "cancel")
+	_button(_foot, "Leave it to " + lead,
+			lead + " commands the whole day and spends the battle's points as the man he is"
+			+ (" — he may send in the Guard" if _has_guard() else "") + ". You watch.",
+			_on_leave).set_meta("answer", "leave")
+	_primary = _button(_foot, "Fight", "The battle begins with this order of battle. " + _stops_say(),
+			_on_fight, true)
+	_primary.set_meta("answer", "fight")
+	_primary.custom_minimum_size = Vector2(110.0, BUTTON_H)
+	_focus_main.call_deferred()
+
+
+func _has_guard() -> bool:
+	for corps in _block.get("corps", []):
+		if corps is Dictionary and bool(corps.get("guard", false)):
+			return true
+	return false
+
+
+func _stops_say() -> String:
+	"""When the battle will stop for his word — off the game's own stops, and
+	only if no army gives way first (FUNB2-35: "after the third hour" was
+	promised to a day that can be over sooner)."""
+	var hours: PackedStringArray = []
+	for h in _block.get("stops", []):
+		hours.append("hour %d" % int(h))
+	if hours.is_empty():
+		return "It is fought to its end."
+	return "It stops for your word after " + " and after ".join(hours) + " — unless an army gives way first."
+
+
+func _row_of(corps_name: String) -> Dictionary:
+	for corps in _block.get("corps", []):
+		if corps is Dictionary and str(corps.get("name", "")) == corps_name:
+			return corps
+	return {}
+
+
+func _holder(part: String, but: String) -> String:
+	"""The corps that holds a place now and would change with another: the one
+	in that part of the line; in reserve, the first held back that is not the
+	Guard. "" when no corps holds it."""
+	for corps in _block.get("corps", []):
+		if not (corps is Dictionary):
+			continue
+		var other := str(corps.get("name", ""))
+		if other == but or bool(corps.get("guard", false)) or int(corps.get("late", 0)) > 0:
+			continue
+		if str(_seats.get(other, "")) == part:
+			return other
+	return ""
+
+
+func _seat_closed(corps: Dictionary, part: String) -> String:
+	"""Why this corps cannot be given this place — "" when it can (or holds it)."""
+	var corps_name := str(corps.get("name", ""))
+	if str(_seats.get(corps_name, "")) == part:
+		return ""
+	if int(corps.get("late", 0)) > 0:
+		return "He comes up late: he goes straight into the line." if part == "reserve" else ""
+	if bool(corps.get("guard", false)):
+		return "The Guard is your last reserve: it stays held back, and goes in at your word at a stop."
+	if _holder(part, corps_name) == "":
+		if part == "reserve":
+			return "Only the Guard is held back, and the Guard stays there: there is no one to change places with."
+		return "No corps of yours holds that part of the line to change places with: part of another corps stands there."
+	return ""
+
+
+func _seat_says(corps: Dictionary, part: String, _lead: String) -> String:
+	var who := str(corps.get("shown", ""))
+	var corps_name := str(corps.get("name", ""))
+	var late: bool = int(corps.get("late", 0)) > 0
+	var where := "at the centre" if part == "centre" else "on the " + part
+	if late:
+		return who + " comes up late and goes in " + where + "."
+	var his := str(corps.get("wing_line", ""))
+	var mine: bool = str(_seats.get(corps_name, "")) == part
+	if part == "reserve":
+		if bool(corps.get("guard", false)):
+			return "The Guard is held back. It goes in at your word alone, for 2 points."
+		if mine:
+			return who + " is held back, to be sent in by your word or your plan."
+	elif mine:
+		return who + " commands " + ("the centre" if part == "centre" else "the " + part) + "." \
+				+ ((" " + his) if his != "" else "")
+	var other := _holder(part, corps_name)
+	if other == "":
+		return _seat_closed(corps, part)
+	var was := str(_seats.get(corps_name, ""))
+	var his_place := "is held back" if was == "reserve" else ("takes the centre" if was == "centre"
+			else "takes the " + was)
+	var line: String
+	if part == "reserve":
+		line = who + " is held back; " + Utils.display_marshal_name(other) + " " + his_place + " in his stead."
+	else:
+		line = who + " takes " + ("the centre" if part == "centre" else "the " + part) + "; " \
+				+ Utils.display_marshal_name(other) + " " + his_place + "."
+		if his != "":
+			line += " " + his
+	return line
+
+
+func _plan_says(weight: String, mode: String) -> String:
+	for plan in _block.get("plans", []):
+		if plan is Dictionary and str(plan.get("weight", "")) == weight \
+				and (weight == "" or str(plan.get("mode", "")) == mode):
+			return str(plan.get("does", ""))
+	return ""
+
+
+func _on_seat(corps: String, part: String) -> void:
+	var was := str(_seats.get(corps, ""))
+	if was == part:
+		_lay_card()
+		return
+	var row := _row_of(corps)
+	if int(row.get("late", 0)) > 0:
+		_seats[corps] = part                 # where he goes in when he comes up: no one changes places
+	else:
+		# the card exchanges places: the corps that held it takes the place left
+		var other := _holder(part, corps)
+		if other == "" or bool(row.get("guard", false)):
+			_lay_card()
+			return
+		_seats[other] = was
+		_seats[corps] = part
+	_on_act({"action": "look", "card": _card()})
+
+
+func _on_plan(weight: String, mode: String) -> void:
+	_weight = weight
+	_mode = mode if weight != "" else ""
+	_on_act({"action": "look", "card": _card()})
+
+
+func _on_fight() -> void:
+	_on_act({"action": "fight", "card": _card()})
+
+
+func _on_leave() -> void:
+	var body := {"action": "leave"}
+	if _state == "card":
+		body["card"] = _card()
+	_on_act(body)
+
+
+func _on_act(body: Dictionary) -> void:
+	if _busy:
+		return
+	set_busy(true)
+	act.emit(body)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# A stop
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _lay_stop() -> void:
+	_clear(_rows)
+	_clear(_foot)
+	_numbered.clear()
+	_primary = null
+	if _hint != null:
+		_hint.text = ""
+	var lead := str(_block.get("lead_shown", "your marshal"))
+	var hour := int(_block.get("hour", 0))
+	_head.text = ("HOUR %d — YOUR WORD" % hour) if _narrow \
+			else ("HOUR %d — THE BATTLE WAITS FOR YOUR WORD" % hour)
+	_purse.text = _points_words()
+	_help.text = str(_block.get("held", ""))
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 4)
+	_rows.add_child(flow)
+	if _state == "wing":
+		_label(flow, str(_kind.get("label", "")) + " — where?  (or click that part of the field)",
+				&"Caption", Utils.UI_GOLD_BRIGHT)
+		for part in _kind.get("parts", []):
+			if not (part is Dictionary):
+				continue
+			var n := _numbered.size() + 1
+			var b := _button(flow, "%d  %s" % [n, str(part.get("place", ""))], str(part.get("does", "")),
+					_on_word.bind(str(part.get("word", "")), str(part.get("part", ""))), false,
+					int(part.get("ok", 0)) == 1, str(part.get("why", "")))
+			b.set_meta("part", str(part.get("part", "")))
+			_numbered.append(b)
+		_button(flow, "Back", "Choose another word.", _on_back)
+		_help.text = str(_kind.get("does", ""))
+	else:
+		for kind in _block.get("kinds", []):
+			if not (kind is Dictionary) or (kind.get("parts", []) as Array).is_empty():
+				continue
+			var n := _numbered.size() + 1
+			var price := int(kind.get("price", 0))
+			var b := _button(flow, "%d  %s · %s" % [n, str(kind.get("label", "")), Utils.plural(price, "point")],
+					str(kind.get("does", "")), _on_kind.bind(kind), false,
+					int(kind.get("ok", 0)) == 1, str(kind.get("why", "")))
+			b.set_meta("kind", str(kind.get("word", "")))
+			_numbered.append(b)
+	# the words already given at this stop: it waits until he goes on
+	var given = _block.get("given", [])
+	if given is Array and not (given as Array).is_empty():
+		var said: PackedStringArray = []
+		for line in given:
+			said.append(str(line))
+		var told := _label(_rows, "Given here: " + " ".join(said), &"Caption", Utils.UI_GOLD_BRIGHT)
+		told.clip_text = true
+		told.tooltip_text = " ".join(said)
+		told.mouse_filter = Control.MOUSE_FILTER_PASS
+	var last := {}
+	for kind in _block.get("kinds", []):
+		if kind is Dictionary and (kind.get("parts", []) as Array).is_empty():
+			last[str(kind.get("word", ""))] = kind
+	# Break off · Leave the rest · Go on — the main button last, as Fight is
+	for word in ["break_off", "leave", "stand"]:
+		if not last.has(word):
+			continue
+		var kind: Dictionary = last[word]
+		var can: bool = int(kind.get("ok", 0)) == 1
+		if word == "break_off":
+			# (narrow: the short words — the long ones ran off a small window's edge)
+			_button(_foot, "Break off" if _narrow else str(kind.get("label", "Break off the attack")),
+					str(kind.get("does", "")),
+					_on_word.bind("break_off", ""), false, can, str(kind.get("why", ""))) \
+					.set_meta("answer", "break_off")
+		elif word == "leave":
+			_button(_foot, "Leave the rest" if _narrow
+					else str(kind.get("label", "Leave the rest to " + lead)), str(kind.get("does", "")),
+					_on_leave, false, can, str(kind.get("why", ""))).set_meta("answer", "leave")
+		else:
+			_primary = _button(_foot, str(kind.get("label", "Go on")), str(kind.get("does", "")),
+					_on_word.bind("stand", ""), true, can, str(kind.get("why", "")))
+			_primary.set_meta("answer", "stand")
+			_primary.custom_minimum_size = Vector2(110.0, BUTTON_H)
+	if _primary != null and _state == "stop":
+		_focus_main.call_deferred()
+
+
+func _focus_main() -> void:
+	"""The main button takes the keyboard — the one that stands NOW (a face laid
+	again in the same frame has cleared the button this was asked for)."""
+	if _primary != null and is_instance_valid(_primary) and _primary.is_inside_tree() \
+			and is_visible_in_tree() and not _primary.disabled:
+		_primary.grab_focus()
+
+
+func _on_kind(kind: Dictionary) -> void:
+	_kind = kind
+	_state = "wing"
+	_lay_stop()
+
+
+func _on_back() -> void:
+	_state = "stop"
+	_kind = {}
+	_lay_stop()
+
+
+func _on_word(word: String, part: String) -> void:
+	_on_act({"action": "word", "word": {"word": word, "part": part}})

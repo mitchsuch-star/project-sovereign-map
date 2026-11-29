@@ -1,0 +1,266 @@
+{
+ "_note": "Row FUN, Session FUN-B2: FUN-B1's battlefield as committed (78c65219), fought on a fixed set of battles (tools/_funb2_fingerprint.py). Each row: the two losses, the hour the day ended, who gave way, and a sha1 over the losses, the split, every hour's blocks, ground, events and line, and the line that says why. tests/test_funb2_the_hand_on_the_field.py holds today's module, its two FUN-B2 seams down, to every row.",
+ "commit": "78c65219",
+ "seeds": [
+  1,
+  2,
+  3,
+  5,
+  8,
+  13
+ ],
+ "fights": {
+  "ulm, three to two #1": {
+   "attacker": 4381,
+   "defender": 15822,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "f60e72d61a498c0a331dba8be9abfad92c92d019"
+  },
+  "ulm, three to two #2": {
+   "attacker": 4414,
+   "defender": 15663,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "bba1f9b0775add294db72ddfae49837d630f7d53"
+  },
+  "ulm, three to two #3": {
+   "attacker": 4386,
+   "defender": 15741,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "911a006a4dae264c02258e6b4aa6cbc3b1fc5224"
+  },
+  "ulm, three to two #5": {
+   "attacker": 4430,
+   "defender": 15643,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "a41f08b8cdd5490a5dac4e7f9d21c6337051a677"
+  },
+  "ulm, three to two #8": {
+   "attacker": 4522,
+   "defender": 15360,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "3389182c389e256eca93f0c752cf2bbac9803af2"
+  },
+  "ulm, three to two #13": {
+   "attacker": 4409,
+   "defender": 15704,
+   "ended": 8,
+   "gave_way": "",
+   "sha1": "ceee483f5c846c292514dd4f3c653e6268fd8e75"
+  },
+  "ulm, level, a law #1": {
+   "attacker": 9915,
+   "defender": 8376,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "a5c1d5ced4eefb2f383fef97b99798af0437eb17"
+  },
+  "ulm, level, a law #2": {
+   "attacker": 9769,
+   "defender": 8445,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "9a01e5e1b2af19fdf977a3fe473008b5727f44cf"
+  },
+  "ulm, level, a law #3": {
+   "attacker": 9797,
+   "defender": 8409,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "2f7f45838a64573228089ec579922e5b1e5676ce"
+  },
+  "ulm, level, a law #5": {
+   "attacker": 9954,
+   "defender": 8165,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "d72bafb44ec561a7967050a7852ef00194140a71"
+  },
+  "ulm, level, a law #8": {
+   "attacker": 9993,
+   "defender": 8164,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "de1bfc02e82bf9557c183e6c2437d2cda95c4d6f"
+  },
+  "ulm, level, a law #13": {
+   "attacker": 9778,
+   "defender": 8444,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "15bd9bbcd9b9d5359085d91ded2c933bf3f6b5d6"
+  },
+  "two corps defend #1": {
+   "attacker": 9965,
+   "defender": 8419,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "344ed19209d940491403010243d549a1e0317693"
+  },
+  "two corps defend #2": {
+   "attacker": 9779,
+   "defender": 8505,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "ef9a323434ea42befec10cd0a95f96522690ec25"
+  },
+  "two corps defend #3": {
+   "attacker": 9784,
+   "defender": 8491,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "be999213b8e5a26182d0bca604ac7380f7ba7488"
+  },
+  "two corps defend #5": {
+   "attacker": 9947,
+   "defender": 8428,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "218f68b958e2ce390d9c4472e42333db20af4db6"
+  },
+  "two corps defend #8": {
+   "attacker": 10007,
+   "defender": 8167,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "a56d7f74e26ccd8d8401496b585e65bbb715c780"
+  },
+  "two corps defend #13": {
+   "attacker": 9777,
+   "defender": 8538,
+   "ended": 8,
+   "gave_way": "defender",
+   "sha1": "ec5f3c8faf35e1738290916811304527281fb745"
+  },
+  "adige, even #1": {
+   "attacker": 8435,
+   "defender": 6785,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "639b8624faac31b581ded4fdec9e4d414fcb6b15"
+  },
+  "adige, even #2": {
+   "attacker": 8544,
+   "defender": 6736,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "dfc0712e0e51f813519021a6bc698b1a7031b381"
+  },
+  "adige, even #3": {
+   "attacker": 8467,
+   "defender": 6753,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "edae8bb36f2a1b818d2d1c4d031bcae012acf0e5"
+  },
+  "adige, even #5": {
+   "attacker": 8582,
+   "defender": 6677,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "1132574cb706292afddbd6fee724b905de875b45"
+  },
+  "adige, even #8": {
+   "attacker": 8571,
+   "defender": 6603,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "7045b270598773473032aeedf7bdcbba93931051"
+  },
+  "adige, even #13": {
+   "attacker": 8457,
+   "defender": 6738,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "af8b071aa31cb272cb3b42acb288d8a2256e6169"
+  },
+  "late corps both sides #1": {
+   "attacker": 9023,
+   "defender": 6412,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "0b08a8839bf47e7445dc9a4ce5982fc766861b5f"
+  },
+  "late corps both sides #2": {
+   "attacker": 9286,
+   "defender": 6139,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "93a209bed77bdda6cb0f03a625c59b980ca71e9d"
+  },
+  "late corps both sides #3": {
+   "attacker": 9206,
+   "defender": 6199,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "b3fccf2bede6caca4b9a508d14a90d376bd50f2a"
+  },
+  "late corps both sides #5": {
+   "attacker": 9226,
+   "defender": 6214,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "3ca36c737868a62dd523047498e3d3722bcf9799"
+  },
+  "late corps both sides #8": {
+   "attacker": 8905,
+   "defender": 5639,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "1151670aebce8f64f49846fea972f82876a613b9"
+  },
+  "late corps both sides #13": {
+   "attacker": 9093,
+   "defender": 6307,
+   "ended": 8,
+   "gave_way": "attacker",
+   "sha1": "8cf564dcc94cda340f603532f59c25a108d03a43"
+  },
+  "outnumbered attack #1": {
+   "attacker": 17914,
+   "defender": 3181,
+   "ended": 5,
+   "gave_way": "attacker",
+   "sha1": "55e03951a5af374b88e1f8b9eb9238470861f11f"
+  },
+  "outnumbered attack #2": {
+   "attacker": 17686,
+   "defender": 3221,
+   "ended": 5,
+   "gave_way": "attacker",
+   "sha1": "c0727e88f5efcfb787eb1a07280e672e5fb56dd6"
+  },
+  "outnumbered attack #3": {
+   "attacker": 17744,
+   "defender": 3216,
+   "ended": 5,
+   "gave_way": "attacker",
+   "sha1": "24992051ccf5bc0decfccbc37844568b28b28cda"
+  },
+  "outnumbered attack #5": {
+   "attacker": 17736,
+   "defender": 3187,
+   "ended": 5,
+   "gave_way": "attacker",
+   "sha1": "ee15cb1a443157a0ae7e8968d97d6634771b13e5"
+  },
+  "outnumbered attack #8": {
+   "attacker": 17920,
+   "defender": 3191,
+   "ended": 5,
+   "gave_way": "attacker",
+   "sha1": "97b64b73bb2133798c1dfdf67628c4a7296a1208"
+  },
+  "outnumbered attack #13": {
+   "attacker": 17701,
+   "defender": 3255,
+   "ended": 6,
+   "gave_way": "attacker",
+   "sha1": "1f0e12253849d9b5984ba71d56a95a448ddce4c5"
+  }
+ }
+}

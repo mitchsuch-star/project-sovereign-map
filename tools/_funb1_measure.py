@@ -94,6 +94,7 @@ def _child(play: str, seed: str, turns: int, out: str) -> int:
     os.environ["INK_IRON_SAVE_DIR"] = tempfile.mkdtemp(prefix="funb1_measure_")
     sys.path.insert(0, str(ROOT))
     from backend.game_logic import battle_field as bf
+    from backend.game_logic import battle_hand as bh
     from backend.game_logic import combat as cb
     from backend.game_logic.doctrines import scaled_defeat_penalty
 
@@ -113,6 +114,10 @@ def _child(play: str, seed: str, turns: int, out: str) -> int:
                 "doctrine": scaled_defeat_penalty(marshal, 1000)[0] / 1000.0}
 
     def fight(setup_, bodies, strength, price, rng=None, routs=(None, None)):
+        if bh.looking_ahead():
+            # FUN-B2: a battle fought AHEAD on a copy of the world (the card, a
+            # round) is no battle of the campaign — only the one applied is kept
+            return real_fight(setup_, bodies, strength, price, rng=rng, routs=routs)
         attacker, defender = leads.get("now", (None, None))
         row = {"setup": {key: (value if key not in bf.SIDES else [dict(r) for r in value])
                          for key, value in setup_.items() if key != "fought"},
@@ -181,7 +186,7 @@ def harvest(jobs: int, turns: int, seeds, plays) -> int:
         env = dict(os.environ, PYTHONHASHSEED="0", INK_IRON_FIELD="1", LLM_MODE="mock")
         done = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--child",
                                "--play", play, "--seed", seed, "--turns", str(turns),
-                               "--out", str(out)],
+                               "--out", str(out), "--runs", str(RUNS)],
                               env=env, cwd=str(ROOT), capture_output=True, text=True,
                               stdin=subprocess.DEVNULL)
         count = len(json.loads(out.read_text(encoding="utf-8"))["battles"]) if out.exists() else -1
@@ -221,7 +226,9 @@ def _routs(row, cb):
         return (None, None)
 
     def make(law, bodies, defending):
-        def rout(own, his):
+        def rout(own, his, lift=0):
+            # FUN-B2 (law 10): `lift` is the Guard's blow to this lead's heart,
+            # asked by the field from the hour the enemy's Guard goes in
             own, his = float(own), float(his)
             if his > own * 1.5:
                 return False
@@ -231,7 +238,7 @@ def _routs(row, cb):
                 loss = int(round(loss * cb.DEFENDER_MORALE_CURVE_FACTOR))
             if losing:
                 loss += int(round(cb.decisiveness_morale_penalty(own, his) * law["doctrine"]))
-            return law["morale"] - loss <= law["rout_at"]
+            return law["morale"] + lift - loss <= law["rout_at"]
         return rout
 
     return (make(laws[0], row["bodies"][0], False), make(laws[1], row["bodies"][1], True))
@@ -271,7 +278,12 @@ def _who(a: int, d: int) -> str:
     return "="
 
 
-def judge(rows, fights: int, bf, cb) -> dict:
+def judge(rows, fights: int, bf, cb, with_hand: bool = False) -> dict:
+    """FUN-B2: the tuning rule is read "with the card as filled in and no point
+    spent by either side" (written before its data) — so a kept battle's hand
+    is laid aside and the field fights with each wing's commander as the man he
+    is and nothing more. `with_hand` keeps the hand the campaign fought with
+    (each lead spending his points his own way): reported beside, never gated."""
     table = {name: {"n": 0, "battles": 0,
                     "throw": {"A": 0, "D": 0, "a": 0, "d": 0, "ra": 0, "rd": 0},
                     "field": {"A": 0, "D": 0, "a": 0, "d": 0, "ra": 0, "rd": 0, "gave": 0}}
@@ -284,6 +296,8 @@ def judge(rows, fights: int, bf, cb) -> dict:
         table[band]["battles"] += 1
         for k in range(fights):
             setup_ = json.loads(json.dumps(row["setup"]))
+            if not with_hand:
+                setup_.pop("hand", None)
             fought = bf.fight(setup_, row["bodies"], row["strength"], row["price"],
                               rng=random.Random(f"{row['_id']}|{k}"), routs=routs)
             cell = table[band]
@@ -346,7 +360,17 @@ def main() -> int:
     ap.add_argument("--seeds", default=",".join(SEEDS))
     ap.add_argument("--plays", default=",".join(PLAYS))
     ap.add_argument("--record", action="store_true", help="write the judged table to the record")
+    ap.add_argument("--runs", default="", help="the folder of kept battles (default: FUN-B1's harvest)")
+    ap.add_argument("--record-to", default="", help="the record file (default: FUN-B1's)")
+    ap.add_argument("--with-hand", action="store_true",
+                    help="FUN-B2: judge with the hand each battle was fought with (reported, never gated)")
     args = ap.parse_args()
+    global RUNS, RECORD
+    if args.runs:
+        RUNS = pathlib.Path(args.runs) if pathlib.Path(args.runs).is_absolute() else ROOT / args.runs
+    if args.record_to:
+        RECORD = (pathlib.Path(args.record_to) if pathlib.Path(args.record_to).is_absolute()
+                  else ROOT / args.record_to)
     if args.child:
         return _child(args.play, args.seed, args.turns, args.out)
     if args.harvest:
@@ -377,8 +401,10 @@ def main() -> int:
             print(f"worst miss x{worst:.2f}   " + "  ".join(f"{n}={v}" for n, v in zip(names, combo)))
             print("\n".join(lines))
         return 0
-    table = judge(rows, args.fights, bf, cb)
+    table = judge(rows, args.fights, bf, cb, with_hand=args.with_hand)
     worst, lines, met = verdict(table)
+    print("the hand: " + ("as each battle was fought (reported, never gated)" if args.with_hand
+                          else "laid aside - no point spent by either side (the rule)"))
     print("\n".join(lines))
     judged = sum(1 for name, _lo, _hi in BANDS if table[name]["battles"] >= JUDGED_FROM)
     if not judged:
@@ -407,6 +433,8 @@ def main() -> int:
                       "on the real attack road, the army the field showed giving way beside the "
                       "army the game sent from the field (FUNB1-4)."),
             "battles_kept": len(rows), "fights_each": args.fights,
+            "harvest": str(RUNS.relative_to(ROOT)).replace("\\", "/") if ROOT in RUNS.parents else str(RUNS),
+            "hand": "as fought" if args.with_hand else "laid aside",
             "figures": {name: getattr(bf, name) for name in FIGURES},
             "rule": {"win_points": WIN_POINTS, "loss_share": LOSS_SHARE, "judged_from": JUDGED_FROM},
             "table": table, "worst_miss": round(worst, 3), "met": bool(met),

@@ -402,6 +402,12 @@ class MetaExecutor:
                 "diplomatic_dialogue": dialogue,
             }
 
+        # Row FUN, FUN-B2 (the belt; the executor's gate comes first): a battle
+        # that waits for the player's word is not ended over.
+        from backend.game_logic import battle_hand as _battle_hand
+        if _battle_hand.waits(world):
+            return {"success": False, "message": _battle_hand.waits_line(world), "battle_waits": True}
+
         # PT-6: Warn about unused AP (informational — turn still ends)
         ap_warning = ""
         if world.actions_remaining > 0:
@@ -3089,7 +3095,14 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
                 # prints its muster like any ordered attack — the confirm
                 # popup stays off (`_muster_confirmed`), so the one-popup pin
                 # holds. The disobey arm keeps none: nobody ordered it.
-                _pressed = ({"_muster_confirmed": True}
+                # Row FUN, FUN-B2: a KEY battle pressed through an objection
+                # waits for the player's card like any he orders (`battle_hand`)
+                # — marked `_pressed`: the marshal's trust is already spent, so
+                # that card cannot be called off. The strategic objection's
+                # trust arm (`charge_ap=False`: its caller prices it) opts out
+                # (`_hand_off`): a waiting battle there would be charged twice.
+                _pressed = ({"_muster_confirmed": True, "_pressed": True,
+                             **({} if charge_ap else {"_hand_off": True})}
                             if (THE_PRESSED_ATTACK_PRINTS_ITS_MUSTER
                                 and not command.get("_disobedience"))
                             else None)

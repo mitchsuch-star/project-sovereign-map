@@ -82,6 +82,10 @@ SETTLEMENT_CRITICAL_SCRIPTS = [
     # window that lays it over the table.
     "battle_field.gd",
     "battle_field_host.gd",
+    # Row FUN, Session FUN-B2 (November 28, 2026): the card and the stops of a
+    # battle that waits for the player — a blocking surface (while it waits,
+    # nothing else can be ordered), so a parse error in it takes the turn.
+    "battle_hand.gd",
 ]
 GODOT_SCRIPTS_DIR = REPO_ROOT / "godot-client" / "project-sovereign" / "scripts"
 GODOT_SCENES_DIR = REPO_ROOT / "godot-client" / "project-sovereign" / "scenes"

@@ -1,0 +1,82 @@
+{
+ "hand": {
+  "seed": "marengo",
+  "why": "a seat changed, a plan set and taken back, 2 word(s) given: [('hold', 'centre'), ('back', 'right')]",
+  "steps": 9,
+  "hours": 8,
+  "gave_way": "",
+  "said_why": "Neither line broke before night.",
+  "stops": [
+   1,
+   1,
+   2,
+   2
+  ]
+ },
+ "guard": {
+  "seed": "marengo",
+  "why": "no word at the first stop; the Guard sent in at the centre at the second",
+  "steps": 5,
+  "hours": 8,
+  "gave_way": "",
+  "said_why": "Neither line broke before night. You sent in the Guard at the centre after the sixth hour.",
+  "stops": [
+   1,
+   2,
+   2
+  ]
+ },
+ "leave": {
+  "seed": "austerlitz",
+  "why": "left to the lead from the card: the whole day in one press",
+  "steps": 2,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Mack's army gave way in the sixth hour under its losses.",
+  "stops": []
+ },
+ "cancel": {
+  "seed": "austerlitz",
+  "why": "called off from the card",
+  "steps": 2,
+  "hours": null,
+  "gave_way": null,
+  "said_why": null,
+  "stops": []
+ },
+ "break": {
+  "seed": "austerlitz",
+  "why": "the attack broken off at the first stop",
+  "steps": 3,
+  "hours": 3,
+  "gave_way": "",
+  "said_why": "You broke off the attack after the third hour; neither army had left the field.",
+  "stops": [
+   1
+  ]
+ },
+ "field": {
+  "seed": "austerlitz",
+  "why": "a wing named by a click on the field (('hold', 'left')), then the rest left to the lead",
+  "steps": 4,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Mack's army gave way in the sixth hour under its losses.",
+  "stops": [
+   1,
+   1
+  ]
+ },
+ "keys": {
+  "seed": "austerlitz",
+  "why": "the keyboard: Enter fights, digits give ('hold', 'left'), Enter goes on",
+  "steps": 4,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Mack's army gave way in the sixth hour under its losses.",
+  "stops": [
+   1,
+   1
+  ]
+ }
+}

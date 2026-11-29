@@ -1,0 +1,109 @@
+{
+ "size": "5120x1440",
+ "scale": 1.8,
+ "time_scale": 6.0,
+ "windowed": true,
+ "shots": [
+  "hand__full",
+  "hand__skip",
+  "hand__text_130",
+  "guard__full",
+  "leave__full",
+  "cancel__card",
+  "break__full",
+  "field__click",
+  "keys__full",
+  "hand__wide",
+  "hand__small",
+  "hand__small_130",
+  "card__unreached"
+ ],
+ "exit": 0,
+ "script_errors": [],
+ "engine_errors": [],
+ "failed": {},
+ "view": {
+  "hand__full": [
+   2844.0,
+   800.0
+  ],
+  "hand__skip": [
+   2844.0,
+   800.0
+  ],
+  "hand__text_130": [
+   2844.0,
+   800.0
+  ],
+  "guard__full": [
+   2844.0,
+   800.0
+  ],
+  "leave__full": [
+   2844.0,
+   800.0
+  ],
+  "cancel__card": [
+   2844.0,
+   800.0
+  ],
+  "break__full": [
+   2844.0,
+   800.0
+  ],
+  "field__click": [
+   2844.0,
+   800.0
+  ],
+  "keys__full": [
+   2844.0,
+   800.0
+  ],
+  "hand__wide": [
+   2844.0,
+   800.0
+  ],
+  "hand__small": [
+   800.0,
+   450.0
+  ],
+  "hand__small_130": [
+   800.0,
+   450.0
+  ],
+  "card__unreached": [
+   2844.0,
+   800.0
+  ]
+ },
+ "stances_compared": {
+  "hand__full": 66,
+  "hand__skip": null,
+  "hand__text_130": null,
+  "guard__full": 78,
+  "leave__full": 59,
+  "cancel__card": null,
+  "break__full": 33,
+  "field__click": null,
+  "keys__full": null,
+  "hand__wide": 66,
+  "hand__small": null,
+  "hand__small_130": null,
+  "card__unreached": null
+ },
+ "frames": {
+  "hand__full": 15,
+  "hand__skip": 10,
+  "hand__text_130": 10,
+  "guard__full": 12,
+  "leave__full": 10,
+  "cancel__card": 1,
+  "break__full": 6,
+  "field__click": 8,
+  "keys__full": 8,
+  "hand__wide": 15,
+  "hand__small": 10,
+  "hand__small_130": 10,
+  "card__unreached": 2
+ }
+}

@@ -210,12 +210,23 @@ func _step_end_turn() -> bool:
 		# The client's lapse gate (envoys unanswered): the second press sends.
 		_main.call("_execute_end_turn")
 	var enemy = _main.get("enemy_phase_dialog")
+	var battle = _main.get("battle_diorama")
+	var battle_first := false
 	var start := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - start < IDLE_MS:
 		await process_frame
 		if enemy != null and enemy.visible:
 			break
-	var rec := {"turn_before": turn_before, "calendar_before": cal_before}
+		# Row FUN, FUN-B2 (FUNB1-12): a dramatic enemy attack on a corps of ours
+		# opens on the battle window BEFORE the list — closed as a player
+		# closes it (its own Close); the list follows
+		if battle != null and battle.visible and _api_idle():
+			await _frames(3)
+			if battle.visible and not (enemy != null and enemy.visible):
+				battle.call("_on_close_pressed")
+				battle_first = true
+				_out["modals_answered"].append("battle_diorama: close (opened before the list)")
+	var rec := {"turn_before": turn_before, "calendar_before": cal_before, "battle_opened_first": battle_first}
 	rec["enemy_phase_visible"] = enemy != null and enemy.visible
 	rec["enemy_phase_layer"] = int(enemy.layer) if enemy != null else -1
 	rec["ledger_visible_under_popup"] = ledger.visible

@@ -270,6 +270,11 @@ var _day_tables: Dictionary = {}      # enemy lead's name -> the last tableau th
 var _day_say_later = null             # a typed word's day block, told AFTER the order's own reply
 var _day_answer_pending := false      # BA3-X22: the pending table is the ANSWER to a word given from a table
 var _day_parking := false             # BA3-X22: the table is being closed silently (a park, not a dismissal)
+# Row FUN, FUN-B2: the order of battle and the hand.
+var _battle_hand_rest = null          # the reply of a battle fought by the player's hand: handled when its window closes
+var _phase_battle = null              # FUNB1-12: the dramatic battle of the enemy's turn this reply carries
+var _phase_battle_watched = null      # ... once it has been opened on the field (the list's link opens it settled)
+var _phase_list_serial := 0           # ... and the list that waits behind it (a world swap makes the wait stale)
 
 # WO-D2/G1: the known-court name forms, built once for the Cabinet redirect.
 var _diplo_nation_forms: Array = []
@@ -543,6 +548,8 @@ func _ready():
 	if battle_diorama:
 		battle_diorama.dismissed.connect(_on_battle_diorama_dismissed)
 		battle_diorama.word_given.connect(_on_battle_word_given)   # row BA, BA-3: the day's chips
+		if battle_diorama.has_signal("hand_given"):
+			battle_diorama.hand_given.connect(_on_battle_hand_given)   # row FUN, FUN-B2: the card and the stops
 	# BD: the terminal's own "⚔ View the field" replay link.
 	output_display.meta_clicked.connect(_on_output_meta_clicked)
 	# PC15-18 (NV-P1 family census): the July-25 R4 fix set
@@ -4309,6 +4316,9 @@ func _configure_response_routes():
 	"""Centralize modal response ordering for _on_command_result()."""
 	# Order in these arrays is the precedence contract.
 	_pre_hud_response_routes = [
+		# Row FUN, FUN-B2: a key battle the player ordered waits for his card —
+		# first of all, since nothing has happened yet and nothing else may.
+		{"id": "battle_hand", "matches": "_response_has_battle_hand_route", "show": "_route_battle_hand_response"},
 		{"id": "objection", "matches": "_response_has_objection_route", "show": "_route_objection_response"},
 		{"id": "glorious_charge", "matches": "_response_has_glorious_charge_route", "show": "_route_glorious_charge_response"},
 	]
@@ -4425,6 +4435,133 @@ func _render_own_result(response: Dictionary) -> void:
 		# Row IC, Session 4 (IC-13): a refused order is answered in his words too
 		_say_reply_voices(response)
 	add_output("")
+
+# ── Row FUN, Session FUN-B2: the order of battle and the hand ────────────────
+# A key battle the player orders WAITS for him: the game answers the order with
+# its card (`battle_hand`) and nothing has happened yet. The battle window opens
+# on the field with the card under it; every press there goes to the game
+# (`POST /battle_hand`) and comes back as the card again, a stop, or — after his
+# last word — the battle itself, which plays on in the open window. What that
+# last reply tells (the report, the goal, a province to plunder or secure) is
+# told when the window closes, as every battle's is.
+
+const BATTLE_UNREACHED_HINT := "Press again, or press Esc to put the battle away."
+
+
+func _response_has_battle_hand_route(response: Dictionary) -> bool:
+	# (FUNB2-36: a card with no record of its field is no card — it raised no
+	# window and left the command line shut; such a reply is an ordinary one)
+	var block = response.get("battle_hand")
+	return block is Dictionary and (block as Dictionary).get("record") is Dictionary \
+			and battle_diorama != null and battle_diorama.has_method("show_hand")
+
+
+func _route_battle_hand_response(response: Dictionary) -> void:
+	"""The card of a battle that waits — on the order's own reply, or sent again
+	with the refusal of anything else ordered meanwhile."""
+	set_input_enabled(false)
+	if top_bar and not battle_diorama.is_hand_open():
+		top_bar.close_all_screens()
+	_diorama_standalone = true     # its Close, at the battle's end, returns control through the one tail
+	battle_diorama.show_hand(response.battle_hand)
+	if not bool(response.get("success", false)):
+		battle_diorama.hand_refused(str(response.get("message", "")))
+
+
+func _battle_hand_takes(response) -> bool:
+	"""For the answers that do not come through `_on_command_result` (an
+	objection overruled, the muster's "Commit the Attack"): the same road."""
+	if typeof(response) != TYPE_DICTIONARY or not _response_has_battle_hand_route(response):
+		return false
+	_route_battle_hand_response(response)
+	return true
+
+
+func _on_battle_hand_given(body: Dictionary) -> void:
+	api_client.post_battle_hand(body, _on_battle_hand_result)
+
+
+func _on_battle_hand_result(response) -> void:
+	if typeof(response) != TYPE_DICTIONARY:
+		battle_diorama.hand_unreached("The answer did not reach the game. " + BATTLE_UNREACHED_HINT)
+		return
+	if _response_has_battle_hand_route(response):
+		_route_battle_hand_response(response)      # the card laid again, or a stop
+		return
+	var ok: bool = bool(response.get("success", false))
+	if not ok and not response.has("action_summary"):
+		# the request itself failed (no game reply): the battle still waits — and
+		# the window may now be put away (FUNB2-33: a game that had stopped
+		# answering held the player in it, with no way out but to quit)
+		var said := str(response.get("message", "")).strip_edges().trim_suffix(".")
+		battle_diorama.hand_unreached((said + ". " if said != "" else "") + BATTLE_UNREACHED_HINT)
+		return
+	var tableau = response.get("battle_diorama")
+	if ok and tableau is Dictionary and not (tableau as Dictionary).is_empty() \
+			and battle_diorama.is_hand_open():
+		# his last word is given: the battle plays on in the open window, and
+		# what its reply tells is told when the window closes
+		last_battle_diorama = tableau
+		_battle_hand_rest = response
+		_diorama_standalone = true
+		battle_diorama.hand_final(tableau)
+		return
+	# called off, or nothing was waiting: the window goes, and the reply is an
+	# ordinary one (its line in the log, control back)
+	_close_battle_hand()
+	_on_command_result(response)
+
+
+func _close_battle_hand() -> void:
+	"""Put the waiting battle's window away without the dismissal's own chain."""
+	if battle_diorama == null:
+		return
+	battle_diorama.end_hand()
+	if battle_diorama.visible:
+		_day_parking = true
+		battle_diorama._on_close_pressed()
+		_day_parking = false
+
+
+func _the_hand_battle_was_watched() -> bool:
+	"""The window of a battle fought by the player's hand has closed: its reply
+	is handled now, as an order's reply — with the battle already seen (it is
+	not raised a second time; the log's link still opens it)."""
+	if _battle_hand_rest == null:
+		return false
+	# FUNB2-24, found pressing the real game: the reply carries the battle's
+	# tableau TWICE — on the result and on the battle's own event in the log
+	# (`event.diorama`, stashed where the log's link is drawn) — and only the
+	# first was marked seen, so Close raised the battle and played it again
+	# from its first hour. Every copy of it in this reply is marked.
+	var rest: Dictionary = (_battle_hand_rest as Dictionary).duplicate(true)
+	_battle_hand_rest = null
+	var seen = rest.get("battle_diorama")
+	if seen is Dictionary:
+		_mark_watched(rest, (seen as Dictionary).duplicate())
+	_diorama_standalone = false
+	_on_command_result(rest)
+	return true
+
+
+func _mark_watched(node, seen: Dictionary) -> void:
+	"""Every tableau of the battle `seen` anywhere in a reply — the result's
+	own, its event's, a report row's — is marked not to be raised (the log's
+	link still opens it)."""
+	if node is Dictionary:
+		for key in (node as Dictionary).keys():
+			var value = (node as Dictionary)[key]
+			if value is Dictionary and str(key) in ["battle_diorama", "diorama"] \
+					and _the_same_battle(seen, value as Dictionary):
+				(value as Dictionary)["significant"] = false
+				continue
+			if value is Dictionary or value is Array:
+				_mark_watched(value, seen)
+	elif node is Array:
+		for value in (node as Array):
+			if value is Dictionary or value is Array:
+				_mark_watched(value, seen)
+
 
 func _response_has_objection_route(response: Dictionary) -> bool:
 	var is_tactical_objection = response.get("success", false) and response.has("state") and response.state == "awaiting_player_choice"
@@ -4852,6 +4989,8 @@ func _stash_diorama(response: Dictionary) -> void:
 	# the dialog's "⚔ View the field" links (eval §2 fun-curve).
 	var phase = response.get("enemy_phase")
 	if phase is Dictionary:
+		_phase_battle = null            # FUNB1-12: a new turn's phase — its own battle, or none
+		_phase_battle_watched = null
 		var best = null
 		var best_weight := -1
 		for nation in phase.get("nations", {}):
@@ -4882,6 +5021,53 @@ func _stash_diorama(response: Dictionary) -> void:
 		if best != null:
 			last_battle_diorama = best
 			pending_diorama_data = best
+			_phase_battle = best         # FUNB1-12: it opens on the field before the list (`_phase_battle_opens_first`)
+
+
+# ── Row FUN, FUN-B2 — FUNB1-12 (the user, November 28, 2026: "Yes, open it
+# first"). The list of the enemy's turn names a battle's result and both sides'
+# losses; a dramatic attack on the player's own corps is WATCHED on the field
+# before that list is written — after the map has shown the enemy coming, where
+# the map plays the turn. The list's own "View the field" then opens it as it
+# ended, and the chain does not raise it a second time.
+
+func _phase_battle_opens_first() -> bool:
+	"""Open the enemy phase's dramatic battle on the field now. True when it was
+	opened: the caller waits for its Close (`_the_battle_is_closed`)."""
+	if pending_diorama_data == null or battle_diorama == null or _phase_battle == null \
+			or not is_same(pending_diorama_data, _phase_battle):
+		return false
+	var data = pending_diorama_data
+	pending_diorama_data = null
+	_phase_battle = null
+	_phase_battle_watched = data
+	_diorama_standalone = false          # its Close returns to the road that opened it
+	set_input_enabled(false)
+	battle_diorama.show_diorama(data, true)
+	return true
+
+
+func _the_battle_is_closed() -> void:
+	"""Wait for the player to close the battle window (an old day's table being
+	parked for a word is no close)."""
+	while battle_diorama != null:
+		await battle_diorama.dismissed
+		if not _day_parking and not battle_diorama.visible:
+			return
+
+
+func _list_after_the_battle(enemy_phase: Dictionary, turn: int, digest: Dictionary) -> void:
+	"""The list of the enemy's turn — after its dramatic battle, where there is
+	one that has not been watched yet. A list that waited behind a battle never
+	comes up on another board (a world swapped under the battle hides its
+	window without a word: the wait then ends at the NEXT battle closed)."""
+	_phase_list_serial += 1
+	var serial := _phase_list_serial
+	if _phase_battle_opens_first():
+		await _the_battle_is_closed()
+		if serial != _phase_list_serial:
+			return
+	_show_enemy_phase_dialog(enemy_phase, turn, digest)
 
 
 func _show_pending_capture_choice() -> bool:
@@ -5422,6 +5608,8 @@ func _day_raise_over_list() -> bool:
 
 
 func _on_battle_diorama_dismissed():
+	if not _day_parking and _the_hand_battle_was_watched():
+		return  # row FUN, FUN-B2: the battle's own reply is handled now, and owns the return of control
 	_say_the_goals_held()   # row FUN, FUN-B1: what the battle won is told once it is watched
 	if _day_parking:
 		return  # BA3-X22: a silent park, not a dismissal
@@ -5461,7 +5649,10 @@ func _on_view_field_requested(payload: Dictionary) -> void:
 	# game: Charles's attack at Milan, watched for its eight hours, played again.
 	if pending_diorama_data is Dictionary and _the_same_battle(pending_diorama_data, payload):
 		_day_settled_for = pending_diorama_data
-	battle_diorama.show_diorama(_day_fresh(payload), true)   # BA-3: a day's chips are read again
+	# FUNB1-12: a battle already watched before this list opened comes up as it
+	# ended; any other battle of the list plays (it has not been seen)
+	var seen: bool = _phase_battle_watched is Dictionary and _the_same_battle(_phase_battle_watched, payload)
+	battle_diorama.show_diorama(_day_fresh(payload), not seen)   # BA-3: a day's chips are read again
 
 
 func _the_same_battle(a: Dictionary, b: Dictionary) -> bool:
@@ -6202,8 +6393,15 @@ func _on_command_result(response):
 			elif response.has("action_summary"):
 				turn = int(response.action_summary.get("turn", current_turn))
 			pending_enemy_phase_response = response  # Store for post-enemy-phase flow
+			# Row FUN, FUN-B2 (FUNB1-12, the user's "Yes, open it first"): a
+			# dramatic enemy attack on the player's corps — `pending_diorama_data`,
+			# stashed off this phase — is watched on the field BEFORE the list
+			# that names its result is written (`_list_after_the_battle`; where
+			# the map plays the turn, after its march and before its plaques).
 			if not _pw_replay_board.is_empty():
 				_pw_play_then_report(response.enemy_phase, turn, wyw)   # the report opens when the map has shown it
+			elif pending_diorama_data != null and _phase_battle != null:
+				_list_after_the_battle(response.enemy_phase, turn, wyw)
 			else:
 				_show_enemy_phase_dialog(response.enemy_phase, turn, wyw)
 			_update_war_panel_visibility()
@@ -6284,6 +6482,12 @@ func _clear_pending_surfaces() -> void:
 	arriving campaign, whose own response is stashed after this runs."""
 	pending_proclamation_data = null
 	pending_diorama_data = null
+	_battle_hand_rest = null      # row FUN, FUN-B2: a battle's held reply is the old board's
+	_phase_list_serial += 1       # ... and so is a list that waits behind the old board's battle
+	_phase_battle = null
+	_phase_battle_watched = null
+	if battle_diorama != null and battle_diorama.has_method("end_hand"):
+		battle_diorama.end_hand()
 	_day_word_sent = false
 	_day_table_held = null
 	_day_followup = null
@@ -8554,6 +8758,12 @@ func _on_objection_response(response):
 	# top bar and the notification bar, so no arm repeats either.
 	_sync_response_hud(response)
 
+	# Row FUN, FUN-B2: the order pressed through his objection is a key battle —
+	# it waits for the player's card like any he orders (and cannot be called
+	# off: the marshal's trust is already spent).
+	if _battle_hand_takes(response):
+		return
+
 	# ════════════════════════════════════════════════════════════
 	# CHECK FOR DEFIANCE (V2b): Marshal defied a direct order
 	# ════════════════════════════════════════════════════════════
@@ -8981,7 +9191,9 @@ func _pw_play_then_report(enemy_phase: Dictionary, turn: int, digest: Dictionary
 	var serial := _pw_replay_serial
 	_pw_replay_running = true
 	_pw_replay_beat = 1
-	_pw_replay_then = _show_enemy_phase_dialog.bind(enemy_phase, turn, digest)
+	# FUNB1-12: the list comes after the turn's dramatic battle (a press that
+	# ends the telling early still opens that battle first)
+	_pw_replay_then = _list_after_the_battle.bind(enemy_phase, turn, digest)
 	var plaques := _pw_replay_plaques(digest)
 	var changed: Array = _pw_replay_board.get("changed", [])
 	_pw_last_replay = {"turn": turn, "changed": changed.duplicate(),
@@ -9003,6 +9215,12 @@ func _pw_play_then_report(enemy_phase: Dictionary, turn: int, digest: Dictionary
 	await get_tree().create_timer(PW_REPLAY_MARCH_S).timeout
 	if serial != _pw_replay_serial or not _pw_replay_running:
 		return
+	# FUNB1-12: the march has shown him coming — the battle is watched now,
+	# before the provinces take their new colours and the plaques tell its end
+	if _phase_battle_opens_first():
+		await _the_battle_is_closed()
+		if serial != _pw_replay_serial or not _pw_replay_running:
+			return
 	_pw_replay_beat = 2
 	if map_area.has_method("finish_play"):
 		map_area.finish_play()
@@ -10042,7 +10260,14 @@ func _on_interrupt_response(response):
 		# attack step of the School of War.
 		if tutorial_overlay:
 			tutorial_overlay.observe(response)
-	if response.success:
+	# Row FUN, FUN-B2: the muster's "Commit the Attack" on a key battle — it
+	# waits for the player's card; nothing has been fought yet, and nothing is
+	# said of it in the log (the card says it). The card is routed AFTER the one
+	# sync below (S14E-X121: one sync, at function level).
+	var card_waits: bool = typeof(response) == TYPE_DICTIONARY and _response_has_battle_hand_route(response)
+	if card_waits:
+		pass
+	elif response.success:
 		# DDB-16 (Pre-Deploy S13b part 2): a last stand's answer prints its
 		# fate on its own line, first — escaped, captured or fallen.
 		if str(response.get("last_stand_fate", "")) != "":
@@ -10071,6 +10296,9 @@ func _on_interrupt_response(response):
 	# skipped the projected net and the gate: a muster "Attack Anyway" that
 	# spent the army left "(−N next turn)" and the gate's lines as they were.
 	_sync_response_hud(response)
+
+	if _battle_hand_takes(response):
+		return                       # FUN-B2: the battle's card takes the flow
 
 	# PC15-10 B4b (F9): a redemption from the interrupt's trust penalty is
 	# STASHED by the chokepoint above and raised by the one tail. This arm
@@ -11335,7 +11563,8 @@ func _input(event: InputEvent) -> void:
 	L/T/G/D/R/N/Tab/M/+/- did their own things. With a draft on the line, a
 	printable key, Backspace, Delete or Enter goes to the draft instead. The
 	arrow keys still pan; an empty line keeps every hotkey."""
-	if _pw_replay_running and _pw_replay_skips(event):
+	if _pw_replay_running and _pw_replay_skips(event) \
+			and not (battle_diorama != null and battle_diorama.visible):   # FUNB1-12: a press on the battle is the battle's
 		# row PW part 2: any press ends the map's telling — the report opens at once
 		_pw_replay_finish(true)
 		get_viewport().set_input_as_handled()

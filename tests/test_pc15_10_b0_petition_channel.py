@@ -317,6 +317,8 @@ class TestF7DrainFamily:
         "/notifications/dismiss",
         "/cancel_order",
         "/battle_day/word",            # row BA (BA-3): a day's word that is no order; its answer goes to the table
+        "/battle_hand",                # row FUN (FUN-B2): the card and the words of a battle that waits; its
+                                       # last answer is the battle, returned as the muster's is — nothing drained
         "/undo",                       # row PW part 3: the board put back; it raises nothing and drains nothing
     }
     PLAIN = {                          # no gameplay envelope at all

@@ -2000,6 +2000,9 @@ _COMBAT_PASSTHROUGH_FIELDS = (
     "diplomatic_dialogue",
     "awaiting_diplomatic_response",
     "war_purpose_popup",
+    # Row FUN, FUN-B2: a key battle pressed through an objection waits for the
+    # player's card — the card rides every road that rebuilds the result.
+    "battle_hand",
 )
 
 

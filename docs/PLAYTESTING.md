@@ -1060,6 +1060,29 @@ not edited; in the suite the pin does it).
 window. FUN-B1's first press found the field not covering the window — the log, with the battle's report already
 written, readable beside it.
 
+### The hand's instruments (row FUN, FUN-B2 — November 28–29, 2026; `SYSTEMS_REFERENCE.md` §244)
+
+A pitched battle the player orders waits for his card and stops twice for his word (`backend/game_logic/
+battle_hand.py`, `POST /battle_hand`).
+
+| tool | what it does |
+|---|---|
+| `tools/playtest_driver.py --battle-hand leave\|fight\|cancel` | How the driver answers a battle that waits (the scan's FIRST arm: while a battle waits the game takes nothing else, so it is answered before any other question of the same reply, and alone). Absent = `leave`: the lead commands the whole day — what every measure plays. `fight` = the card as filled in and no word at any stop (the Guard is never sent in); `cancel` = the attack called off. |
+| `tools/funb2_hand_walk.py --stage <dir>` | Has seven REAL conversations of a battle that waits with the game — the opening battle through the real `/command`, answered through the real `/battle_hand` — and writes each (what was pressed, what the window must send, what the game answered). |
+| `tools/funb2_hand_walk.py --walk <dir> --out <dir> [--windowed --size WxH --scale S]` | Plays the thirteen shots (the thirteenth: Fight pressed into a game that does not answer — the panel says so and Esc puts the window away) in the real battle window by pressing the panel's OWN buttons (`tools/funb2_hand_probe.gd`), checks at every press that what the window sends is what the game was sent, and reads every claim off the engine's own record. Three shots carry their own window (5120x1440 at 1.8; 1600x900 at 200 %, with text at 130 % too). The text size is the game's default (115 %). |
+| `tools/_funb1_measure.py --harvest --runs tools/playtest_runs/funb2_measure`, then `--judge --fights 10 --runs … [--with-hand]` | Rule 1 on a fresh harvest: the tuning rule with the hand laid aside (and, reported, with each battle's hand as fought), and the second rule on every battle. |
+| `tools/_funb2_measure.py --ten [--round 2\|3]`, `--rule3 [--jobs N] [--record]`, `--plays <dir> [--round 2\|3]`, `--differs <plays dir>` | The ten battles of rules 2 and 3; rule 3 (the hand is no free win); rule 2's material (the two plays of each battle and the key); and what the game's own record has the changed commander doing, hour by hour. |
+| `tools/_funb2_band_measure.py` | The France band: every seam down (must read 28 / 28 / 25), this session's three down with the field up (must read 26 / 27 / 28), and as shipped. |
+| `tools/_funb2_fingerprint.py` | The 36 fights of FUN-B1's module at 78c65219 that the seams-down test reads loss for loss. |
+
+**The seams** (`tests/_funb2_seams.py`; `--seam backend.game_logic.battle_field:NAME=False`): `a_wing_fights_by_its_nature`,
+`the_hand_is_given`, `a_field_battle_opens_no_day`. With all three down a field battle and a campaign are FUN-B1's.
+
+**The real game is driven for the battle window** (`tests/test_dd_b_the_client_hands.py::TestRowFunB2TheHandInTheRealGame`
+and `::TestRowFunB2TheHandAtTheSmallWindow`): the instrument's children are given `INK_IRON_FIELD=1`, since the suite
+holds the field down. What it found that the stand-alone walk could not: Close raised the battle again and played it from
+its first hour (FUNB2-24).
+
 ---
 
 ## Mode C — the full client (the visual pass)

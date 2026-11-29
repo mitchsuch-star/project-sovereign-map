@@ -222,6 +222,11 @@ CLOSE_SITES = {
     # Designs opens the Cabinet on its road page — the same class as every
     # Cabinet door.
     "_ic_open_designs": ["close_all_screens"],                # a popup (the wizard)
+    # Row FUN, Session FUN-B2: a battle that waits for the player's card opens
+    # the battle window over the whole screen — the same class as the enemy
+    # phase's popup and the battle tableau (once, as it opens; never while it
+    # is already the player's).
+    "_route_battle_hand_response": ["close_all_screens"],     # a popup (the battle window)
 }
 
 

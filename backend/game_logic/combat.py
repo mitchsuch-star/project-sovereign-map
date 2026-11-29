@@ -218,9 +218,13 @@ def _morale_loss(casualty_rate: float, base_loss: int) -> int:
     return max(base_loss, int(base_loss * severity))
 
 
-def would_rout(marshal, own_casualties, enemy_casualties, bodies, defending: bool) -> bool:
+def would_rout(marshal, own_casualties, enemy_casualties, bodies, defending: bool,
+               lift: int = 0) -> bool:
     """Would this lead be forced from the field on these losses? Pure reads:
-    nothing is written to the marshal."""
+    nothing is written to the marshal. `lift` (row FUN, FUN-B2) is added to
+    his morale for the asking — the field asks with the Guard's blow already
+    off his heart from the hour the Guard goes in (`battle_field` law 10); the
+    blow itself is written below, once, when the field has been fought."""
     own, his = float(own_casualties), float(enemy_casualties)
     if his > own * 1.5:
         return False                      # he has the better of it: a victor is never routed
@@ -231,7 +235,7 @@ def would_rout(marshal, own_casualties, enemy_casualties, bodies, defending: boo
     if losing:
         from backend.game_logic.doctrines import scaled_defeat_penalty
         loss += scaled_defeat_penalty(marshal, decisiveness_morale_penalty(own, his))[0]
-    return (float(getattr(marshal, "morale", 100)) - loss
+    return (float(getattr(marshal, "morale", 100)) + lift - loss
             <= marshal.get_rout_threshold(FORCED_RETREAT_THRESHOLD))
 
 
@@ -861,10 +865,20 @@ class CombatResolver:
                 (attacker_defense_mult,
                  shock_multiplier * defense_multiplier * attacker_roll['multiplier']),
                 rng=rng,
-                routs=(lambda own, his: would_rout(attacker, own, his, atk_bodies, False),
-                       lambda own, his: would_rout(defender, own, his, def_bodies, True)))
+                routs=(lambda own, his, lift=0: would_rout(attacker, own, his, atk_bodies, False, lift),
+                       lambda own, his, lift=0: would_rout(defender, own, his, def_bodies, True, lift)))
             attacker_casualties = int(_fought["attacker"])
             defender_casualties = int(_fought["defender"])
+            # FUN-B2 (NP-D1's first write, on the field): the Guard went in —
+            # the lead it fell on loses heart, written HERE, before the morale
+            # law below reads him, so the law's verdict is the one the field
+            # showed from that hour on. The game's own figure; either side.
+            _shock = _battle_field.guard_shock()
+            _went_in = _fought.get("guard") or (0, 0)
+            if _shock and _went_in[0]:
+                defender.adjust_morale(-_shock)
+            if _shock and _went_in[1]:
+                attacker.adjust_morale(-_shock)
 
         # ════════════════════════════════════════════════════════════
         # GLORIOUS CHARGE (Phase 3): 2x damage dealt AND taken

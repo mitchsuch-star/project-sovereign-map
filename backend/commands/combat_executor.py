@@ -1060,6 +1060,27 @@ def _gives_back_what_no_blow_spent(execute_attack):
     return wrapper
 
 
+def _waits_for_the_hand(execute_attack):
+    """Row FUN, FUN-B2 ("the order of battle and the hand"): a KEY battle the
+    player himself orders waits for his card and his words (`battle_hand`) -
+    the attack is fought AHEAD on a copy of the world and nothing is applied
+    until his last word. A decorator, under WS-15's (which stays the door's
+    first: a card struck no blow, and what it gives back is what stood), so
+    the driver stays a driver (CODE-2a) and a look-ahead runs the whole road,
+    both wrappers with it. None from the hook: the attack runs now, as it
+    always did."""
+    @functools.wraps(execute_attack)
+    def wrapper(self, marshal, target, world, game_state, skip_reckless_popup=False, command=None):
+        from backend.game_logic import battle_hand as _battle_hand
+        held = _battle_hand.before_the_attack(
+            self, marshal, target, world, game_state, skip_reckless_popup, command)
+        if held is not None:
+            return held
+        return execute_attack(self, marshal, target, world, game_state,
+                              skip_reckless_popup=skip_reckless_popup, command=command)
+    return wrapper
+
+
 _A_FIGHTS_EVENTS = frozenset({"garrison_destroyed", "garrison_assault", "battle", "conquest"})
 
 
@@ -5680,8 +5701,13 @@ class CombatExecutor:
                     corps.append(_battle_field.corps_row(
                         p, men, is_lead, p.name in late, ctx.world, FORCED_RETREAT_THRESHOLD))
             sides.append(corps)
-        return _battle_field.setup(ctx.world, ctx.battle_region_name, ctx.battle_terrain,
-                                   sides[0], sides[1])
+        setup = _battle_field.setup(ctx.world, ctx.battle_region_name, ctx.battle_terrain,
+                                    sides[0], sides[1])
+        # FUN-B2: in a key battle both commanders hold the battle's points, and
+        # the player's own order brings his card and his words (`battle_hand.lay`)
+        from backend.game_logic import battle_hand as _battle_hand
+        _battle_hand.lay(ctx, setup)
+        return setup
 
     def _field_split(self, ctx) -> None:
         """Where the field fought, each corps' losses are its own blocks'
@@ -5716,6 +5742,61 @@ class CombatExecutor:
         where the player fought or sees the province in full."""
         fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
         return {"battlefield": fought["record"]} if fought else {}
+
+    # ── Row FUN, Session FUN-B2: the hand on the field (`battle_hand`) ──────
+    @staticmethod
+    def _after_the_battle_no_day_on_the_field(ctx):
+        """`battle_day.after_the_battle` — and, for a battle fought on the
+        field, with NO day opened: the field's eight hours ARE the day, and its
+        points were spent on it (`battle_field` law 9). The hook is asked as
+        for a battle under the key bar, so everything it does for a battle that
+        opens no day is still done (the marshal's own record of his battles; a
+        clash counted into a day he already holds), and a day an old save left
+        open is carried on as before. The old table's files are not edited
+        (their fingerprint pins its walk of record)."""
+        from backend.game_logic import battle_day as _battle_day
+        from backend.game_logic import battle_field as _battle_field
+        if not (getattr(ctx, "field_setup", None) or {}).get("fought") \
+                or not _battle_field.a_field_battle_opens_no_day():
+            return _battle_day.after_the_battle(ctx)
+        kept, ctx.total_engaged_strength = ctx.total_engaged_strength, 0
+        try:
+            return _battle_day.after_the_battle(ctx)
+        finally:
+            ctx.total_engaged_strength = kept
+
+    @staticmethod
+    def _field_guard_recoil(ctx) -> None:
+        """NP-D1's second write, for the Guard sent in ON THE FIELD and thrown
+        back: every corps of its own side that fought, still under arms, loses
+        heart — `battle_day`'s own rule and its own number, either side (golden
+        rule 5). The first write (the lead it fell on) is the resolver's, as the
+        Guard goes in (`combat.resolve_battle`)."""
+        fought = (getattr(ctx, "field_setup", None) or {}).get("fought") or {}
+        went_in = fought.get("guard") or [0, 0]
+        if not any(went_in):
+            return
+        from backend.game_logic import battle_day as _battle_day
+        if not _battle_day.the_guards_numbers_bite():
+            return
+        result = getattr(ctx, "battle_result", None) or {}
+        outcome = str(result.get("outcome") or "")
+        for hour, lead, parts, lost, side in (
+                (went_in[0], ctx.marshal, ctx.atk_participants,
+                 ("defender_victory", "defender_tactical_victory"), "attacker"),
+                (went_in[1], ctx.enemy_marshal, ctx.def_participants,
+                 ("attacker_victory", "attacker_tactical_victory"), "defender")):
+            if not hour:
+                continue
+            if not (outcome in lost or bool((result.get(side) or {}).get("forced_retreat"))):
+                continue
+            seen = set()
+            for corps in [lead] + list(parts or []):
+                name = getattr(corps, "name", None)
+                if not name or name in seen or int(getattr(corps, "strength", 0) or 0) <= 0:
+                    continue
+                seen.add(name)
+                corps.adjust_morale(-_battle_day.GUARD_RECOIL)
 
     def _get_casualty_participants(self, primary, battle_region: str, nation: str,
                                     world: WorldState) -> list:
@@ -9120,6 +9201,7 @@ class CombatExecutor:
         return not has_setup_support
 
     @_gives_back_what_no_blow_spent          # WS-15, every road (the driver stays a driver)
+    @_waits_for_the_hand                     # FUN-B2: a key battle the player orders waits for his card
     def _execute_attack(self, marshal, target, world: WorldState, game_state,
                         skip_reckless_popup: bool = False,
                         command: Dict = None) -> Dict:
@@ -13075,7 +13157,9 @@ class CombatExecutor:
         # Row BA (BA-3): a great battle the player is party to that does not
         # decide the day opens one (or carries an open one on, or closes it);
         # None for every other battle — the tableau then carries no `day`.
-        _day_block = _battle_day.after_the_battle(ctx)
+        # FUN-B2: a battle fought on the field is the whole day — it opens none.
+        self._field_guard_recoil(ctx)
+        _day_block = self._after_the_battle_no_day_on_the_field(ctx)
         # BA5-X1: our lead held a day when this battle began and has advanced
         # off its ground — that day ends now, and this battle's message says so.
         _left_day = _battle_day.his_first_day_ends(ctx)

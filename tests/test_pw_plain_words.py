@@ -1591,4 +1591,6 @@ class TestTheReportIsTheEnemysMoves:
         # own fear of France, the coalition's new rule.
         # 66 -> 67 (row FUN, FUN-3, November 27, 2026): "Goals" — the goal
         # ladder's NEXT GOAL line and the IF JUDGED TODAY board.
-        assert len(names) == 67
+        # 67 -> 68 (row FUN, FUN-B2, November 28, 2026): "Order of battle" — the
+        # card before a pitched battle he orders, and its three rounds.
+        assert len(names) == 68 and "Order of battle" in names

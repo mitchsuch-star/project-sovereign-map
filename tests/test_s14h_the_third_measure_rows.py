@@ -10957,6 +10957,11 @@ class TestS14GX74:
         "stack_picker.gd": "a map list: Esc shuts it and never touches the command line",
         # Row PW part 3 (November 19, 2026): Esc sets a letter aside.
         "incoming_proposal_popup.gd": "presses its own Not Now: that button's handler returns control",
+        # Row FUN, Session FUN-B2 (November 28–29, 2026): a battle that waits for the player.
+        "battle_field_host.gd": ("the battle window over the table: while a battle waits Esc skips a round to "
+                                 "its stop and closes nothing (after an answer that never reached the game it "
+                                 "presses the table's own close — battle_diorama.gd's tail road, above)"),
+        "battle_hand.gd": "the battle's card and its stops: Esc steps back from the wing to the words, no more",
     }
     POPUP_BASE_ROADS = {
         "proclamation_popup.gd": ("proclamation_popup.dismissed.connect(_on_proclamation_dismissed)",

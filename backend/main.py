@@ -564,6 +564,8 @@ _QUESTION_KEYS = (
     "pending_objection", "pending_strategic_objection", "pending_glorious_charge",
     "pending_interrupt", "pending_capture_choice", "diplomatic_dialogue",
     "awaiting_diplomatic_response", "marshal_petition", "redemption_event",
+    # Row FUN, FUN-B2: a key battle that waits for the player's card and words
+    "battle_hand",
 )
 
 
@@ -1285,6 +1287,10 @@ def _message_with_suggestion(result: dict) -> str:
 
 _COMMAND_RESULT_SIMPLE_FIELDS = (
     "show_load_dialog",
+    # Row FUN, FUN-B2: the card of a key battle that waits for the player
+    # (`battle_hand`), and the flag of an order refused because one waits.
+    "battle_hand",
+    "battle_waits",
     # SF-CMD-1 W3 (Oct 3, 2026): "reward Lannes" — the client opens his
     # Reward dialog off this key.
     "open_reward_for",
@@ -3417,6 +3423,29 @@ _LOCKED_READS = frozenset({"/parse_preview", "/march_quotes", "/battle_day",
 _POSTS_IN_FLIGHT = 0
 
 
+def _a_battle_waits_at_the_door(path: str):
+    """Row FUN, FUN-B2 (the review, FUNB2-30): while a battle waits for the
+    player's word NOTHING else moves the board. Each look fights on a fresh copy
+    of the world as it stands, so a title conferred, a petition answered, a
+    letter, a dialogue's answer, a plunder's choice or an order taken back
+    between two looks would make the rounds already watched another battle's.
+    Every POST but the few that pass (`battle_hand.OPEN_POSTS`) is answered
+    here with the refusal and the card again — before its body is read, so a
+    road added later is closed until it is opened by name. None: go on."""
+    try:
+        from backend.game_logic import battle_hand as _hand
+        if path in _hand.OPEN_POSTS or not _hand.waits(game_state.get("world")):
+            return None
+        refusal = _a_battle_waits_refusal()
+        if refusal is None:
+            return None
+        from fastapi.encoders import jsonable_encoder
+        return JSONResponse(content=jsonable_encoder(refusal))
+    except Exception as exc:
+        _errors.report(exc, "main._a_battle_waits_at_the_door")
+        return None
+
+
 # 3A-1: Serialize state-mutating requests to prevent concurrent corruption
 @app.middleware("http")
 async def serialize_state_mutations(request: Request, call_next):
@@ -3451,6 +3480,9 @@ async def serialize_state_mutations(request: Request, call_next):
         _POSTS_IN_FLIGHT += 1
         try:
             async with get_state_lock():
+                _held = _a_battle_waits_at_the_door(request.url.path)
+                if _held is not None:
+                    return _held          # FUN-B2: a battle waits — nothing else is done, or forgotten
                 if request.url.path not in _take_back.KEEPING_POSTS:
                     _take_back.forget()   # row PW part 3: anything else done closes the take-back
                 try:
@@ -3822,7 +3854,8 @@ def _keeps_the_take_back(fn):
     def _kept(request: CommandRequest):
         typed = str(getattr(request, "command", "") or "")
         if _take_back.is_take_back_line(typed) and _take_back.offer(world)["available"]:
-            return _take_back_reply()
+            # FUN-B2 (FUNB2-30): no order is taken back from under a battle that waits
+            return _a_battle_waits_refusal() or _take_back_reply()
         before = _take_back.mark(world)
         response = fn(request)
         _take_back.settle(world, before, response, typed)
@@ -3852,7 +3885,7 @@ def undo_last_order():
     """Row PW part 3: take the last order back (the Take back button, Ctrl+Z)."""
     if world is None:
         return {"success": False, "message": "No campaign is running."}
-    return _take_back_reply()
+    return _a_battle_waits_refusal() or _take_back_reply()      # FUN-B2 (FUNB2-30)
 
 
 @app.post("/command")
@@ -4113,9 +4146,14 @@ def _command_interrupt_answer(ctx: CommandContext):
     # Now the line falls through to the hard-stop gate, which names the
     # question; the interrupt waits for its own answer after it.
     # ════════════════════════════════════════════════════════════
+    # FUN-B2 (FUNB2-30): a battle that waits outranks it too. "attack anyway",
+    # typed while another marshal's battle waited, was handed to this question;
+    # the executor's gate then refused the attack it ordered, and the refusal
+    # ended the standing order and the question with nothing done (SF5-X2's
+    # shape, one gate over).
     _interrupt_route_open = not (
         A_HARD_STOP_OUTRANKS_AN_INTERRUPT
-        and world.dialogue_manager.is_hard_stop())
+        and world.dialogue_manager.is_hard_stop()) and not _a_battle_waits()
     for m in (world.get_player_marshals() if _interrupt_route_open else []):
         pending = getattr(m, 'pending_interrupt', None)
         if pending:
@@ -4264,6 +4302,8 @@ def _command_pending_answers(ctx: CommandContext):
     # unaffected). Runs after the clarification/interrupt steps (the
     # most recent questions win) and before CR-4 carryover/parsing.
     # ════════════════════════════════════════════════════════════
+    if _a_battle_waits():
+        return _NEXT_STAGE      # FUN-B2 (FUNB2-30): no answer is taken under a battle that waits
     _pending_answer_token = ctx.command_text.strip().lower()
     _objection_pending = (
         world.pending_objection is not None
@@ -5008,7 +5048,8 @@ def _command_dialogue_routing(ctx: CommandContext):
     # own options, or a hard stop); otherwise the sentence goes exactly
     # where it goes when nothing is pending.
     ctx._dialogue_took_the_line = False
-    if world.pending_diplomatic_dialogue is not None and not is_cheat:
+    # (FUN-B2, FUNB2-30: nor does a letter's answer pass under a battle that waits)
+    if world.pending_diplomatic_dialogue is not None and not is_cheat and not _a_battle_waits():
         raw_lower = ctx.command_text.lower()
         is_hard_stop = world.dialogue_manager.is_hard_stop()
 
@@ -6034,6 +6075,14 @@ def _command_question_returns(ctx: CommandContext):
     if ctx.result.get("diplomatic_dialogue") or ctx.result.get("awaiting_diplomatic_response"):
         print("[DIPLOMATIC] Diplomatic dialogue - Returning full result to frontend")
         return _build_result_response(ctx.result, world)
+
+    # ════════════════════════════════════════════════════════════
+    # Row FUN, FUN-B2: A KEY BATTLE WAITS for the player's card and words
+    # (`battle_hand`) — the card rides the whole result; nothing was fought.
+    # Non-draining: the client opens the battle window and reads no popup.
+    # ════════════════════════════════════════════════════════════
+    if ctx.result.get("battle_hand"):
+        return _build_result_response(ctx.result, world, drain_popups=False)
     return _NEXT_STAGE
 
 
@@ -6359,6 +6408,9 @@ def post_battle_day_word(request: BattleDayWord):
         return {"success": False, "message": "No active game"}
     try:
         from backend.game_logic import battle_day as _day
+        _waits = _a_battle_waits_refusal()     # FUN-B2: a battle waits for the player's word
+        if _waits is not None:
+            return _waits
         out = _day.say(world, str(request.enemy or ""), str(request.word or "").lower(),
                        game_state, executor)
         extra = {k: out[k] for k in ("battle_day", "battle_diorama") if out.get(k)}
@@ -6386,6 +6438,99 @@ def post_battle_day_word(request: BattleDayWord):
             **_errors.debug_fields(e, "main.post_battle_day_word", DEBUG_MODE))
 
 
+class BattleHandAnswer(BaseModel):
+    """Request model for the player's answer to a battle that waits for him
+    (row FUN, Session FUN-B2)."""
+    action: str                      # 'look', 'fight', 'word', 'leave' or 'cancel'
+    card: Optional[dict] = None      # {seats: {corps: place}, weight, mode}
+    word: Optional[dict] = None      # {word, part}
+
+
+def _a_battle_waits() -> bool:
+    from backend.game_logic import battle_hand as _hand
+    return _hand.waits(world)
+
+
+def _a_battle_waits_refusal():
+    """Row FUN, FUN-B2: the refusal of every road that could fight, spend or
+    save while a battle waits for the player's word — or None when none waits.
+    It carries the card again, so a client that lost the window is shown it."""
+    from backend.game_logic import battle_hand as _hand
+    if not _hand.waits(world):
+        return None
+    refusal = _hand.refusal(world)
+    return _refusal_response(world, message=str(refusal.pop("message", "")),
+                             **{k: v for k, v in refusal.items() if k != "success"})
+
+
+@app.post("/battle_hand")
+def post_battle_hand(request: BattleHandAnswer):
+    """Row FUN, FUN-B2 ("the order of battle and the hand"): the player's
+    answer to the key battle that waits for him — the card re-laid (`look`),
+    `fight`, a `word` at a stop, `leave` it to the lead, or `cancel` the
+    attack while it is still a card.
+
+    Nothing is applied until the day has been fought AHEAD to its end
+    (`battle_hand`): then the real attack runs ONCE through the one executor
+    with the whole hand, and its result is returned as the muster's "Commit the
+    Attack" returns its battle (`/strategic_response`) — whole, non-draining,
+    with the tail and the list that waited on it carried on."""
+    if not game_state.get("world"):
+        return {"success": False, "message": "No active game"}
+    try:
+        from backend.game_logic import battle_hand as _hand
+        if world.game_over:
+            return _refusal_response(
+                world, message="The war is over.", game_over=True, victory=world.victory)
+        out = _hand.answer(world, game_state, executor._combat,
+                           {"action": request.action, "card": request.card, "word": request.word})
+        if "refused" in out:
+            _block = _hand.current_block(world)
+            return _refusal_response(world, message=str(out["refused"]),
+                                     **({"battle_hand": _block} if _block else {}))
+        if "block" in out:
+            response = build_base_response(
+                world, success=True, message=str(out["block"].get("message") or ""),
+                action_info=world.get_action_info(0), include_popup_passthroughs=False,
+                battle_hand=out["block"])
+            _fill_popup_keys_without_draining(response)
+            return response
+        if "cancelled" in out:
+            result = {"success": True, "no_action_cost": True, "battle_called_off": True,
+                      "message": str(out["cancelled"])}
+        else:
+            # the day is fought ahead to its end: the battle itself, applied — and
+            # it closes the take-back (a card laid again or called off does not)
+            _take_back.forget()
+            result = _execute_through_the_day({"success": True, "command": out["run"]})
+            if _hand.waits(world):
+                # the order was refused before it reached the field (it cannot be,
+                # with nothing else allowed to act meanwhile): the card is let go
+                _hand.clear(world)
+        response = _build_result_response(result, world, drain_popups=False)
+        # the tail that waited behind the battle, and the list it stood in, go on
+        from backend.commands import relay as _relay
+        _attach_answered_relay(response, result, _relay.pop(world))
+        from backend.commands import group_orders as _group
+        _group.attach(response, _group.resume(
+            world, game_state, parser, executor, get_llm_game_state()), world)
+        response["events"] = _events_for_wire(response.get("events"))
+        return response
+    except Exception as e:
+        # (FUNB2-34: the machine's own text stood on the battle's panel, and the
+        # reply carried no card — the window closed on a battle that still waited)
+        _errors.report(e, "main.post_battle_hand", every=True)
+        from backend.game_logic import battle_hand as _hand
+        _block = _hand.current_block(world)
+        _resp = build_base_response(
+            world, success=False, message="The game could not take that answer.",
+            include_popup_passthroughs=False,
+            **({"battle_hand": _block} if _block else {}),
+            **_errors.debug_fields(e, "main.post_battle_hand", DEBUG_MODE))
+        _fill_popup_keys_without_draining(_resp)
+        return _resp
+
+
 @app.post("/respond_to_objection")
 def respond_to_objection(request: ObjectionResponse):
     """
@@ -6404,6 +6549,9 @@ def respond_to_objection(request: ObjectionResponse):
             return _refusal_response(
                 world, message="The war is over.",
                 game_over=True, victory=world.victory)
+        _waits = _a_battle_waits_refusal()     # FUN-B2: a battle waits for the player's word
+        if _waits is not None:
+            return _waits
         return _respond_to_objection_sync(request.choice)
     except Exception as e:
         _errors.report(e, "main.respond_to_objection: the route", every=True)
@@ -7025,6 +7173,9 @@ def respond_to_glorious_charge(request: GloriousChargeResponse):
             return _refusal_response(
                 world, message="The war is over.",
                 game_over=True, victory=world.victory)
+        _waits = _a_battle_waits_refusal()     # FUN-B2: a battle waits for the player's word
+        if _waits is not None:
+            return _waits
         # Validate choice
         valid_choices = ['charge', 'restrain']
         if request.choice not in valid_choices:
@@ -7106,6 +7257,11 @@ def handle_strategic_response(request: StrategicInterruptResponse):
             return _refusal_response(
                 world, message="The war is over.",
                 game_over=True, victory=world.victory)
+        # Row FUN, FUN-B2: a battle waits for the player's word — an interrupt
+        # answered meanwhile could fight another, and change the dice it was shown on.
+        _waits = _a_battle_waits_refusal()
+        if _waits is not None:
+            return _waits
         # SF5-RV7 (the Step 5 quick check — SF5-X2's BUTTON half): a standing
         # HARD STOP outranks the interrupt on this road too. The popup's
         # answer ran under it, the hard stop's own diplomacy gate refused the
@@ -9153,6 +9309,10 @@ async def cancel_order(request: Request):
         if not game_state.get("world"):
             return _refusal_response(
                 world, message="No active game")
+
+        _waits = _a_battle_waits_refusal()     # FUN-B2: a battle waits for the player's word
+        if _waits is not None:
+            return _waits
 
         # Row IC, Session 2b: a man on his task to prove himself takes no
         # orders — said in the trial's own words, before the actions check
