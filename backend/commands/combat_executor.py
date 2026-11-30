@@ -5684,22 +5684,32 @@ class CombatExecutor:
         reinforcer's committed share (`_committed_weight`, the split's own
         arithmetic) — read before the resolver moves a strength."""
         from backend.game_logic import battle_field as _battle_field
+        if getattr(ctx.world, "_roads_closed", None):
+            ctx.world._roads_closed = []       # FUN-B3: a closed road is its own battle's (`_roads_closed`)
         if not _battle_field.fights(ctx.world):
             return None
         coordinated = bool(ctx.is_coordinated_battle)
+        roads = self._field_roads(ctx) if coordinated else None       # FUN-B3 (law 12)
         sides = []
-        for lead, parts, rows in (
+        for defending, (lead, parts, rows) in enumerate((
                 (ctx.marshal, ctx.atk_participants, ctx.attacker_reinforcements),
-                (ctx.enemy_marshal, ctx.def_participants, ctx.defender_reinforcements)):
+                (ctx.enemy_marshal, ctx.def_participants, ctx.defender_reinforcements))):
             late = last_hour_names(rows) if coordinated else frozenset()
+            marched = {str(row.get("marshal") or ""): row for row in (rows or []) if row.get("arrived")}
             corps = []
             for p in (parts or [lead]):
                 is_lead = p is lead or p.name == lead.name
                 men = (float(p.strength) if (is_lead or not coordinated)
                        else self._committed_weight(lead, p, late))
                 if men >= 1:
+                    more = self._field_row_more(
+                        ctx, p, men, None if is_lead else marched.get(p.name), roads, bool(defending))
+                    more.update(self._field_gift(ctx, p, is_lead, bool(defending),
+                                                 (not is_lead) and p.name in marched))
+                    if _battle_field.the_horse_charges() and getattr(p, "square_formation", False):
+                        more["square"] = 1          # (FUN-B3) men in square are not broken by a charge
                     corps.append(_battle_field.corps_row(
-                        p, men, is_lead, p.name in late, ctx.world, FORCED_RETREAT_THRESHOLD))
+                        p, men, is_lead, p.name in late, ctx.world, FORCED_RETREAT_THRESHOLD, more))
             sides.append(corps)
         setup = _battle_field.setup(ctx.world, ctx.battle_region_name, ctx.battle_terrain,
                                     sides[0], sides[1])
@@ -5708,6 +5718,167 @@ class CombatExecutor:
         from backend.game_logic import battle_hand as _battle_hand
         _battle_hand.lay(ctx, setup)
         return setup
+
+    # ── Row FUN, Session FUN-B3: the roads onto the field (`battle_roads`) ──
+    @staticmethod
+    def _field_roads(ctx):
+        """The map this battle's roads are read off, or None: the anchors of
+        the battle's province, of the province the attacking lead comes from,
+        and of every province a corps marched to the guns from. None with the
+        seam down, where the lead stands in the battle's own province (no road
+        to read a hand off), and where the map has no anchor for either."""
+        from backend.game_logic import battle_field as _battle_field
+        from backend.game_logic import battle_roads as _battle_roads
+        if not _battle_field.a_corps_comes_by_its_road():
+            return None
+        battle = str(getattr(ctx, "battle_region_name", "") or "")
+        lead_from = str(getattr(ctx.marshal, "location", "") or "")
+        if not battle or not lead_from or battle == lead_from:
+            return None
+        origins = sorted({str(row.get("origin") or "")
+                          for rows in (ctx.attacker_reinforcements, ctx.defender_reinforcements)
+                          for row in (rows or []) if row.get("arrived") and row.get("origin")})
+        anchors = _battle_roads.anchors_for(ctx.world, [battle, lead_from] + origins)
+        if battle not in anchors or lead_from not in anchors:
+            return None
+        return {"battle": anchors[battle], "lead": anchors[lead_from], "anchors": anchors}
+
+    @staticmethod
+    def _field_row_more(ctx, p, men, row, roads, defending: bool) -> dict:
+        """What law 12 reads of one corps, beyond FUN-B2's row — plain reads:
+        the road it came by and its hour (a corps that marched to the guns,
+        `row` its arrival roll), the province it marched from (the PLAYER's own
+        corps only: the fog law — an enemy corps' province is never written),
+        and its whole men where only a share of them fights. {} for the lead,
+        for a corps that stood in the battle's province, and with the seams
+        down: the row is then FUN-B2's."""
+        from backend.game_logic import battle_field as _battle_field
+        from backend.game_logic import battle_roads as _battle_roads
+        from backend.game_logic.battle_script import LAST_HOUR_MARGIN
+        more: dict = {}
+        whole = int(getattr(p, "strength", 0) or 0)
+        if _battle_field.the_men_shown_are_the_men_who_fought() and whole > int(men):
+            more["whole"] = whole
+        if roads is None or not isinstance(row, dict):
+            return more
+        origin = str(row.get("origin") or "")
+        road = _battle_roads.road_of(roads["battle"], roads["lead"],
+                                     roads["anchors"].get(origin), defending)
+        if not road:
+            return more
+        try:
+            margin = int(row.get("score")) - int(row.get("threshold"))
+        except (TypeError, ValueError):
+            return more
+        more["road"] = road
+        more["hour"] = _battle_roads.hour_of(margin, LAST_HOUR_MARGIN)
+        if origin and getattr(p, "nation", None) == getattr(ctx.world, "player_nation", None):
+            more["from"] = origin
+        if (road == _battle_roads.BEHIND and _battle_field.a_corps_behind_closes_the_road()
+                and not getattr(p, "artillery", False)):
+            # Row FUN, FUN-B3 (the user's answer: "Yes, the road is closed"): a
+            # corps that comes up behind the enemy from a province beside the one
+            # his army would leave closes that road WHILE IT STANDS behind his
+            # line — said on the card and the field off this mark; ruled after
+            # the fight, from who stood there (`_roads_closed`).
+            stands = str((ctx.marshal.location if defending else ctx.battle_region_name) or "")
+            region = ctx.world.get_region(stands) if stands else None
+            if region is not None and origin in (getattr(region, "adjacent_regions", None) or ()):
+                more["closes"] = 1
+        return more
+
+    @staticmethod
+    def _field_gift(ctx, p, is_lead: bool, defending: bool, marched: bool) -> dict:
+        """Each marshal's gift and title where it tells in THIS battle (FUN-B3)
+        — plain reads of what the game already has; nothing is invented about
+        a man, and a gift that does nothing here is not shown here. `at`: when
+        the field shows it — "arrive" (as he comes up), "pursuit" (as a beaten
+        army is chased), "beaten" (as HIS army is chased), "day" (all day)."""
+        from backend.game_logic import battle_field as _battle_field
+        if not _battle_field.a_gift_is_shown_where_it_tells():
+            return {}
+        out: dict = {}
+        try:
+            from backend.game_logic import precedence as _precedence
+            title = str(_precedence.style_of(p) or "")
+            if title:
+                out["title"] = title
+        except Exception as exc:
+            _errors.report(exc, "combat_executor._field_gift: precedence.style_of")
+        from backend.game_logic.marshal_overview import _WIRED_ABILITY_MARSHALS
+        name = str((getattr(p, "ability", None) or {}).get("name") or "")
+        if not name or name == "None" or p.name not in _WIRED_ABILITY_MARSHALS:
+            return out
+        says, at = "", ""
+        if name == "Roland of the Army" and marched:
+            says, at = "he marches to the sound of the guns, and comes up sooner.", "arrive"
+        elif name == "Eyes on a Crown" and marched:
+            says, at = "he weighs every order against his own ambitions, and comes up later.", "arrive"
+        elif pursuit_bonus(p) > 0:
+            says, at = (f"his men chase a beaten army — up to {pursuit_bonus(p):,} more of its "
+                        f"men are lost."), "pursuit"
+        elif name == "The Presence" and getattr(p, "is_sovereign", False):
+            from backend.models.authority import sovereign_aura_strength
+            pct = int(round(10 * float(sovereign_aura_strength(ctx.world, p.nation))))
+            if pct > 0:
+                says, at = f"every corps of his fights harder where he stands (+{pct}%).", "day"
+        elif name == "Bravest of the Brave" and is_lead and not defending:
+            says, at = "he leads the attack from the front, and his blow lands harder.", "day"
+        elif name == "Iron Resolve" and is_lead and not defending and int(
+                getattr(p, "iron_resolve_stacks", 0) or 0) > 0:
+            says, at = (f"he attacks out of his defences: +{8 * int(p.iron_resolve_stacks)}% on "
+                        f"this attack."), "day"
+        elif (name == "Child of Victory" and is_lead and defending
+              and int(p.strength) < int(ctx.marshal.strength)):
+            says, at = "outnumbered is where he fights best: his line is harder to hurt.", "day"
+        elif name == "Habsburg Resolve":
+            says, at = "his regiments stand steady, and hold longer before they give way.", "day"
+        elif name == "The Old Fox" and is_lead and defending:
+            says, at = "beaten and chased, he loses half as many men.", "beaten"
+        elif name == "Reverse Slope Defense" and is_lead and defending:
+            says, at = "he keeps his line behind the crest, where it is harder to hurt.", "day"
+        if says:
+            out["gift"] = {"name": name, "says": says, "at": at}
+        return out
+
+    @staticmethod
+    def _roads_closed(ctx) -> None:
+        """Row FUN, FUN-B3 (the user's answer in Plan Mode: "Yes, the road is
+        closed"): a beaten army may not retreat into the province an enemy
+        corps came from to stand BEHIND its line on this battle's field. Read
+        AFTER the field is fought, from the corps that stood there as the day
+        ended (`battle_field`'s `across`) — the review found the road closed
+        from the order of battle, for a corps that never reached the field and
+        so captured an army without a shot. Noted beside the world (in memory
+        only, like `_pending_battle`; never saved) and read by the one retreat
+        scan (`WorldState.get_safe_retreat_destination`), so the forced
+        retreat, the marshal's fate and a last stand answered later all see
+        the same closed road; the next battle's field clears it (`_field_for`).
+        The corps marched to the guns and stands in the battle's province, so
+        the scan's own "no retreat into enemies" does not bar the road it left."""
+        from backend.game_logic import battle_field as _battle_field
+        world = ctx.world
+        fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
+        if not fought or not _battle_field.a_corps_behind_closes_the_road():
+            return
+        across = fought.get("across") or {}
+        marches = (ctx.attacker_reinforcements, ctx.defender_reinforcements)
+        notes = []
+        for index, side in enumerate(_battle_field.SIDES):
+            # (a row's own `from` is written for the player's corps alone — the
+            # fog law — so the province is read off the march itself)
+            came_from = {str(row.get("marshal") or ""): str(row.get("origin") or "")
+                         for row in (marches[index] or []) if row.get("arrived")}
+            closed = sorted({came_from.get(str(name), "") for name in across.get(side) or ()} - {""})
+            if not closed:
+                continue
+            beaten = ctx.enemy_marshal if index == 0 else ctx.marshal
+            notes.append({"turn": int(getattr(world, "current_turn", 0) or 0),
+                          "nation": str(getattr(beaten, "nation", "") or ""),
+                          "at": sorted({str(getattr(beaten, "location", "") or "")} - {""}),
+                          "closed": closed, "battle": str(ctx.battle_region_name or "")})
+        if notes:
+            world._roads_closed = notes
 
     def _field_split(self, ctx) -> None:
         """Where the field fought, each corps' losses are its own blocks'
@@ -5742,6 +5913,58 @@ class CombatExecutor:
         where the player fought or sees the province in full."""
         fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
         return {"battlefield": fought["record"]} if fought else {}
+
+    @staticmethod
+    def _field_says(ctx, payload: dict) -> None:
+        """Row FUN, FUN-B3 — what a field battle's table SAYS, set right once
+        the game has classed the battle (the two answers the user gave in Plan
+        Mode; neither edits the table's own files, which are fingerprinted, and
+        neither changes a ruling):
+          * "Keep the banner, fix the line" — a day on which no army gave way
+            and the game still names a winner says how it went, in the field's
+            own line (`battle_field.say_how_the_day_went`);
+          * "The men who fought" — each side's figure by its flag, and the
+            "Why:" clause that counts the men, are the men who stood on the
+            field (the lead's corps whole, a corps that marched to the guns
+            the share it brought); every corps whole stays beside it as
+            `marched_total` where that is more."""
+        from backend.game_logic import battle_field as _battle_field
+        from backend.game_logic.battle_telling import BETTER_MARGIN
+        fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
+        if not fought or not isinstance(payload, dict):
+            return
+        record = fought["record"]
+        if not fought.get("halted"):
+            # (the review) only a day fought to its end says how it went: a look
+            # ahead stopped for a word would name a winner off a battle half fought
+            _battle_field.say_how_the_day_went(
+                record, str((getattr(ctx, "battle_result", None) or {}).get("outcome") or ""))
+        if not _battle_field.the_men_shown_are_the_men_who_fought():
+            return
+        men = {}
+        for side in _battle_field.SIDES:
+            # (the review) a corps the day ended before its hour never stood on
+            # the field (`off`): it is in neither figure
+            rows = [row for row in ((record.get("sides") or {}).get(side) or {}).get("corps") or []
+                    if not row.get("off")]
+            men[side] = sum(int(row.get("men") or 0) for row in rows)
+            block = payload.get(side)
+            if isinstance(block, dict) and men[side] > 0:
+                whole = sum(int(row.get("whole") or row.get("men") or 0) for row in rows)
+                block["committed_total"] = int(men[side])
+                if whole > men[side]:
+                    block["marched_total"] = int(whole)
+        ours = str(payload.get("player_side") or "")
+        if ours in _battle_field.SIDES:
+            his = "defender" if ours == "attacker" else "attacker"
+            was = payload.get("why")
+            payload["why"] = _battle_field.the_men_said(was, men[ours], men[his], BETTER_MARGIN)
+            # the headline under the banner leads with the first cause ("You won.
+            # Why: you had more men — …"): the same clause, the same figure
+            told = payload.get("verdict_told")
+            if (isinstance(told, str) and isinstance(was, list) and was and payload["why"]
+                    and was[0] != payload["why"][0] and str(was[0]) in told):
+                payload["verdict_told"] = told.replace(str(was[0]), str(payload["why"][0]))
 
     # ── Row FUN, Session FUN-B2: the hand on the field (`battle_hand`) ──────
     @staticmethod
@@ -11697,6 +11920,7 @@ class CombatExecutor:
                 ctx.battle_result["defender_raw_casualties"], ctx.def_participants,
                 lead=ctx.enemy_marshal, **_hour_def)
             self._field_split(ctx)   # FUN-B1: on the field each corps bleeds its own blocks
+            self._roads_closed(ctx)  # FUN-B3: a corps that stood behind his line closes his road
 
             # F1a fix: resolve_battle builds the outcome description BEFORE the
             # caller distributes casualties, so it bakes the WHOLE-CORPS raw total
@@ -13258,6 +13482,7 @@ class CombatExecutor:
             if _battle_day.speaks_plainly():
                 _bd_payload["plain"] = True   # the table's own captions follow (the dice lines)
             _bd_payload.update(self._field_on_the_table(ctx))   # FUN-B1: the field's hours
+            self._field_says(ctx, _bd_payload)                  # FUN-B3: one men figure; a day lost says how
             ctx.result["battle_diorama"] = _bd_payload
             ctx.result["events"][0]["diorama"] = _bd_payload
 

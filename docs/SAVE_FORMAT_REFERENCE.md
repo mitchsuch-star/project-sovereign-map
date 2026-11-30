@@ -1169,6 +1169,8 @@ For corruption detection:
 
 > **Row FUN, Session FUN-B2 (November 28–29, 2026) — the order of battle and the hand: NOTHING SAVED, no `to_dict` change.** A pitched battle that waits for the player's card or word lives in `world._pending_battle` (in memory only, like `_pending_group` and `_pending_relay`; stripped from the copy the look-ahead fights on), and a save is refused while it waits. The hand itself (the seats, the plan, the words) rides the battle's setup and the field's record on the battle's tableau, which is not saved either. A game saved before the session loads unchanged; a day of battle such a save left open is carried on by the old table.
 
+> **Row FUN, Session FUN-B3 (November 29, 2026) — the roads onto the field: NOTHING SAVED, no `to_dict` change.** The road a corps comes by, its hour, the province it marched from, its gift and the marks `closes`, `square` and `off` ride the battle's setup and the field's record on the battle's tableau, which is not saved. The road a corps closed behind a beaten army (`world._roads_closed`, read by `WorldState.roads_closed_to`) lives beside the world in memory only, for the retreat of the battle just fought; the next battle's field clears it, and it is never in `to_dict`. The 1805 file gains no block: the roads are read off the registry's province anchors. A game saved before the session loads unchanged.
+
 > **S14f part 2 (October 25, 2026) — the muster (S14E-17, S14E-D11), no `to_dict` change:** the transient `muster_preview` that rides `pending_interrupt` gains `target.unscouted_note` (string, absent unless the band weighs a defender's muster the player has not scouted); `attacker.committed_strength` (an int, as before) is now the exact per-outcome expectation, not the one-stamp mean.
 
 

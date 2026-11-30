@@ -460,4 +460,45 @@ fixed (rows FUNB2-30 to FUNB2-36). And what the whole test suite found on its fi
 small faults of the session, thirteen older tests re-seated on the new order of the enemy's turn and the new
 card, two from the shell's own setting (FUNB2-38).
 
-**Your play — one question: "Did who you put where change what you saw?"**
+**Your play, November 29 — "Did who you put where change what you saw?": "Yes, it did".**
+
+## 10. FUN-B3's landing record — what was built against §3.2 (November 29, 2026)
+
+The rules are `docs/SYSTEMS_REFERENCE.md` §245; the ledger `docs/BUG_FIXES.md` §"Row FUN, Session FUN-B3".
+
+| §3.2 and §6 said | What was built |
+|---|---|
+| "The direction you come from is the flank you hit." | A corps that marches to a battle comes onto the field from the side its province lies on the map — behind your line, on your left, on your right, behind the enemy — read off the map the game already has. The enemy's wing it falls on from the side or from behind loses heart faster; nothing is added to anyone's fire. |
+| "March apart, arrive together." | Each corps comes in its own hour: the arrival roll the game already makes, five points an hour, the sixth hour for a march barely made and the second at best. The card says both before the battle, and a corps fights where it comes in (your answer: "No, it fights where it comes in"). |
+| "A corps that arrives behind the enemy stands across his road." | While it stands behind his line, he cannot retreat into the province it came from (your answer: "Yes, the road is closed") — and only then: a corps the day ended before its hour closes nothing. The Emperor's corps and the horse are held back there, behind his line, until you send them in. |
+| "Each marshal's gift and title shown on the field." | By its name beside his own in the hours it tells, with what it does in plain words on the panel; nothing invented about a man. |
+| "The field never shows where an enemy corps marched from." | Kept, and tightened: an enemy corps that has not come is in nothing the game sends before the day is over. |
+| One figure for the men; the line under a day lost | Your answers "The men who fought" and "Keep the banner, fix the line": the men who stood on the field, with the whole corps beside them; "Neither line broke before night, but Mack had the better of the day: Ney lost many more men." |
+| (not in the review) the cavalry | Your word during the build — "do cavalry behave differently? if not, assure they do". Until then a block of horse in the fight fought as a block of foot. Now shaken men break at a charge; men in square do not; the button says what the charge will do before the press. |
+| (not in the review) the cavalry, as it is seen | Your word at your own play, November 30 — "they just shoot like normal units in the visual". The picture had given the horse the foot's musket smoke. Now a block of horse never fires: before the enemy its squadrons ride at his line and back, by turns, with the dust of it, and the charge sends every squadron in at once. The rules did not change; the picture did (§245.12). Your verdict the same day, in your own game: "Yes, it does". |
+
+What the measure found that the build had not: the best roads beat "every corps behind our own line" by ×1.19
+— not because roads were too strong, but because a corps behind its own line could be sent to a wing where no
+enemy stood and stand idle all day; and two of three blind readers took the Guard, which comes from the right
+and is held back, for a corps from the bottom. Both rules missed in their first round and were met after the
+cause was fixed.
+
+What the session's own review found (three readers on a frozen copy, each finding read against the code):
+the road was closed from the order of battle, so a corps that never reached the field cornered an army; the
+men figure counted corps that never came; the card cut off the men figure; a name at the edge outlived the
+day; seventeen lines were not plain. And one error of the session's own, caught by a test: the closed-road
+rule taken out for an hour on the belief that the game already had it.
+
+Where it stands against the plan of §6: FUN-B1, FUN-B2 and FUN-B3 are built; FUN-B4 (the hand on the defence)
+is next. France's forty-turn result reads 28 / 28 / 28 — the top of its guard on all three runs.
+
+What your own play found that neither the measure nor the review had (November 30): the horse fired like
+foot on screen — the walk's frames had been looked at in the hour of the charge, and in every other hour the
+horse stood and smoked; and the steps handed to you hung on a roll — Murat's march fails about one time in
+four at the opening, and it failed in your first battle, so you looked for the horse in Ney ("isnt ney horses
+though? nwhy does it not look diff"). "Murat, support Ney" before "Ney, attack Mack" brings him for certain.
+
+**Your play, November 30 — "Did where your corps stood on the map matter in the battle?": "Yes, it did".**
+Said on the way to it: "looks good"; "No, it's fine" (the horse's block as it is drawn); "they just shoot like
+normal units in the visual" (changed the same day); and, shown the change in your own game and asked "Does
+the cavalry now look and fight like cavalry on the field?" — "Yes, it does".

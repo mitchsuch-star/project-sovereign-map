@@ -50,6 +50,7 @@ var _sent: Array = []        # what the window sent since the last press
 var _hold := 0.0
 var _hour_seen := -1
 var _hour_shot_at := -1.0
+var _late_shot_at := -1.0        # the hour of a charge: a second look, while the horse is in
 var _dismissed := 0
 var _frames_dir := ""
 var _shot := 0
@@ -139,6 +140,7 @@ func _next() -> void:
 	_hold = 0.0
 	_hour_seen = -1
 	_hour_shot_at = -1.0
+	_late_shot_at = -1.0
 	_dismissed = 0
 	_shot = 0
 	_end_done = false
@@ -435,6 +437,16 @@ func _watch_hours() -> void:
 		var mid := _state("hour_mid")
 		_shoot(mid, "hour_%02d" % _hour_seen)
 		((_record["hours"] as Array)[(_record["hours"] as Array).size() - 1] as Dictionary)["mid"] = mid
+		# the hour of a charge (the user's word, November 30, 2026): the horse goes in
+		# in the hour's last third — a second look then, at 0.81 of the hour
+		var fx = mid.get("fx")
+		if fx is Dictionary and not ((fx as Dictionary).get("charges", []) as Array).is_empty():
+			_late_shot_at = _clock + 0.52
+	if _late_shot_at >= 0.0 and _clock >= _late_shot_at:
+		_late_shot_at = -1.0
+		var late := _state("hour_late")
+		_shoot(late, "hour_%02d_charge" % _hour_seen)
+		((_record["hours"] as Array)[(_record["hours"] as Array).size() - 1] as Dictionary)["late"] = late
 
 
 func _rect(c: Control) -> Array:
@@ -481,6 +493,19 @@ func _state(what: String) -> Dictionary:
 		labels[key] = [str((tag["label"] as Label).text), bool(box.visible), snappedf(box.position.x, 0.1),
 				snappedf(box.position.y, 0.1), snappedf(box.size.x, 0.1), snappedf(box.size.y, 0.1)]
 	out["labels"] = labels
+	# FUN-B3: the marks that wait at the edges (their words and where they stand),
+	# and the men figure by each flag
+	var marks := {}
+	for key in field._marks:
+		var mark: Label = field._marks[key]
+		marks[key] = [str(mark.text), snappedf(mark.position.x, 0.1), snappedf(mark.position.y, 0.1),
+				snappedf(mark.size.x, 0.1), snappedf(mark.size.y, 0.1)]
+	out["marks"] = marks
+	out["men"] = [str(field._men_low.text), str(field._men_high.text)]
+	# how the hour's fighting is drawn: who fires, which horse rides, which charges,
+	# and how many squadrons of each block are out of its line now
+	if field.has_method("fx_now"):
+		out["fx"] = (field.fx_now() as Dictionary).duplicate(true)
 	out["rects"] = {"title": _rect(field._title), "clock": _rect(field._clock),
 			"said": _rect(field._said), "speed": _rect(field._btn_speed),
 			"close": _rect(field._btn_close), "skip_hint": _rect(field._skip_hint)}

@@ -167,8 +167,35 @@ def _quiet():
     return contextlib.redirect_stdout(io.StringIO())
 
 
-def fight(name: str, dice: int):
-    """One scene on one throw of the ambient dice: (payload, why it is kept)."""
+@contextlib.contextmanager
+def before_the_roads(down: bool = True):
+    """Row FUN, FUN-B3 (November 29, 2026): this walk's battles are staged as
+    FUN-B1 and FUN-B2 fought them — FUN-B3's rules (a corps comes by its road
+    and in its own hour, the one men figure, the gifts ...) are held DOWN while
+    a scene is fought, and put back after (the tests stage in-process). So the
+    walks of record keep reading the battle they were written for, on the
+    screen as it ships; the roads have their own walk (`tools/funb3_roads_walk.
+    py`, which stages with `down=False`: the rules as shipped)."""
+    if not down:
+        yield
+        return
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from backend.game_logic import battle_field
+    from tests._funb3_seams import FUNB3_SEAM_FUNCTIONS
+    kept = {name: getattr(battle_field, name) for _row, _module, name in FUNB3_SEAM_FUNCTIONS}
+    for name in kept:
+        setattr(battle_field, name, lambda: False)
+    try:
+        yield
+    finally:
+        for name, value in kept.items():
+            setattr(battle_field, name, value)
+
+
+def fight(name: str, dice: int, roads: bool = False):
+    """One scene on one throw of the ambient dice: (payload, why it is kept).
+    `roads`: FUN-B3's rules up (default: held down — `before_the_roads`)."""
     sys.path.insert(0, str(ROOT / "tools"))
     import ba1_stage_battles as STAGE
     from backend.game_logic import battle_field, campaign_variance, first_open
@@ -191,7 +218,7 @@ def fight(name: str, dice: int):
         # that hangs opens the old table's day
         battle_field.a_field_battle_opens_no_day = lambda: False
     try:
-        with _quiet():
+        with _quiet(), before_the_roads(not roads):
             result = executor._execute_attack(world.marshals[attacker], target, world,
                                               {"world": world, "executor": executor})
     finally:
@@ -205,7 +232,7 @@ def fight(name: str, dice: int):
     return payload, wanted(payload)
 
 
-def stage(out_dir: pathlib.Path, names) -> dict:
+def stage(out_dir: pathlib.Path, names, roads: bool = False) -> dict:
     """Fight each scene on a served 1805 board with the field up."""
     os.environ["INK_IRON_FIELD"] = "1"
     os.environ.setdefault("LLM_MODE", "mock")
@@ -216,7 +243,7 @@ def stage(out_dir: pathlib.Path, names) -> dict:
     for name in names:
         kept = None
         for dice in range(DICE_TRIED):
-            payload, why = fight(name, dice)
+            payload, why = fight(name, dice, roads=roads)
             if payload is not None and why:
                 kept = (dice, payload, why)
                 break

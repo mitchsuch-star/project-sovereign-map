@@ -1,0 +1,3209 @@
+{
+ "rule3": {
+  "_note": "Row FUN, Session FUN-B3 - rule 3, where a corps stood matters and is no free win (the rule in tools/_funb3_measure.py's docstring, written before this data). Each row: a pitched battle of a commanded campaign France attacked with two marching corps or more; its exchange (enemy losses / ours) with every road 'behind our own line' (the control), with the best and the worst set of roads (every set tried on dice 0-19), and as the map had them - all scored on dice 20-39, the hand laid aside.",
+  "harvest": "tools/playtest_runs/funb3_measure",
+  "bound": 1.075,
+  "matters": 1.02,
+  "turned_at_most": 2,
+  "battles": 10,
+  "best_over_control": 1.0132,
+  "best_over_worst": 1.0611,
+  "worst_over_control": 0.9549,
+  "map_over_control": 0.9948,
+  "turned": 0,
+  "no_free_win": true,
+  "it_matters": true,
+  "judged": true,
+  "met": true,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     64050,
+     52000
+    ],
+    "odds": 1.324,
+    "marching": [
+     "Davout",
+     "Lannes",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 4.3774,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.6996,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 4.3774,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.5261,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0736,
+    "best_over_worst": 1.0736,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.034,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Lannes right, Murat right, Napoleon right",
+     "best": "Davout right, Lannes right, Murat behind, Napoleon behind",
+     "worst": "Davout own, Lannes own, Murat right, Napoleon right"
+    },
+    "seconds": 10.3
+   },
+   {
+    "battle": "commanded_austerlitz#2",
+    "field": "Munich",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     72911,
+     23518
+    ],
+    "odds": 8.451,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena behind, Napoleon own, Teulie behind",
+     "best": "Davout behind, Massena behind, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena right, Napoleon right, Teulie right"
+    },
+    "seconds": 3.8
+   },
+   {
+    "battle": "commanded_marengo#7",
+    "field": "Franche-Comte",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     66756,
+     37867
+    ],
+    "odds": 1.893,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.5637,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 3.0515,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.041,
+    "best_over_worst": 1.1679,
+    "worst_over_control": 0.8913,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena own, Napoleon own, Teulie own",
+     "best": "Davout right, Massena right, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena behind, Napoleon right, Teulie right"
+    },
+    "seconds": 11.7
+   },
+   {
+    "battle": "commanded_ulm#14",
+    "field": "Tyrol",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     33897,
+     66030
+    ],
+    "odds": 0.411,
+    "marching": [
+     "Massena",
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 64,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.4737,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4477,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.014,
+    "best_over_worst": 1.058,
+    "worst_over_control": 0.9584,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Massena right, Napoleon right",
+     "best": "Lannes right, Massena right, Napoleon behind",
+     "worst": "Lannes behind, Massena behind, Napoleon right"
+    },
+    "seconds": 4.4
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "lead": "Murat",
+    "enemy": "Kutuzov",
+    "men": [
+     23199,
+     27702
+    ],
+    "odds": 0.499,
+    "marching": [
+     "Napoleon",
+     "Davout"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout left, Napoleon own",
+     "best": "Davout behind, Napoleon behind",
+     "worst": "Davout right, Napoleon right"
+    },
+    "seconds": 0.3
+   },
+   {
+    "battle": "commanded_wagram#8",
+    "field": "Franconia",
+    "lead": "Ney",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     37781,
+     18947
+    ],
+    "odds": 1.795,
+    "marching": [
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Napoleon own",
+     "best": "Lannes behind, Napoleon behind",
+     "worst": "Lannes right, Napoleon right"
+    },
+    "seconds": 0.7
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     49557,
+     49155
+    ],
+    "odds": 0.69,
+    "marching": [
+     "Ney",
+     "Murat"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.5827,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.1482,
+    "worst_over_control": 0.871,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney own, Murat left",
+     "best": "Ney left, Murat behind",
+     "worst": "Ney behind, Murat right"
+    },
+    "seconds": 0.9
+   },
+   {
+    "battle": "commanded_historical#6",
+    "field": "Tyrol",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     43814,
+     52300
+    ],
+    "odds": 0.546,
+    "marching": [
+     "Massena",
+     "Teulie"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.486,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.5006,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0299,
+    "best_over_worst": 1.122,
+    "worst_over_control": 0.9179,
+    "map_over_control": 0.9179,
+    "turned": false,
+    "roads": {
+     "map": "Massena behind, Teulie behind",
+     "best": "Massena own, Teulie behind",
+     "worst": "Massena behind, Teulie behind"
+    },
+    "seconds": 1.0
+   },
+   {
+    "battle": "commanded_austerlitz#10",
+    "field": "Franconia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     59478,
+     17051
+    ],
+    "odds": 2.913,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout left, Murat left, Massena left, Napoleon left",
+     "best": "Davout behind, Murat behind, Massena behind, Napoleon behind",
+     "worst": "Davout right, Murat right, Massena right, Napoleon right"
+    },
+    "seconds": 7.8
+   },
+   {
+    "battle": "commanded_marengo#23",
+    "field": "Bohemia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     6957,
+     52422
+    ],
+    "odds": 0.107,
+    "marching": [
+     "Davout",
+     "Ney",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2472,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2335,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 0.9766,
+    "best_over_worst": 1.0585,
+    "worst_over_control": 0.9227,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney left, Davout own, Murat own, Napoleon own",
+     "best": "Ney own, Davout behind, Murat behind, Napoleon behind",
+     "worst": "Ney behind, Davout right, Murat right, Napoleon right"
+    },
+    "seconds": 23.0
+   }
+  ]
+ },
+ "said_and_ruled": {
+  "_note": "The men figure (the user's answer: 'The men who fought'). The 'Why:' clause counts the men who stood on the field; the game's rulings on who was outnumbered read every corps whole. Here: the battles of the harvest France fought in which the two readings class the numbers differently (more / close / fewer, at 5 to 4).",
+  "battles": 412,
+  "france_fought": 236,
+  "differ": 46,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "on_the_field": [
+     64050,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     100000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#4",
+    "field": "Milan",
+    "on_the_field": [
+     25953,
+     41938,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39351,
+     41938,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#9",
+    "field": "Tyrol",
+    "on_the_field": [
+     14970,
+     11262,
+     "more"
+    ],
+    "every_corps_whole": [
+     14970,
+     18273,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#13",
+    "field": "Hungary",
+    "on_the_field": [
+     42104,
+     35473,
+     "close"
+    ],
+    "every_corps_whole": [
+     58686,
+     38974,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#14",
+    "field": "Bohemia",
+    "on_the_field": [
+     21758,
+     30109,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     24608,
+     30109,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#25",
+    "field": "Franconia",
+    "on_the_field": [
+     16505,
+     26491,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     34790,
+     26491,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#39",
+    "field": "Franconia",
+    "on_the_field": [
+     13017,
+     17396,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     14228,
+     17396,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_austerlitz#3",
+    "field": "Franconia",
+    "on_the_field": [
+     50341,
+     49243,
+     "close"
+    ],
+    "every_corps_whole": [
+     72936,
+     49243,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_austerlitz#12",
+    "field": "Bohemia",
+    "on_the_field": [
+     67732,
+     39692,
+     "more"
+    ],
+    "every_corps_whole": [
+     74909,
+     62054,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_marengo#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_marengo#3",
+    "field": "Franconia",
+    "on_the_field": [
+     38118,
+     49011,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     52451,
+     49011,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_ulm#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_ulm#9",
+    "field": "Munich",
+    "on_the_field": [
+     25211,
+     27547,
+     "close"
+    ],
+    "every_corps_whole": [
+     42555,
+     27547,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#3",
+    "field": "Milan",
+    "on_the_field": [
+     25379,
+     43887,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38415,
+     43887,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_jena#10",
+    "field": "Munich",
+    "on_the_field": [
+     23589,
+     20710,
+     "close"
+    ],
+    "every_corps_whole": [
+     34134,
+     20710,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "on_the_field": [
+     23198,
+     27702,
+     "close"
+    ],
+    "every_corps_whole": [
+     36915,
+     27702,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#21",
+    "field": "Franconia",
+    "on_the_field": [
+     27201,
+     22916,
+     "close"
+    ],
+    "every_corps_whole": [
+     31140,
+     22916,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#23",
+    "field": "Franconia",
+    "on_the_field": [
+     22613,
+     29206,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     29017,
+     29206,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_wagram#3",
+    "field": "Milan",
+    "on_the_field": [
+     25943,
+     42579,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39273,
+     42579,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "on_the_field": [
+     49555,
+     49155,
+     "close"
+    ],
+    "every_corps_whole": [
+     72702,
+     49155,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#2",
+    "field": "Milan",
+    "on_the_field": [
+     26140,
+     42895,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39686,
+     42895,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#8",
+    "field": "Milan",
+    "on_the_field": [
+     16683,
+     28156,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     26815,
+     28156,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#11",
+    "field": "Munich",
+    "on_the_field": [
+     33407,
+     46492,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     64528,
+     46492,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#13",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     29941,
+     37930,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     48331,
+     37930,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#17",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     33243,
+     28106,
+     "close"
+    ],
+    "every_corps_whole": [
+     52620,
+     28106,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#19",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     23426,
+     36132,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     37789,
+     44463,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#25",
+    "field": "Lorraine",
+    "on_the_field": [
+     30034,
+     44940,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     51928,
+     44940,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#27",
+    "field": "Lorraine",
+    "on_the_field": [
+     25117,
+     38660,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44094,
+     38660,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_austerlitz#4",
+    "field": "Milan",
+    "on_the_field": [
+     29150,
+     40551,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44753,
+     40551,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_austerlitz#20",
+    "field": "Munich",
+    "on_the_field": [
+     38731,
+     42799,
+     "close"
+    ],
+    "every_corps_whole": [
+     72860,
+     42799,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_marengo#3",
+    "field": "Milan",
+    "on_the_field": [
+     28914,
+     42823,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44346,
+     42823,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_marengo#22",
+    "field": "Munich",
+    "on_the_field": [
+     35348,
+     50334,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     61206,
+     50334,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#3",
+    "field": "Munich",
+    "on_the_field": [
+     51069,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     93004,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#5",
+    "field": "Munich",
+    "on_the_field": [
+     26390,
+     41865,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     41298,
+     41865,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#25",
+    "field": "Bohemia",
+    "on_the_field": [
+     32460,
+     28281,
+     "close"
+    ],
+    "every_corps_whole": [
+     36403,
+     28281,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#27",
+    "field": "Vienna",
+    "on_the_field": [
+     23048,
+     10648,
+     "more"
+    ],
+    "every_corps_whole": [
+     25885,
+     25912,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_jena#2",
+    "field": "Milan",
+    "on_the_field": [
+     25182,
+     43572,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38217,
+     43572,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_jena#10",
+    "field": "Munich",
+    "on_the_field": [
+     32603,
+     27547,
+     "close"
+    ],
+    "every_corps_whole": [
+     62975,
+     27547,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_jena#31",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     22278,
+     38431,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     34529,
+     38431,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#2",
+    "field": "Milan",
+    "on_the_field": [
+     25619,
+     43310,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38793,
+     43310,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#12",
+    "field": "Munich",
+    "on_the_field": [
+     31594,
+     48528,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44060,
+     48528,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#15",
+    "field": "Munich",
+    "on_the_field": [
+     13667,
+     22183,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     17994,
+     22183,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#25",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     9939,
+     16172,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     22539,
+     16172,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_lodi#2",
+    "field": "Munich",
+    "on_the_field": [
+     49585,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     76435,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_lodi#33",
+    "field": "Munich",
+    "on_the_field": [
+     23433,
+     32546,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     42660,
+     32546,
+     "more"
+    ]
+   }
+  ]
+ },
+ "rule4_the_horse": {
+  "_note": "Row FUN, Session FUN-B3 - rule 4 (b) and (c), the horse (the rule in tools/_funb3_measure.py's docstring, written before this data). Every battle of the harvest with a corps of horse on the field, fought on dice 0-39 with the hand laid aside: the charges made with the horse's rule up and how many broke the block they struck in that hour; and the exchange of the side that has the horse, the rule up against the rule down.",
+  "harvest": "tools/playtest_runs/funb3_measure",
+  "battles": 112,
+  "charges": 538,
+  "broke_that_hour": 220,
+  "share": 0.4089,
+  "breaks_at_least": 0.3333,
+  "it_matters_judged": true,
+  "it_matters": true,
+  "one_sided": 112,
+  "up_over_down": 1.0016,
+  "bound": 1.075,
+  "turned": 0,
+  "no_free_win_judged": true,
+  "no_free_win": true,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     64050,
+     52000
+    ],
+    "charges": 40,
+    "broke_that_hour": 40,
+    "exchange_up": 4.5115,
+    "exchange_down": 4.5115,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#12",
+    "field": "Bohemia",
+    "horse": "defender",
+    "men": [
+     18044,
+     37263
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 6.6755,
+    "exchange_down": 6.6755,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#13",
+    "field": "Hungary",
+    "horse": "attacker",
+    "men": [
+     42105,
+     35473
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.4016,
+    "exchange_down": 0.4016,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#14",
+    "field": "Bohemia",
+    "horse": "defender",
+    "men": [
+     30109,
+     21758
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3444,
+    "exchange_down": 0.3444,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#17",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     24994,
+     11958
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0819,
+    "exchange_down": 0.0819,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#19",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     26796,
+     1991
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0413,
+    "exchange_down": 0.0413,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_historical#25",
+    "field": "Franconia",
+    "horse": "defender",
+    "men": [
+     26491,
+     16505
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.4454,
+    "exchange_down": 0.4454,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#0",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     65700,
+     52000
+    ],
+    "charges": 17,
+    "broke_that_hour": 17,
+    "exchange_up": 4.9589,
+    "exchange_down": 4.9533,
+    "up_over_down": 1.0011,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#3",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     50342,
+     49243
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.8706,
+    "exchange_down": 0.8706,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#6",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     40870,
+     20252
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3337,
+    "exchange_down": 0.3337,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#8",
+    "field": "Franche-Comte",
+    "horse": "attacker",
+    "men": [
+     77874,
+     24596
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 10.5383,
+    "exchange_down": 10.5383,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#10",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     59478,
+     17051
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 4.7131,
+    "exchange_down": 4.7131,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#11",
+    "field": "Bohemia",
+    "horse": "attacker",
+    "men": [
+     48469,
+     1523
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 12.6378,
+    "exchange_down": 12.6378,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#12",
+    "field": "Bohemia",
+    "horse": "defender",
+    "men": [
+     39692,
+     67733
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 3.1413,
+    "exchange_down": 3.1413,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#18",
+    "field": "Bohemia",
+    "horse": "attacker",
+    "men": [
+     22037,
+     31865
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.4595,
+    "exchange_down": 0.4595,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_austerlitz#22",
+    "field": "Franconia",
+    "horse": "defender",
+    "men": [
+     21373,
+     5844
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0487,
+    "exchange_down": 0.0487,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_marengo#6",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     42038,
+     22000
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3766,
+    "exchange_down": 0.3766,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_marengo#8",
+    "field": "Franche-Comte",
+    "horse": "attacker",
+    "men": [
+     64613,
+     27009
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 8.0648,
+    "exchange_down": 8.0648,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_marengo#16",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     18412,
+     4905
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3125,
+    "exchange_down": 0.3125,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_marengo#23",
+    "field": "Bohemia",
+    "horse": "attacker",
+    "men": [
+     6957,
+     52422
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2515,
+    "exchange_down": 0.2515,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_ulm#5",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     45490,
+     22000
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3615,
+    "exchange_down": 0.3615,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_ulm#6",
+    "field": "Franche-Comte",
+    "horse": "attacker",
+    "men": [
+     59272,
+     40976
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.5398,
+    "exchange_down": 2.5398,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_ulm#8",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     11490,
+     37259
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0848,
+    "exchange_down": 0.0848,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_ulm#15",
+    "field": "Tyrol",
+    "horse": "attacker",
+    "men": [
+     23110,
+     61288
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.1855,
+    "exchange_down": 0.1855,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_ulm#18",
+    "field": "Franconia",
+    "horse": "defender",
+    "men": [
+     44889,
+     7948
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.1246,
+    "exchange_down": 0.1246,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_jena#9",
+    "field": "Munich",
+    "horse": "attacker",
+    "men": [
+     42567,
+     25169
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.2816,
+    "exchange_down": 1.2816,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_jena#10",
+    "field": "Munich",
+    "horse": "attacker",
+    "men": [
+     23589,
+     20710
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.4829,
+    "exchange_down": 0.4829,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_jena#12",
+    "field": "Munich",
+    "horse": "attacker",
+    "men": [
+     21027,
+     14420
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.5395,
+    "exchange_down": 0.5395,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "horse": "attacker",
+    "men": [
+     23199,
+     27702
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2262,
+    "exchange_down": 0.2262,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_jena#22",
+    "field": "Franconia",
+    "horse": "defender",
+    "men": [
+     21855,
+     8109
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.1178,
+    "exchange_down": 0.1178,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_wagram#0",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     65700,
+     52000
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 4.1912,
+    "exchange_down": 4.1912,
+    "up_over_down": 1.0,
+    "gave_way_up": 33,
+    "gave_way_down": 33,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_wagram#9",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     48237,
+     11225
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 7.7961,
+    "exchange_down": 7.7961,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_wagram#12",
+    "field": "Vienna",
+    "horse": "attacker",
+    "men": [
+     39923,
+     31884
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.926,
+    "exchange_down": 0.926,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_lodi#0",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     65700,
+     52000
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 4.0055,
+    "exchange_down": 4.0055,
+    "up_over_down": 1.0,
+    "gave_way_up": 18,
+    "gave_way_down": 18,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     49557,
+     49155
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6689,
+    "exchange_down": 0.6689,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "commanded_lodi#7",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     89104,
+     26518
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 11.336,
+    "exchange_down": 11.336,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#11",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     46492,
+     33407
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.9367,
+    "exchange_down": 0.9367,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#13",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     37930,
+     29941
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.3622,
+    "exchange_down": 1.3622,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#17",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     28106,
+     33243
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.4998,
+    "exchange_down": 1.4998,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#19",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     36132,
+     23427
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.7921,
+    "exchange_down": 0.7921,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#20",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     39562,
+     12925
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2709,
+    "exchange_down": 0.2709,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#23",
+    "field": "Rhineland",
+    "horse": "defender",
+    "men": [
+     26656,
+     51664
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 11.5395,
+    "exchange_down": 11.5395,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#24",
+    "field": "Lorraine",
+    "horse": "defender",
+    "men": [
+     23667,
+     38794
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.0676,
+    "exchange_down": 2.0676,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#25",
+    "field": "Lorraine",
+    "horse": "defender",
+    "men": [
+     44940,
+     30036
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.8627,
+    "exchange_down": 1.8627,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#26",
+    "field": "Lorraine",
+    "horse": "defender",
+    "men": [
+     19359,
+     28648
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.4644,
+    "exchange_down": 1.4644,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_historical#27",
+    "field": "Lorraine",
+    "horse": "defender",
+    "men": [
+     38660,
+     25120
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.297,
+    "exchange_down": 0.297,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#8",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     5000,
+     4851
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.9754,
+    "exchange_down": 1.9754,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#9",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     4453,
+     4149
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.8475,
+    "exchange_down": 1.8475,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#10",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     3921,
+     3214
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.7719,
+    "exchange_down": 1.7719,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#11",
+    "field": "Gascony",
+    "horse": "attacker",
+    "men": [
+     3517,
+     4567
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.8722,
+    "exchange_down": 0.8722,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#12",
+    "field": "Bearn",
+    "horse": "defender",
+    "men": [
+     3905,
+     2782
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.9027,
+    "exchange_down": 0.9027,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#14",
+    "field": "Bearn",
+    "horse": "defender",
+    "men": [
+     13162,
+     2176
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2762,
+    "exchange_down": 0.2762,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#16",
+    "field": "Bordelais",
+    "horse": "defender",
+    "men": [
+     11897,
+     903
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.1342,
+    "exchange_down": 0.1342,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_austerlitz#20",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     42799,
+     38733
+    ],
+    "charges": 1,
+    "broke_that_hour": 0,
+    "exchange_up": 1.4395,
+    "exchange_down": 1.4395,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#8",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     5000,
+     4851
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.2583,
+    "exchange_down": 2.2583,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#9",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     63605,
+     38296
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.8808,
+    "exchange_down": 1.8808,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#10",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     4459,
+     4068
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.8387,
+    "exchange_down": 1.8387,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#12",
+    "field": "Rhineland",
+    "horse": "attacker",
+    "men": [
+     76294,
+     14880
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 13.0905,
+    "exchange_down": 13.0905,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#13",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     3949,
+     3158
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.5091,
+    "exchange_down": 1.5091,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#15",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     75484,
+     21309
+    ],
+    "charges": 80,
+    "broke_that_hour": 40,
+    "exchange_up": 12.448,
+    "exchange_down": 12.448,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#16",
+    "field": "Cartagena",
+    "horse": "attacker",
+    "men": [
+     3562,
+     2624
+    ],
+    "charges": 8,
+    "broke_that_hour": 0,
+    "exchange_up": 3.6391,
+    "exchange_down": 3.6391,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#17",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     3256,
+     4476
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.9595,
+    "exchange_down": 0.9595,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#19",
+    "field": "Cartagena",
+    "horse": "defender",
+    "men": [
+     3827,
+     2545
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6145,
+    "exchange_down": 0.6145,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#20",
+    "field": "Swabia",
+    "horse": "defender",
+    "men": [
+     27000,
+     51668
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.5111,
+    "exchange_down": 2.5111,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#33",
+    "field": "Swabia",
+    "horse": "defender",
+    "men": [
+     37237,
+     20634
+    ],
+    "charges": 40,
+    "broke_that_hour": 0,
+    "exchange_up": 0.5022,
+    "exchange_down": 0.5022,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#34",
+    "field": "Swabia",
+    "horse": "defender",
+    "men": [
+     28409,
+     16484
+    ],
+    "charges": 40,
+    "broke_that_hour": 40,
+    "exchange_up": 0.6508,
+    "exchange_down": 0.5455,
+    "up_over_down": 1.193,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#35",
+    "field": "Swabia",
+    "horse": "defender",
+    "men": [
+     32869,
+     15091
+    ],
+    "charges": 3,
+    "broke_that_hour": 3,
+    "exchange_up": 0.4962,
+    "exchange_down": 0.4955,
+    "up_over_down": 1.0015,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_marengo#37",
+    "field": "Swabia",
+    "horse": "defender",
+    "men": [
+     23225,
+     7219
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.1509,
+    "exchange_down": 0.1509,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#3",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     52000,
+     51070
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.1705,
+    "exchange_down": 2.3178,
+    "up_over_down": 0.9364,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#5",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     41865,
+     26390
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6279,
+    "exchange_down": 0.6279,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#6",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     38230,
+     12447
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2605,
+    "exchange_down": 0.2605,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#13",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     4851,
+     4900
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.4922,
+    "exchange_down": 0.4922,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#14",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     4471,
+     3991
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.2682,
+    "exchange_down": 1.2682,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#16",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     4476,
+     3493
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6488,
+    "exchange_down": 0.6488,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#17",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     6248,
+     2625
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6377,
+    "exchange_down": 0.6377,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#19",
+    "field": "Leon",
+    "horse": "defender",
+    "men": [
+     3490,
+     1842
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.147,
+    "exchange_down": 0.147,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_ulm#31",
+    "field": "Franconia",
+    "horse": "defender",
+    "men": [
+     31864,
+     3970
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0743,
+    "exchange_down": 0.0743,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#10",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     27547,
+     32603
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.4644,
+    "exchange_down": 1.4644,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#18",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     4851,
+     4900
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6686,
+    "exchange_down": 0.6686,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#21",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     4266,
+     3951
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.9074,
+    "exchange_down": 1.9074,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#22",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     3573,
+     3560
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.5699,
+    "exchange_down": 0.5699,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#23",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     3209,
+     3014
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.1326,
+    "exchange_down": 2.1326,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#24",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     2752,
+     2654
+    ],
+    "charges": 40,
+    "broke_that_hour": 0,
+    "exchange_up": 1.2507,
+    "exchange_down": 1.2507,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#31",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     38431,
+     22279
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.6234,
+    "exchange_down": 0.6234,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_jena#32",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     34687,
+     13133
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3781,
+    "exchange_down": 0.3781,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#8",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     27547,
+     41408
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.4689,
+    "exchange_down": 1.4689,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#9",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     21680,
+     29693
+    ],
+    "charges": 24,
+    "broke_that_hour": 0,
+    "exchange_up": 2.1456,
+    "exchange_down": 2.1456,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#10",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     16896,
+     25252
+    ],
+    "charges": 80,
+    "broke_that_hour": 32,
+    "exchange_up": 3.5327,
+    "exchange_down": 3.3084,
+    "up_over_down": 1.0678,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#11",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     11960,
+     19605
+    ],
+    "charges": 40,
+    "broke_that_hour": 0,
+    "exchange_up": 5.6992,
+    "exchange_down": 5.6992,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#12",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     48528,
+     31594
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.7256,
+    "exchange_down": 0.7256,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#13",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     44227,
+     19204
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.7419,
+    "exchange_down": 0.7419,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#15",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     22183,
+     13667
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.7552,
+    "exchange_down": 0.7552,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#16",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     20640,
+     13496
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.5093,
+    "exchange_down": 0.5093,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#17",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     37720,
+     10072
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.263,
+    "exchange_down": 0.263,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_wagram#25",
+    "field": "Franche-Comte",
+    "horse": "defender",
+    "men": [
+     16172,
+     9939
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.379,
+    "exchange_down": 0.379,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#3",
+    "field": "Swabia",
+    "horse": "attacker",
+    "men": [
+     85447,
+     44441
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 9.0182,
+    "exchange_down": 9.0182,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#4",
+    "field": "Franconia",
+    "horse": "attacker",
+    "men": [
+     49195,
+     4622
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 25.3989,
+    "exchange_down": 25.3989,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#5",
+    "field": "Tyrol",
+    "horse": "attacker",
+    "men": [
+     47920,
+     156
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 26.0,
+    "exchange_down": 26.0,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#7",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     28463,
+     61165
+    ],
+    "charges": 40,
+    "broke_that_hour": 24,
+    "exchange_up": 4.5804,
+    "exchange_down": 4.5804,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#9",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     5000,
+     4851
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 2.0517,
+    "exchange_down": 2.0517,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#11",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     4444,
+     4102
+    ],
+    "charges": 5,
+    "broke_that_hour": 0,
+    "exchange_up": 2.3639,
+    "exchange_down": 2.3639,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#13",
+    "field": "Madrid",
+    "horse": "attacker",
+    "men": [
+     3980,
+     3030
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 3.4515,
+    "exchange_down": 3.4515,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#16",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     4476,
+     3741
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 1.1548,
+    "exchange_down": 1.1548,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#17",
+    "field": "Bearn",
+    "horse": "attacker",
+    "men": [
+     3138,
+     3772
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.9048,
+    "exchange_down": 0.9048,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#19",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     3193,
+     2554
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.8679,
+    "exchange_down": 0.8679,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#21",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     2762,
+     2086
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.9713,
+    "exchange_down": 0.9713,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#22",
+    "field": "Aragon",
+    "horse": "defender",
+    "men": [
+     12899,
+     1685
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.3607,
+    "exchange_down": 0.3607,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#24",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     14639,
+     27642
+    ],
+    "charges": 80,
+    "broke_that_hour": 24,
+    "exchange_up": 5.0342,
+    "exchange_down": 5.0342,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#25",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     9842,
+     28924
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 13.7596,
+    "exchange_down": 13.7596,
+    "up_over_down": 1.0,
+    "gave_way_up": 40,
+    "gave_way_down": 40,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#29",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     23206,
+     7359
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.2674,
+    "exchange_down": 0.2674,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#31",
+    "field": "Tyrol",
+    "horse": "defender",
+    "men": [
+     17730,
+     3593
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.0653,
+    "exchange_down": 0.0653,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   },
+   {
+    "battle": "ambient_lodi#33",
+    "field": "Munich",
+    "horse": "defender",
+    "men": [
+     32546,
+     23433
+    ],
+    "charges": 0,
+    "broke_that_hour": 0,
+    "exchange_up": 0.704,
+    "exchange_down": 0.704,
+    "up_over_down": 1.0,
+    "gave_way_up": 0,
+    "gave_way_down": 0,
+    "of": 40,
+    "turned": false
+   }
+  ]
+ }
+}

@@ -56,14 +56,17 @@ def _quiet():
 class Talk:
     """One battle that waits, answered as the panel's buttons answer it."""
 
-    def __init__(self, M, client, snap):
+    def __init__(self, M, client, snap, before=None):
         from backend.commands import parse_preview
         from backend.commands.parser import CommandParser
         from backend.models.world_state import WorldState
         self.client = client
+        self.undo = None
         with _quiet():
             M._set_active_world(WorldState.from_dict(json.loads(snap)))
             M.parser = CommandParser(use_real_llm=False)
+            if before is not None:
+                self.undo = before(M)             # FUN-B3: the board set before the order
         parse_preview.invalidate()
         random.seed(1805)
         reply = self._post("/command", {"command": ORDER, "typed": True})
@@ -270,7 +273,21 @@ WANTED = {
 }
 
 
-def stage(out_dir: pathlib.Path, names) -> dict:
+def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted=None,
+          prepare=None) -> dict:
+    """The conversations, had with the real `/command` and `/battle_hand`.
+    Row FUN, FUN-B3: this walk is FUN-B2's — its conversations are staged with
+    FUN-B3's rules held DOWN (`funb1_field_walk.before_the_roads`) unless
+    `roads` is passed; `scenes` / `wanted` / `prepare` let the roads' own walk
+    (`tools/funb3_roads_walk.py`) stage its scenes through this same road
+    (`prepare[name](M)` sets the board before the order; it returns what to
+    undo it with, or None)."""
+    scenes = SCENES if scenes is None else scenes
+    wanted = WANTED if wanted is None else wanted
+    prepare = prepare or {}
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    from funb1_field_walk import before_the_roads
     os.environ["INK_IRON_FIELD"] = "1"
     os.environ["LLM_MODE"] = "mock"
     os.environ["INK_IRON_SAVE_DIR"] = tempfile.mkdtemp(prefix="funb2_walk_")
@@ -284,7 +301,7 @@ def stage(out_dir: pathlib.Path, names) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = {}
     snaps = {}
-    with TestClient(M.app) as client:
+    with TestClient(M.app) as client, before_the_roads(not roads):
         for name in names:
             kept = None
             for seed in SEEDS:
@@ -292,12 +309,18 @@ def stage(out_dir: pathlib.Path, names) -> dict:
                     with _quiet():
                         M._reset_world_state(seed=seed)
                     snaps[seed] = json.dumps(M.world.to_dict(), default=str)
-                talk = Talk(M, client, snaps[seed])
-                if not talk.waits():
-                    continue
-                why = SCENES[name](talk)
-                if talk.waits() or not WANTED.get(name, lambda t: True)(talk):
-                    continue
+                undo = None
+                try:
+                    talk = Talk(M, client, snaps[seed], before=prepare.get(name))
+                    undo = talk.undo
+                    if not talk.waits():
+                        continue
+                    why = scenes[name](talk)
+                    if talk.waits() or not wanted.get(name, lambda t: True)(talk):
+                        continue
+                finally:
+                    if undo is not None:
+                        undo()
                 kept = (seed, talk, why)
                 break
             if kept is None:
@@ -347,10 +370,10 @@ UNREACHED_LINE = "Request failed to send. Press again, or press Esc to put the b
 
 
 def build_jobs(stage_dir: pathlib.Path, out_dir: pathlib.Path, scale=1.0, time_scale=6.0,
-               frames=False, only=()) -> list:
+               frames=False, only=(), shots=None) -> list:
     out_dir.mkdir(parents=True, exist_ok=True)
     jobs = []
-    for shot, scene, change in WALK:
+    for shot, scene, change in (WALK if shots is None else shots):
         if only and shot not in only:
             continue
         source = stage_dir / f"{scene}.json"
@@ -521,7 +544,7 @@ def _card_claims(rest, block, view, out) -> None:
     for name, seat in want.items():
         chosen = [b["seat"].split("|")[1] for b in panel.get("buttons", [])
                   if b.get("seat", "").split("|")[0] == name and b.get("on")]
-        if chosen != ([seat] if seat else []):
+        if chosen != ([seat] if seat in ("left", "centre", "right", "reserve") else []):
             out.append(f"{name}'s row marks {chosen} as chosen; his place is {seat!r}")
     # the Guard stays held back: its places in the line are closed, and say why
     for corps in block["corps"]:
@@ -530,7 +553,9 @@ def _card_claims(rest, block, view, out) -> None:
         for button in panel.get("buttons", []):
             name, _, place = button.get("seat", "").partition("|")
             if name == corps["name"] and place in ("left", "centre", "right"):
-                if button["can"] or not button["says"].startswith("The Guard is your last reserve"):
+                reason = (button["says"] == corps["closed"] if corps.get("closed")
+                          else button["says"].startswith("The Guard is your last reserve"))
+                if button["can"] or not reason:
                     out.append(f"the Guard can be put in the line ({place}): {button['says']!r}")
     plan = (block.get("plan") or {})
     marked = [b["plan"] for b in panel.get("buttons", []) if b.get("plan") and b.get("on")]
@@ -552,6 +577,9 @@ def _card_claims(rest, block, view, out) -> None:
     for block_id, row in rest["blocks"].items():
         if block_id not in told["blocks"]:
             out.append(f"the enemy's block {block_id} is laid before the first hour")
+        elif told["blocks"][block_id].get("at") == "off":
+            if row[5] > 0.01:                      # FUN-B3: a corps still on the road
+                out.append(f"our block {block_id}, still on the road, is drawn on the card")
         elif row[5] < 0.99:
             out.append(f"our block {block_id} is not shown on the card")
     for key in rest.get("labels") or {}:
@@ -560,6 +588,7 @@ def _card_claims(rest, block, view, out) -> None:
     for warning in block.get("warnings") or []:
         if not any(warning in line for line in panel.get("lines", [])):
             out.append(f"the staff's warning is not on the card: {warning!r}")
+    _road_claims(rest, block, out)
     # FUNB2-23: on a panel that is not narrow no corps' line is cut off (the name's
     # own label keeps its tooltip: it is the one that may be)
     if not _narrow(panel):
@@ -670,9 +699,12 @@ def _stance_claims(record, final, out) -> None:
             for part, (who, doing) in (wings.get(side) or {}).items():
                 base = sheet_y + sheet_h * share - float(told["push"].get(part, 0)) / 100.0 * sheet_h * GROUND_GIVEN
                 want = base + toward * STANCE.get(doing, 0.0) * sheet_h
+                coming = {str(e.get("corps")) for e in told.get("events") or [] if e.get("t") == "arrive"}
                 line = [mid["blocks"][b][1] for b, st in told["blocks"].items()
                         if final["blocks"][b]["side"] == side and st[2] == part and st[1] != 2
-                        and abs(mid["blocks"][b][6]) < 0.1]
+                        and abs(mid["blocks"][b][6]) < 0.1
+                        and b not in (told.get("rear") or [])            # FUN-B3: behind the enemy's line
+                        and final["blocks"][b]["corps"] not in coming]   # ... or on the march this hour
                 for y in line:
                     seen += 1
                     if abs(y - want) > max(2.0, 0.008 * sheet_h):
@@ -684,6 +716,9 @@ def _stance_claims(record, final, out) -> None:
                     said[who].append(STANCE_WORDS[doing])
             for who, words in said.items():
                 label = (mid["labels"].get(f"{side}|{who}") or [""])[0]
+                gift = _gift_of(final, side, who)          # FUN-B3: "... · presses · Roland of the Army"
+                if gift and label.endswith(" · " + gift):
+                    label = label[:-len(" · " + gift)]
                 has = [w for w in STANCE_WORDS.values() if label.endswith(" · " + w)]
                 if words and not (has and has[0] in words):
                     out.append(f"hour {hour}: {who} {words[0]}, and his name reads {label!r}")
@@ -698,12 +733,199 @@ def _stance_claims(record, final, out) -> None:
                 where = "In the centre" if part == "centre" else f"On the {part}"
                 want = where + (f" — {STANCE_WORDS[doing]}" if doing in STANCE_WORDS else "")
                 shown = next((does for name, does in rows.items() if name.startswith(_shown(who) + " ")), None)
+                # FUN-B3: "... — presses · Roland of the Army: he marches to the sound of the
+                # guns, and comes up sooner." (the gift's name, and beside it what it does)
+                gift = _gift_of(final, "attacker", who, says=True)
+                if shown is not None and gift and shown.endswith(" · " + gift):
+                    shown = shown[:-len(" · " + gift)]
                 # a corps on two parts of the line is said where most of its men stand
                 if shown is not None and shown.startswith(where) and shown != want:
                     out.append(f"hour {hour}: the panel says {who} is {shown!r}; the day says {want!r}")
             if panel.get("buttons"):
                 out.append(f"hour {hour}: a button stands on the panel while the hours play")
     record["stances_compared"] = seen
+
+
+def _gift_of(final, side: str, who: str, says: bool = False) -> str:
+    """A commander's gift by its name — and (`says`) with what it does beside it,
+    as the panel's row reads."""
+    for corps in ((final.get("sides") or {}).get(side) or {}).get("corps") or []:
+        if corps.get("name") == who and isinstance(corps.get("gift"), dict):
+            name = str(corps["gift"].get("name") or "")
+            told = str(corps["gift"].get("says") or "")
+            return (name + (": " + told if told else "")) if says else name
+    return ""
+
+
+# ── Row FUN, FUN-B3: the roads ──────────────────────────────────────────────
+
+ROAD_MARKS_FROM_H = 240.0      # a sheet this tall (the interface's units) has room for every mark
+
+
+def _road_claims(rest, block, out) -> None:
+    """The card of a battle with roads in it (`battle_field` law 12): a corps
+    whose road decides its place has every other place CLOSED, and the closed
+    button says the game's own reason; a corps that comes up behind our line
+    may be sent to any part of the line and not to the reserve; each corps of
+    ours still on the road waits at an edge with its hour (where the sheet has
+    the room), and no mark lies over a name, a standing block or another mark."""
+    corps = [c for c in block.get("corps") or []]
+    if not any(c.get("road") for c in corps):
+        return
+    panel = rest.get("panel") or {}
+    by_row = {}
+    for button in panel.get("buttons", []):
+        name, _, place = button.get("seat", "").partition("|")
+        if name:
+            by_row.setdefault(name, {})[place] = button
+    for c in corps:
+        row = by_row.get(c["name"]) or {}
+        if c.get("closed"):
+            for place, button in row.items():
+                if place == c.get("seat"):
+                    continue
+                if button["can"] or button["says"] != c["closed"]:
+                    out.append(f"{c['name']}'s place is his road's, and {place!r} can be pressed or says "
+                               f"{button['says']!r}")
+        elif c.get("road"):
+            if not all(row[p]["can"] or row[p]["on"] for p in ("left", "centre", "right") if p in row):
+                out.append(f"{c['name']} comes up behind our line and a part of the line is closed to him")
+            if "reserve" in row and row["reserve"]["can"]:
+                out.append(f"{c['name']} comes up behind our line and can be held back")
+    # where and when each corps comes is said on the card itself — on a narrow
+    # panel too (found by pressing the real game at the small window)
+    lines = " ".join(panel.get("lines") or [])
+    for c in corps:
+        if c.get("road_says") and c["road_says"] not in lines:
+            out.append(f"the card does not say {c['name']}'s road: {c['road_says']!r}")
+    marks = rest.get("marks") or {}
+    words = " ".join(str(m[0]) for m in marks.values())
+    if rest["sheet"][3] >= ROAD_MARKS_FROM_H:
+        for c in corps:
+            # (a mark calls a corps what it is: "the Guard", "Murat's horse")
+            called = "Guard" if c.get("guard") else c["shown"]
+            if c.get("road") and called not in words:
+                out.append(f"{c['name']} is still on the road and no mark at the field's edge names him "
+                           f"(the marks: {sorted(str(m[0]) for m in marks.values())})")
+    _mark_claims(rest, out)
+
+
+def _mark_claims(rest, out) -> None:
+    """No mark lies over a commander's name, a standing block or another mark
+    — in any hour's rest (the field's own `layouts`)."""
+    for row in rest.get("layouts") or []:
+        marks = sorted((row.get("marks") or {}).items())
+        for index, (key, rect) in enumerate(marks):
+            for other, o in marks[index + 1:]:
+                if _hit(rect, o):
+                    out.append(f"the marks {key} and {other} lie over each other at hour {row['hour']} "
+                               f"({_when(rest)})")
+            if any(_hit(rect, block) for block in (row.get("blocks") or {}).values()):
+                out.append(f"the mark {key} lies over a standing block at hour {row['hour']} ({_when(rest)})")
+            if any(_hit(rect, name) for name in (row.get("names") or {}).values()):
+                out.append(f"the mark {key} lies over a commander's name at hour {row['hour']} ({_when(rest)})")
+
+
+def _roads_played(record: dict, final: dict, out: list) -> None:
+    """The hours of a battle with roads in it, as they were played: a corps is
+    not seen before its hour and stands on the field from it; a corps that
+    came up behind the enemy stands BEHIND his line; a mark no longer waits for
+    a corps that has come."""
+    rows = [c for side in ("attacker", "defender")
+            for c in ((final.get("sides") or {}).get(side) or {}).get("corps") or []]
+    if not any(c.get("road") for c in rows):
+        return
+    side_of = {b: row["side"] for b, row in (final.get("blocks") or {}).items()}
+    for played in record.get("hours") or []:
+        hour = int(played.get("hour", 0))
+        mid = played.get("mid") or {}
+        if hour < 1 or hour > len(final["timeline"]) or not mid:
+            continue
+        told = final["timeline"][hour - 1]
+        shown = mid.get("blocks") or {}
+        for block_id, state in told["blocks"].items():
+            if block_id in shown and state[2] == "off" and shown[block_id][5] > 0.05:
+                out.append(f"hour {hour}: block {block_id} is seen before its corps has come")
+        came = {str(e.get("corps")) for e in told.get("events") or [] if e.get("t") == "arrive"}
+        for key, mark in (mid.get("marks") or {}).items():
+            for c in rows:
+                if c.get("road") and int(c.get("hour") or 0) < hour and _shown(c["name"]) in str(mark[0]):
+                    out.append(f"hour {hour}: a mark still waits for {c['name']}, who came in hour {c['hour']}")
+        if came:
+            continue                               # the hour a corps comes in, it is on the march
+        for block_id in told.get("rear") or []:
+            if block_id not in shown or shown[block_id][5] < 0.5:
+                continue
+            foe = "defender" if side_of.get(block_id) == "attacker" else "attacker"
+            his = [shown[b][1] for b, state in told["blocks"].items()
+                   if side_of.get(b) == foe and state[2] in ("left", "centre", "right") and state[1] != 2
+                   and b in shown and b not in (told.get("rear") or []) and abs(shown[b][6]) < 0.1]
+            ours = [shown[b][1] for b, state in told["blocks"].items()
+                    if side_of.get(b) == side_of.get(block_id) and state[2] in ("left", "centre", "right")
+                    and state[1] != 2 and b in shown and b not in (told.get("rear") or [])
+                    and abs(shown[b][6]) < 0.1]
+            y = shown[block_id][1]
+            if his and ours and not (min(his) < max(ours)) == (y < min(his)):
+                out.append(f"hour {hour}: block {block_id} came up behind the enemy and does not stand "
+                           f"behind his line (it stands at {y:.0f}; his line at {min(his):.0f}-{max(his):.0f})")
+
+
+def _horse_played(record: dict, final: dict, out: list, skipped: bool = False) -> None:
+    """The horse does not fire (the user's word, November 30, 2026: "they just
+    shoot like normal units in the visual"). In every hour played, off the
+    field's own record of how it drew the hour (`fx_now`): no block of horse is
+    given a volley; a steady block of horse that stood in the line before the
+    enemy as the hour began, and holds its place through it, RIDES at him —
+    unless its wing gives ground; the charge the game records is drawn, its
+    squadrons out of the line when the charge is looked at; and a block of foot
+    or of guns before the enemy still fires."""
+    blocks = final.get("blocks") or {}
+    side_of = {b: row.get("side") for b, row in blocks.items()}
+    horse = {b for b, row in blocks.items() if row.get("arm") == "cavalry"}
+    timeline = final["timeline"]
+    for played in record.get("hours") or []:
+        hour = int(played.get("hour", 0))
+        mid = played.get("mid") or {}
+        fx = mid.get("fx")
+        if hour < 1 or hour > len(timeline) or not isinstance(fx, dict):
+            continue
+        told = timeline[hour - 1]
+        before = (timeline[hour - 2]["blocks"] if hour >= 2
+                  else {b: [row.get("men", 0), 0, row.get("at", "off")] for b, row in blocks.items()})
+        volleys, rides, charges = fx.get("volleys") or {}, fx.get("rides") or {}, fx.get("charges") or []
+        shown = mid.get("blocks") or {}
+        for part in ("left", "centre", "right"):
+            there = [b for b, state in before.items() if state[2] == part and state[1] != 2]
+            if len({side_of.get(b) for b in there}) < 2:
+                continue                           # nobody stands face to face here
+            for b in there:
+                if b not in horse:
+                    if not volleys.get(b):
+                        out.append(f"hour {hour}: block {b} stands before the enemy and fires no volley")
+                    continue
+                if b in volleys:
+                    out.append(f"hour {hour}: block {b} is horse and fires a volley like foot")
+                now = told["blocks"].get(b) or [0, 2, ""]
+                row = ((told.get("wings") or {}).get(side_of.get(b)) or {}).get(part) or ["", ""]
+                turned = b in shown and abs(shown[b][6]) > 0.1          # onto a flank: it stands on end
+                holds_its_place = now[2] == part and now[1] != 2 and b not in (told.get("rear") or [])
+                if before[b][1] == 0 and holds_its_place and not turned and row[1] != "back" and not rides.get(b):
+                    out.append(f"hour {hour}: block {b} is horse before the enemy and does not ride at him")
+        for e in told.get("events") or []:
+            if e.get("t") not in ("charge", "check"):
+                continue
+            for b in sorted(horse):
+                now = told["blocks"].get(b) or [0, 2, ""]
+                if side_of.get(b) != e.get("side") or now[2] != e.get("part") or now[1] == 2:
+                    continue
+                late = played.get("late") or {}
+                if b not in charges:
+                    out.append(f"hour {hour}: the charge of {e.get('corps')}'s horse is not drawn (block {b})")
+                elif late and not ((late.get("fx") or {}).get("out") or {}).get(b):
+                    out.append(f"hour {hour}: {e.get('corps')}'s horse charges and no squadron of block {b} "
+                               f"is out of its line when the charge is looked at")
+                elif not late and not skipped:
+                    out.append(f"hour {hour}: {e.get('corps')}'s horse charges and the charge was never looked at")
 
 
 def _shown(name: str) -> str:
@@ -788,6 +1010,10 @@ def check(job: dict, record: dict) -> list:
             out.append(f"hour {hour} already shows the result")
     laid = all([_all_laid(row.get("mid") or {}, final, f"in hour {row.get('hour')}", out)
                 for row in record.get("hours") or [] if row.get("mid")])
+    _roads_played(record, final, out)              # FUN-B3
+    _horse_played(record, final, out, skipped)     # FUN-B3, the user's word (November 30): the horse rides
+    for rest in rests:
+        _mark_claims(rest, out)
     if not skipped and laid:
         _stance_claims(record, final, out)
     # the end
@@ -812,8 +1038,9 @@ def check(job: dict, record: dict) -> list:
 
 
 def walk(stage_dir: pathlib.Path, out_dir: pathlib.Path, windowed=False, size="1600x900",
-         scale=1.0, time_scale=6.0, only=()) -> dict:
-    jobs = build_jobs(stage_dir, out_dir, scale=scale, time_scale=time_scale, frames=windowed, only=only)
+         scale=1.0, time_scale=6.0, only=(), shots=None) -> dict:
+    jobs = build_jobs(stage_dir, out_dir, scale=scale, time_scale=time_scale, frames=windowed, only=only,
+                      shots=shots)
     got = run(jobs, out_dir, windowed=windowed, size=size)
     failed = {}
     for job in jobs:

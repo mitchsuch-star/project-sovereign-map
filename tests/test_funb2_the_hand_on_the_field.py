@@ -57,6 +57,19 @@ SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 MAIN = SCRIPTS / "main.gd"
 
 
+@pytest.fixture(autouse=True)
+def _fun_b2s_own_battle(monkeypatch):
+    """Row FUN, FUN-B3 (November 29, 2026). This file pins the battle AS FUN-B2
+    BUILT IT — the card, the stops, the road — so FUN-B3's rules (a corps comes
+    by its road and in its own hour, the one men figure, the gifts …) are held
+    DOWN for every test here: with its seams down a battle is FUN-B2's, and
+    that is what these 140 tests keep proving. The same promises with the roads
+    up are read in `tests/test_funb3_the_roads_to_the_field.py`."""
+    from tests._funb3_seams import FUNB3_SEAMS_DOWN
+    from tests._oct27_seams import hold_down
+    hold_down(monkeypatch, FUNB3_SEAMS_DOWN)
+
+
 @contextlib.contextmanager
 def _quiet():
     with contextlib.redirect_stdout(io.StringIO()):

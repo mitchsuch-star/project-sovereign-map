@@ -262,7 +262,10 @@ func set_status(rows: Array) -> void:
 		var does := _label(line, str(row.get("does", "")), &"Caption", Utils.UI_GOLD)
 		does.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		does.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		does.clip_text = true
+		# (the review: "Comes up on your right in the fifth hour, and is hel" — with
+		# the road and a gift a row's words are long, and none may be cut off)
+		does.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		does.custom_minimum_size = Vector2(60.0, 0.0)
 
 
 func set_tools(speed_words: String, hint: String) -> void:
@@ -503,10 +506,12 @@ func read() -> Dictionary:
 		if bool(label.get_meta("under", false)):
 			under.append(str(label.text))
 		var face: Font = label.get_theme_font("font")
-		if label.clip_text and face != null and label.size.x > 1.0 and face.get_string_size(
-				label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x \
-				> label.size.x + 1.0:
-			clipped.append(str(label.text))
+		if label.clip_text and face != null and label.size.x > 1.0:
+			for part in label.text.split("\n"):          # (a name cell may stand on two lines)
+				if face.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+						label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+					clipped.append(str(label.text))
+					break
 	return {"state": _state, "head": _head.text if _head != null else "",
 			"purse": _purse.text if _purse != null else "", "help": _help.text if _help != null else "",
 			"help_shown": _help != null and _help.visible,
@@ -575,6 +580,10 @@ func _lay_card() -> void:
 	_head.text = "YOUR ORDER OF BATTLE"
 	_purse.text = _points_words()
 	_help.text = "Change who stands where — a corps given a place changes with the one that holds it — then fight."
+	if _roads():
+		# FUN-B3: where a corps comes in is its road's; the card sends the ones that come up behind the line
+		_help.text = "Each corps comes onto the field from the side it marched from, in its own hour. " \
+				+ "Send the ones that come up behind your line where you want them — then fight."
 	for corps in _block.get("corps", []):
 		if not (corps is Dictionary):
 			continue
@@ -583,29 +592,69 @@ func _lay_card() -> void:
 		_rows.add_child(row)
 		var corps_name := str(corps.get("name", ""))
 		var words := str(corps.get("shown", corps_name))
+		if str(corps.get("title", "")) != "":
+			words += ", " + str(corps.get("title", ""))
 		if str(corps.get("nature", "")) != "":
 			words += " · " + str(corps.get("nature", ""))
-		words += " · " + Utils.format_number(int(corps.get("men", 0))) + " men"
+		# FUN-B3: the men he brings to this field — and his whole corps, where only a part comes
+		var men: int = int(corps.get("men", 0))
+		var whole: int = int(corps.get("whole", 0))
+		var figure: String = Utils.format_number(men) \
+				+ ((" of " + Utils.format_number(whole)) if whole > men else "") + " men"
+		var named: String = words
+		words += " · " + figure
 		var who := _label(row, words, &"Caption", Utils.UI_GOLD_BRIGHT)
 		who.custom_minimum_size = Vector2(_name_w(), 0.0)
 		who.clip_text = true
 		who.tooltip_text = words
 		who.mouse_filter = Control.MOUSE_FILTER_PASS
+		# (the review: "Davout · Careful · 15,600 of 26,0" — the figure the card is
+		# there to give was cut off at the cell's edge.) Where the line does not
+		# fit, it drops the word "men" (the row above says it); where that does
+		# not fit either, the men stand on a line of their own under the name.
+		var cell_face: Font = who.get_theme_font("font")
+		var cell_size: int = who.get_theme_font_size("font_size")
+		if cell_face != null and cell_face.get_string_size(
+				words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, cell_size).x > _name_w():
+			var bare: String = figure.trim_suffix(" men")
+			if cell_face.get_string_size(named + " · " + bare, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					cell_size).x <= _name_w():
+				who.text = named + " · " + bare
+			else:
+				if cell_face.get_string_size(figure, HORIZONTAL_ALIGNMENT_LEFT, -1.0, cell_size).x > _name_w():
+					figure = bare
+				who.text = named + "\n" + figure
+				who.set_meta("two_lines", true)
 		for p in PLACES:
 			var why := _seat_closed(corps, str(p))
 			var b := _button(row, PLACE_WORDS[p], _seat_says(corps, str(p), lead),
 					_on_seat.bind(corps_name, str(p)), false, why == "", why)
 			_choose(b, _seats.get(corps_name, "") == str(p))
 			b.custom_minimum_size = Vector2(58.0 if _narrow else PLACE_W, BUTTON_H)
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER     # (a two-line name does not stretch it)
 			b.set_meta("seat", corps_name + "|" + str(p))
 		var note := str(corps.get("wing_line", ""))
 		if str(corps.get("note", "")) != "":
 			note = (note + " " if note != "" else "") + str(corps.get("note", ""))
-		if not _narrow and note != "":   # (narrow: each place's button says it, and the name's tooltip)
+		# FUN-B3: everything the row has to say, for its hover — what the man does
+		# there, the road he comes by, his gift
+		var whole_note := note
+		for more in [str(corps.get("road_says", "")), str(corps.get("gift_says", ""))]:
+			if more != "":
+				whole_note = (whole_note + " " if whole_note != "" else "") + more
+		who.tooltip_text = words + (("\n" + whole_note) if whole_note != "" else "")
+		# ... and beside the buttons of a corps that comes by a road, the ROAD's own
+		# sentence (where and when): one line a corps, so the card keeps its height
+		var by_road: bool = str(corps.get("road_says", "")) != ""
+		if by_road:
+			note = str(corps.get("road_says", ""))
+		# (narrow: each place's button says a row's line, and the name's tooltip — but
+		# where and when a corps comes onto the field is said on every window)
+		if (not _narrow or by_road) and note != "":
 			var said := _label(row, note, &"Caption", Utils.UI_GOLD)
 			said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			said.clip_text = true
-			said.tooltip_text = note
+			said.tooltip_text = whole_note
 			said.mouse_filter = Control.MOUSE_FILTER_PASS
 			# FUNB2-23, seen in the real game at 5120x1440 / 1.8: the Guard's line
 			# was cut off at the panel's edge ("... at your word alone (2 p"). A
@@ -613,18 +662,23 @@ func _lay_card() -> void:
 			var face: Font = said.get_theme_font("font")
 			var beside: float = _fit_w - 16.0 - _bar_w() - _name_w() - 6.0 \
 					- float(PLACES.size()) * (PLACE_W + 6.0) - 12.0
-			if face != null and _fit_w > 0.0 and face.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
-					said.get_theme_font_size("font_size")).x > beside:
+			if _narrow or (face != null and _fit_w > 0.0 and face.get_string_size(
+					note, HORIZONTAL_ALIGNMENT_LEFT, -1.0, said.get_theme_font_size("font_size")).x > beside):
 				row.remove_child(said)
 				var under := HBoxContainer.new()
 				under.add_theme_constant_override("separation", 6)
 				_rows.add_child(under)
-				var indent := Control.new()
-				indent.custom_minimum_size = Vector2(_name_w(), 0.0)
-				indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				under.add_child(indent)
+				if not _narrow:
+					var indent := Control.new()
+					indent.custom_minimum_size = Vector2(_name_w(), 0.0)
+					indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					under.add_child(indent)
 				under.add_child(said)
 				said.set_meta("under", true)
+				# FUN-B3: under its buttons a line WRAPS — the road, the nature and the
+				# gift make it long, and none of it may be cut off at the panel's edge
+				said.clip_text = false
+				said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# the plan: where the weight goes, and attack or receive
 	var plan_row := HBoxContainer.new()
 	plan_row.add_theme_constant_override("separation", 6)
@@ -676,6 +730,14 @@ func _has_guard() -> bool:
 	return false
 
 
+func _roads() -> bool:
+	"""FUN-B3: does any corps of this card come onto the field by a road?"""
+	for corps in _block.get("corps", []):
+		if corps is Dictionary and str(corps.get("road", "")) != "":
+			return true
+	return false
+
+
 func _stops_say() -> String:
 	"""When the battle will stop for his word — off the game's own stops, and
 	only if no army gives way first (FUNB2-35: "after the third hour" was
@@ -715,6 +777,12 @@ func _seat_closed(corps: Dictionary, part: String) -> String:
 	var corps_name := str(corps.get("name", ""))
 	if str(_seats.get(corps_name, "")) == part:
 		return ""
+	# FUN-B3: a corps whose road decides its place takes no other — the game says why
+	# (and the leading marshal, while the others are still on the road)
+	if str(corps.get("closed", "")) != "":
+		return str(corps.get("closed", ""))
+	if str(corps.get("road", "")) != "":
+		return "He comes up behind your line and goes straight into it." if part == "reserve" else ""
 	if int(corps.get("late", 0)) > 0:
 		return "He comes up late: he goes straight into the line." if part == "reserve" else ""
 	if bool(corps.get("guard", false)):
@@ -731,6 +799,16 @@ func _seat_says(corps: Dictionary, part: String, _lead: String) -> String:
 	var corps_name := str(corps.get("name", ""))
 	var late: bool = int(corps.get("late", 0)) > 0
 	var where := "at the centre" if part == "centre" else "on the " + part
+	if str(corps.get("road", "")) != "":
+		# FUN-B3: the place his road gives him says the road; another place (a corps
+		# that comes up behind the line) says where he will go in
+		var road_says := str(corps.get("road_says", ""))
+		var does := str(corps.get("wing_line", ""))
+		var gift := str(corps.get("gift_says", ""))
+		var more: String = ((" " + does) if does != "" else "") + ((" " + gift) if gift != "" else "")
+		if str(_seats.get(corps_name, "")) == part or str(corps.get("closed", "")) != "":
+			return ((who + " c" + road_says.substr(1)) if road_says.begins_with("C") else road_says) + more
+		return who + " comes up behind your line and goes in " + where + "." + more
 	if late:
 		return who + " comes up late and goes in " + where + "."
 	var his := str(corps.get("wing_line", ""))
@@ -857,6 +935,14 @@ func _lay_stop() -> void:
 					int(kind.get("ok", 0)) == 1, str(kind.get("why", "")))
 			b.set_meta("kind", str(kind.get("word", "")))
 			_numbered.append(b)
+	# FUN-B3: who of ours is still on the road, and where and when each comes in
+	var coming := str(_block.get("coming_line", ""))
+	if coming != "":
+		var road := _label(_rows, coming, &"Caption", Utils.UI_GOLD)
+		road.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		road.tooltip_text = coming
+		road.mouse_filter = Control.MOUSE_FILTER_PASS
+		road.set_meta("coming", true)
 	# the words already given at this stop: it waits until he goes on
 	var given = _block.get("given", [])
 	if given is Array and not (given as Array).is_empty():

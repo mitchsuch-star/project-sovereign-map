@@ -365,6 +365,74 @@ def _nature_key(marshal) -> str:
     return str(getattr(raw, "value", raw) or "").lower()
 
 
+# ── Row FUN, FUN-B3: the roads on the card (`battle_field` law 12) ─────────
+
+def road_fixes_the_place(row: Dict[str, Any]) -> bool:
+    """Does this corps' road decide its place? One that comes in on a flank or
+    behind the enemy, and the horse and the Guard that come into the reserve —
+    not a corps that comes up behind its own line and goes in where it is sent
+    (the user's answer in Plan Mode: "No, it fights where it comes in")."""
+    road = str(row.get("road") or "")
+    if not road:
+        return False
+    return road != _field.ROAD_OWN or str(row.get("seat") or "") == _field.RESERVE
+
+
+def _hour_said(row: Dict[str, Any]) -> str:
+    return f"in the {_field._ordinal(int(row.get('hour') or 0))} hour"
+
+
+def _road_note(row: Dict[str, Any], enemy: str) -> str:
+    """ "Comes up on your right in the fourth hour, from Lorraine." — where a
+    corps of ours comes onto the field, when, and from which province."""
+    road, when = str(row.get("road") or ""), _hour_said(row)
+    whence = f", from {row['from']}" if row.get("from") else ""
+    held_back = str(row.get("seat") or "") == _field.RESERVE
+    if road == _field.ROAD_BEHIND:
+        # `closes`: the map says his road back runs through the province this
+        # corps came from — closed to him while the corps stands behind his line
+        # (kept short: a line that does not fit beside its buttons goes under them,
+        # and a card of six corps then outgrew its room at 1600x900)
+        closes = bool(row.get("closes"))
+        if held_back:
+            return (f"Comes up behind {enemy}'s line {when}{whence}, is held back there, and closes his "
+                    f"road back." if closes else
+                    f"Comes up behind {enemy}'s line {when}{whence}, and is held back there.")
+        return (f"Comes up behind {enemy}'s line {when}{whence}, and closes his road back." if closes
+                else f"Comes up behind {enemy}'s line {when}{whence}.")
+    if road in (_field.ROAD_LEFT, _field.ROAD_RIGHT):
+        if held_back:
+            return f"Comes up on your {road} {when}{whence}, and is held back."
+        return f"Comes up on your {road} {when}{whence}."
+    if held_back:
+        return f"Comes up behind your line {when}{whence}, and is held back."
+    return f"Comes up behind your line {when}{whence}."
+
+
+def _closed_by_the_road(row: Dict[str, Any], marching: bool, enemy: str) -> str:
+    """Why the card's other places are closed to this corps — "" where they
+    are open. Said on the closed button before it is pressed."""
+    road = str(row.get("road") or "")
+    held_back = str(row.get("seat") or "") == _field.RESERVE
+    if road and held_back:
+        if row.get("sovereign"):
+            return (f"The Guard comes up behind {enemy}'s line, and is held back there until you "
+                    f"send it in." if road == _field.ROAD_BEHIND else
+                    "The Guard comes up after the battle has begun, and is held back.")
+        return (f"The horse comes up behind {enemy}'s line, and is held back there until you loose it."
+                if road == _field.ROAD_BEHIND else
+                "The horse comes up after the battle has begun, and is held back until you loose it.")
+    if road == _field.ROAD_BEHIND:
+        return f"He comes onto the field behind {enemy}'s line, so that is where he fights."
+    if road in (_field.ROAD_LEFT, _field.ROAD_RIGHT):
+        return f"He comes onto the field on your {road}, so that is where he fights."
+    if road:
+        return ""                                    # behind our own line: where the card sends him
+    if marching and row.get("lead"):
+        return "He opens the battle: his corps holds the whole front until the others come up."
+    return ""
+
+
 def _plans(lead: str, stops: List[int]) -> List[Dict[str, str]]:
     """The plan's choices, each with what it will do — in everyday words."""
     at = " and ".join(f"the {_field._ordinal(h)}" for h in stops) or "the stops"
@@ -440,6 +508,63 @@ def _held_back(record: Dict[str, Any]) -> str:
     return ("Held back: " + _field._listed(said) + ".") if said else "No one is held back."
 
 
+def _hide_what_has_not_come(record: Dict[str, Any]) -> None:
+    """FUN-B3 (the fog law, at a STOP): an enemy corps that has not yet come
+    onto the field is not in what the game sends — no row, no block, in no
+    hour's frame. The look ahead fights on the whole world and its record
+    names every corps that WILL come, with its men and its hour; the player
+    is told of an enemy corps when it stands on the field, and not before.
+    (FUN-B2's stop sent a late enemy corps' row with its men and "late: 6".)"""
+    blocks = record.get("blocks") or {}
+    timeline = record.get("timeline") or []
+    hand = record.get("hand") if isinstance(record.get("hand"), dict) else {}
+    now = (hand.get("now") or {}).get("blocks") or (timeline[-1].get("blocks") if timeline else {}) or {}
+    unseen = {block_id for block_id, block in blocks.items()
+              if block.get("side") == "defender"
+              and str((now.get(block_id) or [0, 0, block.get("at")])[2]) == _field.OFF}
+    if not unseen:
+        return
+    record["blocks"] = {block_id: block for block_id, block in blocks.items() if block_id not in unseen}
+    for frame in timeline:
+        if isinstance(frame.get("blocks"), dict):
+            frame["blocks"] = {block_id: state for block_id, state in frame["blocks"].items()
+                               if block_id not in unseen}
+    if isinstance((hand.get("now") or {}).get("blocks"), dict):
+        hand["now"]["blocks"] = {block_id: state for block_id, state in hand["now"]["blocks"].items()
+                                 if block_id not in unseen}
+    sides = record.get("sides") or {}
+    theirs = dict(sides.get("defender") or {})
+    theirs["corps"] = [row for row in theirs.get("corps") or []
+                       if not row.get("blocks") or any(i not in unseen for i in row["blocks"])]
+    record["sides"] = dict(sides, defender=theirs)
+
+
+def _still_to_come(record: Dict[str, Any]) -> List[str]:
+    """ "Murat's horse, from your right in the fifth hour" — our own corps
+    still on the road at a stop, soonest first (the field's `coming`)."""
+    hand = record.get("hand") if isinstance(record.get("hand"), dict) else {}
+    rows = {str(row.get("name")): row for row in
+            ((record.get("sides") or {}).get("attacker") or {}).get("corps") or []}
+    said: List[str] = []
+    for coming in hand.get("coming") or []:
+        row = rows.get(str(coming.get("name"))) or {}
+        who = _shown(coming.get("name"))
+        if row.get("sovereign") and not row.get("lead"):
+            who = "the Guard"
+        elif row.get("arm") == "cavalry":
+            who = f"{who}'s horse"
+        elif row.get("arm") == "artillery":
+            who = f"{who}'s guns"
+        road, when = str(coming.get("road") or ""), f"in the {_field._ordinal(int(coming.get('hour') or 0))} hour"
+        if road == _field.ROAD_BEHIND:
+            said.append(f"{who}, behind the enemy's line {when}")
+        elif road in (_field.ROAD_LEFT, _field.ROAD_RIGHT):
+            said.append(f"{who}, on your {road} {when}")
+        else:
+            said.append(f"{who}, behind your line {when}")
+    return said
+
+
 def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
     """The `battle_hand` block: the card (state "card"), or a round fought and
     the stop it waits at (state "stop"). Fog: the enemy's line is not laid
@@ -477,8 +602,12 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             notes.append("Horse.")
         elif row.get("arm") == "artillery":
             notes.append("Guns.")
-        if row.get("late"):
+        marching = any(other.get("road") for other in (sides.get("attacker") or {}).get("corps") or [])
+        road = str(row.get("road") or "")
+        closed = _closed_by_the_road(row, marching, _shown(foe_name))
+        if row.get("late") and not road:
             notes.append(f"Comes up late: he goes in at the {_field._ordinal(int(row['late']))} hour.")
+        gift = row.get("gift") if isinstance(row.get("gift"), dict) else {}
         corps.append({
             "name": str(row.get("name") or ""), "shown": _shown(row.get("name")),
             "nature": str(nature.get("nature") or row.get("nature") or ""),
@@ -489,6 +618,14 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             "guard": bool(row.get("sovereign")) and not row.get("lead"), "lead": bool(row.get("lead")),
             "blocks": len(row.get("blocks") or []),
             "note": " ".join(notes),
+            # FUN-B3 (law 12): the road he comes by and his hour; the province he
+            # marched from (ours alone ever carry one); his whole corps where only
+            # a part of it fights; why the card's other places are closed to him
+            "road": road, "hour": int(row.get("hour") or 0), "from": str(row.get("from") or ""),
+            "whole": int(row.get("whole") or 0), "closed": closed,
+            "road_says": _road_note(row, _shown(foe_name)) if road else "",
+            "gift_says": (f"{gift.get('name')}: {gift.get('says')}" if gift.get("says") else ""),
+            "title": str(row.get("title") or ""),
         })
     warnings: List[str] = []
     try:
@@ -514,6 +651,14 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         record["sides"] = dict(sides, defender={"corps": [], "lead": ""})
         record["timeline"] = []
         record["why"] = ""
+    else:
+        _hide_what_has_not_come(record)
+        # (the review) the day is not over: nothing says yet how it went — the look
+        # ahead's line would name a winner off a battle half fought — and an enemy
+        # corps' whole strength is the end screen's figure, not a stop's
+        record["why"] = ""
+        for theirs in ((record.get("sides") or {}).get("defender") or {}).get("corps") or []:
+            theirs.pop("whole", None)
     # his points left are his own until the day is over (the last reply's record
     # tells them, as every fought battle's does)
     if isinstance(hand.get("points"), dict):
@@ -556,6 +701,9 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         out["offer"] = offer
         out["kinds"] = _kinds(offer, commanders)
         out["held"] = _held_back(record)
+        # FUN-B3: our own corps still on the road, soonest first
+        out["coming"] = _still_to_come(record)
+        out["coming_line"] = ("Still to come: " + "; ".join(out["coming"]) + ".") if out["coming"] else ""
         # the words he has given at THIS stop so far (it waits until he goes on)
         out["given"] = [line for line in (
             _field._word_line(word, 0, lead_shown, _shown(word.get("corps")))
@@ -579,11 +727,19 @@ def _clean_card(rec: Dict[str, Any], card: Any) -> Dict[str, Any]:
     """The card as given, kept to what the field knows: a seat for corps that
     are on this field, a part for the weight, attack or receive."""
     card = card if isinstance(card, dict) else {}
-    names = {str(row.get("name")) for row in
-             ((((rec.get("look") or {}).get("field") or {}).get("sides") or {}).get("attacker") or {})
-             .get("corps") or []}
-    seats = {str(name): str(seat) for name, seat in (card.get("seats") or {}).items()
-             if str(name) in names and str(seat) in PLACES} if isinstance(card.get("seats"), dict) else {}
+    rows = {str(row.get("name")): row for row in
+            ((((rec.get("look") or {}).get("field") or {}).get("sides") or {}).get("attacker") or {})
+            .get("corps") or []}
+    seats: Dict[str, str] = {}
+    for name, seat in (card.get("seats") or {}).items() if isinstance(card.get("seats"), dict) else ():
+        row = rows.get(str(name))
+        if row is None or str(seat) not in PLACES:
+            continue
+        # FUN-B3 (law 12): a corps whose road decides its place takes no other,
+        # and one that comes up behind our line goes straight into the line
+        if road_fixes_the_place(row) or (row.get("road") and str(seat) == _field.RESERVE):
+            continue
+        seats[str(name)] = str(seat)
     weight = str(card.get("weight") or "")
     mode = str(card.get("mode") or "")
     if weight not in _field.PARTS:

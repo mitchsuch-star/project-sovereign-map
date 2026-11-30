@@ -1,12 +1,127 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-B3: the roads onto the field (read the first block); then FUN-B4, FUN-4, FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-B4: the hand on the defence (read the first block); then FUN-4, FUN-5, S16, row TU, Session H
+
+> **▶ NEXT: row FUN, Session FUN-B4 — the hand on the defence.** Its owning doc is
+> `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.4 "Your hand"; §6 the plan; §10 FUN-B3's landing record); the
+> field's rules are `SYSTEMS_REFERENCE.md` §243 (laws 1 to 7), §244 (laws 8 to 11) and §245 (law 12, the roads;
+> the horse's rule). Open in Plan Mode (the user's standing preference).
+>
+> **The user's play of FUN-B3 is DONE (November 30, 2026).** Asked **"Did where your corps stood on the map
+> matter in the battle?"** he answered **"Yes, it did"**. On the way to it he said two things, both acted on the
+> same day — the horse on screen ("they just shoot like normal units in the visual"; after the change, "Yes, it
+> does") and the steps to see the horse (FUNB3-48, FUNB3-49). No row is left open from his play: this session
+> goes ahead once FUN-B3 is committed (the commit and the push are his word).
+>
+> **What he ruled** (FUN-B2's Plan Mode, November 28, 2026, to "In a battle that starts while the turn turns —
+> the enemy attacks your corps, or your marshal attacks at the end of a march — who commands?"): **"Marshal
+> commands"** — there the lead commands, as FUN-B2 built it; the hand in those battles is this session
+> (golden rule 9).
+>
+> **What it lands:** the card and the stops in a KEY battle (50,000 men or more engaged) that begins while the
+> turn turns — the enemy attacks a corps of ours; our marshal attacks at the end of a march, or on his own.
+> Today such a battle plays on the field with the marshal commanding (and a dramatic enemy attack opens before
+> the enemy's list). The roads of FUN-B3 apply there already; the card does not.
+>
+> **How (proven for one attack in FUN-B2, to be proven for a whole turn FIRST):** the enemy's turn is fought
+> ahead on a copy of the world and run again with each word — `battle_hand._run`'s road for an order, widened
+> to `TurnManager`'s phase. The first thing to show, before anything is built on it: a whole enemy turn fought
+> ahead and then for real gives the same world byte for byte, on a rolled seed and the default seed (FUN-B2's
+> "a look ahead leaves no trace" test, for a turn). If it does not hold, say so and bring the alternatives
+> (the battle alone held back and the turn resumed after it; standing instructions given on the card before
+> End Turn) to the user before building.
+>
+> **Done when:** such a battle waits for the player's card and the turn goes on after his last word, the same
+> turn byte for byte whether he watched or left it to the marshal; the strict-xfail pin
+> `tests/test_funb2_the_hand_on_the_field.py::TestTheHandOnTheDefenceIsHomed::
+> test_a_key_battle_the_enemy_brings_waits_for_the_players_card` turns green and is promoted into
+> `tests/test_funb4_the_hand_on_the_defence.py`; pressed in the real game at the user's setup; one question for
+> his play — **"When the enemy fell on you, was the battle yours to fight?"**
+>
+> **Where things stand — Row FUN, Session FUN-B3 ✅ BUILT November 29, 2026** (`SYSTEMS_REFERENCE.md` §245;
+> `BUG_FIXES.md` §"Row FUN, Session FUN-B3", FUNB3-1 … FUNB3-49): a corps comes onto the field from the side
+> its province lies on the map and in its own hour, and the card says both; the wing it falls on loses heart
+> faster; a corps that stands behind the enemy's line closes his road back; each marshal's gift where it tells;
+> one figure for the men; a day lost says how; an enemy corps is seen when it stands on the field. And at the
+> user's word during the build ("do cavalry behave differently? if not, assure they do"): the horse's charge
+> breaks shaken men. And at his word at his own play, November 30 ("they just shoot like normal units in the
+> visual"): on screen the horse never fires — its squadrons ride at the enemy's line and back by turns, and the
+> charge sends every squadron in at once (§245.12; the client only, no rule changed).
+> Seven seams (`tests/_funb3_seams.py`); with them down a battle is FUN-B2's. The measure:
+> rule 1 met; rule 2 missed in its first round (3, 3, 4 of 4) and met in its second (4, 4, 4); rule 3 missed in
+> its first round (×1.190 against ×1.075) and met after (×1.013); rule 4, the horse, met. **The France band
+> stands at 28 / 28 / 28 — the top of the 23–28 guard on all three runs: anything this session adds to
+> France's battles must be measured against it before it is kept.** Not committed when this was written — the commit and the push are the user's word; the five FUN-B2 record files changed after the last push ride in the same commit.
+>
+> **What FUN-B3 learned, for this session:**
+> - A RULE "THE GAME ALREADY HAS" MUST BE SHOWN TO HOLD ON THE ROAD IT IS USED ON. Reading a review finding I
+>   took the closed-road rule out, because the retreat's own scan refuses a province where an enemy stands —
+>   true on a still board, false in a battle: a corps that marches to the guns stands in the battle's province,
+>   and the one it left is empty (FUNB3-41). The road's own test caught it. Probe the real road (the order
+>   through `/command`), never the helper alone.
+> - A STATE WRITTEN BEFORE THE FIGHT IS A PROMISE THE FIGHT MAY NOT KEEP. The road was first closed from the
+>   order of battle; a corps due in the sixth hour "cornered" an army beaten in the first (FUNB3-19). What the
+>   field decides is read AFTER the field is fought (`battle_field.across`). FUN-B4 fights a whole turn ahead:
+>   every note it keeps beside the world needs the same care, and the look-ahead must leave none on the real
+>   world.
+> - THE CONTROL OF A MEASURE MUST BE ABLE TO FIGHT. Rule 3 missed at ×1.19 because "every corps behind our own
+>   line" sent a corps to a wing where no enemy stood (FUNB3-8): the control was starved, not the rule wrong.
+>   When a rule misses, read the table's outliers before touching the bound.
+> - A BLIND READER READS WHAT STANDS, NOT WHAT MOVED. The Guard came from the right and stood behind the line;
+>   two of three readers named the place it stood. What told them in round 2: the words said the side for a
+>   corps that is held back, the mark at the edge stayed through the hour its corps came in, and the road was
+>   drawn to stay the hour. A still picture is what a reader — and a player who looked away — has.
+> - A WORD ON A BUTTON IS READ AS ADVICE. "A charge breaks only shaken men" read as "do not press"; at the
+>   two stops the enemy's line is nearly always steady, so the button would nearly always have said it
+>   (FUNB3-44). Say what WILL happen ("the horse will charge them when they waver").
+> - ONE THING, ONE NAME: the words' reader found the Guard under two names and the horse under two in lines a
+>   few seconds apart (`battle_field._called` is now the one place).
+> - THE PICTURES: at eight times the clock a 5120×1440 picture takes longer to save than an hour to play, and
+>   hours go unpictured — walk for pictures at 1.5 (`tools/funb3_roads_walk.py`, `WALK.walk(..., time_scale=1.5,
+>   windowed=True)`); the claims hold headless at 8.
+> - THE FROZEN-COPY REVIEW (three readers: the rules and the road; the screen; the words and the tests) found
+>   forty rows the session's own tests had not, two of them P1. Give it its hour before the suite's last run,
+>   and read each finding against the code — one of them led me wrong (above) until a test said so.
+> - THE TOOLS: shell heredocs eat backslashes and break on apostrophes — write every patch as a file; `sed -i`
+>   on a line with slashes and backslashes fails silently mid-chain; GDScript patches written with four spaces
+>   a level and turned to tabs must match the file's real depth (count it off `sed -n`).
+> - WHAT A RULE DOES MUST BE SEEN IN EVERY HOUR, NOT ONLY IN ITS OWN (his play, November 30, FUNB3-48). The
+>   horse's rule was true in the record and the charge's hour had been looked at; in every other hour the horse
+>   stood and smoked like foot, because one loop laid a volley for "every block before the enemy". For each arm,
+>   ask of every hour "what would he see this block doing?", and read a drawing loop's "every block" against
+>   each arm. FUN-B4 puts the hand on the defence: what a defending wing DOES at his word must be seen too.
+> - THE STEPS HANDED OVER FOR HIS PLAY MUST NOT HANG ON A ROLL (FUNB3-49). Murat's march fails about one time
+>   in four at the opening, a plain New Game rolls its own seed, and one probe on the `historical` world proved
+>   nothing about his dice: his first battle had no horse in it. Probe the steps through the real `/new_game`
+>   many times, and hand over the sure road (a support order).
+> Commit and push only at the user's word. **After the change of November 30 the whole suite was NOT run again
+> (his game was open): the commit's own gate runs it — and his game must be CLOSED first** (the real-game press
+> tests refuse to start beside an open game window, and their sandboxed backend scans upward from port 8006).
+>
+> **The hand-over for his play of FUN-B3 (kept as it was given; no longer owed — he answered on November 30):** start the game for him (the server in its
+> own console window, the client with `--path`; never click in his game), then: "A new campaign. Type **Murat,
+> support Ney** (if he objects, press **Proceed with Support**), then **Ney, attack Mack**. The battle opens
+> with your order of battle: each corps says where it comes onto the field and in which hour. Press **Fight**
+> and watch the edges of the field. At the first stop press **Loose the horse** and a wing — the button says
+> what the charge will do — then **Go on**: the horse rides at the enemy's line, and charges when his men
+> waver. One question: **did where your corps stood on the map matter in the battle?**" To make it bite, the
+> manoeuvre (checked in a new campaign, November 29): turn 1 **Lannes, move to Munich**, End Turn; turn 2 **Ney,
+> attack Mack** — the card then says "Lannes — Comes up behind Mack's line in the second hour, from Munich, and
+> closes his road back." His play so far (November 30): "looks good"; "No, it's fine" (the horse's block as
+> drawn); "they just shoot like normal units in the visual" (changed the same day); and, shown the change in his
+> own game and asked "Does the cavalry now look and fight like cavalry on the field?" — "Yes, it does". He then
+> answered the question itself: "Yes, it did".
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-B3: the roads onto the field — ✅ BUILT November 29, 2026 (the brief as it was decided, kept)
 
 > **▶ NEXT: row FUN, Session FUN-B3 — the roads onto the field.** Its owning doc is
 > `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.2 "The direction you come from is the flank you hit"; §6 the FUN-B3
 > row); the field's rules are `SYSTEMS_REFERENCE.md` §243 (laws 1 to 7) and §244 (laws 8 to 11). Open in Plan
 > Mode (the user's standing preference); the forks below are pre-decided — say in the plan which you keep, each
-> one line to reverse. Before it: the user's play of FUN-B2, one question — **"Did who you put where change what
-> you saw?"** (a "no" becomes rows fixed before FUN-B3; what he says of the card, the stops and the look is this
-> session's first input).
+> one line to reverse. The user's play of FUN-B2 is done (November 29, 2026) — **"Did who you put where change
+> what you saw?" — "Yes, it did"** (one pitched battle, Ney on Mack, through the card and the stops; every
+> reply of the game good and no error line in either log; he said nothing more of the card, the stops or the
+> look, so no rows come first).
 >
 > **Why:** where a corps stood on the big map does not yet show in the battle. A corps that marched to the guns
 > enters "at the sixth hour, where its side is hardest pressed" (FUN-B1's interim, kept by FUN-B2 — the card
@@ -112,38 +227,14 @@
 > battle fought by its commander as the man he is, no day of clashes after a field battle, a dramatic enemy
 > attack opened on the field before the enemy's list (FUNB1-12 closed). The measure: rule 1 met; rule 3 missed
 > in its first round and met in its second (×1.057 against ×1.075); rule 2 missed in two rounds on the choice of
-> battles and met in its third (three readers, ten of ten each); the France band 26 / 24 / 28. Committed at
-> the user's word ("Commit the working tree changes with a sensible message", November 29), not pushed.
-> FUN-B1 is committed (78c65219, at his word, "Yes, commit it") and not pushed.
-
----
-
-## (homed) Row FUN, Session FUN-B4 — the hand on the defence: AFTER FUN-B3, before FUN-4 (the user's ruling of November 28, 2026: "Marshal commands")
-
-> **What he ruled** (FUN-B2's Plan Mode, to "In a battle that starts while the turn turns — the enemy attacks
-> your corps, or your marshal attacks at the end of a march — who commands?"): **"Marshal commands"** — there the
-> lead commands, as FUN-B2 built it; the hand in those battles is a session of its own, homed here (golden
-> rule 9).
+> battles and met in its third (three readers, ten of ten each); the France band 26 / 24 / 28. Committed
+> (89425a0c) at the user's word ("Commit the working tree changes with a sensible message", November 29) and
+> pushed with FUN-B1 (78c65219) at his word ("Push both", November 29).
 >
-> **What it lands:** the card and the stops in a KEY battle (50,000 men or more engaged) that begins while the
-> turn turns — the enemy attacks a corps of ours; our marshal attacks at the end of a march, or on his own.
-> Today such a battle plays on the field with the marshal commanding (and a dramatic enemy attack opens before
-> the enemy's list).
->
-> **How (proven for one attack in FUN-B2, to be proven for a whole turn FIRST):** the enemy's turn is fought
-> ahead on a copy of the world and run again with each word — `battle_hand._run`'s road for an order, widened
-> to `TurnManager`'s phase. The first thing to show, before anything is built on it: a whole enemy turn fought
-> ahead and then for real gives the same world byte for byte, on a rolled seed and the default seed (FUN-B2's
-> "a look ahead leaves no trace" test, for a turn). If it does not hold, say so and bring the alternatives
-> (the battle alone held back and the turn resumed after it; standing instructions given on the card before
-> End Turn) to the user before building.
->
-> **Done when:** such a battle waits for the player's card and the turn goes on after his last word, the same
-> turn byte for byte whether he watched or left it to the marshal; the strict-xfail pin
-> `tests/test_funb2_the_hand_on_the_field.py::TestTheHandOnTheDefenceIsHomed::
-> test_a_key_battle_the_enemy_brings_waits_for_the_players_card` turns green and is promoted into
-> `tests/test_funb4_the_hand_on_the_defence.py`; pressed in the real game at the user's setup; one question for
-> his play — **"When the enemy fell on you, was the battle yours to fight?"**
+> **Written after that push and NOT yet committed — these lines ride in FUN-B3's commit** (`git status` shows
+> five record files changed and nothing else): his play's answer and the "pushed" lines, in this block,
+> `docs/STATUS.md`, `docs/PRE_DEPLOY_PLAN.md` row FUN, `docs/GAMEPLAY_REVIEW_2026_11_28.md` §9 and
+> `docs/SYSTEMS_REFERENCE.md` §244's first paragraph.
 
 ---
 
@@ -259,7 +350,7 @@
 > tuning rule met on 499 fresh campaign battles in all six bands (worst miss 0.60 of the bar); the army the
 > field shows giving way is the army the game sends off, 499 of 499; the France band 28 / 28 / 25 with the field
 > off and 26 / 27 / 28 with it on; the series unchanged. Committed (78c65219) at the user's word ("Yes, commit
-> it", November 28); not pushed.
+> it", November 28); pushed November 29 with FUN-B2.
 
 ---
 

@@ -19864,8 +19864,10 @@ The user's words (November 28, 2026): after FUN-B1's play — **"Is it a battle 
 four answers in this session's Plan Mode: **"Three rounds"** (the stops), **"Field first"** (a dramatic enemy
 attack opens on the field before the enemy's list — FUNB1-12, which he had ruled "Yes, open it first"),
 **"Marshal commands"** (in a battle that starts while the turn turns the marshal commands; the hand there is a
-session of its own, FUN-B4), **"Yes, commit it"** (FUN-B1, committed from this session as 78c65219, not
-pushed). Owning docs: `docs/GAMEPLAY_REVIEW_2026_11_28.md` §3.4, §6, §8; the ledger `BUG_FIXES.md` §"Row FUN,
+session of its own, FUN-B4), **"Yes, commit it"** (FUN-B1, committed from this session as 78c65219). FUN-B2 was
+committed as 89425a0c ("Commit the working tree changes with a sensible message") and both were pushed at his
+word ("Push both"), November 29, 2026. His play of FUN-B2 the same day — **"Did who you put where change what
+you saw?" — "Yes, it did"**. Owning docs: `docs/GAMEPLAY_REVIEW_2026_11_28.md` §3.4, §6, §8; the ledger `BUG_FIXES.md` §"Row FUN,
 Session FUN-B2", FUNB2-1 … FUNB2-39; the screen's record `docs/audits/funb2_client/`. FUN-B1's seven laws (§243) stand; nothing here changes a bonus, the dice,
 morale, who retreats, prisoners or the reports.
 
@@ -20141,3 +20143,223 @@ morale, who retreats, prisoners or the reports.
   and 26 / 24 / 28, every figure and every goal as before; the real game pressed again by its tests at both
   window shapes with the field up, and the enemy's moves walked with the field down; the three windowed walks
   re-shot, thirteen shots each, every claim holding.
+
+## §245 Row FUN, Session FUN-B3 — THE ROADS ONTO THE FIELD: a corps comes onto the field from the side its province lies on the map and in its own hour; a corps behind the enemy closes his road; the horse's charge breaks shaken men (November 29, 2026)
+
+The user's words. After FUN-B2's play — **"Did who you put where change what you saw?" — "Yes, it did"** — this
+session's four answers in Plan Mode (November 29, 2026), word for word: **"No, it fights where it comes in"**
+(a corps that comes in from a side takes no other place on the card), **"The men who fought"** (one figure
+for the men), **"Keep the banner, fix the line"** (a day lost with no army driven off), **"Yes, the road is
+closed"** (a corps that comes up behind the enemy). During the build he typed: **"do cavalrl y behave differenyt
+if not assur ethey do"** — read as: do cavalry behave differently in battle? if not, make sure they do. The
+answer given him: partly — the horse was held back, sent where the enemy wavered and rode down a beaten army,
+but in the fight a block of horse fought exactly as a block of foot; "charges" was a word. The horse's rule
+(§245.3) was built the same day. Owning docs: `docs/GAMEPLAY_REVIEW_2026_11_28.md` §3.2, §6, §10; the ledger
+`BUG_FIXES.md` §"Row FUN, Session FUN-B3", FUNB3-1 … FUNB3-47; the screen's record
+`docs/audits/funb3_client/`. FUN-B1's seven laws and FUN-B2's four (§243, §244) stand: nothing here changes a
+bonus, the dice, morale, who retreats (but §245.2), prisoners or the reports. Not committed when this was
+written: the commit and the push are the user's word.
+
+### 245.1 Law 12 — a corps comes by its road, in its own hour (`backend/game_logic/battle_field.py`, `battle_roads.py`)
+
+- **The row.** `combat_executor._field_for` gives each corps that marched to the guns, beyond FUN-B2's row:
+  `road` ("own" · "left" · "right" · "behind", in its own side's frame), `hour` (2 … 6), `from` (the province —
+  the PLAYER's own corps only: the fog law), `whole` (the corps' men where only a share fights), `gift`,
+  `title`, `closes`, `square`. A row with none of it is FUN-B2's row, and with the seam down (or the attack's
+  lead standing in the battle's own province, or the map without an anchor) no road is read at all.
+- **The side is read off the map** (`battle_roads.road_of`): the bearing of the corps' province against its
+  side's own rear, on the registry's province anchors (`region.europe_province_anchors`, cached; a legacy map
+  falls back to its own grid; no region scan — golden rule 8). Under 45° it comes up behind its own line;
+  45°–135°, on that flank; over 135°, behind the enemy. At the 1805 opening, Ney on Mack from the Rhineland:
+  the Rhineland behind his own line, Lorraine and Franche-Comté on his right, Franconia and Nassau on his
+  left, Munich behind Mack.
+- **The hour is the march the game already rolls**: `hour = max(2, 6 − (margin − 1) // 5)`, the margin the
+  arrival roll's own score over its bar (`battle_script.LAST_HOUR_MARGIN`, the game's "last hour" step). A
+  march won by five points or fewer still comes in the sixth hour; every five points more, an hour sooner.
+- **On the field.** A corps is off the field until its hour and then comes on with FUN-B1's `fresh` factor (it
+  gives in the hours left what it would have given in the day). Where it goes:
+
+  | The corps | Its road | Where it comes in |
+  |---|---|---|
+  | foot | behind its own line | the wing the card sends it to — else the wing the order of battle has open — else where its side is hardest pressed; never a part where no enemy stands (FUNB3-8) |
+  | foot | a flank | that wing; where no enemy stands there, the nearest part that has one |
+  | foot | behind the enemy | in his rear, where his line is thickest |
+  | the horse, the Guard | its own line or a flank | the reserve: held back |
+  | the horse, the Guard | behind the enemy | held back THERE, behind his line; it goes in from his rear |
+  | the guns | any | behind their own line |
+
+  While corps are still on the road a lead's line of fewer than three blocks is laid as three (no part of the
+  front stands open at dawn). Command of a WING passes to the corps that has brought the most men to it; the
+  lead keeps the centre.
+- **The side you come from is the flank you hit** (seam FLANK): the enemy blocks of a part that a corps came
+  in on from a flank or from behind count "an enemy on the flank" for nerve (`FLANKED_NERVE`). Nothing is added
+  to anyone's fire: a block that came by a road fires as any block.
+- **The fog law.** An enemy corps' province is never written (no `from`), and an enemy corps that has not yet
+  come is in nothing the game sends before the day is over — not at the card, not at a stop
+  (`battle_hand._hide_what_has_not_come`); at a stop an enemy corps on the field carries no `whole`, and the
+  record says nothing of how the day went (its `why` is blank until the end).
+
+### 245.2 The road closed (`combat_executor._roads_closed`, `WorldState.roads_closed_to`)
+
+- **Why it is a rule of its own.** A corps that marches to the guns stands in the BATTLE's province once it has
+  arrived (`_attack_reinforce_and_coordinate`), so the retreat scan's own "no retreat into a province where an
+  enemy stands" does not bar the province it left. (In the review's wake this session once took the rule out,
+  believing the scan covered it; the test of the road caught it — FUNB3-41.)
+- **Who closes a road:** a corps on the road "behind", not the guns, whose province lies beside the one the
+  enemy's army would leave (`closes`, written by `_field_row_more`) — and only while it STANDS behind his line:
+  `battle_field`'s `across(side)` reads, once the day is over, the corps that stand in his rear or are held
+  back there, not broken, not gone off to turn a flank. A corps the day ended before its hour closes nothing
+  (the review, FUNB3-19: the road was first closed from the order of battle, and a corps that never reached
+  the field captured an army).
+- **How it bites:** `_roads_closed(ctx)` runs after the field is fought and before the retreat, and notes
+  beside the world (`world._roads_closed`, in memory only — never saved) the provinces closed to the army that
+  stood there; `WorldState.get_safe_retreat_destination` skips them at every tier, so the forced retreat, the
+  marshal's fate and a last stand answered later all see the same road. The next battle's field clears the
+  note. The same rule for both sides.
+- **Said:** on the card ("Comes up behind Mack's line in the second hour, from Munich, and closes his road
+  back."), on the field ("Davout comes up behind Mack's line: Mack's road back is closed."), on the panel
+  ("Behind the enemy's line: his road back is closed") and in the line that says why ("Davout stood behind
+  Mack's line: Mack's road back was closed.").
+
+### 245.3 The horse's rule (`battle_field.the_horse_charges`)
+
+- **Shaken men break at a charge.** A WAVERING block with steady enemy horse standing before it in its part is
+  charged — once: it loses `CHARGE_NERVE` (8) nerve there and then, and may break that same hour. Men in
+  square are not broken by it (the row's `square`, off `Marshal.square_formation`: the Tactical Triangle's own
+  rule). Shaken horse does not charge. It moves heart, never weight: a block of horse still counts in the
+  fight as any block does (on screen it does not fire — it rides: §245.12).
+- **Horse that comes up behind the enemy is held back there** until it is loosed, as the Guard is.
+- **A commander on his own** sends his horse where there are shaken men to charge (`_ripe`), in `_commit` and
+  in the word a bold lead gives at a stop — "shaken" alone had also meant a part whose shaken men had already
+  run.
+- **Said before the press:** the "Loose the horse" button says "Murat's horse charges on the left: Mack's
+  shaken men there may break at once." or "Murat's horse goes in on the left. Mack's men there are steady:
+  the horse will charge them when they waver." **Said in its hour:** "Murat's horse charges Mack's shaken
+  right: it breaks and runs." / "…: part of it breaks and runs." / "…, but his men there hold on." / "…, but his
+  men there stand in square: the charge fails." (events `charge`, `check`; the charge outranks every line of
+  the hour but an army giving way).
+- **Seen:** the horse that charges goes in all together at the line it strikes and comes back, in the
+  hour's last third, with the dust of it; a cavalry call sounds. In its other hours before the enemy it
+  rides at him by turns and never fires (§245.12, his word at his play). Help & Keys has "The horse on
+  the battlefield".
+
+### 245.4 The card, the stops and the end (`backend/game_logic/battle_hand.py`, `combat_executor._field_says`)
+
+- **The card** says where and when each corps comes ("Comes up on your right in the second hour, from
+  Franche-Comte." · "…, and is held back." · "Comes up behind your line …"), each corps by what it is (a
+  man; "the Guard"; "Murat's horse"; "Senarmont's guns"), with the men it brings and its whole corps ("15,600
+  of 26,000 men"). A corps whose road decides its place has every other place closed, and the closed button
+  says why ("He comes onto the field on your right, so that is where he fights."); one that comes up behind
+  the line can be sent to any part of it, not held back. **A stop** says who is still to come ("Still to come:
+  Murat's horse, on your right in the fifth hour."), and a word that asks for men still on the road says so
+  with their hour.
+- **One figure for the men** (seam FIGURE): the end screen and "Why:" count the men who stood on the field —
+  a corps the day ended before its hour is in neither figure (`off`) — with "of 100,000 in their corps"
+  beside it where only a part came. The game's rulings on who was outnumbered read what they read.
+- **A day lost says how** (seam LOSTLINE): where no army gave way and the game still names a winner, the
+  field's line says so — "Neither line broke before night, but Mack had the better of the day: Ney lost many
+  more men." — under the table's own banner. Only a day fought to its end says it.
+- **Each marshal's gift where it tells** (seam GIFT): by its name on the field beside his own, in the hours it
+  tells (as he comes up; all day; as a beaten army is chased), with what it does in plain words on the
+  panel's row and at the pointer; a title of victory by his name on the card. Nothing is invented about a
+  man: each gift is one the game already wires.
+
+### 245.5 What the player sees (`battle_field.gd`, `battle_hand.gd`, `codex_terms.gd`)
+
+A corps marches in from its edge, the road it came by drawn behind it for the hour; before it comes its name
+waits at that edge in one line ("Lannes and the Guard come up here in the second hour"), through the hour it
+comes in and no longer; a mark stands on its own side of the lines or is not drawn (at a small window the
+card's row says it). A corps behind the enemy is drawn behind his line as that line stands this hour, its
+name beside its blocks. Only the player's own corps are marked: an enemy corps is seen when it stands on the
+field. The panel's rows wrap; the card's name cell never cuts the men figure (it drops the word "men", then
+takes a second line).
+
+### 245.6 The seams (`tests/_funb3_seams.py`; functions in `battle_field.py`)
+
+ROADS `a_corps_comes_by_its_road` · FLANK `a_road_hits_the_flank` · CUT `a_corps_behind_closes_the_road` ·
+FIGURE `the_men_shown_are_the_men_who_fought` · LOSTLINE `a_day_lost_says_how` · GIFT
+`a_gift_is_shown_where_it_tells` · HORSE `the_horse_charges`. With all seven down a field battle, its card,
+its end screen and the retreat after it are FUN-B2's (89425a0c); FUN-B2's own 140 tests run with them down and
+prove it, and FUN-B1's fingerprint of 36 recorded fights comes back with the roads' six up (the horse's rule
+changes any battle with horse in it by design, and has its own tests).
+
+### 245.7 The measure — four rules, each written before its data (`tools/_funb3_measure.py`)
+
+| Rule | Round 1 | After |
+|---|---|---|
+| 1 (a) the kept 499 and 397 come back as FUN-B2's reading EXACTLY | met | met in every round — read with the horse's rule down from round 3 (it changes a battle with horse by design) |
+| 1 (b) the field still gives the old odds on a fresh harvest | met — 430 battles, ×0.33 of the bar | round 4: 412 battles, ×0.37 of the bar; the army shown giving way is the army the game sends off in 412 of 412 |
+| 2 a fresh reader sees the side | **MISSED** — 3, 3 and 4 of 4 (bar: every reader 4 of 4): the Guard, which comes from the right and is held back, was read as coming from the bottom | round 2, after the screen was changed: **met** — 4, 4 and 4 of 4 (the field alone, reported: 2 of 4, then 4 of 4) |
+| 3 it matters, and it is no free win | **MISSED** — the best roads ×1.190 over "every road behind our own line" (at most ×1.075); cause FUNB3-8 | round 2: met, ×1.031; round 4: **met** — ×1.013, 0 of 10 turned, best over worst ×1.061 (at least ×1.02) |
+| 4 the horse (written after the user's word, before its data) | — | **met** — (a) the old odds stand with the rule up (kept 499: ×0.53 of the bar, 499 of 499; kept 397: ×0.41, 397 of 397); (b) of 538 charges 220 broke the block they struck in that hour (0.41; at least a third); (c) the side with the horse betters its exchange ×1.002 (at most ×1.075), 0 of 112 turned |
+
+Said plainly of rule 4: with the hand laid aside a charge was made in 15 of the 112 battles that had horse
+on the field — a line wavers for an hour or two before it breaks, and a commander on his own rarely has his
+horse before it then. In the player's own battles he chooses the hour. Rule 2's battle is the same in both
+rounds (the rule's order of seeds fixes it; no seed gives the five corps it first asked for — four, so every
+reader must name all four). The readers' answers are kept word for word (`tools/_funb3_readers_2026_11_29.json`);
+the tables in `tools/_funb3_roads_2026_11_29.json` (rules 3 and 4, the men said and ruled) and
+`tools/_funb3_field_2026_11_29.json` (rule 1 (b)); the earlier rounds by name beside them. **The France band**
+(reported, never gated; `tools/_funb3_band_2026_11_29.json`): with every seam of the field down 28 / 28 / 25, with FUN-B2's and this session's down 26 / 27 / 28, with this session's seven down 26 / 24 / 28 — each the earlier reading, exactly; as shipped **28 / 28 / 28** — inside the 23–28 guard, and at its top on all three runs; two of the three no longer reach the Tilsit goal inside forty turns (they did). Said as it is: France does a little better with a corps on the enemy's flank and a road closed behind him, and the next change to France's battles must be measured against this.
+
+### 245.8 The review, and what it changed (three readers on a frozen copy; each finding read against the code first)
+
+- **The rules and the road:** a corps that never reached the field closed the road (fixed, §245.2); the men
+  figure counted corps that never came (fixed); a stop's record named a winner off a battle half fought, and
+  carried an enemy corps' whole strength (both fixed). Ruled and kept: a corps that comes into the reserve gets
+  no `fresh` factor (a reserve gives what it gives in the hours it is in — with it, a Guard that came up late
+  would hit harder than one held back from dawn); the computer's own choice of a march is not the beaten
+  army's retreat.
+- **The words:** seventeen lines made plain — "stands across his road", "His road comes in on the right",
+  "ride down", "his works", "a half harvest", "far the heavier", "who marched"; one corps under three names;
+  two Help sentences that were untrue. Ruled and kept: the map's province names as the map prints them ("from
+  Rhineland"), in every line of the game.
+- **The screen:** eight — the men figure cut off on the card; a mark that outlived the day; an arriving block
+  half outside the sheet; the rear row over a line that had been pushed back; the panel's rows cut; and three
+  smaller.
+- **The tests:** five that could not fail were made to (an `or` that was always true; an empty list; a card
+  sent to the place a corps takes anyway; an `if` that skipped its own asserts; greps of the source), and
+  fourteen things with no test were given one.
+- **Read off the screen afterwards:** at a small window a mark had climbed to the middle of the field ("Davout
+  comes up here"); at the two stops the enemy's line is nearly always steady, and the horse's button read as
+  "do not". Both fixed (FUNB3-34, FUNB3-44).
+
+### 245.9 Walked and pressed
+
+The walk of record (`tools/funb3_roads_walk.py`): four conversations had with the real `/command` and `/battle_hand`, played in the real battle window in ten shots — 1600×900 at 100 % (one with text at 130 %), 5120×1440 at 180 % (the first player's setup), 1600×900 at 200 %. Every claim holds headless and in a real window, and each claim was shown able to fail. The frames were looked at in every hour at the three shapes (`docs/audits/funb3_client/`); looking found two things no claim had asked (FUNB3-34: a mark that had climbed to the middle of the field at the small window; FUNB3-46: hours with no picture at eight times the clock). The real game, pressed by its tests at 5120×1440, 1.8 and at 1600×900, 200 % (`tests/test_dd_b_the_client_hands.py`): the card says each corps' road, the panel says who is still to come, the end counts the men who stood on the field. **At the small window** (a view of 800 × 450) the card and the panel show one corps at a time and scroll, as FUN-B2 left them: a road's line stands under its row, a scroll away, and no mark has room at the field's edge there.
+
+### 245.10 Boundaries, said plainly — and what this session does not do (golden rule 9)
+
+- Roads are read for a battle with corps that marched to the guns (a coordinated battle) on the 1805 map, both
+  sides; the card is the player's in the battles he orders, as FUN-B2 built it.
+- The guns always come up behind their own line; a province they fire from behind the enemy is not shown so.
+- A corps behind the enemy closes one road — the province it came from. With every other road shut by the
+  map he is cornered, as Mack was; no new "encircled" rule is added.
+- **The hand on the defence** (a key battle that begins while the turn turns) is FUN-B4 — homed, its strict
+  pin in `tests/test_funb2_the_hand_on_the_field.py`; the roads apply there already, the card does not.
+- Nothing new is saved: `_roads_closed` lives beside the world for the turn's battles only.
+
+### 245.11 Tests
+
+`tests/test_funb3_the_roads_to_the_field.py` (97 — the rules, the map's reading, the card, the fog, the
+road closed, the one figure, the line, the gifts, the horse, the seams), `tests/test_funb3_the_roads_on_screen.py`
+(37 — the real battle window headless: ten shots at three shapes of window, a claim that cannot fail
+proven able to; eight of them the horse's picture, §245.12), `tests/test_dd_b_the_client_hands.py` (three new, the real game), FUN-B2's and FUN-B1's files
+re-seated where the screen's words changed. The whole suite as the hook runs it (`-n 10 --dist loadgroup`): its first run failed 6 of 44,567 (FUNB3-47, each fixed); the run on the finished tree is recorded in `docs/STATUS.md`.
+
+### 245.12 The horse as it is seen — the user's word at his own play (November 30, 2026)
+
+His words on the build as it stood, in order. "close it looks good isnt ney horses though? nwhy does it not look diff" — Ney leads foot (the VI Corps); the horse is Murat's, and in his first battle Murat's march had failed (FUNB3-49), so no horse stood on his field. Offered a plainer block for the horse: "No, it's fine". Then, with Murat's horse on the field: **"they just shoot like normal units in the visual"** (FUNB3-48). He was right: the field laid a volley's smoke for every block that stood before the enemy, horse and foot alike (`_fire`), and the horse's one move of its own was a short step forward in the hour of its charge.
+
+- **The horse does not fire.** In the one function that lays an hour's smoke a block of horse is turned aside before a volley is laid for it (`_fire` → `_ride_at_them`). The foot and the guns fire as they did.
+- **It rides.** A steady block of horse that stood in the line before the enemy as the hour began, and holds its place through the hour, sends its squadrons at his line and back, by turns — every other squadron half a pass behind the rest: twice an hour, once where its wing holds, not at all where it gives ground (`STANCE_RIDES`); once in a small battle's short hour. A squadron gathers pace going in, strikes, and comes back to form (`FieldBlock.pass_of`, `reach_of`). It rides as far as the nearest of his standing blocks before it — onto the ground his line holds where none of his stands there any more — and never further than a quarter of the field (`_ride_reach`, `RIDE_MAX`). Shaken horse does not ride; a block does not ride in the hour it leaves its place.
+- **The dust.** A rider going in trails dust; where a wave of squadrons strikes, dust rises and lies low (`_dust`; `Puff.dust` — no flash in it).
+- **The charge the game records** (`charge`, `check`) sends EVERY squadron in at once, in the hour's last third (`CHARGE_FROM`–`CHARGE_TO`), onto the ground he held where he broke, with a heavier dust; in that hour the block rides once by turns first. The cavalry call sounds as before.
+- **Nothing is decided on screen.** No rule, number or word of the battle changed: the record is the game's and the field draws it. A block's place (`position`) does not move for a ride — its squadrons are drawn out of the line — so every claim of the walk that reads where a block stands reads what it read.
+- **Read by the walk** (`battle_field.fx_now`; the probe's `fx`, and its second look at a charge's hour, at 0.81 of it; `funb2_hand_walk._horse_played`): in every hour played no block of horse is given a volley; a steady block of horse before the enemy rides; the charge is drawn, its squadrons out of the line when it is looked at; a block of foot before the enemy still fires. Each of the six claims is shown able to fail.
+- **Help** ("The horse on the battlefield") says it: "… it does not fire: on the field you see its squadrons ride at the enemy's line and back, and all go in together when it charges."
+- **Looked at** in a real window at 1600×900 and at 5120×1440 with the interface at 1.8 (`docs/audits/funb3_client/frames/FUNB3_12`, `_15`, `_16`): the hours the horse rides, and its charge.
+- **What it does not do:** the block of horse is drawn standing as it was (his word: "No, it's fine"); men in square are drawn as any block (the line says "stand in square" when a charge fails on them); no sound is added for a ride — the cavalry call stays the charge's own.
+- **His verdict** (November 30, in his own game, the window restarted on the change): asked "Does the cavalry now look and fight like cavalry on the field?" he answered "Yes, it does".
+- **His play of the session itself** (the same day): "Did where your corps stood on the map matter in the battle?" — "Yes, it did".
+- **Run after it:** the battle window's own tests, FUN-B1's, FUN-B2's and FUN-B3's, and the tests that read every screen's script and words — 5,136 passed, none failed; and the readers of the documents and the ledgers — 6,770 passed, 157 skipped (the tests that press the real game do not run beside an open game window). The whole suite was NOT run again after this change (the player's game was open): the commit's own gate runs it, with his game closed.

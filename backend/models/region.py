@@ -801,6 +801,21 @@ def derive_europe_grid_positions(regions: Dict[str, dict]) -> Dict[str, Tuple[in
     return {name: (row_rank[name], col_rank[name]) for name, *_ in entries}
 
 
+@lru_cache(maxsize=1)
+def europe_province_anchors() -> Dict[str, Tuple[int, int]]:
+    """{province name: (x, y)} — where the map draws a corps standing in each
+    province (`unit_anchor`, else `anchor`; pixels, x to the east, y to the
+    south). Row FUN, FUN-B3: the side a corps comes onto a battlefield from is
+    read off these (`battle_roads.road_of`). Built once from the registry — no
+    scan of the world's regions (golden rule 8)."""
+    out: Dict[str, Tuple[int, int]] = {}
+    for data in _load_europe_registry()["regions"].values():
+        point = data.get("unit_anchor") or data.get("anchor")
+        if isinstance(point, (list, tuple)) and len(point) >= 2:
+            out[str(data["name"])] = (int(point[0]), int(point[1]))
+    return out
+
+
 def get_europe_starting_controllers() -> Dict[str, str]:
     """Return {region_name: nation} for the 126-province Europe world."""
     registry = _load_europe_registry()

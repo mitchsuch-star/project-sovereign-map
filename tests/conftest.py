@@ -188,6 +188,11 @@ ENGINE_LANES = {
         # battles in sixteen shots, headless, one engine start
         # (tools/funb1_field_probe.gd)
         "test_funb1_the_field_on_screen",
+        # Row FUN, FUN-B3: the battle window driven through three battles with
+        # roads in them — the card, the corps coming on by their edges, a corps
+        # behind the enemy's line — eight shots, headless, one engine start
+        # (tools/funb3_roads_walk.py, FUN-B2's probe)
+        "test_funb3_the_roads_on_screen",
     }),
     "engine_panels": frozenset({
         # the CN-3 region-panel harness and its kin (tests/_chip_census.render)

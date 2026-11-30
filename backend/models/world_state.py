@@ -6494,6 +6494,31 @@ class WorldState:
 
         return threatening
 
+    def roads_closed_to(self, marshal) -> frozenset:
+        """Row FUN, FUN-B3 (the user's answer in Plan Mode: "Yes, the road is
+        closed"): the provinces this marshal's army may not retreat into
+        because an enemy corps that came from them stood BEHIND its line on
+        the field of the battle it has just fought (`combat_executor.
+        _roads_closed` notes them beside the world once the field has been
+        fought — in memory only, and each battle's note replaces the last).
+        The corps itself marched to the guns and no longer stands in that
+        province, so the scan's own "no retreat into enemies" does not bar it.
+        Empty where no such battle was fought — on every board the field does
+        not fight — and with the seam down."""
+        notes = getattr(self, "_roads_closed", None)
+        if not notes or marshal is None:
+            return frozenset()
+        from backend.game_logic.battle_field import a_corps_behind_closes_the_road
+        if not a_corps_behind_closes_the_road():
+            return frozenset()
+        turn = int(getattr(self, "current_turn", 0) or 0)
+        closed = set()
+        for note in notes:
+            if (int(note.get("turn", -1)) == turn and note.get("nation") == marshal.nation
+                    and marshal.location in (note.get("at") or ())):
+                closed.update(note.get("closed") or ())
+        return frozenset(closed)
+
     def get_safe_retreat_destination(self, marshal_name: str, attacker_location: str = None) -> Optional[str]:
         """
         Find a safe retreat destination for a marshal.
@@ -6560,6 +6585,8 @@ class WorldState:
         if getattr(self, "fleets", None):
             from backend.game_logic.naval import crossing_allowed as _naval_gate
 
+        roads_closed = self.roads_closed_to(marshal)
+
         # Check ADJACENT regions only (distance 1)
         for candidate_name in current_region.adjacent_regions:
             candidate_region = self.get_region(candidate_name)
@@ -6602,6 +6629,15 @@ class WorldState:
             # Skip regions with enemy marshals (can't retreat INTO enemies!)
             if enemy_marshals:
                 debug_print("      -> Skip: enemy marshals present")
+                continue
+
+            # Row FUN, FUN-B3 (the user's answer: "Yes, the road is closed"): a
+            # province an enemy corps came from to stand BEHIND this army's line
+            # on the field it has just fought is closed to it
+            # (`combat_executor._roads_closed`; nothing where no battle was
+            # fought on the field).
+            if candidate_name in roads_closed:
+                debug_print("      -> Skip: an enemy corps came up that road behind him")
                 continue
 
             # W6-1 exclusion tier: soil controlled by a nation we are AT WAR
@@ -6687,7 +6723,7 @@ class WorldState:
         # soft-locked army standing on soil it cannot legally hold).
         for candidate_name in naval_demoted:
             candidate_region = self.get_region(candidate_name)
-            if not candidate_region:
+            if not candidate_region or candidate_name in roads_closed:   # (FUN-B3: a closed road)
                 continue
             enemies_there = [m for m in self.get_marshals_in_region(candidate_name)
                              if m.nation != marshal_nation and m.strength > 0

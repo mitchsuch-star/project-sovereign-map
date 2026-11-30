@@ -273,6 +273,16 @@ from tests._funb2_seams import FUNB2_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUNB2_SEAMS_BY_ROW for spec in FUNB2_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-B3 "the roads onto the field" (November 29, 2026): a
+# corps coming onto the field by its road and in its own hour, the flank it
+# hits, the road a corps behind the enemy closes, the men counted as the men
+# who fought, the line under a day lost, the gifts shown. A board recorded
+# before the session is replayed with all six down (where no battle is fought
+# on a field none bites). The seams' own rows: `tests/_funb3_seams.py`.
+from tests._funb3_seams import FUNB3_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB3_SEAMS_BY_ROW for spec in FUNB3_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

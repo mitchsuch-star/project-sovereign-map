@@ -1593,4 +1593,8 @@ class TestTheReportIsTheEnemysMoves:
         # ladder's NEXT GOAL line and the IF JUDGED TODAY board.
         # 67 -> 68 (row FUN, FUN-B2, November 28, 2026): "Order of battle" — the
         # card before a pitched battle he orders, and its three rounds.
-        assert len(names) == 68 and "Order of battle" in names
+        # 68 -> 69 (row FUN, FUN-B3, November 29, 2026): "The horse on the
+        # battlefield" — the horse's charge (the user's word), filed under H.
+        assert len(names) == 69 and "Order of battle" in names
+        horse = names.index("The horse on the battlefield")
+        assert names[horse - 1] == "The Guard" and names[horse + 1] == "Intelligence levels"

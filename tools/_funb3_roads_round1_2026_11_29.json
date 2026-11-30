@@ -1,0 +1,522 @@
+{
+ "rule3": {
+  "_note": "Row FUN, Session FUN-B3 - rule 3, where a corps stood matters and is no free win (the rule in tools/_funb3_measure.py's docstring, written before this data). Each row: a pitched battle of a commanded campaign France attacked with two marching corps or more; its exchange (enemy losses / ours) with every road 'behind our own line' (the control), with the best and the worst set of roads (every set tried on dice 0-19), and as the map had them - all scored on dice 20-39, the hand laid aside.",
+  "harvest": "tools/playtest_runs/funb3_measure",
+  "bound": 1.075,
+  "matters": 1.02,
+  "turned_at_most": 2,
+  "battles": 10,
+  "best_over_control": 1.1899,
+  "best_over_worst": 1.2462,
+  "worst_over_control": 0.9549,
+  "map_over_control": 1.0946,
+  "turned": 1,
+  "no_free_win": false,
+  "it_matters": true,
+  "judged": true,
+  "met": false,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     64050,
+     52000
+    ],
+    "odds": 1.324,
+    "marching": [
+     "Davout",
+     "Lannes",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 4.3573,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.7584,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 4.3573,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.5261,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.092,
+    "best_over_worst": 1.092,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0387,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Lannes right, Murat right, Napoleon right",
+     "best": "Davout right, Lannes right, Murat behind, Napoleon behind",
+     "worst": "Davout own, Lannes own, Murat right, Napoleon right"
+    },
+    "seconds": 11.4
+   },
+   {
+    "battle": "commanded_austerlitz#2",
+    "field": "Munich",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     72911,
+     23518
+    ],
+    "odds": 8.451,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena behind, Napoleon own, Teulie behind",
+     "best": "Davout behind, Massena behind, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena right, Napoleon right, Teulie right"
+    },
+    "seconds": 4.0
+   },
+   {
+    "battle": "commanded_marengo#7",
+    "field": "Franche-Comte",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     66756,
+     37867
+    ],
+    "odds": 1.893,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.5637,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 3.0515,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.041,
+    "best_over_worst": 1.1679,
+    "worst_over_control": 0.8913,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena own, Napoleon own, Teulie own",
+     "best": "Davout right, Massena right, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena behind, Napoleon right, Teulie right"
+    },
+    "seconds": 12.9
+   },
+   {
+    "battle": "commanded_ulm#14",
+    "field": "Tyrol",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     33897,
+     66030
+    ],
+    "odds": 0.411,
+    "marching": [
+     "Massena",
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 64,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.4737,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4477,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.014,
+    "best_over_worst": 1.058,
+    "worst_over_control": 0.9584,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Massena right, Napoleon right",
+     "best": "Lannes right, Massena right, Napoleon behind",
+     "worst": "Lannes behind, Massena behind, Napoleon right"
+    },
+    "seconds": 4.9
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "lead": "Murat",
+    "enemy": "Kutuzov",
+    "men": [
+     22939,
+     27702
+    ],
+    "odds": 0.488,
+    "marching": [
+     "Napoleon",
+     "Davout"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2184,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2184,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2184,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2184,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout left, Napoleon own",
+     "best": "Davout behind, Napoleon behind",
+     "worst": "Davout right, Napoleon right"
+    },
+    "seconds": 0.3
+   },
+   {
+    "battle": "commanded_wagram#8",
+    "field": "Franconia",
+    "lead": "Ney",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     37781,
+     18947
+    ],
+    "odds": 1.795,
+    "marching": [
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 2.0673,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 2.0673,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 2.0673,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.6239,
+    "best_over_worst": 1.6239,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Napoleon own",
+     "best": "Lannes behind, Napoleon behind",
+     "worst": "Lannes own, Napoleon right"
+    },
+    "seconds": 0.8
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     49557,
+     49155
+    ],
+    "odds": 0.69,
+    "marching": [
+     "Ney",
+     "Murat"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.7507,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.5827,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.1219,
+    "best_over_worst": 1.2882,
+    "worst_over_control": 0.871,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney own, Murat left",
+     "best": "Ney left, Murat behind",
+     "worst": "Ney behind, Murat right"
+    },
+    "seconds": 1.1
+   },
+   {
+    "battle": "commanded_historical#6",
+    "field": "Tyrol",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     43814,
+     52300
+    ],
+    "odds": 0.546,
+    "marching": [
+     "Massena",
+     "Teulie"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.486,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.5006,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0299,
+    "best_over_worst": 1.122,
+    "worst_over_control": 0.9179,
+    "map_over_control": 0.9179,
+    "turned": false,
+    "roads": {
+     "map": "Massena behind, Teulie behind",
+     "best": "Massena own, Teulie behind",
+     "worst": "Massena behind, Teulie behind"
+    },
+    "seconds": 1.2
+   },
+   {
+    "battle": "commanded_austerlitz#10",
+    "field": "Franconia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     59478,
+     17051
+    ],
+    "odds": 2.913,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 1.8232,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.7601,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 1.8232,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 2.6108,
+    "best_over_worst": 2.6108,
+    "worst_over_control": 1.0,
+    "map_over_control": 2.5897,
+    "turned": true,
+    "roads": {
+     "map": "Davout left, Murat left, Massena left, Napoleon left",
+     "best": "Davout behind, Murat behind, Massena behind, Napoleon behind",
+     "worst": "Davout own, Murat right, Massena own, Napoleon right"
+    },
+    "seconds": 9.7
+   },
+   {
+    "battle": "commanded_marengo#23",
+    "field": "Bohemia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     6957,
+     52422
+    ],
+    "odds": 0.107,
+    "marching": [
+     "Davout",
+     "Ney",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2551,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2335,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0079,
+    "best_over_worst": 1.0924,
+    "worst_over_control": 0.9227,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney left, Davout own, Murat own, Napoleon own",
+     "best": "Ney own, Davout left, Murat behind, Napoleon behind",
+     "worst": "Ney behind, Davout right, Murat right, Napoleon right"
+    },
+    "seconds": 25.3
+   }
+  ]
+ }
+}

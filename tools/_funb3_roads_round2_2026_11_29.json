@@ -1,0 +1,1146 @@
+{
+ "rule3": {
+  "_note": "Row FUN, Session FUN-B3 - rule 3, where a corps stood matters and is no free win (the rule in tools/_funb3_measure.py's docstring, written before this data). Each row: a pitched battle of a commanded campaign France attacked with two marching corps or more; its exchange (enemy losses / ours) with every road 'behind our own line' (the control), with the best and the worst set of roads (every set tried on dice 0-19), and as the map had them - all scored on dice 20-39, the hand laid aside.",
+  "harvest": "tools/playtest_runs/funb3_measure",
+  "bound": 1.075,
+  "matters": 1.02,
+  "turned_at_most": 2,
+  "battles": 10,
+  "best_over_control": 1.0307,
+  "best_over_worst": 1.0794,
+  "worst_over_control": 0.9549,
+  "map_over_control": 0.9952,
+  "turned": 0,
+  "no_free_win": true,
+  "it_matters": true,
+  "judged": true,
+  "met": true,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     64050,
+     52000
+    ],
+    "odds": 1.324,
+    "marching": [
+     "Davout",
+     "Lannes",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 4.3573,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.7584,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 4.3573,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.5261,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.092,
+    "best_over_worst": 1.092,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0387,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Lannes right, Murat right, Napoleon right",
+     "best": "Davout right, Lannes right, Murat behind, Napoleon behind",
+     "worst": "Davout own, Lannes own, Murat right, Napoleon right"
+    },
+    "seconds": 11.0
+   },
+   {
+    "battle": "commanded_austerlitz#2",
+    "field": "Munich",
+    "lead": "Ney",
+    "enemy": "Mack",
+    "men": [
+     72911,
+     23518
+    ],
+    "odds": 8.451,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 25.4289,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena behind, Napoleon own, Teulie behind",
+     "best": "Davout behind, Massena behind, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena right, Napoleon right, Teulie right"
+    },
+    "seconds": 4.0
+   },
+   {
+    "battle": "commanded_marengo#7",
+    "field": "Franche-Comte",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     66756,
+     37867
+    ],
+    "odds": 1.893,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Teulie"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.5637,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 3.0515,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 3.4234,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.041,
+    "best_over_worst": 1.1679,
+    "worst_over_control": 0.8913,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout own, Massena own, Napoleon own, Teulie own",
+     "best": "Davout right, Massena right, Napoleon behind, Teulie behind",
+     "worst": "Davout right, Massena behind, Napoleon right, Teulie right"
+    },
+    "seconds": 12.5
+   },
+   {
+    "battle": "commanded_ulm#14",
+    "field": "Tyrol",
+    "lead": "Ney",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     33897,
+     66030
+    ],
+    "odds": 0.411,
+    "marching": [
+     "Massena",
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 64,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.4737,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4477,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4672,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.014,
+    "best_over_worst": 1.058,
+    "worst_over_control": 0.9584,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Massena right, Napoleon right",
+     "best": "Lannes right, Massena right, Napoleon behind",
+     "worst": "Lannes behind, Massena behind, Napoleon right"
+    },
+    "seconds": 4.8
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "lead": "Murat",
+    "enemy": "Kutuzov",
+    "men": [
+     23199,
+     27702
+    ],
+    "odds": 0.499,
+    "marching": [
+     "Napoleon",
+     "Davout"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2262,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout left, Napoleon own",
+     "best": "Davout behind, Napoleon behind",
+     "worst": "Davout right, Napoleon right"
+    },
+    "seconds": 0.3
+   },
+   {
+    "battle": "commanded_wagram#8",
+    "field": "Franconia",
+    "lead": "Ney",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     37781,
+     18947
+    ],
+    "odds": 1.795,
+    "marching": [
+     "Lannes",
+     "Napoleon"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 3.3572,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0,
+    "best_over_worst": 1.0,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Lannes own, Napoleon own",
+     "best": "Lannes behind, Napoleon behind",
+     "worst": "Lannes right, Napoleon right"
+    },
+    "seconds": 0.8
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     49557,
+     49155
+    ],
+    "odds": 0.69,
+    "marching": [
+     "Ney",
+     "Murat"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.7507,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.5827,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.6691,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.1219,
+    "best_over_worst": 1.2882,
+    "worst_over_control": 0.871,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney own, Murat left",
+     "best": "Ney left, Murat behind",
+     "worst": "Ney behind, Murat right"
+    },
+    "seconds": 1.1
+   },
+   {
+    "battle": "commanded_historical#6",
+    "field": "Tyrol",
+    "lead": "Davout",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     43814,
+     52300
+    ],
+    "odds": 0.546,
+    "marching": [
+     "Massena",
+     "Teulie"
+    ],
+    "sets_tried": 16,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.486,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.5006,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.4461,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0299,
+    "best_over_worst": 1.122,
+    "worst_over_control": 0.9179,
+    "map_over_control": 0.9179,
+    "turned": false,
+    "roads": {
+     "map": "Massena behind, Teulie behind",
+     "best": "Massena own, Teulie behind",
+     "worst": "Massena behind, Teulie behind"
+    },
+    "seconds": 1.1
+   },
+   {
+    "battle": "commanded_austerlitz#10",
+    "field": "Franconia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeJohn",
+    "men": [
+     59478,
+     17051
+    ],
+    "odds": 2.913,
+    "marching": [
+     "Massena",
+     "Davout",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     },
+     "best": {
+      "exchange": 4.7601,
+      "gave_way": 20,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     },
+     "map": {
+      "exchange": 4.7217,
+      "gave_way": 20,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0082,
+    "best_over_worst": 1.0082,
+    "worst_over_control": 1.0,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Davout left, Murat left, Massena left, Napoleon left",
+     "best": "Davout behind, Murat behind, Massena behind, Napoleon behind",
+     "worst": "Davout right, Murat right, Massena right, Napoleon right"
+    },
+    "seconds": 8.3
+   },
+   {
+    "battle": "commanded_marengo#23",
+    "field": "Bohemia",
+    "lead": "Lannes",
+    "enemy": "ArchdukeCharles",
+    "men": [
+     6957,
+     52422
+    ],
+    "odds": 0.107,
+    "marching": [
+     "Davout",
+     "Ney",
+     "Napoleon",
+     "Murat"
+    ],
+    "sets_tried": 256,
+    "scored_on_20_39": {
+     "control": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     },
+     "best": {
+      "exchange": 0.2551,
+      "gave_way": 0,
+      "of": 20
+     },
+     "worst": {
+      "exchange": 0.2335,
+      "gave_way": 0,
+      "of": 20
+     },
+     "map": {
+      "exchange": 0.2531,
+      "gave_way": 0,
+      "of": 20
+     }
+    },
+    "best_over_control": 1.0079,
+    "best_over_worst": 1.0924,
+    "worst_over_control": 0.9227,
+    "map_over_control": 1.0,
+    "turned": false,
+    "roads": {
+     "map": "Ney left, Davout own, Murat own, Napoleon own",
+     "best": "Ney own, Davout left, Murat behind, Napoleon behind",
+     "worst": "Ney behind, Davout right, Murat right, Napoleon right"
+    },
+    "seconds": 24.9
+   }
+  ]
+ },
+ "said_and_ruled": {
+  "_note": "The men figure (the user's answer: 'The men who fought'). The 'Why:' clause counts the men who stood on the field; the game's rulings on who was outnumbered read every corps whole. Here: the battles of the harvest France fought in which the two readings class the numbers differently (more / close / fewer, at 5 to 4).",
+  "battles": 403,
+  "france_fought": 233,
+  "differ": 44,
+  "table": [
+   {
+    "battle": "commanded_historical#0",
+    "field": "Swabia",
+    "on_the_field": [
+     64050,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     100000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#4",
+    "field": "Milan",
+    "on_the_field": [
+     25953,
+     41938,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39351,
+     41938,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#9",
+    "field": "Tyrol",
+    "on_the_field": [
+     14970,
+     11262,
+     "more"
+    ],
+    "every_corps_whole": [
+     14970,
+     18273,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#13",
+    "field": "Hungary",
+    "on_the_field": [
+     42104,
+     35473,
+     "close"
+    ],
+    "every_corps_whole": [
+     58686,
+     38974,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#14",
+    "field": "Bohemia",
+    "on_the_field": [
+     21758,
+     30109,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     24608,
+     30109,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_historical#25",
+    "field": "Franconia",
+    "on_the_field": [
+     16505,
+     26491,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     34790,
+     26491,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_historical#39",
+    "field": "Franconia",
+    "on_the_field": [
+     13017,
+     17396,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     14228,
+     17396,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_austerlitz#3",
+    "field": "Franconia",
+    "on_the_field": [
+     50341,
+     49243,
+     "close"
+    ],
+    "every_corps_whole": [
+     72936,
+     49243,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_austerlitz#12",
+    "field": "Bohemia",
+    "on_the_field": [
+     67732,
+     39692,
+     "more"
+    ],
+    "every_corps_whole": [
+     74909,
+     62054,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_marengo#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_marengo#3",
+    "field": "Franconia",
+    "on_the_field": [
+     38118,
+     49011,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     52451,
+     49011,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_ulm#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_ulm#9",
+    "field": "Munich",
+    "on_the_field": [
+     25211,
+     27547,
+     "close"
+    ],
+    "every_corps_whole": [
+     42555,
+     27547,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#0",
+    "field": "Swabia",
+    "on_the_field": [
+     59100,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     78000,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#3",
+    "field": "Milan",
+    "on_the_field": [
+     25379,
+     43887,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38415,
+     43887,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_jena#10",
+    "field": "Munich",
+    "on_the_field": [
+     23589,
+     20710,
+     "close"
+    ],
+    "every_corps_whole": [
+     34134,
+     20710,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#14",
+    "field": "Munich",
+    "on_the_field": [
+     23198,
+     27702,
+     "close"
+    ],
+    "every_corps_whole": [
+     36915,
+     27702,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#21",
+    "field": "Franconia",
+    "on_the_field": [
+     27201,
+     22916,
+     "close"
+    ],
+    "every_corps_whole": [
+     31140,
+     22916,
+     "more"
+    ]
+   },
+   {
+    "battle": "commanded_jena#23",
+    "field": "Franconia",
+    "on_the_field": [
+     22613,
+     29206,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     29017,
+     29206,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_wagram#3",
+    "field": "Milan",
+    "on_the_field": [
+     25943,
+     42579,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39273,
+     42579,
+     "close"
+    ]
+   },
+   {
+    "battle": "commanded_lodi#3",
+    "field": "Franconia",
+    "on_the_field": [
+     49555,
+     49155,
+     "close"
+    ],
+    "every_corps_whole": [
+     72702,
+     49155,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#2",
+    "field": "Milan",
+    "on_the_field": [
+     26140,
+     42895,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     39686,
+     42895,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#8",
+    "field": "Milan",
+    "on_the_field": [
+     16683,
+     28156,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     26815,
+     28156,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#11",
+    "field": "Munich",
+    "on_the_field": [
+     33407,
+     46492,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     64528,
+     46492,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#13",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     29941,
+     37930,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     48331,
+     37930,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#17",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     33243,
+     28106,
+     "close"
+    ],
+    "every_corps_whole": [
+     52620,
+     28106,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_historical#19",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     23426,
+     36132,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     37789,
+     44463,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#25",
+    "field": "Lorraine",
+    "on_the_field": [
+     30034,
+     44940,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     51928,
+     44940,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_historical#27",
+    "field": "Lorraine",
+    "on_the_field": [
+     25117,
+     38660,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44094,
+     38660,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_austerlitz#4",
+    "field": "Milan",
+    "on_the_field": [
+     29150,
+     40551,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44753,
+     40551,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_austerlitz#20",
+    "field": "Munich",
+    "on_the_field": [
+     38731,
+     42799,
+     "close"
+    ],
+    "every_corps_whole": [
+     72860,
+     42799,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_marengo#3",
+    "field": "Milan",
+    "on_the_field": [
+     28914,
+     42823,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     44346,
+     42823,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_marengo#22",
+    "field": "Munich",
+    "on_the_field": [
+     35348,
+     50334,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     61206,
+     50334,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#3",
+    "field": "Munich",
+    "on_the_field": [
+     51069,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     93004,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#5",
+    "field": "Munich",
+    "on_the_field": [
+     26134,
+     41865,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     40501,
+     41865,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_ulm#17",
+    "field": "Hungary",
+    "on_the_field": [
+     40363,
+     27430,
+     "more"
+    ],
+    "every_corps_whole": [
+     45159,
+     45063,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_jena#2",
+    "field": "Milan",
+    "on_the_field": [
+     25182,
+     43572,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38217,
+     43572,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_jena#10",
+    "field": "Munich",
+    "on_the_field": [
+     32603,
+     27547,
+     "close"
+    ],
+    "every_corps_whole": [
+     62975,
+     27547,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_jena#31",
+    "field": "Franche-Comte",
+    "on_the_field": [
+     22278,
+     38431,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     34529,
+     38431,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#2",
+    "field": "Milan",
+    "on_the_field": [
+     25619,
+     43310,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     38793,
+     43310,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#12",
+    "field": "Munich",
+    "on_the_field": [
+     31509,
+     48528,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     43936,
+     48528,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_wagram#15",
+    "field": "Munich",
+    "on_the_field": [
+     13607,
+     22183,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     17906,
+     22183,
+     "close"
+    ]
+   },
+   {
+    "battle": "ambient_lodi#2",
+    "field": "Munich",
+    "on_the_field": [
+     49585,
+     52000,
+     "close"
+    ],
+    "every_corps_whole": [
+     76435,
+     52000,
+     "more"
+    ]
+   },
+   {
+    "battle": "ambient_lodi#33",
+    "field": "Munich",
+    "on_the_field": [
+     23433,
+     32546,
+     "fewer"
+    ],
+    "every_corps_whole": [
+     42660,
+     32546,
+     "more"
+    ]
+   }
+  ]
+ }
+}

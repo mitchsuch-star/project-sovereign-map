@@ -1,0 +1,35 @@
+{
+ "what": "The horse as it is seen (November 30, 2026): the two horse shots walked again in a real window on the finished code, at a time scale of 1.5; the claims are funb2_hand_walk.check with _horse_played.",
+ "record": {
+  "size": "1600x900",
+  "scale": 1.0,
+  "time_scale": 1.5,
+  "windowed": true,
+  "shots": [
+   "horse__full",
+   "horse__wide"
+  ],
+  "exit": 0,
+  "script_errors": [],
+  "engine_errors": [],
+  "failed": {},
+  "view": {
+   "horse__full": [
+    1600.0,
+    900.0
+   ],
+   "horse__wide": [
+    2844.0,
+    800.0
+   ]
+  },
+  "stances_compared": {
+   "horse__full": 65,
+   "horse__wide": 65
+  },
+  "frames": {
+   "horse__full": 14,
+   "horse__wide": 14
+  }
+ }
+}

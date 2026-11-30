@@ -1,0 +1,47 @@
+{
+ "roads": {
+  "seed": "austerlitz",
+  "why": "the opening as the map has it: every hour watched, no word given",
+  "steps": 4,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Lannes came up on Ney's right in the second hour; he took Mack's left in the sixth hour, Mack's line was hit in the flank, and Mack's army gave way in the seventh hour.",
+  "stops": [
+   1,
+   2
+  ]
+ },
+ "seat": {
+  "seed": "austerlitz",
+  "why": "Davout, who comes up behind the line, sent to the centre; then left to the lead",
+  "steps": 3,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Lannes came up on Ney's right in the second hour; he took Mack's left in the sixth hour, and Mack's army gave way.",
+  "stops": []
+ },
+ "behind": {
+  "seed": "austerlitz",
+  "why": "Davout comes up behind Mack's line from Munich: Mack's road back is closed",
+  "steps": 3,
+  "hours": 8,
+  "gave_way": "defender",
+  "said_why": "Lannes came up on Ney's right in the second hour; he took Mack's left in the sixth hour, and Mack's army gave way. Davout stood behind Mack's line: Mack's road back was closed.",
+  "stops": [
+   1
+  ]
+ },
+ "horse": {
+  "seed": "ulm",
+  "why": "Murat's horse loosed at the first stop it can be: it charges when the men before it waver, and the charge is seen and said",
+  "steps": 5,
+  "hours": 8,
+  "gave_way": "",
+  "said_why": "Lannes came up on Ney's right in the second hour; he took Mack's left in the sixth hour, but Mack's army held till night. Ney had the better of the day: Mack lost many more men.",
+  "stops": [
+   1,
+   1,
+   2
+  ]
+ }
+}

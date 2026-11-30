@@ -1,0 +1,506 @@
+{
+ "_note": "Row FUN, Session FUN-B3 - the France band on the commanded arms (the deploy gate's difficulty guard, 23-28): score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row. Arm 0 holds every seam of the field down and must read 28 / 28 / 25 (row FUN-3's reading); arm B1 holds FUN-B2's and this session's down and must read 26 / 27 / 28 (FUN-B1's shipped reading); arm B2 holds this session's seven down and must read 26 / 24 / 28 (FUN-B2's shipped reading); arm ALL is the shipped tree, every battle that waits left to its lead - reported, never gated. `goals` per run: each goal met and closed, read off the last desk row. Written by tools/_funb3_band_measure.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "0": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 25
+  },
+  "B1": {
+   "CMD-H": 26,
+   "CMD-A": 27,
+   "CMD-M": 28
+  },
+  "B2": {
+   "CMD-H": 26,
+   "CMD-A": 24,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "0": {
+   "seams": [
+    "backend.game_logic.battle_field:the_field_fights=False",
+    "backend.game_logic.battle_field:a_wing_fights_by_its_nature=False",
+    "backend.game_logic.battle_field:the_hand_is_given=False",
+    "backend.game_logic.battle_field:a_field_battle_opens_no_day=False",
+    "backend.game_logic.battle_field:a_corps_comes_by_its_road=False",
+    "backend.game_logic.battle_field:a_road_hits_the_flank=False",
+    "backend.game_logic.battle_field:a_corps_behind_closes_the_road=False",
+    "backend.game_logic.battle_field:the_men_shown_are_the_men_who_fought=False",
+    "backend.game_logic.battle_field:a_day_lost_says_how=False",
+    "backend.game_logic.battle_field:a_gift_is_shown_where_it_tells=False",
+    "backend.game_logic.battle_field:the_horse_charges=False"
+   ],
+   "CMD-H": 28,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       34,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       2,
+       "night"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 28,
+   "CMD-M": 25,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "B1": {
+   "seams": [
+    "backend.game_logic.battle_field:a_wing_fights_by_its_nature=False",
+    "backend.game_logic.battle_field:the_hand_is_given=False",
+    "backend.game_logic.battle_field:a_field_battle_opens_no_day=False",
+    "backend.game_logic.battle_field:a_corps_comes_by_its_road=False",
+    "backend.game_logic.battle_field:a_road_hits_the_flank=False",
+    "backend.game_logic.battle_field:a_corps_behind_closes_the_road=False",
+    "backend.game_logic.battle_field:the_men_shown_are_the_men_who_fought=False",
+    "backend.game_logic.battle_field:a_day_lost_says_how=False",
+    "backend.game_logic.battle_field:a_gift_is_shown_where_it_tells=False",
+    "backend.game_logic.battle_field:the_horse_charges=False"
+   ],
+   "CMD-H": 26,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       34,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       2,
+       "night"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 27,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "B2": {
+   "seams": [
+    "backend.game_logic.battle_field:a_corps_comes_by_its_road=False",
+    "backend.game_logic.battle_field:a_road_hits_the_flank=False",
+    "backend.game_logic.battle_field:a_corps_behind_closes_the_road=False",
+    "backend.game_logic.battle_field:the_men_shown_are_the_men_who_fought=False",
+    "backend.game_logic.battle_field:a_day_lost_says_how=False",
+    "backend.game_logic.battle_field:a_gift_is_shown_where_it_tells=False",
+    "backend.game_logic.battle_field:the_horse_charges=False"
+   ],
+   "CMD-H": 26,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       31,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       9,
+       "reply"
+      ],
+      [
+       "pressburg",
+       9,
+       "reply"
+      ],
+      [
+       "tilsit",
+       9,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       9
+      ],
+      [
+       "vienna",
+       9
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ],
+      [
+       "tilsit",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 24,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 28,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true
+  }
+ }
+}

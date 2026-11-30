@@ -58,7 +58,6 @@ def driven(tmp_path_factory):
         pytest.skip("the Godot engine is not on this machine")
     import backend.main as M
     from backend.commands import parse_preview
-    mp = pytest.MonkeyPatch()
     prior = (M.world, M.game_state.get("world"), M.parser)
     stage_dir = tmp_path_factory.mktemp("funb2_talks")
     try:
@@ -67,13 +66,14 @@ def driven(tmp_path_factory):
         M.world, M.parser = prior[0], prior[2]
         M.game_state["world"] = prior[1]
         parse_preview.invalidate()
-        mp.setenv("INK_IRON_FIELD", "0")                        # the suite's pin, put back
+        # the suite's pins, put back — and LEFT so (FUNB3-47: a monkeypatch set to "0" here and
+        # then undone put back the "1" the stage had set; the next module of this lane staged its
+        # board with the field up before any test's own pin)
         import os
         os.environ["INK_IRON_FIELD"] = "0"
         os.environ["SOVEREIGN_SCENARIO"] = "none"
         os.environ["SOVEREIGN_SEED"] = "historical"
         os.environ.pop("INK_IRON_SAVE_DIR", None)
-        mp.undo()
     done = WALK.walk(stage_dir, tmp_path_factory.mktemp("funb2_walk"), time_scale=8.0)
     talks = {name: json.loads((stage_dir / f"{name}.json").read_text(encoding="utf-8"))
              for name in WALK.SCENES if (stage_dir / f"{name}.json").exists()}
@@ -451,7 +451,8 @@ class TestThreeShapesOfWindow:
             assert cut == [], cut
         hand = _gd("battle_hand.gd")
         lay = hand.split("func _lay_card", 1)[1].split("\nfunc ", 1)[0]
-        assert "said.get_theme_font_size(\"font_size\")).x > beside:" in lay
+        # (FUN-B3: on a narrow panel the line stands under its buttons whatever its length)
+        assert "said.get_theme_font_size(\"font_size\")).x > beside):" in lay
         assert 'said.set_meta("under", true)' in lay
         fit = hand.split("func fit(", 1)[1].split("\nfunc ", 1)[0]
         assert "var resized: bool = absf(width - _fit_w) > 0.5" in fit

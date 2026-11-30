@@ -1,0 +1,88 @@
+{
+ "size": "1600x900",
+ "scale": 1.0,
+ "time_scale": 1.5,
+ "windowed": true,
+ "shots": [
+  "roads__full",
+  "roads__text_130",
+  "seat__card",
+  "behind__full",
+  "roads__wide",
+  "behind__wide",
+  "roads__small",
+  "behind__small",
+  "horse__full",
+  "horse__wide"
+ ],
+ "exit": 0,
+ "script_errors": [],
+ "engine_errors": [],
+ "failed": {},
+ "view": {
+  "roads__full": [
+   1600.0,
+   900.0
+  ],
+  "roads__text_130": [
+   1600.0,
+   900.0
+  ],
+  "seat__card": [
+   1600.0,
+   900.0
+  ],
+  "behind__full": [
+   1600.0,
+   900.0
+  ],
+  "roads__wide": [
+   2844.0,
+   800.0
+  ],
+  "behind__wide": [
+   2844.0,
+   800.0
+  ],
+  "roads__small": [
+   800.0,
+   450.0
+  ],
+  "behind__small": [
+   800.0,
+   450.0
+  ],
+  "horse__full": [
+   1600.0,
+   900.0
+  ],
+  "horse__wide": [
+   2844.0,
+   800.0
+  ]
+ },
+ "stances_compared": {
+  "roads__full": 57,
+  "roads__text_130": null,
+  "seat__card": 47,
+  "behind__full": 44,
+  "roads__wide": 57,
+  "behind__wide": 44,
+  "roads__small": 57,
+  "behind__small": null,
+  "horse__full": 65,
+  "horse__wide": 65
+ },
+ "frames": {
+  "roads__full": 12,
+  "roads__text_130": 6,
+  "seat__card": 11,
+  "behind__full": 11,
+  "roads__wide": 12,
+  "behind__wide": 11,
+  "roads__small": 12,
+  "behind__small": 8,
+  "horse__full": 13,
+  "horse__wide": 13
+ }
+}

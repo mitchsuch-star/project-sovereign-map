@@ -1,0 +1,65 @@
+{
+ "_note": "Row FUN, Session FUN-B3 - rule 2, 'a fresh reader sees the side' (the rule in tools/_funb3_measure.py's docstring, written before any frame was made). The 1805 opening, 'Ney, attack Mack', fought through the real /command and /battle_hand and left to Ney from the card. No seed of the tool's order gave five French corps besides Ney: the first with the most was taken, seed austerlitz, four corps - so the bar is every reader four of four. The key was written to a file before a frame was made (tools/playtest_runs/funb3_rule2*/key.json). Each reader was a fresh model run shown six pictures of the real battle window (1600x900), an hour a picture, and asked from which edge of the field each of the four corps came. A fourth reader in each round saw the field alone, cut out of the same pictures: reported, never part of the bar. The answers are kept word for word.",
+ "key": {"Davout": "bottom", "Lannes": "right", "Murat": "right", "Napoleon": "right"},
+ "bar": "every one of the three readers names the side of four of the four corps",
+ "round_1": {
+  "met": false,
+  "what_the_screen_was": "the first build: a mark at the edge 'Lannes, Napoleon - second hour', gone as the corps came on; a faint trail behind an arriving block; a corps held back said 'comes up, and is held back' with no side.",
+  "readers": [
+   {"reader": 1, "saw": "the whole window", "score": "3 of 4", "answers": {
+     "Davout": "BOTTOM — in hour 2 the caption says he \"comes up behind Ney's line\", and a faint blue path runs from the bottom centre up to his blocks.",
+     "Lannes": "RIGHT — the roster says \"comes up on the right\", and a faint blue path runs along the bottom right to the right edge.",
+     "Murat": "RIGHT — in hour 5 a faint blue path leads from his blocks down and to the right, off the right edge, before he goes in at the centre.",
+     "Napoleon": "BOTTOM — he first shows in hour 2 as a single block at the bottom centre, \"held back\", with a path from the bottom edge."}},
+   {"reader": 2, "saw": "the whole window", "score": "3 of 4", "answers": {
+     "Davout": "BOTTOM. Two faint blue road lines run from his blocks down to the bottom edge in hour 2, and the caption says he \"comes up behind Ney's line\".",
+     "Lannes": "RIGHT. A faint blue road line runs from his place to the right edge in hour 2, and the hour 1 list says he \"comes up on the right\".",
+     "Murat": "RIGHT. In hour 5 a blue road line runs from his blocks out to the right edge, and he appears in the centre in the fifth hour.",
+     "Napoleon": "BOTTOM. In hour 2 he appears at bottom centre, where the blue road lines meet the bottom edge."}},
+   {"reader": 3, "saw": "the whole window", "score": "4 of 4", "answers": {
+     "Davout": "BOTTOM — a blue trail runs from the bottom-centre edge up to his left-wing position, and the caption says \"comes up behind Ney's line\".",
+     "Lannes": "RIGHT — the hour 1 side list says \"comes up on the right\", and his blocks appear at the right side with the \"Lannes, Napoleon\" label by the right edge. I saw no trail to confirm it.",
+     "Murat": "RIGHT — the hour 5 picture shows a blue trail running from the right edge in towards his blocks behind Ney, and his hour 1 label sits at the right edge.",
+     "Napoleon": "RIGHT — a horizontal blue trail at the bottom runs from the right edge to him in hour 2, and his hour 1 label sits at the right edge beside Lannes'. This one is less certain, since he also ends up behind the French line."}}
+  ],
+  "the_field_alone": {"reader": 4, "score": "2 of 4 (reported)", "answers": {
+     "Davout": "LEFT — his blocks sit against the left edge at hour 2, beside the flank group that was there at hour 1.",
+     "Lannes": "RIGHT — his blocks reach the right edge at hour 2, on the right wing.",
+     "Murat": "RIGHT — a blue road line runs from his hour-5 label out to the right edge, and he shows up on the centre-right of the line.",
+     "Napoleon": "BOTTOM — at hour 2 his single block stands at the very bottom of the field, behind Ney."}},
+  "what_was_read_wrong": "the Guard: it comes from the right and is held back behind the line, and two of three readers took the place it stands for the side it came from. On the field alone Davout too: his blocks stand on the left wing."
+ },
+ "what_was_changed_between_the_rounds": [
+  "a corps that is held back says its side: 'Comes up on your right in the second hour, and is held back' (the card, the panel's row, the hour's line: 'Murat's horse comes up on Ney's right and is held back.')",
+  "a mark at the edge says what happens there, in one line - 'Lannes and the Guard come up here in the second hour' - stands through the hour its corps comes in, and is gone the hour after; it stands on its own side of the lines or is not drawn",
+  "the road a corps came by is drawn heavier and stays the hour"
+ ],
+ "round_2": {
+  "met": true,
+  "pictures": "tools/playtest_runs/funb3_rule2_round2/pictures (fresh, of the changed screen); the same battle, the same key, the same question, fresh readers",
+  "named_to_the_readers": "Davout; Lannes; Murat (his corps is horse); Napoleon (his corps is the Guard) - as the game itself names them on the card and the marks; no side was named",
+  "readers": [
+   {"reader": "A", "saw": "the whole window", "score": "4 of 4", "answers": {
+     "Davout": "bottom — In hour 1 his label \"Davout comes up here\" sits at the bottom centre of the field, and in hour 2 his trail runs from his blocks down to the bottom edge.",
+     "Lannes": "right — His hour 1 label sits at the right side, and in hour 2 his trail runs off to the right with his blocks there.",
+     "Murat": "right — His label \"comes up here in the fifth hour\" sits at the right side, and in hour 5 a blue trail runs from his blocks to the right edge.",
+     "Napoleon": "right — The hour 1 label says the Guard comes up on the right, and in hour 2 a long horizontal trail runs from his block to the right edge."}},
+   {"reader": "B", "saw": "the whole window", "score": "4 of 4", "answers": {
+     "Davout": "bottom — In hour 2 his blocks appear on the left wing, and two blue path lines run from them down to the bottom edge, where the \"Davout comes up here\" label sits.",
+     "Lannes": "right — The \"Lannes and the Guard come up here\" label is at the right edge, and a short blue path line with an arrowhead ends on his blocks on the right wing in hour 2. I'm slightly unsure, because I couldn't clearly trace that line back to the edge.",
+     "Murat": "right — In hour 5 a blue path line runs from his blocks at the centre to the lower-right corner at the right edge, matching the \"Murat's horse comes up here\" label there.",
+     "Napoleon": "right — In hour 2 a long horizontal blue path line runs from the right edge to his single block at the bottom centre."}},
+   {"reader": "C", "saw": "the whole window", "score": "4 of 4", "answers": {
+     "Davout": "bottom — In hour 2 the blue arrival lines run from the bottom edge, near the middle, up to his blocks on the left, and the hour-1 label \"Davout comes up here\" sits at the bottom edge.",
+     "Lannes": "right — In hour 2 a blue line runs from the right edge to his blocks on the right wing, and the hour-1 label says he comes up on the right.",
+     "Murat": "right — In hour 5 a blue line trails from the lower right edge to his two new blocks in the centre, and the hour-1 label says his horse comes up on the right.",
+     "Napoleon": "right — In hour 2 a long horizontal blue line runs from the right edge to his lone block at the bottom centre, and the hour-1 label says the Guard comes up on the right."}}
+  ],
+  "the_field_alone": {"reader": "D", "score": "4 of 4 (reported)", "answers": {
+     "Davout": "bottom — In hour 2 his lines run from his blocks down to the \"Davout comes up here\" marker at the bottom edge; I was a little unsure, because his blocks also sit against the left edge.",
+     "Lannes": "right — In hour 2 his blocks sit at the right side, with a line trailing off to the right edge and a \"come up here\" label at the lower right.",
+     "Murat": "right — In hour 5 a line runs from his horse blocks out to the right edge, where the \"Murat's horse comes up here\" label sits.",
+     "Napoleon": "right — In hour 2 a line runs from the Guard block at the bottom centre straight out to the right edge, next to the Lannes-and-the-Guard label."}}
+ },
+ "said_plainly": "Round 1 missed (3, 3 and 4 of 4). Round 2 met (4, 4 and 4 of 4; the field alone 4 of 4). The same battle was read in both rounds: the rule's own order of seeds fixes it, and no seed gives the five corps the rule first asked for."
+}

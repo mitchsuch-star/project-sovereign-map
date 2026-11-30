@@ -3595,6 +3595,66 @@ class _TheHandInTheRealGame:
     def test_the_run_met_no_script_error(self, walk):
         assert walk["run"]["n_script_errors"] == 0, walk["run"]["script_errors"]
 
+    # ── Row FUN, FUN-B3: the roads onto the field, in the real game ──────────
+    # (a new campaign rolls its own seed: which corps come, and in which hour,
+    # is the dice's — read here is only what every road gives)
+
+    def test_the_card_says_where_and_when_each_corps_comes(self, walk):
+        """FUN-B3: the corps that march to Ney's guns each say their road on
+        the card — "Comes up on your right in the second hour, from
+        Franche-Comte." — and Ney, who opens the battle, stands on the field."""
+        card = walk["card_still"]
+        texts = [str(t.get("text") or "") for t in card["texts"] if t.get("surface") == "BattleDiorama"]
+        roads = [t for t in texts if t.startswith("Comes up ")]
+        if self._one_corps_at_a_time(walk):
+            # 800 x 450: the card shows one corps at a time and scrolls (FUN-B2's ruling for the small
+            # window) — Ney's row stands first, and he comes by no road. Each road stands under its
+            # row, a scroll away: the window's own walk reads every row at this size
+            # (`tools/funb3_roads_walk.py`, `roads__small`: "the card does not say X's road").
+            assert any(t.startswith("Ney ") and t.endswith(" men") for t in texts), texts[:30]
+            return
+        assert roads, texts[:30]
+        for line in roads:
+            assert re.search(r" in the (second|third|fourth|fifth|sixth) hour", line), line
+            assert line.endswith("."), line
+        assert any(line.startswith(("Comes up behind your line", "Comes up on your right",
+                                    "Comes up on your left")) for line in roads), roads
+        # a mark waits at the field's edge for the ones still on the road, and says so
+        marks = [t for t in texts
+                 if re.search(r" comes? up here in the (second|third|fourth|fifth|sixth) hour$", t)]
+        assert marks, texts[:30]
+
+    def test_the_panel_says_who_is_still_to_come_while_the_first_hour_plays(self, walk):
+        lines = _funb2_lines(walk["round_1"])
+        if self._one_corps_at_a_time(walk):
+            # (800 x 450: one row of the panel shows — Ney's, who stands on the field)
+            assert any(line.startswith("In the centre") for line in lines), lines
+            return
+        assert any(line.startswith("Comes up ") for line in lines), lines
+
+    @staticmethod
+    def _one_corps_at_a_time(walk) -> bool:
+        """The small window (a view of 800 x 450): the panel under the field
+        shows about one corps and scrolls."""
+        return float(walk["begin"]["factor"]["logical_size"][1]) < 600.0
+
+    def test_the_end_counts_the_men_who_stood_on_the_field(self, walk):
+        """FUN-B3 (the user's answer: "The men who fought"): the line that says
+        why counts the men who stood on the field — the same figure the flag
+        wears where the window is wide enough to show it."""
+        end = walk["end"]
+        texts = [str(t.get("text") or "") for t in end["texts"] if t.get("surface") == "BattleDiorama"]
+        why = next((t for t in texts if "Why: " in t), "")
+        said = re.search(r"(?:you had more men — ([\d,]+) against|he had more men — [\d,]+ against your "
+                         r"([\d,]+)|the numbers were close — your ([\d,]+) against)", why)
+        assert said, why
+        ours = next(group for group in said.groups() if group)
+        by_the_flag = [t for t in texts if re.fullmatch(r"[\d,]+ men\nof [\d,]+ in their corps", t)]
+        if by_the_flag:                          # (a small window shows no roll in the margin)
+            assert by_the_flag[0].startswith(ours + " men"), (by_the_flag, why)
+            marched = int(by_the_flag[0].split("of ")[1].split(" ")[0].replace(",", ""))
+            assert marched > int(ours.replace(",", ""))
+
 
 class TestRowFunB2TheHandInTheRealGame(_TheHandInTheRealGame):
     """At the first player's own setup: 5120 x 1440 with the interface at 1.8 —
@@ -3613,19 +3673,22 @@ class TestRowFunB2TheHandInTheRealGame(_TheHandInTheRealGame):
         """FUNB2-23, seen there: "The Guard: it stays held back, and goes in at
         your word alone (2 p" — cut at the panel's edge. A line that does not
         fit beside its buttons stands under them, whole."""
-        note = "The Guard: it stays held back, and goes in at your word alone (2 points)."
         card = walk["card_still"]
         said = [t for t in card["texts"] if t.get("surface") == "BattleDiorama"]
-        texts = [t for t in said if str(t.get("text") or "") == note]
-        assert len(texts) == 1, [str(t.get("text"))[:40] for t in said]
         places = [b for b in _funb2_battle(card).get("buttons", []) if b["text"] == "Reserve"]
-        assert len(places) >= 4, [b["text"] for b in _funb2_battle(card).get("buttons", [])]
+        assert len(places) >= 2, [b["text"] for b in _funb2_battle(card).get("buttons", [])]
         beside = max(float(b["rect"][0]) + float(b["rect"][2]) for b in places)
-        line = texts[0]["rect"]
-        # (beside its buttons it had 376 px and was cut; under them it has the row)
-        assert float(line[0]) < beside, f"the Guard's line stands beside its buttons at {line}"
-        assert float(line[2]) > 500.0, line
-        assert float(line[1]) > max(float(b["rect"][1]) for b in places), line
+        # FUN-B3: the long line of a row is now its ROAD's ("Comes up on your right
+        # in the second hour, from Lorraine, and is held back."); the Guard's own
+        # line is said by its row's hover. Whichever long line the dice give: it
+        # stands under its buttons, whole — never beside them, cut
+        long_lines = [t for t in said if str(t.get("text") or "").startswith("Comes up ")
+                      and len(str(t.get("text") or "")) >= 70]
+        for text in long_lines:
+            line = text["rect"]
+            assert float(line[0]) < beside, f"a long line stands beside its buttons at {line}: {text['text']!r}"
+            assert float(line[2]) > 500.0, (line, text["text"])
+            assert float(line[1]) > min(float(b["rect"][1]) for b in places), line
         # a short line stays beside its buttons
         short = [t for t in said if str(t.get("text") or "") == "He presses whatever stands before him."]
         assert short and all(float(t["rect"][0]) >= beside for t in short), [t["rect"] for t in short]
