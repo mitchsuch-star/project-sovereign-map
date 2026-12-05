@@ -51,6 +51,9 @@ var _hold := 0.0
 var _hour_seen := -1
 var _hour_shot_at := -1.0
 var _late_shot_at := -1.0        # the hour of a charge: a second look, while the horse is in
+var _hour_began_at := 0.0        # the probe's clock when the hour now shown began
+var _late_until := -1.0          # FUN-B4 (FUNB4-22): the latest moment of that look (the charge's end)
+var _slowed := false             # FUN-B4: the hour of a charge is played at 1x, then the job's own speed
 var _dismissed := 0
 var _frames_dir := ""
 var _shot := 0
@@ -141,6 +144,9 @@ func _next() -> void:
 	_hour_seen = -1
 	_hour_shot_at = -1.0
 	_late_shot_at = -1.0
+	_late_until = -1.0
+	_hour_began_at = 0.0
+	_slowed = false
 	_dismissed = 0
 	_shot = 0
 	_end_done = false
@@ -407,7 +413,11 @@ func _take_answer() -> void:
 		if not bool((answer as Dictionary).get("success", false)):
 			_node.hand_refused(str((answer as Dictionary).get("message", "")))
 		return
-	var tableau = (answer as Dictionary).get("battle_diorama")
+	# (FUN-B4: the battle of the turn his last word decided rides `battle_hand_done`
+	# beside the turn's own reply — played on to its end first, as `main.gd` does)
+	var tableau = (answer as Dictionary).get("battle_hand_done")
+	if not (tableau is Dictionary) or (tableau as Dictionary).is_empty():
+		tableau = (answer as Dictionary).get("battle_diorama")
 	if bool((answer as Dictionary).get("success", false)) and tableau is Dictionary \
 			and not (tableau as Dictionary).is_empty() and bool(_node.is_hand_open()):
 		_node.hand_final(tableau)
@@ -428,25 +438,59 @@ func _watch_hours() -> void:
 		return
 	var hour := int(field.hour_shown())
 	if hour != _hour_seen and hour >= 1 and bool(field.is_playing()):
+		if _late_shot_at >= 0.0:
+			_take_the_charge_look()              # the hour ended first: the look as it stands
 		_hour_seen = hour
+		_hour_began_at = _clock
 		_hour_shot_at = _clock + 1.9          # the hour's moves are made, its smoke hangs
 		var row := _state("hour")
 		(_record["hours"] as Array).append(row)
+		# FUN-B4 (FUNB4-22): the hour of a charge is played at 1x from its first frame —
+		# at the job's own speed a late frame under load could step past the charge
+		# (0.66 to 0.98 of the hour) and the look found the squadrons back in line
+		var fx0 = row.get("fx")
+		if fx0 is Dictionary and not ((fx0 as Dictionary).get("charges", []) as Array).is_empty():
+			Engine.time_scale = 1.0
+			_slowed = true
+			row["slowed"] = true
 	if _hour_shot_at >= 0.0 and _clock >= _hour_shot_at:
 		_hour_shot_at = -1.0
 		var mid := _state("hour_mid")
 		_shoot(mid, "hour_%02d" % _hour_seen)
 		((_record["hours"] as Array)[(_record["hours"] as Array).size() - 1] as Dictionary)["mid"] = mid
 		# the hour of a charge (the user's word, November 30, 2026): the horse goes in
-		# in the hour's last third — a second look then, at 0.81 of the hour
+		# in the hour's last third — a second look then: the first frame its squadrons
+		# are out of the line, or, at the latest, as the charge ends (so the claim
+		# that reads it can still fail — FUNB4-22)
 		var fx = mid.get("fx")
 		if fx is Dictionary and not ((fx as Dictionary).get("charges", []) as Array).is_empty():
-			_late_shot_at = _clock + 0.52
-	if _late_shot_at >= 0.0 and _clock >= _late_shot_at:
-		_late_shot_at = -1.0
-		var late := _state("hour_late")
-		_shoot(late, "hour_%02d_charge" % _hour_seen)
-		((_record["hours"] as Array)[(_record["hours"] as Array).size() - 1] as Dictionary)["late"] = late
+			_late_shot_at = _clock
+			_late_until = _hour_began_at + 2.9
+	if _late_shot_at >= 0.0 and (_clock >= _late_until or _charging_out(field)):
+		_take_the_charge_look()
+
+
+func _charging_out(field) -> bool:
+	"""Is a squadron of a block that charges this hour out of its line now?"""
+	if not field.has_method("fx_now"):
+		return false
+	var fx: Dictionary = field.fx_now()
+	var out: Dictionary = fx.get("out", {})
+	for id in fx.get("charges", []):
+		if int(out.get(id, 0)) > 0:
+			return true
+	return false
+
+
+func _take_the_charge_look() -> void:
+	_late_shot_at = -1.0
+	_late_until = -1.0
+	var late := _state("hour_late")
+	_shoot(late, "hour_%02d_charge" % _hour_seen)
+	((_record["hours"] as Array)[(_record["hours"] as Array).size() - 1] as Dictionary)["late"] = late
+	if _slowed:
+		_slowed = false
+		Engine.time_scale = maxf(float(_job.get("time_scale", 1.0)), 0.1)
 
 
 func _rect(c: Control) -> Array:

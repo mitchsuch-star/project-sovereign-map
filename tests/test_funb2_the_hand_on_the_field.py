@@ -64,10 +64,13 @@ def _fun_b2s_own_battle(monkeypatch):
     by its road and in its own hour, the one men figure, the gifts …) are held
     DOWN for every test here: with its seams down a battle is FUN-B2's, and
     that is what these 140 tests keep proving. The same promises with the roads
-    up are read in `tests/test_funb3_the_roads_to_the_field.py`."""
+    up are read in `tests/test_funb3_the_roads_to_the_field.py`. FUN-B4's seam
+    (the turn's battles wait for the card) is held down here too (November 30,
+    2026): its own promises are read in `tests/test_funb4_the_hand_on_the_defence.py`."""
     from tests._funb3_seams import FUNB3_SEAMS_DOWN
+    from tests._funb4_seams import FUNB4_SEAMS_DOWN
     from tests._oct27_seams import hold_down
-    hold_down(monkeypatch, FUNB3_SEAMS_DOWN)
+    hold_down(monkeypatch, FUNB3_SEAMS_DOWN + FUNB4_SEAMS_DOWN)
 
 
 @contextlib.contextmanager
@@ -1508,14 +1511,22 @@ class TestALookAheadLeavesNoTrace:
     def test_what_a_look_holds_and_puts_back(self):
         source = (REPO / "backend" / "game_logic" / "battle_hand.py").read_text(encoding="utf-8")
         run = source.split("def _run(", 1)[1].split("\ndef ", 1)[0]
+        # (FUN-B4, November 30, 2026: what a look holds is ONE snapshot of the
+        # process — the dice, Berthier's rotation, the sightings counter, the
+        # glory note and the executor's stamps, the square notice among them)
         for held in ("twin = _twin(world)", "serve_campaign(twin)", "random.setstate(rec[\"dice\"])",
-                     "seen = _battle_report.hold_rotation()", "_battle_report.put_back_rotation(seen)",
-                     "executor._pending_square_break, executor._pending_square_break_msg = square",
+                     "held = _hold_process(executor)", "_put_back_process(held, executor)",
                      "dict(game_state or {}, world=twin)", "with quiet():"):
             assert held in run, held
         assert run.count('random.setstate(rec["dice"])') == 2      # before the look, and after it
+        process = source.split("def _hold_process(", 1)[1].split("\ndef ", 1)[0]
+        for kept in ("random.getstate()", "_battle_report.hold_rotation()", "SIGHTINGS_SCANS", "_GLORY_PLACE",
+                     "_STAMPS"):
+            assert kept in process, kept
+        assert '"_pending_square_break", "_pending_square_break_msg"' in source
         twin = source.split("def _twin(", 1)[1].split("\ndef ", 1)[0]
-        assert "return copy.deepcopy(world)" in twin and "world._pending_battle = kept" in twin
+        assert "return copy.deepcopy(world)" in twin and "for name in IN_MEMORY" in twin
+        assert '"_pending_battle"' in source.split("IN_MEMORY = (", 1)[1].split(")", 1)[0]
         # Berthier's rotation is written in its own module alone (IQ-8's census)
         assert "_OBSERVATION_COUNTS" not in source
 
@@ -1947,8 +1958,12 @@ class TestTheHandOnTheDefenceIsHomed:
     hand there is its own session, homed the same day: row FUN, Session FUN-B4
     "the hand on the defence", after FUN-B3 and before FUN-4
     (`docs/PRE_DEPLOY_PLAN.md` §2 row FUN; `docs/NEXT_SESSION_PROMPT.md`;
-    `docs/STATUS.md` ▶ NEXT UP). FUN-B4 promotes the strict pin below into
-    `tests/test_funb4_the_hand_on_the_defence.py`."""
+    `docs/STATUS.md` ▶ NEXT UP). FUN-B4 LANDED November 30, 2026: its strict pin
+    was promoted into `tests/test_funb4_the_hand_on_the_defence.py`, driven
+    through End Turn (a battle that comes in the TURN waits for the card). What
+    stays here: an enemy attack run on its own, outside any End Turn, is still
+    fought as the marshal would — it is no turn's door (and this file holds
+    FUN-B4's seam down anyway)."""
 
     def _the_enemy_attacks(self):
         command = {"marshal": "Mack", "action": "attack", "target": "Ney"}
@@ -1972,10 +1987,8 @@ class TestTheHandOnTheDefenceIsHomed:
         for name, text in (("PRE_DEPLOY_PLAN", plan), ("STATUS", status), ("NEXT_SESSION_PROMPT", prompt)):
             assert "FUN-B4" in text and "the hand on the defence" in text, name
 
-    # (only the claim itself may fail: a board that breaks under it is a real failure — the review)
-    @pytest.mark.xfail(strict=True, raises=AssertionError,
-                       reason="row FUN, Session FUN-B4 \"the hand on the defence\" — the user's "
-                              "\"Marshal commands\" (Plan Mode, November 28, 2026); after FUN-B3")
-    def test_a_key_battle_the_enemy_brings_waits_for_the_players_card(self, board):
-        result = self._the_enemy_attacks()
-        assert result.get("battle_hand") and bh.waits(M.world)
+    def test_the_promoted_pin_lives_in_fun_b4s_file(self):
+        """The strict xfail that stood here went with FUN-B4's landing: its claim
+        is a plain driven test in FUN-B4's own file."""
+        text = (REPO / "tests" / "test_funb4_the_hand_on_the_defence.py").read_text(encoding="utf-8")
+        assert "def test_a_key_battle_the_enemy_brings_waits_for_the_players_card" in text

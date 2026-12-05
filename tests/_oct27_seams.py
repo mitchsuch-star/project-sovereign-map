@@ -283,6 +283,15 @@ from tests._funb3_seams import FUNB3_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUNB3_SEAMS_BY_ROW for spec in FUNB3_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-B4 "the hand on the defence" (November 30, 2026): a
+# pitched battle the player's marshal leads that begins while the turn turns
+# waits for his card — the turn is fought ahead and stops at its door. A board
+# recorded before the session is replayed with it down (where no battle is
+# fought on a field it never bites). The seam's own row: `tests/_funb4_seams.py`.
+from tests._funb4_seams import FUNB4_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB4_SEAMS_BY_ROW for spec in FUNB4_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

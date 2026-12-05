@@ -45,6 +45,17 @@ from tests._oct27_seams import OCT27_SEAMS_DOWN, hold_down
 REPO = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def _fun_b3s_own_turn(monkeypatch):
+    """Row FUN, FUN-B4 (November 30, 2026). This file pins the battle AS FUN-B3
+    BUILT IT; FUN-B4's seam — a pitched battle of the player's that comes in the
+    turn waits for his card — is held down for every test here (with it down a
+    turn is FUN-B3's). Its own promises are read in
+    `tests/test_funb4_the_hand_on_the_defence.py`."""
+    from tests._funb4_seams import FUNB4_SEAMS_DOWN
+    hold_down(monkeypatch, FUNB4_SEAMS_DOWN)
+
+
 @contextlib.contextmanager
 def _quiet():
     with contextlib.redirect_stdout(io.StringIO()):

@@ -332,6 +332,18 @@ def the_horse_charges() -> bool:
     return True
 
 
+def the_hand_reaches_the_turn() -> bool:
+    """FUN-B4's seam (a function; `docs/SYSTEMS_REFERENCE.md` §246). Up: a
+    pitched battle the player's marshal LEADS — as attacker or as defender —
+    that begins while the turn turns waits for the player's card and stops for
+    his words: the turn is fought ahead on a copy of the board, stops at that
+    battle's door, and goes on after his last word (`battle_hand`
+    `through_the_turn`). Down: the marshal commands it, as FUN-B2 left it (the
+    user's "Marshal commands", November 28, 2026, with the hand there homed as
+    this session)."""
+    return True
+
+
 def a_gift_is_shown_where_it_tells() -> bool:
     """FUN-B3's seam (a function). Up: a corps' row carries its commander's
     gift where it told in this battle, and his title of victory. Down: none."""
@@ -2498,9 +2510,13 @@ def _offer(field: "_Field", side: int) -> List[Dict[str, Any]]:
         add("back", part, f"Tell {man} to give ground {where}",
             f"{man} gives ground: far fewer of his men fall there, more fall elsewhere, "
             f"and {foe} gains ground on that wing.{spell}")
-    add("break_off", "", "Break off the attack",
-        "The battle ends now with the losses so far. Nobody is driven off: both armies "
-        "stay on this field.")
+    if side == 0:
+        # (FUN-B4) only the attacker can break off — a defender's stop does not
+        # offer a word he can never give (it was offered closed: "Only the
+        # attacker can break off.")
+        add("break_off", "", "Break off the attack",
+            "The battle ends now with the losses so far. Nobody is driven off: both armies "
+            "stay on this field.")
     add("stand", "", "Go on", f"No more words here. The battle goes on to {until}.")
     # (FUNB2-35: it did not say that a battle left to him is his — the Guard too)
     guard_waits = purse >= WORD_PRICES["guard"] and any(

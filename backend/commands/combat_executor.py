@@ -1076,8 +1076,21 @@ def _waits_for_the_hand(execute_attack):
             self, marshal, target, world, game_state, skip_reckless_popup, command)
         if held is not None:
             return held
-        return execute_attack(self, marshal, target, world, game_state,
-                              skip_reckless_popup=skip_reckless_popup, command=command)
+        # Row FUN, FUN-B4: inside a turn every outermost attack is a DOOR — it may
+        # stop the turn fought ahead (a key battle the player's marshal leads),
+        # and a hand filed for it rides the side channel while it is fought
+        door = _battle_hand.at_the_door(
+            self, marshal, target, world, game_state, skip_reckless_popup, command)
+        if door is None:
+            return execute_attack(self, marshal, target, world, game_state,
+                                  skip_reckless_popup=skip_reckless_popup, command=command)
+        token, result = _battle_hand.enter_door(door), None
+        try:
+            result = execute_attack(self, marshal, target, world, game_state,
+                                    skip_reckless_popup=skip_reckless_popup, command=command)
+        finally:
+            _battle_hand.leave_door(token, door, result)
+        return result
     return wrapper
 
 

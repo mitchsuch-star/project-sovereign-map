@@ -832,7 +832,10 @@ class TestTheHarness:
                       "a bold man presses whatever stands before him", "a careful man holds until he has the odds",
                       "after the third and the sixth hour", "send in the Guard (two points",
                       "the Guard goes in at your word alone", "Nothing has happened until you press Fight",
-                      "an enemy's attack are commanded by the marshal"):
+                      # (FUN-B4, November 30, 2026: a pitched battle of the turn that his marshal
+                      # leads opens with his order of battle too — the sentence that said the
+                      # marshal commands it went with that session)
+                      "begins while the turn turns opens with your order of battle too"):
             assert words in entry, words
         assert "(see Order of battle)" in terms
         day = next(line for line in terms.split("\n") if line.lstrip().startswith('["The day\'s points"'))

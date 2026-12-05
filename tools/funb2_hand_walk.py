@@ -40,7 +40,7 @@ GODOT_DEFAULT = r"C:\Users\User\Downloads\Godot_v4.4.1-stable_win64.exe\Godot_v4
 SEEDS = ("austerlitz", "marengo", "ulm", "jena", "wagram", "lodi", "historical")
 ORDER = "Ney, attack Mack"
 KNOWN_AT_QUIT = ("resources still in use at exit", "ObjectDB instances leaked at exit")
-KEPT = ("success", "message", "battle_hand", "battle_diorama")
+KEPT = ("success", "message", "battle_hand", "battle_diorama", "battle_hand_done")   # FUN-B4: the turn's battle
 
 
 def godot() -> str:
@@ -56,7 +56,7 @@ def _quiet():
 class Talk:
     """One battle that waits, answered as the panel's buttons answer it."""
 
-    def __init__(self, M, client, snap, before=None):
+    def __init__(self, M, client, snap, before=None, order=None):
         from backend.commands import parse_preview
         from backend.commands.parser import CommandParser
         from backend.models.world_state import WorldState
@@ -69,7 +69,8 @@ class Talk:
                 self.undo = before(M)             # FUN-B3: the board set before the order
         parse_preview.invalidate()
         random.seed(1805)
-        reply = self._post("/command", {"command": ORDER, "typed": True})
+        # (FUN-B4: a battle that comes in the turn is had by pressing End Turn)
+        reply = self._post("/command", {"command": order or ORDER, "typed": True})
         self.block = reply.get("battle_hand") or {}
         self.steps = [{"answer": {k: reply[k] for k in KEPT if k in reply}}]
         self.seats = {c["name"]: c["seat"] for c in self.block.get("corps", [])}
@@ -94,6 +95,9 @@ class Talk:
         return {"seats": dict(self.seats), "weight": self.weight, "mode": self.mode}
 
     def _say(self, press, body) -> dict:
+        if self.block.get("battle_id"):
+            # (FUN-B4: the window names its battle on every answer — `battle_hand.gd` `_on_act`)
+            body = dict(body, battle_id=self.block["battle_id"])
         reply = self._post("/battle_hand", body)
         self.steps.append({"press": press, "request": body,
                            "answer": {k: reply[k] for k in KEPT if k in reply}})
@@ -134,7 +138,8 @@ class Talk:
     def does(self, part) -> str:
         """What the commander of our wing does as the stop stands ("press", "hold", ...)."""
         now = ((self.block.get("record") or {}).get("hand") or {}).get("now") or {}
-        row = ((now.get("wings") or {}).get("attacker") or {}).get(part) or ["", ""]
+        mine = str(self.block.get("player_side") or "attacker")       # FUN-B4: a defender's wings
+        row = ((now.get("wings") or {}).get(mine) or {}).get(part) or ["", ""]
         return str(row[1])
 
     def first(self, *words):
@@ -150,8 +155,12 @@ class Talk:
             press = [["kind", word], ["field", part]]
         elif by == "keys":
             kinds = [k["word"] for k in self.block.get("kinds", []) if k.get("parts")]
+            # (FUN-B4: the wings are laid as the player sees them — a defender's own
+            # left, the field's right, is the first digit)
+            order = (("right", "centre", "left") if self.block.get("player_side") == "defender"
+                     else ("left", "centre", "right"))
             press = [["key", str(kinds.index(word) + 1)],
-                     ["key", str(("left", "centre", "right").index(part) + 1)]]
+                     ["key", str(order.index(part) + 1)]]
         else:
             press = [["kind", word], ["part", part]]
         return self._say(press, {"action": "word", "word": {"word": word, "part": part}})
@@ -274,14 +283,16 @@ WANTED = {
 
 
 def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted=None,
-          prepare=None) -> dict:
+          prepare=None, order=None, seeds=None) -> dict:
     """The conversations, had with the real `/command` and `/battle_hand`.
     Row FUN, FUN-B3: this walk is FUN-B2's — its conversations are staged with
     FUN-B3's rules held DOWN (`funb1_field_walk.before_the_roads`) unless
     `roads` is passed; `scenes` / `wanted` / `prepare` let the roads' own walk
     (`tools/funb3_roads_walk.py`) stage its scenes through this same road
     (`prepare[name](M)` sets the board before the order; it returns what to
-    undo it with, or None)."""
+    undo it with, or None). Row FUN, FUN-B4: `order` is the line that opens the
+    conversation ("end turn" for a battle that comes in the turn), `seeds` the
+    boards tried in turn."""
     scenes = SCENES if scenes is None else scenes
     wanted = WANTED if wanted is None else wanted
     prepare = prepare or {}
@@ -304,14 +315,14 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
     with TestClient(M.app) as client, before_the_roads(not roads):
         for name in names:
             kept = None
-            for seed in SEEDS:
+            for seed in (seeds or SEEDS):
                 if seed not in snaps:
                     with _quiet():
                         M._reset_world_state(seed=seed)
                     snaps[seed] = json.dumps(M.world.to_dict(), default=str)
                 undo = None
                 try:
-                    talk = Talk(M, client, snaps[seed], before=prepare.get(name))
+                    talk = Talk(M, client, snaps[seed], before=prepare.get(name), order=order)
                     undo = talk.undo
                     if not talk.waits():
                         continue
@@ -327,7 +338,7 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
                 manifest[name] = {"error": f"no seed of {SEEDS} gave the conversation the scene is for"}
                 continue
             seed, talk, why = kept
-            tableau = talk.last.get("battle_diorama") or {}
+            tableau = talk.last.get("battle_hand_done") or talk.last.get("battle_diorama") or {}   # (FUN-B4)
             rec = tableau.get("battlefield") or {}
             (out_dir / f"{name}.json").write_text(
                 json.dumps({"scene": name, "seed": seed, "why": why, "steps": talk.steps},
@@ -386,10 +397,12 @@ def build_jobs(stage_dir: pathlib.Path, out_dir: pathlib.Path, scale=1.0, time_s
         job.update(change)
         if job.get("unreached"):
             card = talk["steps"][0]["answer"]["battle_hand"]
+            request = {"action": "fight", "card": {
+                "seats": {c["name"]: c["seat"] for c in card["corps"]}, "weight": "", "mode": ""}}
+            if card.get("battle_id"):
+                request["battle_id"] = card["battle_id"]        # (FUN-B4: every answer names its battle)
             job["steps"] = [talk["steps"][0], {
-                "press": [["answer", "fight"]],
-                "request": {"action": "fight", "card": {
-                    "seats": {c["name"]: c["seat"] for c in card["corps"]}, "weight": "", "mode": ""}},
+                "press": [["answer", "fight"]], "request": request,
                 "answer": {"unreached": True, "success": False, "message": UNREACHED_LINE}}]
         jobs.append(job)
     return jobs
@@ -571,8 +584,10 @@ def _card_claims(rest, block, view, out) -> None:
     # FUNB2-31: the card carries nothing of the enemy's army, and none of it is
     # laid on the field before the first hour; ours stands
     told = block["record"]
-    if any(row.get("side") != "attacker" for row in told["blocks"].values()) \
-            or (told["sides"].get("defender") or {}).get("corps") or told.get("timeline"):
+    mine = str(block.get("player_side") or "attacker")             # FUN-B4: the enemy may attack
+    theirs = "defender" if mine == "attacker" else "attacker"
+    if any(row.get("side") != mine for row in told["blocks"].values()) \
+            or (told["sides"].get(theirs) or {}).get("corps") or told.get("timeline"):
         out.append("the card's record carries the enemy's army before the first hour")
     for block_id, row in rest["blocks"].items():
         if block_id not in told["blocks"]:
@@ -583,7 +598,7 @@ def _card_claims(rest, block, view, out) -> None:
         elif row[5] < 0.99:
             out.append(f"our block {block_id} is not shown on the card")
     for key in rest.get("labels") or {}:
-        if not key.startswith("attacker|"):
+        if not key.startswith(f"{mine}|"):
             out.append(f"an enemy commander's name is laid before the first hour ({key})")
     for warning in block.get("warnings") or []:
         if not any(warning in line for line in panel.get("lines", [])):
@@ -611,8 +626,11 @@ def _stop_claims(rest, block, view, out) -> None:
         out.append(f"the stop's points read {panel.get('purse')!r}, the game's {block['points']}")
     can = {b["text"]: b["can"] for b in panel.get("buttons", [])}
     by_answer = {b["answer"]: b["can"] for b in panel.get("buttons", []) if b.get("answer")}
-    if list(by_answer) != ["break_off", "leave", "stand"]:
-        out.append(f"the stop's answers are {list(by_answer)}; they should be break off, leave, go on")
+    defends = str(block.get("player_side") or "") == "defender"
+    # (FUN-B4: only the attacker can break off - a defender's stop offers it not at all)
+    want_answers = ["leave", "stand"] if defends else ["break_off", "leave", "stand"]
+    if list(by_answer) != want_answers:
+        out.append(f"the stop's answers are {list(by_answer)}; they should be {want_answers}")
     n = 0
     for kind in block["kinds"]:
         if not kind.get("parts"):
@@ -643,7 +661,8 @@ def _stop_claims(rest, block, view, out) -> None:
     now = ((block["record"].get("hand") or {}).get("now") or {}).get("blocks") or {}
     last = block["record"]["timeline"][-1]["blocks"]
     sheet = rest["sheet"]
-    order = ["left", "centre", "right"]
+    # the field's parts left to right on the screen (a defender's field is drawn mirrored)
+    order = ["right", "centre", "left"] if defends else ["left", "centre", "right"]
     for block_id, row in now.items():
         if row[2] == last[block_id][2] or row[2] not in order:
             continue
@@ -674,7 +693,7 @@ STANCE = {"press": 0.038, "hold": -0.022, "back": -0.052}
 STANCE_WORDS = {"press": "presses", "hold": "holds", "back": "gives ground"}
 
 
-def _stance_claims(record, final, out) -> None:
+def _stance_claims(record, final, out, low: str = "attacker") -> None:
     """Law 8, drawn. In each hour's rest every wing of both armies stands as
     its commander fights it — a wing that presses nearer the enemy than its
     place, one that holds further off, one that gives ground further still —
@@ -694,10 +713,14 @@ def _stance_claims(record, final, out) -> None:
             continue                       # a beaten line has no stance: its ground is taken
         sheet_y, sheet_h = mid["sheet"][1], mid["sheet"][3]
         wings = told.get("wings") or {}
-        for side, share, toward in (("attacker", 1.0 - LINE_AT, -1.0), ("defender", LINE_AT, 1.0)):
+        high = "defender" if low == "attacker" else "attacker"
+        # (FUN-B4: a field drawn for the defender has his line along the bottom, and the
+        # ground the attacker gains moves both lines DOWN the screen)
+        gain = 1.0 if low == "attacker" else -1.0
+        for side, share, toward in ((low, 1.0 - LINE_AT, -1.0), (high, LINE_AT, 1.0)):
             said = {}
             for part, (who, doing) in (wings.get(side) or {}).items():
-                base = sheet_y + sheet_h * share - float(told["push"].get(part, 0)) / 100.0 * sheet_h * GROUND_GIVEN
+                base = sheet_y + sheet_h * share - gain * float(told["push"].get(part, 0)) / 100.0 * sheet_h * GROUND_GIVEN
                 want = base + toward * STANCE.get(doing, 0.0) * sheet_h
                 coming = {str(e.get("corps")) for e in told.get("events") or [] if e.get("t") == "arrive"}
                 line = [mid["blocks"][b][1] for b, st in told["blocks"].items()
@@ -729,13 +752,14 @@ def _stance_claims(record, final, out) -> None:
         if panel.get("state") == "round":
             lines = panel.get("lines") or []
             rows = dict(zip(lines[0::2], lines[1::2]))
-            for part, (who, doing) in (wings.get("attacker") or {}).items():
-                where = "In the centre" if part == "centre" else f"On the {part}"
+            for part, (who, doing) in (wings.get(low) or {}).items():
+                own = part if low == "attacker" or part == "centre" else ("right" if part == "left" else "left")
+                where = "In the centre" if part == "centre" else f"On the {own}"
                 want = where + (f" — {STANCE_WORDS[doing]}" if doing in STANCE_WORDS else "")
                 shown = next((does for name, does in rows.items() if name.startswith(_shown(who) + " ")), None)
                 # FUN-B3: "... — presses · Roland of the Army: he marches to the sound of the
                 # guns, and comes up sooner." (the gift's name, and beside it what it does)
-                gift = _gift_of(final, "attacker", who, says=True)
+                gift = _gift_of(final, low, who, says=True)
                 if shown is not None and gift and shown.endswith(" · " + gift):
                     shown = shown[:-len(" · " + gift)]
                 # a corps on two parts of the line is said where most of its men stand
@@ -945,8 +969,12 @@ def check(job: dict, record: dict) -> list:
     view = record.get("view") or [0, 0]
     steps = job["steps"]
     blocks = {i: s["answer"].get("battle_hand") for i, s in enumerate(steps)}
-    final = next((s["answer"]["battle_diorama"]["battlefield"] for s in steps
-                  if (s["answer"].get("battle_diorama") or {}).get("battlefield")), None)
+    final = next(((s["answer"].get("battle_hand_done") or s["answer"].get("battle_diorama"))["battlefield"]
+                  for s in steps
+                  if ((s["answer"].get("battle_hand_done") or s["answer"].get("battle_diorama") or {})
+                      .get("battlefield"))), None)
+    low = next((str(b.get("player_side") or "attacker") for b in
+                (s["answer"].get("battle_hand") for s in steps) if b), "attacker")
     rests = [r for r in record.get("rests") or [] if r.get("what") != "end"]
     sheets = set()
     for rest in rests:
@@ -1015,7 +1043,7 @@ def check(job: dict, record: dict) -> list:
     for rest in rests:
         _mark_claims(rest, out)
     if not skipped and laid:
-        _stance_claims(record, final, out)
+        _stance_claims(record, final, out, low)
     # the end
     end = next((r for r in record.get("rests") or [] if r.get("what") == "end"), None)
     if end is None:

@@ -3496,6 +3496,23 @@ def _funb2_steps(run: pathlib.Path, states: dict) -> None:
         state = _act(run, "click End Turn")
         if not _funb2_up(state) and "enemy_phase" not in state.get("open", {}).get("popups", []):
             state = _act(run, "click End Turn")       # "corps stand in peril: press End Turn again"
+        # Row FUN, FUN-B4: every pitched battle of the turn that his marshal leads opens
+        # with its card first (its own walk is `_funb4_steps`): each is left to its
+        # marshal here, played on to its end in the open window and closed — and a
+        # second card of the same turn the same way (the review: this loop caught only
+        # the first) — before the enemy's list. It reads none of them: two cards in one
+        # turn are read on the server (`tests/test_funb4_the_hand_on_the_defence.py`)
+        for _ in range(4):
+            leave = next((f for f in _funb2_faces(state) if f.startswith("Leave it to ")), None)
+            if not (_funb2_up(state) and leave and "YOUR ORDER OF BATTLE" in _funb2_lines(state)):
+                break
+            states.setdefault("turn_cards", []).append(state)
+            state = _act(run, f"click {leave}")
+            for _ in range(4):
+                if "Close" in _funb2_faces(state):
+                    break
+                state = _act(run, on_field)
+            state = _act(run, "click Close")
         states["enemy_turn"] = state
         if _funb2_up(state) and "enemy_phase" not in state.get("open", {}).get("popups", []):
             for _ in range(4):
@@ -3587,7 +3604,9 @@ class _TheHandInTheRealGame:
             return                       # no dramatic attack this run: nothing to read (a new campaign's dice)
         battle = walk["enemy_battle"]
         assert _funb2_up(battle) and "enemy_phase" not in battle["open"]["popups"]
-        assert "YOUR ORDER OF BATTLE" not in _funb2_lines(battle), "the marshal commands in the enemy's attack"
+        # (every card of the turn was left to its marshal above: this is an attack
+        # that comes with no card — a battle under the key bar — opened on the field)
+        assert "YOUR ORDER OF BATTLE" not in _funb2_lines(battle), "an attack with no card opens no order of battle"
         if "enemy_list" in walk:
             after = walk["enemy_list"]
             assert "enemy_phase" in after["open"]["popups"] and not _funb2_up(after), after["open"]
@@ -3706,3 +3725,142 @@ class TestRowFunB2TheHandAtTheSmallWindow(_TheHandInTheRealGame):
     def test_the_run_stands_at_the_small_window(self, walk):
         assert walk["begin"]["factor"]["logical_size"] == [800.0, 450.0]
         assert "Points: 2" in _funb2_lines(walk["card"])
+
+
+# ── Row FUN, Session FUN-B4: the hand on the defence, in the real game ───────
+# A new campaign rolls its own seed — and on every one of thirty rolled
+# campaigns the first End Turn brought a card (Charles falls on Massena at
+# Milan, or on Bernadotte in Franconia: `docs/SYSTEMS_REFERENCE.md` §246.6), so
+# the walk does not hang on a roll.
+
+def _funb4_steps(run: pathlib.Path, states: dict) -> None:
+    states["begin"] = _act(run, "click Begin the 1805 Campaign")
+    state = _act(run, "click End Turn")
+    if not _funb2_up(state):
+        state = _act(run, "click End Turn")       # "corps stand in peril: press End Turn again"
+    states["turn_card"] = state
+    states["turn_card_still"] = _act(run, "look")
+    width, height = state["factor"]["logical_size"]
+    on_field = f"click_at {int(width * 0.25)} {int(height * 0.36)}"      # over the field, in either layout
+    state = _act(run, "click Fight")
+    states["round_1"] = state
+    stops = []
+    for _ in range(8):
+        state = _act(run, on_field)
+        faces = _funb2_faces(state)
+        if "Close" in faces:
+            break
+        if "Go on" in faces:
+            stops.append(state)
+            state = _act(run, "click Go on")
+    states["stops"] = stops
+    states["end"] = state
+    state = _act(run, "click Close")
+    # a second battle of the same turn opens a card of its own: left to its marshal
+    for _ in range(4):
+        leave = next((f for f in _funb2_faces(state) if f.startswith("Leave it to ")), None)
+        if not (_funb2_up(state) and leave and "YOUR ORDER OF BATTLE" in _funb2_lines(state)):
+            break
+        states.setdefault("more_cards", []).append(state)
+        state = _act(run, f"click {leave}")
+        for _ in range(4):
+            if "Close" in _funb2_faces(state):
+                break
+            state = _act(run, on_field)
+        state = _act(run, "click Close")
+    states["closed"] = state
+    time.sleep(2.0)
+    states["after"] = _act(run, "look")
+
+
+@pytest.fixture(scope="module")
+def funb4_real(tmp_path_factory) -> dict:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("INK_IRON_FIELD", "1")
+        return _fr1_walk(tmp_path_factory, "funb4_real", "1.8", "5120x1440", _funb4_steps)
+
+
+@pytest.fixture(scope="module")
+def funb4_small(tmp_path_factory) -> dict:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("INK_IRON_FIELD", "1")
+        return _fr1_walk(tmp_path_factory, "funb4_small", "2.0", "1600x900", _funb4_steps)
+
+
+class _TheDefenceInTheRealGame:
+    """One walk of a battle that comes in the turn, pressed in the real client:
+    End Turn, the defence's card, Fight, each stop left with "Go on", the end,
+    Close — and the turn goes on."""
+
+    def test_end_turn_opens_the_defence_card_and_nothing_has_happened(self, walk):
+        card = walk["turn_card"]
+        assert _funb2_up(card)
+        lines = _funb2_lines(card)
+        assert "YOUR ORDER OF BATTLE" in lines and "Before the first hour" in lines
+        said = " ".join(lines)
+        assert re.search(r"Archduke Charles falls on (Massena at Milan|Bernadotte at Franconia)\. "
+                         r"You defend: set your order of battle, then fight\.", said), said[:400]
+        faces = _funb2_faces(card)
+        leave = [f for f in faces if f.startswith("Leave it to ")]
+        assert leave and faces[-2:] == [leave[0], "Fight"], faces
+        assert "Call it off" not in faces, "a battle of the turn cannot be called off"
+        assert "enemy_phase" not in card.get("open", {}).get("popups", []), "the turn has not happened yet"
+
+    def test_the_enemy_is_not_seen_before_the_first_hour(self, walk):
+        lines = _funb2_lines(walk["turn_card_still"])
+        names = [line for line in lines if line.startswith("Archduke Charles") and "falls on" not in line]
+        assert not names, names
+
+    def test_the_battle_plays_and_stops_for_his_word_with_no_break_off(self, walk):
+        stops = walk["stops"]
+        ended = _funb2_lines(walk["end"])
+        hour = next((line for line in ended if line.startswith("Hour ")), "")
+        assert stops or hour in ("Hour 1 of 8", "Hour 2 of 8", "Hour 3 of 8"), (len(stops), hour)
+        for index, stop in enumerate(stops):
+            head = [line for line in _funb2_lines(stop) if line.startswith("HOUR ")]
+            assert head and head[0].startswith(f"HOUR {3 * (index + 1)} "), head
+            faces = _funb2_faces(stop)
+            assert faces[-1] == "Go on", faces
+            assert not any(face.startswith("Break off") for face in faces), "only the attacker can break off"
+
+    def test_the_day_ends_on_the_field_and_close_lets_the_turn_go_on(self, walk):
+        end = walk["end"]
+        faces = _funb2_faces(end)
+        assert "Close" in faces and "Replay" in faces, faces
+        for key in ("closed", "after"):
+            state = walk[key]
+            assert not _funb2_up(state), (key, state.get("open"))
+            assert not any(line.startswith("Hour ") for line in _funb2_lines(state)), key
+        # the turn went on: its report came (the enemy's list, or the morning's dispatch)
+        opened = set(walk["after"].get("open", {}).get("popups", [])) | set(walk["closed"].get("open", {}).get("popups", []))
+        log = _ic_log(walk["after"])
+        assert opened & {"enemy_phase", "dispatch", "morning_dispatch"} or "Turn 1 ended" in log, (opened, log[-300:])
+
+    def test_the_run_met_no_script_error(self, walk):
+        assert walk["run"]["n_script_errors"] == 0, walk["run"]["script_errors"]
+
+
+class TestRowFunB4TheDefenceInTheRealGame(_TheDefenceInTheRealGame):
+    """At the first player's own setup: 5120 x 1440 with the interface at 1.8."""
+
+    @pytest.fixture(scope="class")
+    def walk(self, funb4_real):
+        assert "error" not in funb4_real, funb4_real.get("error")
+        return funb4_real
+
+    def test_the_run_stands_at_the_first_players_own_setup(self, walk):
+        assert walk["begin"]["ui_scale"]["window"] == pytest.approx(1.8)
+        assert walk["begin"]["factor"]["logical_size"] == [2844.0, 800.0]
+
+
+class TestRowFunB4TheDefenceAtTheSmallWindow(_TheDefenceInTheRealGame):
+    """1600 x 900 with the interface at 200 %."""
+
+    @pytest.fixture(scope="class")
+    def walk(self, funb4_small):
+        assert "error" not in funb4_small, funb4_small.get("error")
+        return funb4_small
+
+    def test_the_run_stands_at_the_small_window(self, walk):
+        assert walk["begin"]["factor"]["logical_size"] == [800.0, 450.0]
+        assert "Points: 2" in _funb2_lines(walk["turn_card"])

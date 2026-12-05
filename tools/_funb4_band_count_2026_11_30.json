@@ -1,0 +1,473 @@
+{
+ "_note": "Row FUN, Session FUN-B4 - the France band on the commanded arms (the deploy gate's difficulty guard, 23-28): score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row; the driver leaves every card to its marshal. Arm B3 holds this session's two seams down and must read 28 / 28 / 28 (FUN-B3's shipped reading); arm TURN (the count down) must read arm B3 exactly (rule 1(b)); arm COUNT (the turn's cards down) is the count alone, reported; arm ALL is the shipped tree, and the count is kept only if it reads inside 23-28 on all three runs. Written by tools/_funb4_band_measure.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "B3": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "B3": {
+   "seams": [
+    "backend.game_logic.battle_field:the_hand_reaches_the_turn=False",
+    "backend.game_logic.battle_field:a_pitched_battle_counts_every_corps=False"
+   ],
+   "CMD-H": 28,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "cards": {
+    "CMD-H": 4,
+    "CMD-A": 7,
+    "CMD-M": 7
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "TURN": {
+   "seams": [
+    "backend.game_logic.battle_field:a_pitched_battle_counts_every_corps=False"
+   ],
+   "CMD-H": 28,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "cards": {
+    "CMD-H": 13,
+    "CMD-A": 11,
+    "CMD-M": 10
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_equals_B3": true
+  },
+  "COUNT": {
+   "seams": [
+    "backend.game_logic.battle_field:the_hand_reaches_the_turn=False"
+   ],
+   "CMD-H": 18,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       23,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "cards": {
+    "CMD-H": 7,
+    "CMD-A": 7,
+    "CMD-M": 8
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": false
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 18,
+   "goals": {
+    "CMD-H": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       10,
+       "reply"
+      ],
+      [
+       "pressburg",
+       10,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       10
+      ],
+      [
+       "vienna",
+       10
+      ]
+     ],
+     "next_at_40": "Make Russia sign a peace"
+    },
+    "CMD-A": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       23,
+       "night"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    },
+    "CMD-M": {
+     "met": [
+      [
+       "ulm",
+       1,
+       "reply"
+      ],
+      [
+       "britain",
+       8,
+       "reply"
+      ],
+      [
+       "pressburg",
+       8,
+       "reply"
+      ],
+      [
+       "tilsit",
+       8,
+       "reply"
+      ]
+     ],
+     "closed": [
+      [
+       "ports",
+       8
+      ],
+      [
+       "vienna",
+       8
+      ]
+     ],
+     "next_at_40": "Proclaim the Emperor's road"
+    }
+   },
+   "cards": {
+    "CMD-H": 19,
+    "CMD-A": 12,
+    "CMD-M": 11
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": false
+  }
+ },
+ "_the_count_is_kept": false,
+ "_verdict": "THE COUNT IS NOT KEPT. The rule written before the data (the approved plan's decision 1): the 50,000 count taking in the corps standing in the battle's province is kept only if arm ALL stays inside 23-28 on all three commanded runs. Arm ALL read 18 / 28 / 28 (the count alone, arm COUNT, the same 18 / 28 / 28): CMD-H fell below the guard. The first board to part from arm B3 is turn 1's Charles on Teulie at Milan - with Massena's corps standing in the province the battle became pitched, both commanders spent points, and Teulie's losses moved (3,032 -> 3,173): the campaign drifted from there. Not a defect of the count: its effect. Its code was removed (golden rule 9), so it has no seam; this record is the evidence. Arms B3 and TURN read 28 / 28 / 28 each: the turn's cards, left to the marshal, move no board."
+}

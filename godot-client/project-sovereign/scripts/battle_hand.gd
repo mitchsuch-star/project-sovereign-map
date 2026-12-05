@@ -625,9 +625,10 @@ func _lay_card() -> void:
 					figure = bare
 				who.text = named + "\n" + figure
 				who.set_meta("two_lines", true)
-		for p in PLACES:
+		# (FUN-B4: in the player's own frame — a defender's Left is the field's right)
+		for p in _view_parts() + ["reserve"]:
 			var why := _seat_closed(corps, str(p))
-			var b := _button(row, PLACE_WORDS[p], _seat_says(corps, str(p), lead),
+			var b := _button(row, PLACE_WORDS[_own(str(p))], _seat_says(corps, str(p), lead),
 					_on_seat.bind(corps_name, str(p)), false, why == "", why)
 			_choose(b, _seats.get(corps_name, "") == str(p))
 			b.custom_minimum_size = Vector2(58.0 if _narrow else PLACE_W, BUTTON_H)
@@ -691,9 +692,9 @@ func _lay_card() -> void:
 	var none := _button(plan_row, "No plan", _plan_says("", ""), _on_plan.bind("", ""))
 	_choose(none, _weight == "")
 	none.set_meta("plan", "|")
-	for part in ["left", "centre", "right"]:
+	for part in _view_parts():
 		var mode := _mode if _mode != "" else "attack"
-		var b := _button(plan_row, str(part).capitalize() if _narrow else "Weight: " + str(part),
+		var b := _button(plan_row, _own(str(part)).capitalize() if _narrow else "Weight: " + _own(str(part)),
 				_plan_says(str(part), mode),
 				_on_plan.bind(str(part), mode))
 		_choose(b, _weight == str(part))
@@ -721,6 +722,25 @@ func _lay_card() -> void:
 	_primary.set_meta("answer", "fight")
 	_primary.custom_minimum_size = Vector2(110.0, BUTTON_H)
 	_focus_main.call_deferred()
+
+
+func _defends() -> bool:
+	"""FUN-B4: does the player defend in this battle? The field names its parts
+	in the attacker's frame; a defender's own left is the field's right."""
+	return str(_block.get("player_side", "attacker")) == "defender"
+
+
+func _own(part: String) -> String:
+	"""A part as the player names it: his own left and right (FUN-B4)."""
+	if _defends() and part in ["left", "right"]:
+		return "right" if part == "left" else "left"
+	return part
+
+
+func _view_parts() -> Array:
+	"""The three parts of the line laid left to right as he sees them — the
+	field's own names on the buttons' meta, his own words on their faces."""
+	return ["right", "centre", "left"] if _defends() else ["left", "centre", "right"]
 
 
 func _has_guard() -> bool:
@@ -798,7 +818,7 @@ func _seat_says(corps: Dictionary, part: String, _lead: String) -> String:
 	var who := str(corps.get("shown", ""))
 	var corps_name := str(corps.get("name", ""))
 	var late: bool = int(corps.get("late", 0)) > 0
-	var where := "at the centre" if part == "centre" else "on the " + part
+	var where := "at the centre" if part == "centre" else "on the " + _own(part)
 	if str(corps.get("road", "")) != "":
 		# FUN-B3: the place his road gives him says the road; another place (a corps
 		# that comes up behind the line) says where he will go in
@@ -819,19 +839,19 @@ func _seat_says(corps: Dictionary, part: String, _lead: String) -> String:
 		if mine:
 			return who + " is held back, to be sent in by your word or your plan."
 	elif mine:
-		return who + " commands " + ("the centre" if part == "centre" else "the " + part) + "." \
+		return who + " commands " + ("the centre" if part == "centre" else "the " + _own(part)) + "." \
 				+ ((" " + his) if his != "" else "")
 	var other := _holder(part, corps_name)
 	if other == "":
 		return _seat_closed(corps, part)
 	var was := str(_seats.get(corps_name, ""))
 	var his_place := "is held back" if was == "reserve" else ("takes the centre" if was == "centre"
-			else "takes the " + was)
+			else "takes the " + _own(was))
 	var line: String
 	if part == "reserve":
 		line = who + " is held back; " + Utils.display_marshal_name(other) + " " + his_place + " in his stead."
 	else:
-		line = who + " takes " + ("the centre" if part == "centre" else "the " + part) + "; " \
+		line = who + " takes " + ("the centre" if part == "centre" else "the " + _own(part)) + "; " \
 				+ Utils.display_marshal_name(other) + " " + his_place + "."
 		if his != "":
 			line += " " + his
@@ -885,6 +905,10 @@ func _on_leave() -> void:
 func _on_act(body: Dictionary) -> void:
 	if _busy:
 		return
+	# FUN-B4: every answer names its battle — a double press is never given to
+	# the next battle of the same turn
+	if str(_block.get("battle_id", "")) != "":
+		body["battle_id"] = str(_block.get("battle_id", ""))
 	set_busy(true)
 	act.emit(body)
 

@@ -1,4 +1,237 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-B4: the hand on the defence (read the first block); then FUN-4, FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-B5: the guns (read the first block); then FUN-4, FUN-5, S16, row TU, Session H
+
+> **▶ NEXT: row FUN, Session FUN-B5 — the guns: cannons that tell in a big battle, firing from where they stand.**
+> Its owning doc is `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.2 promised "a battery tearing the square open"; §3.4
+> "mass the guns on one part"; §8's landing record admits "The square and the guns' own act are not drawn yet" and
+> left them with the hand — FUN-B2 built only the word, so this session owns that promise). The field's laws are
+> `SYSTEMS_REFERENCE.md` §243–§246; the guns off the field §6b (artillery, bombardment), `docs/MULTI_MARSHAL_SPEC.md`
+> (reinforcement, overwatch), `docs/BATTLE_DIORAMA_SPEC.md` §15 (BA-2's rule for the table: "a battery that fires
+> from the next province (guns ordered in support) is a gun set at its side's edge of the field while it fires").
+> Open in Plan Mode (the user's standing preference); the forks below are pre-decided — say in the plan which you
+> keep, each one line to reverse.
+>
+> **What the user asked (December 4, 2026, word for word):** "give oprmot for new session to malke caNNONS WORJK
+> BETTER FOR BIG BATTLES REMMBER THEY DONT NEED TO EB IN SAME SPACE" — make the cannons work better in big battles;
+> they do not need to stand in the same place as what they hit.
+>
+> **Before it:** FUN-B4's commit and push (his word; his game closed first), and his play of FUN-B4 — one question,
+> "When the enemy fell on you, was the battle yours to fight?" (the hand-over is the last paragraph of the FUN-4
+> block below). A "no" becomes a row fixed first. Placed before FUN-4, as the other battle sessions were (one line to
+> move it after FUN-4).
+>
+> **What is true today** (read December 4, 2026; line numbers approximate — navigate by the name):
+> - **On the field a block of guns is a block of men.** `battle_field._Field._fire` (≈1151) sums men × mood × flank
+>   × fresh for every block of a part, with NO arm term: a battery fires exactly like foot of the same number.
+> - **It fires only at the enemy in the SAME part.** `_exchange` (≈1168) pairs fire part by part and skips a part
+>   where either side has no block. No range, no fire into the next part, no counter-battery, no gun-against-square
+>   or horse-against-gun on the field — those exist only in the one-throw resolver (`combat.py` ≈691–718) and reach
+>   the field only through the two strengths.
+> - **Guns held back fire nothing** (a reserve block is in no part). At dawn a gun corps stands IN the line, face to
+>   face (`_deploy` ≈763 holds back only the horse and the Guard); it takes half losses beside other arms (`_bleed` ≈1220).
+> - **"Mass the guns"** (1 point; `_moved_by` ≈1549, `_say` ≈1631) MOVES every gun block into one part; it "adds no
+>   fire" (law 9) and strips the other parts of the guns' share. A commander left to himself never gives it
+>   (`_nature_words` ≈1481 gives guard, horse, reserve, back, hold — never guns: one word used by one side only,
+>   against golden rule 5).
+> - **Guns already fire from the next province OFF the field — and the field throws it away.** An artillery corps that
+>   reinforces a battle from an adjacent province "stays in adjacent position (Gate 4: artillery reinforces via fire
+>   support, not advance)" (`combat_executor.py` ≈11306) and is priced "from where they stand" (≈3353) — yet
+>   `_field_for` hands the field an ordinary row, so on the field those guns stand in a part, face to face, and bleed
+>   like the line. FUN-B3's roads send every gun "behind its own line whatever province they fire from" (`_road` ≈692)
+>   — and then into a part.
+> - **Bombardment** (`_execute_bombardment` ≈8888) fires into an adjacent province, at most twice a turn; a SUPPORT
+>   order's auto-bombardment fires before a battle only when the supported marshal ATTACKS ("Does NOT fire on
+>   defensive battles", ≈11504); overwatch counts only guns in the defender's own province (≈5648).
+> - **On screen** a battery is a line of rectangles with one small round-shot dot (`battle_field.gd` ≈413), lost at
+>   5120×1440; its smoke is a bigger puff at its own front, only while an enemy stands in its part (`_fire` ≈2765); no
+>   shot travels, nothing lands; the cannon's sound plays in the first hour only (≈2793).
+> - **The 1805 campaign starts with NO artillery corps.** In `europe_1805.json` `"artillery": true` appears only in
+>   the `marshal_pool` — Marmont and Senarmont for France (4,500 gold each), Smola, Kutaisov, Holtzendorff, Shrapnel.
+>   Most big battles have no guns at all.
+>
+> **The pre-decided design (the forks; say which you keep, each one line to reverse):**
+> 1. **A battery stands behind its line and fires at range.** Guns are never in the infantry's exchange: a battery
+>    stands behind the part it was given and fires on the enemy before that part, and on the part beside it at a
+>    reduced weight (the centre reaches both wings, a wing the centre — fire along a line, as at Wagram and Waterloo).
+>    The enemy's musketry does not reach it: it loses men to the enemy's guns and to horse that breaks through.
+>    Law 3 holds: the guns' fire is their share of the side's strength laid where they aim, never more (the field
+>    moves where and when weight tells, never how much). Fork: give guns more than their men's weight — a resolver
+>    change, measured against the band — recommended NOT in this session.
+> 2. **Guns fire into the battle from the next province, on attack and on defence.** An artillery corps of either
+>    side standing in a province beside a pitched battle (one that reinforces, as today — and, new, a defender's guns
+>    next door) fires into it for the whole day from its side's edge of the field, never entering it: BA-2's rule for
+>    the table, made the field's. Not across a sea link, not from neutral soil (the bombardment's own guards). The card
+>    and the panel say who fires from where ("Senarmont's guns fire from Bavaria, on your left").
+> 3. **"Mass the guns" becomes the grand battery.** No block moves: every battery — those firing from next door
+>    included — turns its fire on the one part named, for the rest of the round; men under massed guns lose heart
+>    faster (unanswered fire shook lines before contact; the Guard's shock, law 10, is the precedent for a word that
+>    strikes heart). It is the strongest word: its price, 1 or 2 points, is set by rule 3 below; the other parts lose
+>    the guns' fire meanwhile.
+> 4. **Counter-battery.** Where both sides' guns can reach each other, they fire at each other first each hour; the
+>    side with more guns (or the heights) silences a share of the other's — said in one line ("Our guns silenced
+>    theirs on the left.").
+> 5. **The guns' counters and their own act** (the November 28 promise): horse that carries a part overruns the
+>    battery behind it (FUN-B3's charge, carried on); a battery firing on a part where the enemy stands in square tears
+>    it open faster (the resolver's own +50 % against a square, shown where it tells).
+> 6. **Every commander uses his guns** (golden rule 5): a commander left to himself masses them by his nature (a bold
+>    man where he attacks, a careful man where the enemy is strongest), so the enemy's guns are massed at you too.
+> 7. **Guns in the 1805 campaign — the big fork, put to the user in Plan Mode with this recommendation:** (a) every
+>    corps brings its own guns — a share of its men (about a gun to a thousand men; a French corps had 36–48) laid as a
+>    battery behind its part — so every big battle has guns on both sides; it moves where weight falls, not how much,
+>    and every kept battle set must re-meet the tuning rule [RECOMMENDED: the only choice that puts guns in the
+>    battles he plays]; or (b) seed each great power's artillery reserve at boot (a gun corps each, from the pool); or
+>    (c) keep guns to commissioned artillery corps and make the commission worth its gold.
+> 8. **Seen in every hour** (FUN-B3's lesson: what a rule does must be seen, not only recorded): a battery reads as
+>    guns (a gun glyph, standing back from the line); its smoke at the battery and the shot landing on its target part;
+>    the guns from next door at their side's edge with their name and province; the grand battery's fire converging;
+>    the duel of batteries; the cannon's sound for gun fire in every hour.
+> 9. **Plain words** (golden rule 11): "Mass the guns" says what it will do before the press ("Every gun you have fires
+>    on Mack's left for the rest of the round: his men there lose heart faster."); the card says where each battery
+>    stands and what it can reach; Help & Keys gains "The guns in a big battle".
+>
+> **The measure — each rule written before its data** (FUN-B1 … B4's instruments; name every record file):
+> 1. **The old odds stand.** The tuning rule (`tools/_funb1_measure.py`) on the kept sets — FUN-B1's 499 battles,
+>    FUN-B2's 397, FUN-B3's 412 — and on a fresh harvest with guns on both sides: in each odds band of 30 or more, the
+>    attacker's win rate within 5 points of the one throw's and each side's losses within a tenth; the army shown
+>    giving way is the game's in every battle.
+> 2. **The range is real.** In every battle with guns, their fire lands in a part where no gun of theirs stands face to
+>    face (a share you write before the data), and a battery from the next province fires from its edge and is never
+>    drawn in the line.
+> 3. **No free win.** FUN-B2's rule 3 (`tools/_funb2_measure.py`): on ten pitched battles with guns (chosen from the
+>    game's own record, guns on both sides where it holds them), the best hand — the grand battery at its best part and
+>    stop, every card — betters the filled-in one by at most ×1.075 and turns at most two of ten. Count the harvest
+>    before reading it (FUN-B4's rule 3 found nine, not ten).
+> 4. **The screen reads right.** Three fresh readers, the real window's pictures (a battery behind its line firing
+>    into the next part; guns firing from the next province; a grand battery): where do your guns stand, what are they
+>    hitting, whose guns fire from outside the field, what does "Mass the guns" do — every reader, every answer, the key
+>    written before.
+> 5. **Reported:** France's forty-turn result — today 28 / 28 / 28, the TOP of the 23–28 guard. A rule that helps
+>    France's battles may push it over; if it does, say so and bring it to the user before keeping the rule.
+>
+> **Done when:** in a pitched battle the guns stand behind their line and fire at range into their own part and the
+> next; guns in a neighbouring province fire into the battle from their side's edge, on attack and on defence; "Mass
+> the guns" turns every battery's fire on one part, with its blow to heart; batteries duel, and horse can overrun
+> them; a commander left to himself masses his guns; the 1805 campaign's big battles have guns (fork 7); all of it
+> seen hour by hour and said in plain words; every rule behind its own seam (`tests/_funb5_seams.py`); the measure's
+> rules met, each miss said; `tests/test_funb5_the_guns.py` and `tests/test_funb5_the_guns_on_screen.py` (opened by
+> this session) pass; pressed in the real game at the user's setup (5120×1440 at 1.8, text at 115 %) and at the small
+> window; one question for his play — **"Did your cannons matter in the big battle — from where they stood?"**
+>
+> **What FUN-B1 … B4 taught, for this session:**
+> - Never lay telling over the one throw ("its just numbers ticking"). Law 3: the field moves where and when weight
+>   tells, never how much. Every bonus is read from `marshal.py` (golden rule 1); the enemy fights by the same rules (5).
+> - What a rule does must be seen in every hour, not only in its own: the horse fired like foot in every hour but its
+>   charge's (FUNB3-48). Read a drawing loop's "every block" against each arm — the guns' smoke included.
+> - Probe the real road: a corps that marches to a battle LEAVES its province; guns that support from next door do
+>   not. Check who `_field_for` hands the field, on the real order through `/command`.
+> - A free card is a free win (FUN-B2's first round, ×1.13): price the grand battery by rule 3, not by taste.
+> - A walk's look timed by its own clock is a race under load (FUNB4-22): time a look off what the field draws.
+> - Run the whole suite before the hand-over (`env -u PYTHONDONTWRITEBYTECODE`, `-n 10 --dist loadgroup`, ~42 min)
+>   and KEEP THE MACHINE AWAKE: in FUN-B4 it slept twice mid-run (25 game-window tests timed out; one run took a day).
+>   The app declined the keep-awake request then, so run long work inside a working turn, or ask the user to allow
+>   `mcp__ccd_host__request_keep_awake`. A leftover `tools/dd_b_client.gd` Godot process makes every real-game test
+>   skip ("another Godot window is open"): look for one first.
+> - The frozen-copy review (three readers, a skeptic on each finding) found a P1 in FUN-B4 that the session's own tests
+>   had missed; then check the review's fixes too. Run `tools/_code_health_census.py` before the gate. Write scripts with
+>   the Write tool — never `sed` on Windows paths (it failed silently twice).
+> Commit and push only at the user's word.
+>
+> **Homed (golden rule 9):** owner row FUN (`PRE_DEPLOY_PLAN.md` §2 row FUN: FUN-B5, 1.0 session), landing slice
+> FUN-B5, the done-when above, STATUS ▶ NEXT UP row FUN, behaviour tests `tests/test_funb5_the_guns.py` and
+> `tests/test_funb5_the_guns_on_screen.py`. It also owns the November 28 review's open promise, "a battery tearing the
+> square open" (§3.2; §8: "the guns' own act are not drawn yet").
+
+---
+
+## (after FUN-B5) NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026, kept)
+
+> **▶ THEN (after FUN-B5): row FUN, Session FUN-4 — the turn diet.** Its brief is kept below as it was decided ("(kept) NEXT
+> SESSION PROMPT — Row FUN, Session FUN-4: the turn diet", with §5.1 of the November 28 review, the strip of what
+> is coming) — read it; this block says only what changed since it was written. Open in Plan Mode (the user's
+> standing preference).
+>
+> **Before it:** FUN-B5, the guns (the block above) — and, before that, the user's play of FUN-B4, one question — **"When the enemy fell on you, was the battle yours to
+> fight?"** (the hand-over below) — and FUN-B4's commit and push (his word). A "no" becomes a row fixed before
+> FUN-4.
+>
+> **What changed for FUN-4 since its brief:** the battle now stands on a field (FUN-B1 … FUN-B4), and an End Turn
+> of a played campaign may now stop at a battle's card before the turn goes on (FUN-B4, `SYSTEMS_REFERENCE.md`
+> §246). The card of a turn's battle is the battle window, not a popup: say in the plan how the measure's "at most
+> one popup" counts it (the driver leaves every card to its marshal unless told otherwise — `tools/playtest_driver.py`
+> `settle_turn_cards`, its `battle_hand` dial). The morning report after such a turn is the turn's own reply, built
+> by `main._the_turn_goes_on` exactly as /command builds an End Turn's: a change to how the report is built must
+> reach both roads (`tests/test_funb4_the_hand_on_the_defence.py::TestTheTurnWaits` reads the second).
+>
+> **Where things stand — Row FUN, Session FUN-B4 ✅ BUILT November 30, 2026** (`SYSTEMS_REFERENCE.md` §246;
+> `BUG_FIXES.md` §"Row FUN, Session FUN-B4", FUNB4-1 … FUNB4-22): a pitched battle that begins while the turn
+> turns, and that the player's marshal leads, waits for his card and stops for his words; it cannot be called off;
+> when he defends, every left and right he reads or presses is his own; after his last word the turn goes on by
+> itself. The whole turn is fought ahead on a copy and stops at the battle's door; the real turn runs once, with
+> every hand he gave. One seam (`tests/_funb4_seams.py`, row TURN); with it down a turn is FUN-B3's. The measure:
+> rule 1 met (80 of 80; 32 of 32; 40 of 40 turns ×3 with every card left); rule 2 met (30 battles); rule 3 missed on
+> the count in its own set (nine defences, ×1.015) and met in a second reading labelled as such (ten, ×1.023, none
+> turned); rule 4 met (5 of 5 each); France 28 / 28 / 28 with the seam down and up. The count of the plan's
+> decision 1 was measured (18 / 28 / 28) and not kept. Its review (three readers on a frozen copy, each finding tried by a skeptic): thirteen findings, all upheld, nine rows, each fixed with a test — the worst a changed order of battle lost on "Leave it" (FUNB4-9), then a capture choice of the night riding no reply after a card (FUNB4-10). The whole suite (`-n 10 --dist loadgroup`) ran across a night the machine slept (19 h 30 min): 44,590 passed; one real failure (FUNB4-21: the new Help entry said "on his own"), fixed; 25 game-window runs timed out in the sleep — run again on their own: 212 of 214 passed, every timeout gone; the 2 that failed were FUN-B3's window walk looking at a charge too late under load, a flaky claim of FUN-B3's (FUNB4-22), fixed in the walk's probe, after which the three window walks that share it passed beside their server tests at three workers (354) and twice at eight (589 and 589). Not committed when this was
+> written — the commit and the push are the user's word.
+>
+> **What FUN-B4 learned, for this session:**
+> - PROVE THE ROAD BEFORE BUILDING ON IT. The whole turn fought ahead was compared with the real turn — 80 of 80,
+>   two seeds — and a battle fought again from the board kept at its door with the turn's own — 32 of 32 — before
+>   one line was built on either. Nothing built later had to be undone.
+> - A TURN FOUGHT TWICE MOVES THINGS OUTSIDE THE BOARD: the module's dice, Berthier's rotation of remarks, a
+>   counter of sightings, a note of where glory was won, three stamps on the executor, the error log's counters,
+>   the autosave. Each is held and put back (`battle_hand._hold_process`, `_hold_tally`, `save_manager.autosave`).
+>   New state at process level that the turn writes must join them, or the look ahead leaves a trace on the real
+>   game (`test_a_turn_fought_ahead_leaves_no_trace_outside_the_board`).
+> - A SIGNAL THROUGH OLD CODE: the stop is a BaseException (`_TheTurnHalts`) because the turn's code is full of
+>   `except Exception` guards; a bare `except:` or `except BaseException` anywhere in `backend/` would swallow it
+>   (`test_the_halt_passes_every_except_exception` reads the whole tree).
+> - A RULE'S OWN SET MAY HOLD FEWER THAN ITS COUNT: rule 3's commanded campaigns held nine pitched defences, not
+>   ten. Reported as missed on the count; a second reading, labelled as such, read ten from a wider set. Count the
+>   harvest before the rule is read.
+> - A COUNT THAT DECIDES WHICH BATTLES ARE PITCHED MOVES THE WHOLE CAMPAIGN: one more corps counted made turn 1's
+>   battle at Milan pitched, both sides spent points, and France ended at 18 provinces in place of 28. Measured,
+>   and not kept (FUNB4-8).
+> - THE DEFENDER'S FRAME: the field's part names are the attacker's. Every left and right the player reads or
+>   presses in a defence passes through his frame (`battle_field._wing`, the client's `_own`, `_own_part`) — the
+>   battle panel had named a defender's wings in the attacker's frame since FUN-B1 (FUNB4-1), unseen because the
+>   player had only watched a defence, never ordered one.
+> - KEEP THE MACHINE AWAKE FOR THE WHOLE SUITE: a run that spans a sleep fails its game-window tests on their time
+>   limits (25 here) and takes 19 hours. Ask the app to keep it awake (`mcp__ccd_host__request_keep_awake`) before
+>   starting, and run again on their own whatever a sleep broke.
+> - A WALK'S LOOK TIMED BY ITS OWN CLOCK IS A RACE UNDER LOAD: FUN-B3's look at a charge, 0.52 s after the
+>   mid-hour picture at eight times speed, stepped past the charge when frames came late (FUNB4-22). Time a look
+>   off what the field draws (the first frame the thing is on screen, with a deadline so the claim can fail) and
+>   slow the hour it looks at.
+> - EVERY NEW STOP ON A REPLY'S ROAD NEEDS AN ANSWER IN THE INSTRUMENTS: the playtest driver and the release smoke
+>   took the halted End Turn's card for the turn's reply (FUNB4-4); FUN-B2's real-game walk met a card it did not
+>   expect (FUNB4-5).
+> - A CHECK FOR "UNTOUCHED" MUST READ THE ORIGINAL, NOT THE STATE THE CHANGE WAS APPLIED TO: `_card_is_untouched`
+>   compared the card with the look fought WITH it, so a changed order of battle left to the marshal was lost
+>   (FUNB4-9). Keep the baseline where it is made (the door's first look, `rec["dawn"]`).
+> - A NEW REPLY ROAD MUST TAKE EVERY EARLY RETURN OF THE ROAD IT COPIES: `/command`'s stage 13 returns a capture
+>   choice, an interrupt or a dialogue whole; the turn's road after a card copied only the card (FUNB4-10). Reuse the
+>   stage itself (`_command_question_returns(SimpleNamespace(result=…, command_text=…))` — its source is pinned by
+>   `tests/test_response_pipeline.py`, so it is called, not refactored).
+> - AN INSTRUMENT MUST SAY EVERY WAY IT CAN MISS: `hand_mismatch` read only the last battle of the turn and was
+>   blind to a hand that never met its door (FUNB4-14, FUNB4-17) — rule 2 would have passed in the case it exists for.
+> - RUN `tools/_code_health_census.py` BEFORE THE GATE: it caught a broad except that reported after its `finally`
+>   (FUNB4-18), which `tests/test_code_health_ratchet.py` refuses.
+> Commit and push only at the user's word; his game must be CLOSED before the commit (the commit's gate runs the
+> whole suite, which opens game windows of its own).
+>
+> **The hand-over for his play of FUN-B4:** start the game for him (the server in its own console window, the
+> client with `--path`; never click in his game), then: "A new campaign. Press **End Turn** (if it warns that your
+> corps stand in peril, press it again). The turn stops at a battle: the enemy falls on one of your marshals — Archduke Charles on Massena at Milan, or on Bernadotte in
+> Franconia — and the battle opens with your order of battle ("You defend: set your order of battle,
+> then fight."). Left and right are your own: your line is at the foot of the field. Press **Fight** (or set a
+> place or a plan first). At each stop a word or **Go on**. When the battle ends and you close it, the turn goes
+> on and the morning report comes. One question: **when the enemy fell on you, was the battle yours to fight?**"
+> Probed through the real `/new_game` on thirty rolled campaigns, twice (the second time on the finished code): the
+> first End Turn brought a card every time (Milan eighteen and fifteen times, Franconia twelve and fifteen).
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-B4: the hand on the defence — ✅ BUILT November 30, 2026 (the brief as it was decided, kept)
 
 > **▶ NEXT: row FUN, Session FUN-B4 — the hand on the defence.** Its owning doc is
 > `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.4 "Your hand"; §6 the plan; §10 FUN-B3's landing record); the

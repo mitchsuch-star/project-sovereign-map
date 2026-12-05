@@ -1291,6 +1291,12 @@ _COMMAND_RESULT_SIMPLE_FIELDS = (
     # (`battle_hand`), and the flag of an order refused because one waits.
     "battle_hand",
     "battle_waits",
+    # Row FUN, FUN-B4: the battles of the turn he fought by hand (every one, so
+    # none is shown twice) and the one his last word decided (played on to its
+    # end in the open battle window before the turn's report)
+    "hand_battles",
+    "battle_hand_done",
+    "hand_mismatch",
     # SF-CMD-1 W3 (Oct 3, 2026): "reward Lannes" — the client opens his
     # Reward dialog off this key.
     "open_reward_for",
@@ -6444,11 +6450,53 @@ class BattleHandAnswer(BaseModel):
     action: str                      # 'look', 'fight', 'word', 'leave' or 'cancel'
     card: Optional[dict] = None      # {seats: {corps: place}, weight, mode}
     word: Optional[dict] = None      # {word, part}
+    battle_id: Optional[str] = None  # FUN-B4: the battle the answer is for (the block's own)
 
 
 def _a_battle_waits() -> bool:
     from backend.game_logic import battle_hand as _hand
     return _hand.waits(world)
+
+
+def _the_turn_goes_on(battle_id: str) -> dict:
+    """Row FUN, FUN-B4 ("the hand on the defence"): after the last word of a
+    battle that came in the turn, End Turn is pressed again — through the one
+    door a typed End Turn takes (`_execute_through_the_day` → `executor.
+    execute`: the same depth, the same gates; the turn is fought ahead again
+    with every hand filed) — and its reply is built as /command builds an End
+    Turn's: the next battle's card or a question the turn raised (stage 13,
+    `_command_question_returns` itself), or the turn (`_command_respond`:
+    `_build_command_response` and `_apply_command_result_layers` — the fog,
+    the floats, the popups). The history line, the transcript and the
+    take-back's mark were written once, at the first press."""
+    from types import SimpleNamespace
+
+    from backend.game_logic import battle_hand as _hand
+    record = getattr(world, "_turn_hands", None)
+    command = dict((record or {}).get("command") or {"action": "end_turn"})
+    parsed = {"success": True, "command": command,
+              "raw_input": str(command.get("raw_command") or "end turn")}
+    result = _execute_through_the_day(parsed)
+    if not isinstance(result, dict):
+        result = {"success": False, "message": "The turn could not go on."}
+    # Stage 13's own early returns, read off this End Turn's result: the next
+    # battle's card — or a question the turn raised (a capture choice when an
+    # occupation completes in the night, a blocked march, a dialogue), returned
+    # whole as a typed End Turn returns it.
+    question = _command_question_returns(
+        SimpleNamespace(result=result, command_text=parsed["raw_input"]))
+    if question is not _NEXT_STAGE:
+        if not result.get("battle_hand"):                # the turn itself ran
+            _take_back.forget("turn")
+        # kept for a lost reply — the next battle's card too: it carries the end of
+        # the battle just given (`battle_hand_done`), which would otherwise go unseen
+        _hand.keep_reply(world, battle_id, question)
+        return question
+    _take_back.forget("turn")
+    response = _build_command_response(result, world, {})
+    _apply_command_result_layers(response, result, world)
+    _hand.keep_reply(world, battle_id, response)
+    return response
 
 
 def _a_battle_waits_refusal():
@@ -6483,11 +6531,20 @@ def post_battle_hand(request: BattleHandAnswer):
             return _refusal_response(
                 world, message="The war is over.", game_over=True, victory=world.victory)
         out = _hand.answer(world, game_state, executor._combat,
-                           {"action": request.action, "card": request.card, "word": request.word})
+                           {"action": request.action, "card": request.card, "word": request.word,
+                            "battle_id": request.battle_id})
         if "refused" in out:
+            # FUN-B4: a last answer sent again after its turn was applied (the
+            # reply was lost on the way) is given that turn's reply again
+            _kept = _hand.kept_reply(world, request.battle_id)
+            if _kept is not None:
+                return _kept
             _block = _hand.current_block(world)
             return _refusal_response(world, message=str(out["refused"]),
                                      **({"battle_hand": _block} if _block else {}))
+        if "turn" in out:
+            # FUN-B4: the last word of a battle that came in the turn — the turn goes on
+            return _the_turn_goes_on(str(out.get("battle_id") or ""))
         if "block" in out:
             response = build_base_response(
                 world, success=True, message=str(out["block"].get("message") or ""),

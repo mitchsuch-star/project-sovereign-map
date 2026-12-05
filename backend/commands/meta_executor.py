@@ -367,12 +367,32 @@ def the_literal_buff_expires_with_the_turn() -> bool:
     return True
 
 
+def _the_turn_waits_for_the_hand(execute_end_turn):
+    """Row FUN, FUN-B4 ("the hand on the defence"): End Turn first fights the
+    whole turn AHEAD on a copy of the board; where it comes to a key battle the
+    player's marshal leads — as attacker or as defender — the battle waits for
+    his card and nothing of the turn has happened (`battle_hand.through_the_
+    turn`). A decorator around the WHOLE body, so the body's head (its gates,
+    the materiel window, the "before" of the turn) runs on the copy first and
+    on the real board once, and the body stays a driver (CODE-2a). With the
+    seam down — or outside a played campaign whose field fights — it is the
+    body, byte for byte."""
+    import functools
+
+    @functools.wraps(execute_end_turn)
+    def wrapper(self, command, game_state):
+        from backend.game_logic import battle_hand as _battle_hand
+        return _battle_hand.through_the_turn(execute_end_turn, self, command, game_state)
+    return wrapper
+
+
 class MetaExecutor:
     """Handles meta-game actions: end_turn, status, help, debug, cheat, objection responses."""
 
     def __init__(self, parent_executor):
         self._executor = parent_executor
 
+    @_the_turn_waits_for_the_hand            # FUN-B4: a key battle of his in the turn waits for his card
     def _execute_end_turn(self, command: Dict, game_state: Dict) -> Dict:
         """
         End turn early, skipping remaining actions.

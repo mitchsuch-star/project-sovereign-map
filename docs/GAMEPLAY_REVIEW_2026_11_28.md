@@ -412,7 +412,7 @@ Adopted by your "Yes, start FUN-B1" and built the same day (`SYSTEMS_REFERENCE.m
 | "An army breaks when its centre goes or two parts go." (§3.2) | **Not built, and it must not be.** That rule was mine, not the game's: with it, the field showed an army running in 31 battles of 100 while the game found it standing and went on with the day. An army gives way on the field only when the game's own morale rule sends it from the field. A centre driven in is losses and an open flank — not a verdict. |
 | The tuning rule: "over 2,000 seeded battles … within five points … within a tenth" (§3.5) | Met on 4,990 seeded fights of 499 battles from fourteen fresh campaigns, in all six bands of odds (worst miss 0.60 of the bar). A second rule was added the same day and met: in every battle, the army the field shows giving way is the army the game sends off. |
 | "a feature helps whoever holds it" (§3.2) | The ground moves the DEFENDER's terrain bonus between the parts where he stands, and adds nothing to it. "Whoever holds it" would have been a bonus the game does not give — and, unscaled, it was: a small defender standing only where the heights were got a fifth more than the game's terrain bonus. |
-| "blocks fire, close, charge … a charge that breaks on a square, a battery tearing the square open" (§3.2) | Fire, wavering, breaking, flanks, the reserve going in, the horse's charge at a shaken wing, the pursuit. The square and the guns' own act are not drawn yet: the rules by which horse, square and guns beat one another still reach the field through the two strengths the game works out, as before. They belong with the hand (FUN-B2: "mass the guns", "loose the horse"). |
+| "blocks fire, close, charge … a charge that breaks on a square, a battery tearing the square open" (§3.2) | Fire, wavering, breaking, flanks, the reserve going in, the horse's charge at a shaken wing, the pursuit. The square and the guns' own act are not drawn yet: the rules by which horse, square and guns beat one another still reach the field through the two strengths the game works out, as before. They belong with the hand (FUN-B2: "mass the guns", "loose the horse"). FUN-B2 built the words only; the guns' own act and the square are homed in FUN-B5, the guns (December 4, 2026). |
 | "The direction you come from is the flank you hit." (§3.2) | FUN-B3, as planned. For now a corps that came late enters at hour six where its side is hardest pressed, and brings the weight the game already counts for it. |
 | "Every standing record of a campaign … re-recorded once, with its old reading kept by name." (§3.5) | The France band is re-recorded with both readings kept: 28 / 28 / 25 with the field off (the old reading, exactly), 26 / 27 / 28 with it on. The forty-turn series did not move (that world is not a played campaign). The test suite's own recorded boards are HELD on the old battle by one switch instead of being re-recorded — thousands of pins — so what proves the field is its own tests and the measure. |
 | "It replaces the five-act script, the three seats and the day's menu." (§3.5) | For a field battle, the field replaces the acts and the seats. The day's menu stays on the old table until FUN-B2, shown after the field. Sieges, cannonades, the cavalry charge and battles at sea keep the table. |
@@ -446,7 +446,7 @@ The rules are `docs/SYSTEMS_REFERENCE.md` §244; the ledger `docs/BUG_FIXES.md` 
 | "The line that says why names the hand." | "You sent in the Guard at the centre after the sixth hour." · "You gave Ney the right; he took Mack's left in the third hour, and Mack's army gave way." |
 | The old table's menu | Gone from field battles: a pitched battle that does not decide ends on the field at nightfall. |
 | The enemy's attack named in his list before it is shown (§5.2) | A dramatic enemy attack on your corps opens on the field first (your ruling, "Yes, open it first"). |
-| Your hand in a battle that starts while the turn turns | Not built: the marshal commands there (your ruling, "Marshal commands"). Homed as Session FUN-B4. |
+| Your hand in a battle that starts while the turn turns | Not built: the marshal commands there (your ruling, "Marshal commands"). Homed as Session FUN-B4 — built November 30, 2026 (§11). |
 
 What pressing the real game found that no test had asked: after the last hour and Close the battle came up
 again and played from the start; a line of the card was cut off at your screen size (the window walk had run
@@ -490,7 +490,7 @@ day; seventeen lines were not plain. And one error of the session's own, caught 
 rule taken out for an hour on the belief that the game already had it.
 
 Where it stands against the plan of §6: FUN-B1, FUN-B2 and FUN-B3 are built; FUN-B4 (the hand on the defence)
-is next. France's forty-turn result reads 28 / 28 / 28 — the top of its guard on all three runs.
+is next (built November 30, 2026: §11). France's forty-turn result reads 28 / 28 / 28 — the top of its guard on all three runs.
 
 What your own play found that neither the measure nor the review had (November 30): the horse fired like
 foot on screen — the walk's frames had been looked at in the hour of the charge, and in every other hour the
@@ -502,3 +502,40 @@ though? nwhy does it not look diff"). "Murat, support Ney" before "Ney, attack M
 Said on the way to it: "looks good"; "No, it's fine" (the horse's block as it is drawn); "they just shoot like
 normal units in the visual" (changed the same day); and, shown the change in your own game and asked "Does
 the cavalry now look and fight like cavalry on the field?" — "Yes, it does".
+
+## 11. FUN-B4's landing record — the hand on the defence (November 30, 2026)
+
+The rules are `docs/SYSTEMS_REFERENCE.md` §246; the ledger `docs/BUG_FIXES.md` §"Row FUN, Session FUN-B4".
+
+| §3.4 and §9 said | What was built |
+|---|---|
+| "You are the Emperor in every battle" (your ruling of November 14–15) — and §9's last row: "Your hand in a battle that starts while the turn turns: not built … Homed as Session FUN-B4." | Built. A pitched battle (50,000 men or more) that begins while the turn turns, and that your marshal leads — the enemy falls on your corps, or your marshal attacks at the end of a march, on his task or on his own — waits for your card and stops for your words, as a battle you order does. It cannot be called off. A battle where your corps only joins an ally's fight, the cavalry's charge, a siege and the sea come with no card. |
+| "Before a key battle — one card … Or 'Leave it to Ney'." | The same card, with Fight and Leave it to <marshal>: "Archduke Charles falls on Massena at Milan. You defend: set your order of battle, then fight." Nothing of his army is shown before the first hour. |
+| "During — the battle's own points … break off." | The same three rounds and two stops. When you defend, the field is drawn from your side and every left and right you read or press is your own; only the attacker can break off. |
+| (the brief) "the same turn whether watched or left to the marshal" | The whole turn is fought ahead on a copy and stops at your battle's door; after your last word the turn goes on by itself — a second pitched battle of the turn opens its own card — and the real turn then runs once with every order you gave. Left to the marshal on an untouched card, the turn is exactly the turn without this session: three forty-turn campaigns, 40 of 40 turns each, board for board. |
+
+What the measure found: the rule that your hand on the defence is no free win asked for ten defences from the
+commanded campaigns, and they held nine (×1.015 against a bound of ×1.075, none turned) — said as missed on its
+count; a second reading on ten from a wider set met it (×1.023, none turned), and in seven of the ten your
+marshal's own order was already the best. A change decided under your word — counting every corps that stands in
+the battle's province towards the 50,000 — was measured against France's guard and not kept (18 provinces in one
+run of three).
+
+What walking the battle window found that no test had asked: in a defence the battle panel had named your wings
+from the attacker's side since FUN-B1 ("On the left" was your right) — unseen because a defence had only ever
+been watched; and at the small window the card's two-line message squeezed its rows. Both fixed. Three fresh
+readers, shown four pictures of a defence, answered all five questions each — and said the card never said
+outright that they defend; it says so now.
+
+What the session's own review found (three readers on a frozen copy, each finding tried against the code by a
+second reader): a card whose places you changed and then left to the marshal lost your order of battle — the check
+for an untouched card compared the card with itself; after a turn with a card, a province won in the night asked
+nothing until your next order was refused; a lost reply could skip a battle's end or the turn's report; "View the
+field" on the enemy's list replayed a battle you had fought by hand. Each is fixed with a test (rows FUNB4-9 to
+FUNB4-17).
+
+Where it stands against the plan of §6: FUN-B1 to FUN-B4 are built — the battle stands on a field, you order it,
+the roads bring the corps onto it, and your hand reaches the battles the turn brings. FUN-B5 (the guns — your word of December 4, 2026: cannons that work better in big battles, firing from
+where they stand) is next, then FUN-4 (the turn diet). France's forty-turn result reads 28 / 28 / 28, as before this session.
+
+**Your play — one question, asked at the hand-over: "When the enemy fell on you, was the battle yours to fight?"**

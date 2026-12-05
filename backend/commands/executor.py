@@ -1785,7 +1785,11 @@ class CommandExecutor:
         # hand and passes; so do the free reads, the cheat and the AI.
         # ============================================================
         from backend.game_logic import battle_hand as _battle_hand
-        if (_battle_hand.waits(world) and not is_ai_command and action != "cheat"
+        # (FUN-B4: a battle that came in the turn refuses the cheat too — the
+        # turn it waits in is fought again from the board as it stands)
+        _turn_battle = bool((_battle_hand.pending(world) or {}).get("in_turn"))
+        if (_battle_hand.waits(world) and not is_ai_command
+                and (action != "cheat" or _turn_battle)
                 and action not in OBJECTION_FREE_READS
                 and command.get("_hand") is None):
             return _battle_hand.refusal(world)     # the plain line, and the card again

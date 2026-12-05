@@ -39,6 +39,8 @@ var _field: Control = null
 var _field_up := false           # the field, not the table, is what stands on screen
 var _hand_open := false          # FUN-B2: a battle waits for the player (its card, a round, a stop)
 var _hand_may_close := false     # ... and an answer never reached the game: Esc may put the window away
+var _hand_battle_id := ""        # FUN-B4: which battle the open card is (the next of a turn gets a field of its own)
+var _put_away_battle := ""       # FUN-B4: a battle put away with its answer unreached (`take_put_away`)
 
 
 func show_diorama(data: Dictionary, cinematic := true) -> void:
@@ -189,11 +191,17 @@ func show_hand(block: Dictionary) -> void:
 	if not (rec is Dictionary):
 		return
 	_hand_may_close = false      # the game answered
-	if not (_hand_open and _field_up and visible):
+	# FUN-B4: the side is the block's own (a battle that came in the turn may be a
+	# defence), and another battle — the next of the same turn — is laid on a
+	# field of its own, never on the one still open
+	var battle_id := str(block.get("battle_id", ""))
+	if not (_hand_open and _field_up and visible) or battle_id != _hand_battle_id:
 		_hand_open = true
+		_hand_battle_id = battle_id
 		_raise_field({
 			"battle_name": str(block.get("battle_name", "")), "region": str(block.get("region", "")),
-			"turn": int(block.get("turn", 0)), "player_side": "attacker",
+			"turn": int(block.get("turn", 0)),
+			"player_side": "defender" if str(block.get("player_side", "")) == "defender" else "attacker",
 			"attacker_nation": str(block.get("attacker_nation", "")),
 			"defender_nation": str(block.get("defender_nation", "")),
 			"battlefield": rec}, false)
@@ -244,9 +252,19 @@ func _on_field_hand_act(body: Dictionary) -> void:
 func _on_close_pressed() -> void:
 	if _hand_open and not _hand_may_close:
 		return                   # a battle that waits is answered, not closed
+	if _hand_open and _hand_may_close:
+		_put_away_battle = _hand_battle_id     # FUN-B4: put away with its answer unreached
 	_hand_open = false
 	_hand_may_close = false
 	super()
+
+
+func take_put_away() -> String:
+	"""FUN-B4 (the review): the battle whose window was put away while its last
+	answer had not reached the game — asked once what stands — or ""."""
+	var battle_id := _put_away_battle
+	_put_away_battle = ""
+	return battle_id
 
 
 func _unhandled_input(event: InputEvent) -> void:

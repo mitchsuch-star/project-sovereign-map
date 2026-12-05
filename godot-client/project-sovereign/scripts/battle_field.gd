@@ -854,6 +854,14 @@ func _at_stop() -> void:
 	stopped.emit()
 
 
+func _own_part(part: String) -> String:
+	"""A part of the line as the player names it (FUN-B4): the field names its
+	parts in the attacker's frame, and a defender's own left is its right."""
+	if _mirror and part in ["left", "right"]:
+		return "right" if part == "left" else "left"
+	return part
+
+
 func _status_rows(i: int) -> Array:
 	"""For the panel while hours play: each corps of the player's, the men it
 	has left, where it stands and what its commander does at hour index `i`."""
@@ -890,7 +898,8 @@ func _status_rows(i: int) -> Array:
 		elif place == RESERVE and across:
 			does = "Held back behind the enemy's line" + closes
 		elif place in PARTS:
-			does = ("On the " + place) if place != "centre" else "In the centre"
+			# (FUN-B4: in the player's own frame — a defender's left is the field's right)
+			does = ("On the " + _own_part(place)) if place != "centre" else "In the centre"
 			var row = (wings as Dictionary).get(place) if wings is Dictionary else null
 			if row is Array and (row as Array).size() >= 2 and str((row as Array)[0]) == marshal \
 					and STANCE_WORDS.has(str((row as Array)[1])):

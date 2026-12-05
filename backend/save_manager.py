@@ -1161,6 +1161,13 @@ def autosave(world: WorldState) -> Dict:
     never allowed to break the turn (the FA-S15-2 ruling), so the whole door
     sits inside one belt.
     """
+    # Row FUN, FUN-B4: a turn fought AHEAD on a copy of the board (to find the
+    # battles that wait for the player's card) writes no save — the copy's turn
+    # has not happened, and may never happen as it was fought.
+    from backend.game_logic.battle_hand import looking_ahead
+    if looking_ahead():
+        return {"success": True, "skipped": "looking ahead",
+                "message": "A turn fought ahead writes no save", "filepath": ""}
     try:
         return _autosave(world)
     except Exception as exc:            # never let a save break the turn

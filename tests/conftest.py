@@ -193,6 +193,11 @@ ENGINE_LANES = {
         # behind the enemy's line — eight shots, headless, one engine start
         # (tools/funb3_roads_walk.py, FUN-B2's probe)
         "test_funb3_the_roads_on_screen",
+        # Row FUN, FUN-B4: the battle window driven through a battle that came in
+        # the turn and that the player DEFENDS — his line at the foot, his own
+        # left and right — seven shots, headless, one engine start
+        # (tools/funb4_defence_walk.py, FUN-B2's probe)
+        "test_funb4_the_defence_on_screen",
     }),
     "engine_panels": frozenset({
         # the CN-3 region-panel harness and its kin (tests/_chip_census.render)

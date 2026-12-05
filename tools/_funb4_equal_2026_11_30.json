@@ -1,0 +1,25 @@
+{
+ "turns": 40,
+ "runs": {
+  "CMD-H": {
+   "same": 40,
+   "differ": [],
+   "absent": [],
+   "cards_left_to_the_marshal": 13
+  },
+  "CMD-A": {
+   "same": 40,
+   "differ": [],
+   "absent": [],
+   "cards_left_to_the_marshal": 11
+  },
+  "CMD-M": {
+   "same": 40,
+   "differ": [],
+   "absent": [],
+   "cards_left_to_the_marshal": 10
+  }
+ },
+ "met": true,
+ "_note": "Row FUN, Session FUN-B4 - rule 1(b): the three commanded campaigns with every card answered 'Leave it to <marshal>' against the same campaigns with the session's seam down, each turn's save compared (its stamp and each notice's uuid set aside). Written by tools/_funb4_measure.py --equal."
+}

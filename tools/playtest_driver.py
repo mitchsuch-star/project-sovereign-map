@@ -3704,6 +3704,27 @@ class Answerer:
         self._stale_refusals = {}
         self._dialled_tables = set()
 
+    def hand_answer(self, block):
+        """Row FUN, FUN-B2/FUN-B4: the answer the `battle_hand` dial gives a
+        battle's card or stop (absent = leave): leave = the lead commands the
+        whole day; fight = the card as filled in and no word at any stop;
+        cancel = the attack called off (a card that cannot be called off — a
+        battle that came in the turn — is left to the lead). The answer names
+        its battle (FUN-B4: never given to the next one)."""
+        mode = str(self.policy.get("battle_hand") or "leave")
+        if block.get("state") == "stop":
+            answer = ({"action": "leave"} if mode != "fight" else
+                      {"action": "word", "word": {"word": "stand", "part": ""}})
+        elif mode == "cancel" and block.get("can_cancel"):
+            answer = {"action": "cancel"}
+        elif mode == "fight":
+            answer = {"action": "fight"}
+        else:
+            answer = {"action": "leave"}
+        if block.get("battle_id"):
+            answer["battle_id"] = block["battle_id"]
+        return answer
+
     def scan(self, response):
         followups = []
 
@@ -3727,16 +3748,7 @@ class Answerer:
         # be called off is left to the lead).
         block = _as_dict(response.get("battle_hand"))
         if block:
-            mode = str(self.policy.get("battle_hand") or "leave")
-            if block.get("state") == "stop":
-                answer = ({"action": "leave"} if mode != "fight" else
-                          {"action": "word", "word": {"word": "stand", "part": ""}})
-            elif mode == "cancel" and block.get("can_cancel"):
-                answer = {"action": "cancel"}
-            elif mode == "fight":
-                answer = {"action": "fight"}
-            else:
-                answer = {"action": "leave"}
+            answer = self.hand_answer(block)
             self.d.popup("battle_hand", _summ(block, "state", "stop", "battle_name", "lead"),
                          str(answer["action"]))
             followups.append(self.t.post("/battle_hand", answer))
@@ -4873,6 +4885,24 @@ def _note_new_endings(transport, digest, seen: int) -> int:
     return max(seen, len(rows))
 
 
+def settle_turn_cards(transport, digest, answerer, response, cap=40):
+    """Row FUN, FUN-B4 ("the hand on the defence"): End Turn may answer with a
+    battle's CARD — a key battle the player's marshal leads that came in the
+    turn — and then nothing of the turn has happened yet. Each card (and stop)
+    is answered by the `battle_hand` dial, exactly as the scan's arm 2b answers
+    one, and the follow-up taken, until the reply is the turn's own: the reply
+    every digest line of the turn is then read from."""
+    hops = 0
+    while isinstance(response, dict) and _as_dict(response.get("battle_hand")) and hops < cap:
+        block = _as_dict(response.get("battle_hand"))
+        answer = answerer.hand_answer(block)
+        digest.popup("battle_hand", _summ(block, "state", "stop", "battle_name", "lead"),
+                     str(answer["action"]))
+        response = transport.post("/battle_hand", answer)
+        hops += 1
+    return response
+
+
 def drain(transport, digest, answerer, response, strict):
     """Digest a response and answer its blockers, chaining follow-ups.
 
@@ -5466,6 +5496,9 @@ def run(args):
         digest.wars(current_turn, player_wars(transport))      # SFR-I5
         _chest = player_chest(transport)                       # EA-2
         response = transport.post("/command", {"command": "end turn"})
+        # FUN-B4: a battle of the turn that waits for its card is answered
+        # first; the turn's own reply is what every line below reads
+        response = settle_turn_cards(transport, digest, answerer, response)
         _after = player_chest(transport)
         digest.command("end turn", response)
         digest.chest_window(response, _chest, _after)
@@ -5510,6 +5543,7 @@ def run(args):
             # what it could — retry ONCE, then stop rather than spin.
             _chest = player_chest(transport)             # EA-2
             response = transport.post("/command", {"command": "end turn"})
+            response = settle_turn_cards(transport, digest, answerer, response)   # FUN-B4
             _after = player_chest(transport)
             digest.command("end turn (retry)", response)
             digest.chest_window(response, _chest, _after)

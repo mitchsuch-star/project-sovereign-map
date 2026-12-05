@@ -185,6 +185,15 @@ def run_smoke(dist: Path, port: int, expect_version: str | None,
                 return 1
             print(f"[INFO] {order!r} -> ok ({str(reply.get('message', ''))[:70]!r}...)")
         end = _post(f"{base}/command", {"command": "end turn"})
+        # Row FUN, FUN-B4: a key battle of the player's that comes in the turn
+        # waits for his card first (the turn has not happened yet) — each one
+        # is left to its marshal, and the turn's own reply follows
+        for _ in range(40):
+            block = end.get("battle_hand") if isinstance(end, dict) else None
+            if not isinstance(block, dict):
+                break
+            print(f"[INFO] a battle of the turn waits ({block.get('battle_name')!r}): left to its marshal")
+            end = _post(f"{base}/battle_hand", {"action": "leave", "battle_id": block.get("battle_id")})
         if not end.get("success", False):
             print(f"[ERROR] 'end turn' was refused: {end.get('message')}")
             return 1

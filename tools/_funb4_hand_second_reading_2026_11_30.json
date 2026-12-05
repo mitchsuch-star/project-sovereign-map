@@ -1,0 +1,552 @@
+{
+ "_note": "Row FUN, Session FUN-B4 - rule 3 for the defender, the hand on the defence is no free win (the rule in tools/_funb4_measure.py's docstring, written before this data). Each row: a pitched battle of a commanded campaign France DEFENDED; its exchange (the attacker's losses / ours) under the filled-in hand left to our lead and under the best hand found - every card x plan, then every script of words for the five best cards and the filled-in one, chosen on dice 0-19 - both scored on dice 20-39.",
+ "harvest": "tools/playtest_runs/funb4_measure",
+ "plays": [
+  "commanded",
+  "ambient"
+ ],
+ "bound": 1.075,
+ "turned_at_most": 2,
+ "battles": 10,
+ "geometric_mean": 1.0227,
+ "geometric_mean_best_card": 1.0141,
+ "geometric_mean_worst_card": 0.9786,
+ "turned": 0,
+ "met": true,
+ "table": [
+  {
+   "battle": "commanded_historical#1",
+   "field": "Milan",
+   "lead": "Massena",
+   "enemy": "ArchdukeCharles",
+   "side": "defender",
+   "men": [
+    54000,
+    42000
+   ],
+   "odds": 1.027,
+   "points": 2,
+   "corps": [
+    "Massena"
+   ],
+   "cards_tried": 7,
+   "scripts_tried": 330,
+   "chosen_on_0_19": {
+    "filled": 0.8833,
+    "best_card": 0.8833,
+    "best": 0.8833
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.8787,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.8787,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.8787,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.8787,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Massena centre; no plan] left to the lead",
+   "best_card_said": "[Massena centre; no plan] left to the lead",
+   "seconds": 13.3
+  },
+  {
+   "battle": "commanded_austerlitz#1",
+   "field": "Franconia",
+   "lead": "Bernadotte",
+   "enemy": "ArchdukeCharles",
+   "side": "defender",
+   "men": [
+    54000,
+    21707
+   ],
+   "odds": 2.124,
+   "points": 2,
+   "corps": [
+    "Bernadotte",
+    "Ney"
+   ],
+   "cards_tried": 28,
+   "scripts_tried": 330,
+   "chosen_on_0_19": {
+    "filled": 0.3429,
+    "best_card": 0.3429,
+    "best": 0.3429
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.3396,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.3396,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.3396,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.3396,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Bernadotte centre; no plan] left to the lead",
+   "best_card_said": "[Bernadotte centre; no plan] left to the lead",
+   "seconds": 16.0
+  },
+  {
+   "battle": "commanded_marengo#6",
+   "field": "Franche-Comte",
+   "lead": "Murat",
+   "enemy": "ArchdukeCharles",
+   "side": "defender",
+   "men": [
+    42038,
+    22000
+   ],
+   "odds": 1.664,
+   "points": 2,
+   "corps": [
+    "Murat"
+   ],
+   "cards_tried": 7,
+   "scripts_tried": 330,
+   "chosen_on_0_19": {
+    "filled": 0.3772,
+    "best_card": 0.3772,
+    "best": 0.3772
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.3759,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.3759,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.3759,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.3759,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Murat centre; no plan] left to the lead",
+   "best_card_said": "[Murat centre; no plan] left to the lead",
+   "seconds": 12.7
+  },
+  {
+   "battle": "ambient_ulm#3",
+   "field": "Munich",
+   "lead": "Bernadotte",
+   "enemy": "Mack",
+   "side": "defender",
+   "men": [
+    52000,
+    51070
+   ],
+   "odds": 0.609,
+   "points": 2,
+   "corps": [
+    "Bernadotte",
+    "Lannes",
+    "Murat",
+    "Massena",
+    "Teulie"
+   ],
+   "cards_tried": 840,
+   "scripts_tried": 204,
+   "chosen_on_0_19": {
+    "filled": 2.1746,
+    "best_card": 2.1746,
+    "best": 2.1746
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 2.1663,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 2.1663,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 2.1663,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 2.1533,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 0.994,
+   "turned": false,
+   "best_hand": "[Bernadotte behind, Lannes centre, Murat left, Massena reserve, Teulie right; no plan] left to the lead",
+   "best_card_said": "[Bernadotte behind, Lannes centre, Murat left, Massena reserve, Teulie right; no plan] left to the lead",
+   "seconds": 75.8
+  },
+  {
+   "battle": "commanded_jena#13",
+   "field": "Milan",
+   "lead": "Massena",
+   "enemy": "Kutuzov",
+   "side": "defender",
+   "men": [
+    30029,
+    20691
+   ],
+   "odds": 4.691,
+   "points": 2,
+   "corps": [
+    "Massena"
+   ],
+   "cards_tried": 7,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 0.0744,
+    "best_card": 0.0744,
+    "best": 0.0744
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.0746,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.0746,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.0746,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.0746,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Massena centre; no plan] left to the lead",
+   "best_card_said": "[Massena centre; no plan] left to the lead",
+   "seconds": 0.2
+  },
+  {
+   "battle": "ambient_wagram#4",
+   "field": "Franconia",
+   "lead": "Bernadotte",
+   "enemy": "Mack",
+   "side": "defender",
+   "men": [
+    52000,
+    12333
+   ],
+   "odds": 3.926,
+   "points": 2,
+   "corps": [
+    "Bernadotte"
+   ],
+   "cards_tried": 7,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 0.2732,
+    "best_card": 0.2732,
+    "best": 0.2732
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.2734,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.2734,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.2734,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.2734,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Bernadotte centre; no plan] left to the lead",
+   "best_card_said": "[Bernadotte centre; no plan] left to the lead",
+   "seconds": 0.3
+  },
+  {
+   "battle": "ambient_lodi#33",
+   "field": "Munich",
+   "lead": "Murat",
+   "enemy": "ArchdukeCharles",
+   "side": "defender",
+   "men": [
+    32546,
+    23433
+   ],
+   "odds": 1.078,
+   "points": 2,
+   "corps": [
+    "Murat",
+    "Bernadotte",
+    "Massena"
+   ],
+   "cards_tried": 42,
+   "scripts_tried": 6,
+   "chosen_on_0_19": {
+    "filled": 0.7042,
+    "best_card": 0.7042,
+    "best": 0.7042
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.7039,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.7039,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.7039,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.7036,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 0.9996,
+   "turned": false,
+   "best_hand": "[Murat centre, Bernadotte left, Massena right; no plan] left to the lead",
+   "best_card_said": "[Murat centre, Bernadotte left, Massena right; no plan] left to the lead",
+   "seconds": 0.8
+  },
+  {
+   "battle": "commanded_historical#8",
+   "field": "Bohemia",
+   "lead": "Ney",
+   "enemy": "ArchdukeCharles",
+   "side": "defender",
+   "men": [
+    32240,
+    33006
+   ],
+   "odds": 0.861,
+   "points": 2,
+   "corps": [
+    "Ney",
+    "Davout"
+   ],
+   "cards_tried": 14,
+   "scripts_tried": 330,
+   "chosen_on_0_19": {
+    "filled": 0.8305,
+    "best_card": 0.8338,
+    "best": 0.8338
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.8243,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.8291,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.8291,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.8243,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0058,
+   "ratio_best_card": 1.0058,
+   "ratio_worst_card": 1.0,
+   "turned": false,
+   "best_hand": "[Ney left, Davout centre; no plan] left to the lead",
+   "best_card_said": "[Ney left, Davout centre; no plan] left to the lead",
+   "seconds": 14.5
+  },
+  {
+   "battle": "ambient_marengo#7",
+   "field": "Munich",
+   "lead": "Bernadotte",
+   "enemy": "Kutuzov",
+   "side": "defender",
+   "men": [
+    27681,
+    42754
+   ],
+   "odds": 0.506,
+   "points": 2,
+   "corps": [
+    "Bernadotte",
+    "Lannes",
+    "Massena",
+    "Teulie"
+   ],
+   "cards_tried": 168,
+   "scripts_tried": 150,
+   "chosen_on_0_19": {
+    "filled": 2.0848,
+    "best_card": 2.3713,
+    "best": 2.3822
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 2.0998,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 2.4009,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 2.4023,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 1.9885,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.1441,
+   "ratio_best_card": 1.1434,
+   "ratio_worst_card": 0.947,
+   "turned": false,
+   "best_hand": "[Bernadotte behind, Lannes centre, Massena right, Teulie left; no plan] stop 1: back left",
+   "best_card_said": "[Bernadotte behind, Lannes centre, Massena right, Teulie left; no plan] left to the lead",
+   "seconds": 20.6
+  },
+  {
+   "battle": "commanded_jena#23",
+   "field": "Franconia",
+   "lead": "Lannes",
+   "enemy": "Buxhowden",
+   "side": "defender",
+   "men": [
+    29206,
+    22614
+   ],
+   "odds": 1.734,
+   "points": 2,
+   "corps": [
+    "Lannes",
+    "Ney",
+    "Davout",
+    "Napoleon"
+   ],
+   "cards_tried": 42,
+   "scripts_tried": 354,
+   "chosen_on_0_19": {
+    "filled": 0.4485,
+    "best_card": 0.4485,
+    "best": 0.4919
+   },
+   "scored_on_20_39": {
+    "filled": {
+     "exchange": 0.4524,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best_card": {
+     "exchange": 0.4524,
+     "gave_way": 0,
+     "of": 20
+    },
+    "best": {
+     "exchange": 0.4923,
+     "gave_way": 0,
+     "of": 20
+    },
+    "worst_card": {
+     "exchange": 0.3872,
+     "gave_way": 0,
+     "of": 20
+    }
+   },
+   "ratio": 1.0882,
+   "ratio_best_card": 1.0,
+   "ratio_worst_card": 0.8558,
+   "turned": false,
+   "best_hand": "[Napoleon reserve, Lannes centre, Ney right, Davout left; no plan] stop 1: guard right",
+   "best_card_said": "[Napoleon reserve, Lannes centre, Ney right, Davout left; no plan] left to the lead",
+   "seconds": 17.0
+  }
+ ]
+}

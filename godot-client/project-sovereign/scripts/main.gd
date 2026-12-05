@@ -4485,6 +4485,17 @@ func _on_battle_hand_result(response) -> void:
 	if typeof(response) != TYPE_DICTIONARY:
 		battle_diorama.hand_unreached("The answer did not reach the game. " + BATTLE_UNREACHED_HINT)
 		return
+	# Row FUN, FUN-B4: the battle of the turn his last word decided
+	# (`battle_hand_done`) plays on to its end first — whether the reply is the
+	# next battle's card (the same turn) or the turn itself — and the reply is
+	# handled when its window closes (the next card then opens on a field of its own)
+	var done = response.get("battle_hand_done")
+	if bool(response.get("success", false)) and done is Dictionary and not (done as Dictionary).is_empty():
+		last_battle_diorama = done
+		_battle_hand_rest = response
+		_diorama_standalone = true
+		battle_diorama.hand_final(done)
+		return
 	if _response_has_battle_hand_route(response):
 		_route_battle_hand_response(response)      # the card laid again, or a stop
 		return
@@ -4510,6 +4521,24 @@ func _on_battle_hand_result(response) -> void:
 	# ordinary one (its line in the log, control back)
 	_close_battle_hand()
 	_on_command_result(response)
+
+
+func _on_put_away_answer(response) -> void:
+	"""FUN-B4 (the review): the game's answer once an unreached battle of the turn
+	was put away. Its last answer applied: the battle's end, then the turn's report
+	(or the next battle's card) — as the lost reply would have brought them. The
+	battle still waiting: its window again (nothing else can be ordered). The game
+	still silent: control back, as before."""
+	if typeof(response) == TYPE_DICTIONARY:
+		var done = response.get("battle_hand_done")
+		if bool(response.get("success", false)) and done is Dictionary and not (done as Dictionary).is_empty():
+			_on_battle_hand_result(response)
+			return
+		if _response_has_battle_hand_route(response):
+			_route_battle_hand_response({"success": true, "battle_hand": response.get("battle_hand")})
+			return
+	_diorama_standalone = false
+	_return_control_to_player()
 
 
 func _close_battle_hand() -> void:
@@ -4539,6 +4568,15 @@ func _the_hand_battle_was_watched() -> bool:
 	var seen = rest.get("battle_diorama")
 	if seen is Dictionary:
 		_mark_watched(rest, (seen as Dictionary).duplicate())
+	# Row FUN, FUN-B4: every battle of the turn he fought by hand — the one just
+	# played to its end, and the ones before it — is never raised again (not as
+	# the enemy's dramatic attack before his list either)
+	var done = rest.get("battle_hand_done")
+	if done is Dictionary:
+		_mark_watched(rest, (done as Dictionary).duplicate())
+	for fought in rest.get("hand_battles", []):
+		if fought is Dictionary:
+			_mark_watched(rest, (fought as Dictionary).duplicate())
 	_diorama_standalone = false
 	_on_command_result(rest)
 	return true
@@ -4554,6 +4592,7 @@ func _mark_watched(node, seen: Dictionary) -> void:
 			if value is Dictionary and str(key) in ["battle_diorama", "diorama"] \
 					and _the_same_battle(seen, value as Dictionary):
 				(value as Dictionary)["significant"] = false
+				(value as Dictionary)["watched"] = true      # FUN-B4: read by the enemy phase's scan
 				continue
 			if value is Dictionary or value is Array:
 				_mark_watched(value, seen)
@@ -5013,6 +5052,8 @@ func _stash_diorama(response: Dictionary) -> void:
 					continue
 				if not bool(p.get("dramatic", false)):
 					continue
+				if bool(p.get("watched", false)):
+					continue          # Row FUN, FUN-B4: fought by his hand already — never shown twice
 				var weight := int(p.get("attacker", {}).get("casualties_total", 0)) \
 					+ int(p.get("defender", {}).get("casualties_total", 0))
 				if weight > best_weight:
@@ -5610,6 +5651,14 @@ func _day_raise_over_list() -> bool:
 func _on_battle_diorama_dismissed():
 	if not _day_parking and _the_hand_battle_was_watched():
 		return  # row FUN, FUN-B2: the battle's own reply is handled now, and owns the return of control
+	# Row FUN, FUN-B4 (the review): the window of a battle of the turn was put away
+	# while its answer had not reached the game — which may still have applied it,
+	# and the turn with it. Ask once what stands; that answer returns control.
+	if not _day_parking and battle_diorama != null and battle_diorama.has_method("take_put_away"):
+		var put_away: String = battle_diorama.take_put_away()
+		if put_away.begins_with("turn-"):
+			api_client.post_battle_hand({"action": "look", "battle_id": put_away}, _on_put_away_answer)
+			return
 	_say_the_goals_held()   # row FUN, FUN-B1: what the battle won is told once it is watched
 	if _day_parking:
 		return  # BA3-X22: a silent park, not a dismissal
@@ -5650,8 +5699,11 @@ func _on_view_field_requested(payload: Dictionary) -> void:
 	if pending_diorama_data is Dictionary and _the_same_battle(pending_diorama_data, payload):
 		_day_settled_for = pending_diorama_data
 	# FUNB1-12: a battle already watched before this list opened comes up as it
-	# ended; any other battle of the list plays (it has not been seen)
-	var seen: bool = _phase_battle_watched is Dictionary and _the_same_battle(_phase_battle_watched, payload)
+	# ended; any other battle of the list plays (it has not been seen). FUN-B4 (the
+	# review): a battle of the turn he fought by hand is marked `watched` — it too
+	# comes up as it ended, never from its first hour
+	var seen: bool = bool(payload.get("watched", false)) \
+			or (_phase_battle_watched is Dictionary and _the_same_battle(_phase_battle_watched, payload))
 	battle_diorama.show_diorama(_day_fresh(payload), not seen)   # BA-3: a day's chips are read again
 
 

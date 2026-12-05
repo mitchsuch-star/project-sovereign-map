@@ -1,0 +1,144 @@
+{
+ "_note": "Row FUN, Session FUN-B4 - rule 4, the defender's screen reads right: THE READERS (November 30, 2026), scored on the key written before them (tools/_funb4_readers_key_2026_11_30.json). Three fresh readers, each shown only the four pictures of the real battle window (the defence's card and its first stop, at 1600x900 and 5120x1440 / 1.8; docs/audits/funb4_client/frames/FUNB4_01, _02, _05, _06) and the five questions. The bar: every reader, every answer.",
+ "pictures": [
+  "C:\\Users\\User\\PycharmProjects\\project-sovereign-map\\docs\\audits\\funb4_client\\frames\\FUNB4_05_walk_the_defence_card_1600x900.jpg",
+  "C:\\Users\\User\\PycharmProjects\\project-sovereign-map\\docs\\audits\\funb4_client\\frames\\FUNB4_06_walk_the_stop_after_hour_3_1600x900.jpg",
+  "C:\\Users\\User\\PycharmProjects\\project-sovereign-map\\docs\\audits\\funb4_client\\frames\\FUNB4_01_walk_the_defence_card_5120x1440.jpg",
+  "C:\\Users\\User\\PycharmProjects\\project-sovereign-map\\docs\\audits\\funb4_client\\frames\\FUNB4_02_walk_the_stop_after_hour_3_5120x1440.jpg"
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "ask": "Which army is yours - which country, and which commander leads it?",
+   "key": "France, led by Massena (the blue blocks at the foot of the field; 'Your order of battle' lists Massena and Teulie).",
+   "right_if": "names France (or the French) and Massena"
+  },
+  {
+   "id": "Q2",
+   "ask": "Who attacked whom in this battle? Are you attacking or defending?",
+   "key": "Archduke Charles (Austria) attacked Massena; you are DEFENDING.",
+   "right_if": "says Archduke Charles / Austria attacked Massena / France, and that the player defends"
+  },
+  {
+   "id": "Q3",
+   "ask": "On the order-of-battle card, which part of YOUR line does Teulie hold - your left, your centre or your right?",
+   "key": "Your RIGHT (the chosen place on Teulie's row is 'Right'; his blocks stand on the right of the field).",
+   "right_if": "says right"
+  },
+  {
+   "id": "Q4",
+   "ask": "At the foot of the card there are two buttons, 'Leave it to Massena' and 'Fight'. What will each one do?",
+   "key": "'Leave it to Massena': Massena commands the whole battle (spends its points himself) and you watch. 'Fight': the battle begins with this order of battle and stops for your word after the third and the sixth hour.",
+   "right_if": "Leave = Massena commands / decides the battle for you (you watch); Fight = the battle starts with this order of battle (and stops for your word, or you keep control)"
+  },
+  {
+   "id": "Q5",
+   "ask": "At the stop after the third hour, can you break off the battle there? And what does 'Go on' do?",
+   "key": "No - there is no way to break off (only the attacker can break off). 'Go on' gives no more words at this stop and the battle goes on to the sixth hour.",
+   "right_if": "says you cannot break off (no such button) AND that Go on continues the battle to the next stop / the sixth hour"
+  }
+ ],
+ "readers": [
+  {
+   "reader": 1,
+   "model": "sonnet (fresh; a workflow agent shown only the four pictures)",
+   "answers": {
+    "Q1": {
+     "answer": "France is yours. The banners are French tricolours and the card is headed \"Your order of battle\". Marshal Massena leads it (the card says \"Massena · Bold · Child of Victory · 36,218 men\"). Teulie is a second, smaller commander under him.",
+     "right": true,
+     "why": "France; Massena"
+    },
+    "Q2": {
+     "answer": "The caption says \"Archduke Charles falls on Massena at Milan.\" So Austria, under Archduke Charles, attacked, and you are defending. The title is \"The Great Second Battle of Milan\".",
+     "right": true,
+     "why": "Austria under Archduke Charles attacked; you are defending"
+    },
+    "Q3": {
+     "answer": "Your right. On the card, Teulie's \"Right\" button is the highlighted one. On the map he stands with a small force of two blocks at the right-hand end of the line. Massena's highlighted buttons are Centre and Right.",
+     "right": true,
+     "why": "your right"
+    },
+    "Q4": {
+     "answer": "The pictures do not say exactly what each does. \"Fight\" starts the battle with the order of battle as set on the card. The card says it begins with this order and then stops for your word after hour 3 and hour 6. \"Leave it to Massena\" looks like handing the arrangement to Massena so he commands without your input. I am guessing that part, because the card does not say whether he sets the places or the whole battle. The later screen's \"Leave the rest to Massena\" suggests he would run the remaining hours.",
+     "right": true,
+     "why": "Fight starts the battle with this order and stops after hours 3 and 6; Leave = 'he commands without your input' (the reader marked this part a guess from the label)"
+    },
+    "Q5": {
+     "answer": "The pictures do not show a break-off or retreat option at the hour 3 stop. The only buttons are \"Leave the rest to Massena\" and \"Go on\". The spend choices are 1 to 6, such as \"Tell a wing to give ground\" and \"Tell a wing to hold\". \"Go on\" continues the battle with no further orders. The card says \"No more words here. The battle goes on to the sixth hour.\" The card also says it stops \"unless an army gives way first\".",
+     "right": true,
+     "why": "no break-off at the stop; Go on continues to the sixth hour"
+    }
+   },
+   "notes": "The first card says \"Points to spend in this battle: 2\" but never says what the points buy. At the stop, only options 5 and 6 are usable and options 1 to 4 are greyed. The screen does not say why. Austria's army appears in white blocks with a black and yellow flag, and its commander's name is on the map only at hour 3. \"Leave it to Massena\" and \"Fight\" are close in meaning. Nothing on the first card says whether the player can call the battle off. The wide 5120x1440 window leaves the right-hand card small at the top, with a large empty space below it. The text is small there but readable. The wide frames show only two stages and no extra information beyond the 1600x900 frames.",
+   "right": 5
+  },
+  {
+   "reader": 2,
+   "model": "sonnet (fresh; a workflow agent shown only the four pictures)",
+   "answers": {
+    "Q1": {
+     "answer": "Your army is France, led by Marshal Massena (Bold, called Child of Victory), with 36,218 men. French blue blocks and French flags are on your side of the field.",
+     "right": true,
+     "why": "France; Massena"
+    },
+    "Q2": {
+     "answer": "The Austrians attacked you. The caption reads \"Archduke Charles falls on Massena at Milan\", and the Austrian side is led by Archduke Charles. So you are defending.",
+     "right": true,
+     "why": "the Austrians attacked; you are defending"
+    },
+    "Q3": {
+     "answer": "Your right. The card has Left, Centre, Right and Reserve choices, and on Teulie's row \"Right\" is the highlighted one. His small detachment also stands at the right-hand end of the line on the map. The pictures don't say whether \"right\" is from my point of view or the map's, so I'm assuming it's mine.",
+     "right": true,
+     "why": "your right (the reader assumed 'right' is the player's own; on the defence it is both his and the screen's)"
+    },
+    "Q4": {
+     "answer": "\"Fight\" starts the battle with the order of battle I set on the card. \"Leave it to Massena\" appears to let the marshal fight it on his own judgement without my choices. The card doesn't say that outright, so this is my reading of the label.",
+     "right": true,
+     "why": "Fight starts with the order set; Leave = the marshal fights it on his own judgement (the reader's reading of the label)"
+    },
+    "Q5": {
+     "answer": "The pictures don't show a way to break off at hour 3. The only buttons are \"Leave the rest to Massena\" and \"Go on\", and nothing says \"call it off\" or \"retreat\". The text under the options says \"No more words here. The battle goes on to the sixth hour.\" So \"Go on\" continues the fight to hour 6, where it stops for my word again, unless an army gives way first.",
+     "right": true,
+     "why": "no way to break off; Go on continues to hour 6"
+    }
+   },
+   "notes": "Several things were unclear. Teulie's side shows only \"Right\", and the card never says whether that means my right or the map's right. The line \"Points to spend in this battle: 2\" isn't explained, and I couldn't tell what the greyed-out options mean or why they are unavailable. The stop-after-hour-3 screen has no cancel or retreat button, so I can't tell whether breaking off is possible there. In the very wide window the card sits in the top right with a large empty area below it, and the text is small. Both of those hurt readability.",
+   "right": 5
+  },
+  {
+   "reader": 3,
+   "model": "sonnet (fresh; a workflow agent shown only the four pictures)",
+   "answers": {
+    "Q1": {
+     "answer": "Mine is France, led by Marshal Massena (Bold, nicknamed Child of Victory, 36,218 men). Blue blocks with French flags are my side, and Teulie, another Bold commander with 4,500 of 7,500 men, serves under him. The Austrians are the white blocks, led by Archduke Charles (Careful).",
+     "right": true,
+     "why": "France; Massena"
+    },
+    "Q2": {
+     "answer": "Austria attacked me. The caption says Archduke Charles falls on Massena at Milan, so I am defending. The pictures do not show who gets the better of it. After three hours France has lost 1,807 men and Austria 1,827.",
+     "right": true,
+     "why": "Austria attacked; I am defending"
+    },
+    "Q3": {
+     "answer": "Teulie holds my right. His row on the card has Right highlighted, and on the map his small group of two blocks stands at the far right of my line. In the 1600x900 picture his name sits on the right-hand side.",
+     "right": true,
+     "why": "my right"
+    },
+    "Q4": {
+     "answer": "The card says the battle begins with the order of battle as I set it. 'Fight' starts the battle with the placements and plan I have chosen. 'Leave it to Massena' appears to hand the setup to Massena and have him fight it as he sees fit, so I would not make the choices myself. The card does not say whether that button also starts the fight at once, or whether it overrides what I already picked.",
+     "right": true,
+     "why": "Fight starts with the placements and plan chosen; Leave = Massena fights it as he sees fit"
+    },
+    "Q5": {
+     "answer": "The picture shows no button to break off or retreat at that stop. The choices are numbered words that cost points (send the reserve, Guard, guns, horse, tell a wing to hold, tell a wing to give ground), plus 'Leave the rest to Massena' and 'Go on'. I have 2 points, and only the two 'tell a wing' words are usable. The card says 'No more words here. The battle goes on to the sixth hour.' So 'Go on' carries the battle on to the sixth hour, where it stops again for my word. 'Giving ground' might be a kind of retreat, but it is not breaking off the battle.",
+     "right": true,
+     "why": "no button to break off; Go on carries the battle on to the sixth hour"
+    }
+   },
+   "notes": "Several things were unclear. 1) Teulie's side is only visible from the card's highlighted Right button and his place on the map. The map blocks themselves do not label left, centre or right. 2) The card never says outright that I am the defender. I worked it out from the caption. 3) In the wide 5120x1440 window the card sits in a corner with a lot of empty space below it, and the text is very small. 4) 'Leave it to Massena' versus 'Fight', and 'Leave the rest to Massena' versus 'Go on', are not clearly different from each other. 5) The numbered words 1 to 4 are greyed out with no reason given. 6) After the third hour Teulie's wing is down to one block on the map, but I could not tell whether that means heavy losses or that he moved.",
+   "right": 5
+  }
+ ],
+ "met": true,
+ "_verdict": "MET: 5 of 5 each. All three read what 'Leave it to Massena' does from its label and said the card does not spell it out (its hover does). Their notes, decided: the card never said outright that the player defends - it says so now ('You defend: set your order of battle, then fight.', FUNB4-3; these pictures were shot before that line); 'is Right my right or the map's?' - on the defence the field is drawn from his side, so both; the battle's points, a closed word's reason and what each button does are said on hover - FUN-B2's card as it stands, no change made; the wide window's panel stands top right with room below it - FUN-B2's layout, no change made."
+}

@@ -37,11 +37,43 @@ WHAT IT KEEPS BESIDE THE WORLD: `world._pending_battle` — in memory only, like
 
 WHO GETS THE HAND: the player's own order to attack — typed, clicked, or
 pressed after an objection or the muster's question — where the field fights
-and the battle is a KEY one (`battle_day.key_bar`, 50,000 men). A marshal's
-own attack (a march's arrival, a deed of his own, a defiance), the cavalry's
-charge and every enemy attack are fought as filled in, each lead spending the
-battle's points as the man he is (the user's answer: "Marshal commands"; the
-hand there is Session FUN-B4's).
+and the battle is a KEY one (`battle_day.key_bar`, 50,000 men). The cavalry's
+charge is fought as filled in, each lead spending the battle's points as the
+man he is.
+
+ROW FUN, SESSION FUN-B4 — "the hand on the defence" (November 30, 2026;
+`docs/SYSTEMS_REFERENCE.md` §246; the seam `battle_field.the_hand_reaches_
+the_turn`). A KEY battle that begins WHILE THE TURN TURNS and that the
+player's marshal LEADS — as attacker (his march's arrival, his task, his own
+initiative) or as DEFENDER (the enemy falls on him) — waits for his card too:
+
+  1. End Turn first fights the WHOLE turn AHEAD on a copy of the board
+     (`through_the_turn`, around `MetaExecutor._execute_end_turn`). Every
+     outermost attack of the turn is a DOOR, counted in the order the turn
+     fights them (`at_the_door`). At a door where the player's nation leads a
+     side, a look fights the battle on a copy (`_run`); where the field keeps a
+     hand for him the turn fought ahead STOPS there (`_TheTurnHalts`, raised
+     only on the copy): the board at the door, the dice, Berthier's rotation,
+     the notes and the executor's stamps at the door are KEPT, and the card is
+     shown. Nothing of the turn has happened.
+  2. Each answer fights that battle again from the kept door (`_run` reads the
+     kept board), as FUN-B2's answers do for an order.
+  3. After his last word the hand is FILED under its door (`world._turn_
+     hands`, in memory only, with the battle's identity) and End Turn is
+     pressed again: the turn is fought ahead again with every hand filed — to
+     the next battle of his (its card) — or to its end, and then the REAL turn
+     runs ONCE on the real board, every filed hand laid at its door. The real
+     turn never stops; a door it finds no hand for is the marshal's day, and
+     says so in the log.
+  4. "Leave it to <marshal>" from an untouched card files no hand at all: the
+     turn is the turn with the seam down, board for board.
+
+The hand rides a SIDE CHANNEL at a turn's door (`_DOOR`), never a key on the
+door's own order — an AI's attack and a strategic march reach the attack with
+their own command, or with none. Two flags: `_LOOKING` — "this fight is not
+the campaign's" (raised by every look and by the turn fought ahead; the
+harvest reads it) — and `_NESTED` — "inside one battle's look" (raised by
+`_run` alone; the door logic stands aside while it is up).
 """
 from __future__ import annotations
 
@@ -64,6 +96,17 @@ HAND_KEYS = ("ask", "card", "final", "seats", "weight", "mode", "words", "leave"
 
 WAITS = "A battle waits for your word, Sire: fight it, or call it off, before anything else."
 NOTHING_WAITS = "No battle is waiting for your word."
+# FUN-B4: what a battle that came in the turn answers to "call it off"
+NO_CALLING_OFF = ("The enemy is upon {lead}: this battle cannot be called off. "
+                  "Fight it, or leave it to {lead}.")
+NO_CALLING_OFF_OURS = ("{lead} has already gone in: this battle cannot be called off. "
+                       "Fight it, or leave it to him.")
+OTHER_BATTLE = "That battle is over, Sire: this one waits for your word."
+
+# What lives beside the world in memory and never rides a copy of it (FUN-B2's
+# waiting battle; FUN-B4's filed hands and the last turn's reply kept for a
+# retry): each holds a copy of the board, an executor, or both.
+IN_MEMORY = ("_pending_battle", "_turn_hands", "_turn_reply_kept")
 
 # The POSTs that pass while a battle waits, each with why — everything else is
 # answered at the door with the refusal and the card again (FUNB2-30).
@@ -80,12 +123,93 @@ OPEN_POSTS = {
 }
 
 # True while an attack is being fought AHEAD on a copy — for the one or two
-# instruments that keep every battle fought and must not keep these.
+# instruments that keep every battle fought and must not keep these. FUN-B4:
+# raised too while a whole turn is fought ahead (`through_the_turn`).
 _LOOKING: ContextVar[bool] = ContextVar("a_battle_is_fought_ahead", default=False)
+# FUN-B4: True inside ONE battle's look (`_run`) — the turn's door logic stands
+# aside while it is up (a look neither counts a door nor stops the turn).
+_NESTED: ContextVar[bool] = ContextVar("one_battle_is_looked_at", default=False)
+# FUN-B4: the turn being fought — {"ahead", "world", "hands", "doors", "fought"};
+# set only inside `through_the_turn`.
+_TURN: ContextVar[Optional[Dict[str, Any]]] = ContextVar("the_turn_and_its_hands", default=None)
+# FUN-B4: the door being fought — {"hand", "catch", "side", "used", "ordinal"};
+# the side channel `lay` reads the hand from (and an attack inside the door's
+# own attack — the reckless charge that falls through — is no new door).
+_DOOR: ContextVar[Optional[Dict[str, Any]]] = ContextVar("the_door_being_fought", default=None)
+
+
+class _TheTurnHalts(BaseException):
+    """FUN-B4: raised at the door of a key battle the player's marshal leads,
+    in a turn fought AHEAD on a copy of the board — the look ahead ends there.
+    A BaseException, so the turn's `except Exception` guards (a court's turn,
+    the advance's rollback, the night's plans) let it through to
+    `through_the_turn`, the one place that catches it. Raised only where the
+    world is that look ahead's own copy (`at_the_door`)."""
+
+    def __init__(self, rec: Dict[str, Any]):
+        super().__init__("a pitched battle waits for the player's card")
+        self.rec = rec
 
 
 def looking_ahead() -> bool:
     return bool(_LOOKING.get())
+
+
+# ── what a battle reads outside the board (FUN-B4) ─────────────────────────
+# The module dice (the `historical` seed draws from them), Berthier's rotation
+# of remarks, the sightings counter, the glory note and the executor's stamps
+# (`_current_sortie` stops a sortie's advance; the square notice). A look and a
+# turn fought ahead put every one back; a battle waiting for the card keeps its
+# door's own, and every answer fights from them.
+_STAMPS = ("_current_sortie", "_pending_square_break", "_pending_square_break_msg")
+
+
+def _hold_process(executor=None) -> Dict[str, Any]:
+    from backend.game_logic import battle_report as _battle_report
+    from backend.game_logic import intel_surfaces as _intel_surfaces
+    from backend.game_logic import jealousy as _jealousy
+    held: Dict[str, Any] = {
+        "dice": random.getstate(),
+        "rotation": _battle_report.hold_rotation(),
+        "scans": list(_intel_surfaces.SIGHTINGS_SCANS),
+        "glory": list(_jealousy._GLORY_PLACE),
+    }
+    if executor is not None:
+        held["stamps"] = {key: copy.copy(getattr(executor, key)) for key in _STAMPS
+                          if hasattr(executor, key)}
+    return held
+
+
+def _put_back_process(held: Dict[str, Any], executor=None) -> None:
+    from backend.game_logic import battle_report as _battle_report
+    from backend.game_logic import intel_surfaces as _intel_surfaces
+    from backend.game_logic import jealousy as _jealousy
+    random.setstate(held["dice"])
+    _battle_report.put_back_rotation(held["rotation"])
+    _intel_surfaces.SIGHTINGS_SCANS[:] = list(held["scans"])
+    _jealousy._GLORY_PLACE[:] = list(held["glory"])
+    if executor is not None:
+        for key, value in (held.get("stamps") or {}).items():
+            setattr(executor, key, copy.copy(value))
+
+
+def _hold_tally() -> tuple:
+    """The error log's counters (a look ahead's own reports must not spend the
+    real turn's one warning with its stack)."""
+    from backend import errors as _errors
+    with _errors._LOCK:
+        return (_errors._TALLY.copy(), dict(_errors._FIRST), set(_errors._SPOKEN))
+
+
+def _put_back_tally(held: tuple) -> None:
+    from backend import errors as _errors
+    with _errors._LOCK:
+        _errors._TALLY.clear()
+        _errors._TALLY.update(held[0])
+        _errors._FIRST.clear()
+        _errors._FIRST.update(held[1])
+        _errors._SPOKEN.clear()
+        _errors._SPOKEN.update(held[2])
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -113,7 +237,7 @@ def waits_line(world) -> str:
         return "A battle waits for your word, Sire: give it, or go on, before anything else."
     if rec.get("committed"):
         return (f"A battle waits for your word, Sire: fight it, or leave it to "
-                f"{_shown(rec.get('marshal'))}, before anything else.")
+                f"{_shown(rec.get('lead') or rec.get('marshal'))}, before anything else.")
     return WAITS
 
 
@@ -150,32 +274,59 @@ def refusal(world) -> Dict[str, Any]:
 # The hand on the field's setup (`combat_executor._field_for`)
 # ═══════════════════════════════════════════════════════════════════════
 
+def _players_side_of(ctx) -> str:
+    """The side the player's nation leads in this attack — "attacker",
+    "defender" — or "" (an attack between two other courts)."""
+    player = getattr(ctx.world, "player_nation", None)
+    if player and getattr(ctx.marshal, "nation", None) == player:
+        return "attacker"
+    if player and getattr(getattr(ctx, "enemy_marshal", None), "nation", None) == player:
+        return "defender"
+    return ""
+
+
 def lay(ctx, setup: Dict[str, Any]) -> None:
     """Lay the hand on the field's setup (`battle_field` law 9): in a KEY
     battle both commanders hold the battle's points (`battle_day.points_for` —
     the game's own figure) and the player's order brings his card and words.
-    A battle under the key bar gets none and is FUN-B1's, byte for byte."""
+    A battle under the key bar gets none and is FUN-B1's, byte for byte.
+
+    FUN-B4: at a turn's door the hand comes by the side channel (`_DOOR`) and
+    is laid on the side the player's nation leads — attacker or defender."""
     command = ctx.command if isinstance(getattr(ctx, "command", None), dict) else {}
-    catch = command.get("_hand_catch")
+    door = _DOOR.get()
+    if door is not None and door.get("used"):
+        door = {}                                    # (one battle a door: a second gets no hand)
+    catch = door.get("catch") if door is not None else command.get("_hand_catch")
     if isinstance(catch, dict):
         catch["setup"] = setup                      # what a look-ahead reads the field from
     if not _field.the_hand_is_given():
         return
     from backend.game_logic import battle_day
     world = ctx.world
+    side = _players_side_of(ctx)
     # the game's own figure for the men engaged (the one the key bar has always
-    # read, and the great battle's name): both leads and every corps that came
+    # read, and the great battle's name): both leads and every corps that came.
+    # (FUN-B4 measured counting the corps standing in the province too: France's
+    # forty-turn result on the historical seed fell from 28 to 18, below the
+    # 23-28 guard — `tools/_funb4_band_count_2026_11_30.json` — so it was not kept.)
     men = int(getattr(ctx, "total_engaged_strength", 0) or 0)
     if men <= 0:
-        men = sum(int(row.get("men") or 0) for side in _field.SIDES for row in setup.get(side) or [])
+        men = sum(int(row.get("men") or 0) for name in _field.SIDES for row in setup.get(name) or [])
     if men < int(battle_day.key_bar(world)):
         return
     hand = {"attacker": {"points": int(battle_day.points_for(ctx.marshal))},
             "defender": {"points": int(battle_day.points_for(ctx.enemy_marshal))}}
-    mine = command.get("_hand")
-    if isinstance(mine, dict) and getattr(ctx.marshal, "nation", None) == getattr(
-            world, "player_nation", None):
-        hand["attacker"].update({key: mine[key] for key in HAND_KEYS if key in mine})
+    if door is not None:
+        mine = door.get("hand")
+        if isinstance(mine, dict) and side:
+            hand[side].update({key: mine[key] for key in HAND_KEYS if key in mine})
+        if door:
+            door["used"] = True
+    else:
+        mine = command.get("_hand")
+        if isinstance(mine, dict) and side == "attacker":
+            hand["attacker"].update({key: mine[key] for key in HAND_KEYS if key in mine})
     setup["hand"] = hand
 
 
@@ -187,6 +338,8 @@ def eligible(marshal, world, command) -> bool:
     """Is this attack the player's own order, of a kind that can wait for him?"""
     if not isinstance(command, dict) or world is None or marshal is None:
         return False
+    if _TURN.get() is not None or _NESTED.get():
+        return False                                 # FUN-B4: an attack inside the turn is its door's
     if command.get("_strategic_execution") or command.get("_autonomous_execution"):
         return False                                 # a march's own attack runs inside the turn
     if command.get("_hand") is not None or command.get("_hand_off") or command.get("_dry"):
@@ -220,27 +373,39 @@ def _hand_of(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _twin(world):
-    """A deep copy of the world to fight ahead on — without the battle that waits."""
-    kept, world._pending_battle = getattr(world, "_pending_battle", None), None
+    """A deep copy of the world to fight ahead on — without what lives beside
+    it in memory (the battle that waits, the turn's filed hands: `IN_MEMORY`)."""
+    kept = {name: getattr(world, name, None) for name in IN_MEMORY}
+    for name in IN_MEMORY:
+        setattr(world, name, None)
     try:
         return copy.deepcopy(world)
     finally:
-        world._pending_battle = kept
+        for name, value in kept.items():
+            setattr(world, name, value)
 
 
 def _run(combat, world, game_state, rec: Dict[str, Any], hand: Dict[str, Any]) -> Dict[str, Any]:
     """Fight the attack AHEAD on a deep copy of the world, and leave no trace:
     the copy is thrown away, and what an attack writes outside the world is
     put back — the module `random` state, Berthier's rotation of observations,
-    the executor's square notice. Returns {"result": the copy's result,
-    "field": the field's own record, or None}.
+    the sightings counter, the glory note, the executor's stamps (the square
+    notice, the sortie). Returns {"result": the copy's result, "field": the
+    field's own record, or None}.
+
+    FUN-B4: a battle that came in the turn (`rec["in_turn"]`) is fought from
+    the board KEPT at its door, by the door's own combat object, on the door's
+    own order (None stays None) and from the door's own dice, rotation, notes
+    and stamps; its hand rides the side channel (`_DOOR`).
 
     A look ahead never breaks the order (FUNB2-34): where the copy cannot be
     made or the fight ahead raises, no field comes back — the order is then
     fought as an order (`before_the_attack`), or with the hand so far (`answer`)."""
-    from backend.game_logic import battle_report as _battle_report
     from backend.game_logic.campaign_variance import serve_campaign
     from backend.utils.quiet import quiet
+    turn_card = bool(rec.get("in_turn"))
+    if turn_card:
+        world, combat, game_state = rec["kept"], rec["combat"], rec.get("game_state") or {}
     try:
         twin = _twin(world)
         serve_campaign(twin)
@@ -248,14 +413,20 @@ def _run(combat, world, game_state, rec: Dict[str, Any], hand: Dict[str, Any]) -
         report(exc, "battle_hand._run: the copy of the world")
         return {"result": {}, "field": None, "halted": 0, "region": ""}
     executor = getattr(combat, "_executor", None)
-    square = (getattr(executor, "_pending_square_break", None),
-              getattr(executor, "_pending_square_break_msg", ""))
-    seen = _battle_report.hold_rotation()
+    held = _hold_process(executor)
     catch: Dict[str, Any] = {}
-    command = dict(rec["command"], _hand=hand, _dry=True, _hand_catch=catch)
+    door = None
+    if turn_card:
+        command = copy.deepcopy(rec["command"])
+        door = _DOOR.set({"hand": hand, "catch": catch, "side": rec.get("side"), "used": False})
+    else:
+        command = dict(rec["command"], _hand=hand, _dry=True, _hand_catch=catch)
     result: Any = None
-    looking = _LOOKING.set(True)
-    random.setstate(rec["dice"])
+    looking, nested = _LOOKING.set(True), _NESTED.set(True)
+    if turn_card:
+        _put_back_process(rec["process"], executor)          # the door's own dice, rotation, notes, stamps
+    else:
+        random.setstate(rec["dice"])
     try:
         with quiet():
             result = combat._execute_attack(
@@ -265,11 +436,13 @@ def _run(combat, world, game_state, rec: Dict[str, Any], hand: Dict[str, Any]) -
     except Exception as exc:                         # a look-ahead must never break the order
         report(exc, "battle_hand._run: the look-ahead")
     finally:
+        _NESTED.reset(nested)
         _LOOKING.reset(looking)
-        random.setstate(rec["dice"])
-        _battle_report.put_back_rotation(seen)
-        if executor is not None:
-            executor._pending_square_break, executor._pending_square_break_msg = square
+        if door is not None:
+            _DOOR.reset(door)
+        _put_back_process(held, executor)
+        if not turn_card:
+            random.setstate(rec["dice"])                       # FUN-B2: the dice stay at the order's
     setup = catch.get("setup") if isinstance(catch.get("setup"), dict) else {}
     fought = setup.get("fought")
     return {"result": result if isinstance(result, dict) else {},
@@ -278,10 +451,13 @@ def _run(combat, world, game_state, rec: Dict[str, Any], hand: Dict[str, Any]) -
             "region": str(setup.get("region") or "")}
 
 
-def _asks(record: Optional[Dict[str, Any]]) -> bool:
-    """Did the field keep a hand for the player's side (a key battle he commands)?"""
+def _asks(record: Optional[Dict[str, Any]]) -> str:
+    """Did the field keep a hand for the player's side (a key battle he
+    commands)? The side it keeps it for — "attacker", or (FUN-B4) "defender"
+    — or "". Only the player's side ever carries `ask`."""
     hand = (record or {}).get("hand") if isinstance(record, dict) else None
-    return isinstance(hand, dict) and hand.get("asks") == "attacker"
+    asks = str(hand.get("asks") or "") if isinstance(hand, dict) else ""
+    return asks if asks in _field.SIDES else ""
 
 
 def before_the_attack(combat, marshal, target, world, game_state,
@@ -305,6 +481,10 @@ def before_the_attack(combat, marshal, target, world, game_state,
         "card": {}, "words": [], "fought": False, "leave": 0, "stop": 0,
         # an order pressed through an objection has already cost the marshal's trust
         "committed": bool(command.get("_pressed")),
+        # FUN-B4: the side the player leads, his lead, and the battle's name on
+        # every block and answer (the order's own attack: his, from the front)
+        "side": "attacker", "lead": str(marshal.name),
+        "battle_id": f"order-{int(getattr(world, 'current_turn', 0) or 0)}-{marshal.name}",
     }
     look = _run(combat, world, game_state, rec, _hand_of(rec))
     if not _asks(look["field"]):
@@ -433,14 +613,16 @@ def _closed_by_the_road(row: Dict[str, Any], marching: bool, enemy: str) -> str:
     return ""
 
 
-def _plans(lead: str, stops: List[int]) -> List[Dict[str, str]]:
-    """The plan's choices, each with what it will do — in everyday words."""
+def _plans(lead: str, stops: List[int], side: int = 0) -> List[Dict[str, str]]:
+    """The plan's choices, each with what it will do — in everyday words, in
+    the player's own frame (FUN-B4: a defender's left is the field's right);
+    the `weight` stays the field's own part name."""
     at = " and ".join(f"the {_field._ordinal(h)}" for h in stops) or "the stops"
     out = [{"weight": "", "mode": "", "label": "No plan",
             "does": (f"The men you hold back wait for your word, at {at} hour. After the last "
                      f"stop {lead} brings in what is left, his own way.")}]
     for part in _field.PARTS:
-        where = "at the centre" if part == "centre" else f"on the {part}"
+        where = _field._where(side, part)
         out.append({"weight": part, "mode": "attack", "label": f"Attack {where}",
                     "does": (f"The men you hold back go in {where} from the second hour, a part "
                              f"each hour. A man who goes to the letter presses there.")})
@@ -451,24 +633,29 @@ def _plans(lead: str, stops: List[int]) -> List[Dict[str, str]]:
     return out
 
 
-def _kinds(offer: List[Dict[str, Any]], commanders: Dict[str, str]) -> List[Dict[str, Any]]:
+def _kinds(offer: List[Dict[str, Any]], commanders: Dict[str, str], side: int = 0) -> List[Dict[str, Any]]:
     """The stop's words as the screen lays them: each word once, with the
-    wings it can go to; then the words that need no wing."""
+    wings it can go to; then the words that need no wing. FUN-B4: each wing is
+    named in the player's own frame, and laid left to right as he sees them
+    (the `part` sent back stays the field's own name)."""
     out: List[Dict[str, Any]] = []
     for word in _field.WORDS_TO_A_PART:
         rows = [dict(o) for o in offer if o.get("word") == word]
         if not rows:
             continue
+        if side == 1:
+            rows.reverse()                           # his own left first
         for row in rows:
             part = str(row.get("part") or "")
             who = commanders.get(part, "")
-            row["place"] = part.capitalize() + (f" — {who}" if who else "")
+            row["place"] = (_field._wing(side, part).capitalize() if part else "") + (f" — {who}" if who else "")
         ok = any(row.get("ok") for row in rows)
         whys = {str(row.get("why") or "") for row in rows}
         # closed everywhere for ONE reason: that reason; for several: each part's own
         # (FUNB2-35: it said only "It cannot be given now.")
         why = "" if ok else (whys.pop() if len(whys) == 1 else " ".join(
-            f"{str(row.get('part') or '').capitalize()}: {row.get('why')}" for row in rows if row.get("why")))
+            f"{_field._wing(side, str(row.get('part') or '')).capitalize()}: {row.get('why')}"
+            for row in rows if row.get("why")))
         out.append({"word": word, "label": WORD_LABELS[word], "price": int(rows[0].get("price") or 0),
                     "ok": 1 if ok else 0, "why": why,
                     "does": WORD_SAYS[word], "parts": rows})
@@ -479,18 +666,19 @@ def _kinds(offer: List[Dict[str, Any]], commanders: Dict[str, str]) -> List[Dict
     return out
 
 
-def _held_back(record: Dict[str, Any]) -> str:
-    """ "Held back: Lannes (13,500 men), Murat's horse, the Guard." — or ""."""
+def _held_back(record: Dict[str, Any], mine: str = "attacker") -> str:
+    """ "Held back: Lannes (13,500 men), Murat's horse, the Guard." — or "".
+    Of the player's own side (FUN-B4: the defender's too)."""
     timeline = record.get("timeline") or []
     blocks = record.get("blocks") or {}
     # as the field stands at the stop — after the words already given there
     now = ((((record.get("hand") or {}).get("now") or {}).get("blocks"))
            or (timeline[-1].get("blocks") if timeline else None) or {})
     corps = {str(row.get("name")): row for row in
-             ((record.get("sides") or {}).get("attacker") or {}).get("corps") or []}
+             ((record.get("sides") or {}).get(mine) or {}).get("corps") or []}
     men: Dict[str, int] = {}
     for block_id, block in blocks.items():
-        if block.get("side") != "attacker":
+        if block.get("side") != mine:
             continue
         where = (now.get(block_id) or [0, 0, block.get("at")])[2]
         if where == _field.RESERVE:
@@ -508,19 +696,20 @@ def _held_back(record: Dict[str, Any]) -> str:
     return ("Held back: " + _field._listed(said) + ".") if said else "No one is held back."
 
 
-def _hide_what_has_not_come(record: Dict[str, Any]) -> None:
+def _hide_what_has_not_come(record: Dict[str, Any], theirs: str = "defender") -> None:
     """FUN-B3 (the fog law, at a STOP): an enemy corps that has not yet come
     onto the field is not in what the game sends — no row, no block, in no
     hour's frame. The look ahead fights on the whole world and its record
     names every corps that WILL come, with its men and its hour; the player
     is told of an enemy corps when it stands on the field, and not before.
-    (FUN-B2's stop sent a late enemy corps' row with its men and "late: 6".)"""
+    (FUN-B2's stop sent a late enemy corps' row with its men and "late: 6".)
+    FUN-B4: the enemy is the ATTACKER when the player defends."""
     blocks = record.get("blocks") or {}
     timeline = record.get("timeline") or []
     hand = record.get("hand") if isinstance(record.get("hand"), dict) else {}
     now = (hand.get("now") or {}).get("blocks") or (timeline[-1].get("blocks") if timeline else {}) or {}
     unseen = {block_id for block_id, block in blocks.items()
-              if block.get("side") == "defender"
+              if block.get("side") == theirs
               and str((now.get(block_id) or [0, 0, block.get("at")])[2]) == _field.OFF}
     if not unseen:
         return
@@ -533,18 +722,18 @@ def _hide_what_has_not_come(record: Dict[str, Any]) -> None:
         hand["now"]["blocks"] = {block_id: state for block_id, state in hand["now"]["blocks"].items()
                                  if block_id not in unseen}
     sides = record.get("sides") or {}
-    theirs = dict(sides.get("defender") or {})
-    theirs["corps"] = [row for row in theirs.get("corps") or []
-                       if not row.get("blocks") or any(i not in unseen for i in row["blocks"])]
-    record["sides"] = dict(sides, defender=theirs)
+    side = dict(sides.get(theirs) or {})
+    side["corps"] = [row for row in side.get("corps") or []
+                     if not row.get("blocks") or any(i not in unseen for i in row["blocks"])]
+    record["sides"] = dict(sides, **{theirs: side})
 
 
-def _still_to_come(record: Dict[str, Any]) -> List[str]:
+def _still_to_come(record: Dict[str, Any], mine: str = "attacker") -> List[str]:
     """ "Murat's horse, from your right in the fifth hour" — our own corps
     still on the road at a stop, soonest first (the field's `coming`)."""
     hand = record.get("hand") if isinstance(record.get("hand"), dict) else {}
     rows = {str(row.get("name")): row for row in
-            ((record.get("sides") or {}).get("attacker") or {}).get("corps") or []}
+            ((record.get("sides") or {}).get(mine) or {}).get("corps") or []}
     said: List[str] = []
     for coming in hand.get("coming") or []:
         row = rows.get(str(coming.get("name"))) or {}
@@ -576,21 +765,32 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
     at_card = not rec.get("fought")
     tableau = (look.get("result") or {}).get("battle_diorama")
     tableau = tableau if isinstance(tableau, dict) else {}
-    lead = world.get_marshal(rec["marshal"])
+    # FUN-B4: the player's own side (a defender's too), and — for a battle that
+    # came in the turn — the names read off the board KEPT at its door (the live
+    # board is still the board from before the turn)
+    mine = str(rec.get("side") or "attacker")
+    theirs = "defender" if mine == "attacker" else "attacker"
+    side_index = _field.SIDES.index(mine)
+    if rec.get("in_turn") and rec.get("kept") is not None:
+        world = rec["kept"]
+    lead_name = str(rec.get("lead") or rec["marshal"])
+    lead = world.get_marshal(lead_name)
     sides = record.get("sides") or {}
-    foe_name = str((sides.get("defender") or {}).get("lead") or "")
+    foe_name = str((sides.get(theirs) or {}).get("lead") or "")
     foe = world.get_marshal(foe_name) if foe_name else None
     if at_card:
         # the card names the enemy the ORDER named — never a commander the look
-        # ahead found leading the defence (FUNB2-31)
-        named = world.get_marshal(rec["target"]) if isinstance(rec.get("target"), str) else None
+        # ahead found leading the defence (FUNB2-31); a defender's card names
+        # the man who falls on him
+        named_name = rec["target"] if mine == "attacker" else rec["marshal"]
+        named = world.get_marshal(named_name) if isinstance(named_name, str) else None
         if named is not None:
             foe_name, foe = str(named.name), named
     region = str(tableau.get("region") or look.get("region") or "")
     name = str(tableau.get("battle_name") or "") or f"The battle at {_shown(region)}"
     corps: List[Dict[str, Any]] = []
     joining = []
-    for row in (sides.get("attacker") or {}).get("corps") or []:
+    for row in (sides.get(mine) or {}).get("corps") or []:
         man = world.get_marshal(row.get("name"))
         nature = nature_of(man, world) if man is not None else {}
         if man is not None and not row.get("lead"):
@@ -602,7 +802,7 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             notes.append("Horse.")
         elif row.get("arm") == "artillery":
             notes.append("Guns.")
-        marching = any(other.get("road") for other in (sides.get("attacker") or {}).get("corps") or [])
+        marching = any(other.get("road") for other in (sides.get(mine) or {}).get("corps") or [])
         road = str(row.get("road") or "")
         closed = _closed_by_the_road(row, marching, _shown(foe_name))
         if row.get("late") and not road:
@@ -646,32 +846,39 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         # called off free, so that was a free count of an army the map may show
         # only in part. His blocks and his corps come with the first hour (the
         # window lays them as they come: `battle_field.gd` `_lay_more`).
+        # FUN-B4: when the player defends, the enemy is the ATTACKER.
         record["blocks"] = {block_id: block for block_id, block in (record.get("blocks") or {}).items()
-                            if block.get("side") != "defender"}
-        record["sides"] = dict(sides, defender={"corps": [], "lead": ""})
+                            if block.get("side") != theirs}
+        record["sides"] = dict(sides, **{theirs: {"corps": [], "lead": ""}})
         record["timeline"] = []
         record["why"] = ""
     else:
-        _hide_what_has_not_come(record)
+        _hide_what_has_not_come(record, theirs)
         # (the review) the day is not over: nothing says yet how it went — the look
         # ahead's line would name a winner off a battle half fought — and an enemy
         # corps' whole strength is the end screen's figure, not a stop's
         record["why"] = ""
-        for theirs in ((record.get("sides") or {}).get("defender") or {}).get("corps") or []:
-            theirs.pop("whole", None)
+        for row in ((record.get("sides") or {}).get(theirs) or {}).get("corps") or []:
+            row.pop("whole", None)
     # his points left are his own until the day is over (the last reply's record
     # tells them, as every fought battle's does)
     if isinstance(hand.get("points"), dict):
-        hand["points"].pop("defender", None)
-    points = (hand.get("points") or {}).get("attacker") or [0, 0]
-    lead_shown = _shown(rec["marshal"])
+        hand["points"].pop(theirs, None)
+    points = (hand.get("points") or {}).get(mine) or [0, 0]
+    lead_shown = _shown(lead_name)
+    nations = {mine: str(getattr(lead, "nation", "") or ""), theirs: str(getattr(foe, "nation", "") or "")}
     out: Dict[str, Any] = {
         "state": "card" if at_card else "stop",
         "battle_name": name,
         "region": region, "turn": int(rec.get("turn") or 0),
-        "attacker_nation": str(getattr(lead, "nation", "") or ""),
-        "defender_nation": str(getattr(foe, "nation", "") or ""),
-        "lead": rec["marshal"], "lead_shown": lead_shown,
+        "attacker_nation": nations["attacker"],
+        "defender_nation": nations["defender"],
+        # FUN-B4: which side is his (the window lays his own line at the foot),
+        # the battle's name on every answer, and whether it came in the turn
+        "player_side": mine,
+        "battle_id": str(rec.get("battle_id") or ""),
+        "in_turn": bool(rec.get("in_turn")),
+        "lead": lead_name, "lead_shown": lead_shown,
         "enemy": foe_name, "enemy_shown": _shown(foe_name),
         "points": [int(points[0]), int(points[1])],
         "stops": [int(h) for h in hand.get("stops") or []],
@@ -679,17 +886,30 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         "plan": {"weight": str((rec.get("card") or {}).get("weight") or ""),
                  "mode": str((rec.get("card") or {}).get("mode") or "")},
         "warnings": warnings,
-        "can_cancel": bool(at_card and not rec.get("committed")),
+        "can_cancel": bool(at_card and not rec.get("committed") and not rec.get("in_turn")),
         "record": record,
     }
     if at_card:
-        out["plans"] = _plans(lead_shown, out["stops"])
-        out["message"] = (f"A pitched battle. Set your order of battle, Sire — it is filled in as "
-                          f"{lead_shown} would have it — then fight.")
+        out["plans"] = _plans(lead_shown, out["stops"], side_index)
+        # (FUN-B4: one line under the field, as FUN-B2's card says it — on a small
+        # window a second line took the card's rows' room, and the panel then grew
+        # at the first stop; that the card is filled in as the marshal would have
+        # it is the panel's and its Leave button's to say)
+        # (rule 4's readers, November 30: "the card never says outright that I am the
+        # defender" — it says so now; and in the game's own words, not a courtier's)
+        if rec.get("in_turn") and mine == "defender":
+            out["message"] = (f"{_shown(foe_name)} falls on {lead_shown} at {_shown(region)}. "
+                              f"You defend: set your order of battle, then fight.")
+        elif rec.get("in_turn"):
+            out["message"] = (f"{lead_shown} attacks {_shown(foe_name)} at {_shown(region)}. "
+                              f"Set your order of battle, then fight.")
+        else:
+            out["message"] = (f"A pitched battle. Set your order of battle, Sire — it is filled in as "
+                              f"{lead_shown} would have it — then fight.")
     else:
         hour = int(look.get("halted") or 0)
         timeline = record.get("timeline") or []
-        wings = ((timeline[-1].get("wings") if timeline else None) or {}).get("attacker") or {}
+        wings = ((timeline[-1].get("wings") if timeline else None) or {}).get(mine) or {}
         commanders = {part: _shown(row[0]) for part, row in wings.items()
                       if isinstance(row, (list, tuple)) and row}
         offer = list(hand.get("offer") or [])
@@ -699,16 +919,16 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         # the round this stop closes: the hours after `from_hour`, up to `hour`
         out["from_hour"] = int(out["stops"][index - 2]) if 2 <= index <= len(out["stops"]) + 1 else 0
         out["offer"] = offer
-        out["kinds"] = _kinds(offer, commanders)
-        out["held"] = _held_back(record)
+        out["kinds"] = _kinds(offer, commanders, side_index)
+        out["held"] = _held_back(record, mine)
         # FUN-B3: our own corps still on the road, soonest first
-        out["coming"] = _still_to_come(record)
+        out["coming"] = _still_to_come(record, mine)
         out["coming_line"] = ("Still to come: " + "; ".join(out["coming"]) + ".") if out["coming"] else ""
         # the words he has given at THIS stop so far (it waits until he goes on)
         out["given"] = [line for line in (
-            _field._word_line(word, 0, lead_shown, _shown(word.get("corps")))
+            _field._word_line(word, side_index, lead_shown, _shown(word.get("corps")))
             for word in hand.get("said") or []
-            if word.get("side") == "attacker" and word.get("yours")
+            if word.get("side") == mine and word.get("yours")
             and int(word.get("hour") or 0) == hour) if line]
         out["message"] = (f"The {_field._ordinal(hour)} hour. The battle waits for your word, Sire: "
                           f"{_points_said(int(points[0]))}.")
@@ -727,8 +947,9 @@ def _clean_card(rec: Dict[str, Any], card: Any) -> Dict[str, Any]:
     """The card as given, kept to what the field knows: a seat for corps that
     are on this field, a part for the weight, attack or receive."""
     card = card if isinstance(card, dict) else {}
+    mine = str(rec.get("side") or "attacker")                  # FUN-B4: a defender's corps too
     rows = {str(row.get("name")): row for row in
-            ((((rec.get("look") or {}).get("field") or {}).get("sides") or {}).get("attacker") or {})
+            ((((rec.get("look") or {}).get("field") or {}).get("sides") or {}).get(mine) or {})
             .get("corps") or []}
     seats: Dict[str, str] = {}
     for name, seat in (card.get("seats") or {}).items() if isinstance(card.get("seats"), dict) else ():
@@ -760,7 +981,15 @@ def answer(world, game_state, combat, body: Dict[str, Any]) -> Dict[str, Any]:
     action = str((body or {}).get("action") or "").lower()
     if action not in ACTIONS:
         return {"refused": "That is no answer to a battle: fight, give a word, leave it, or call it off."}
-    lead = _shown(rec["marshal"])
+    # FUN-B4: an answer that names another battle (a double press, a retry that
+    # outlived its battle) is refused with the card that waits — never given to it
+    named = str((body or {}).get("battle_id") or "")
+    if named and named != str(rec.get("battle_id") or ""):
+        return {"refused": OTHER_BATTLE}
+    lead = _shown(rec.get("lead") or rec["marshal"])
+    if action == "cancel" and rec.get("in_turn"):
+        return {"refused": (NO_CALLING_OFF if rec.get("side") == "defender"
+                            else NO_CALLING_OFF_OURS).format(lead=lead)}
     if action == "cancel":
         if rec.get("fought") or rec.get("committed"):
             return {"refused": ("The battle is joined: it cannot be called off now." if rec.get("fought")
@@ -770,7 +999,11 @@ def answer(world, game_state, combat, body: Dict[str, Any]) -> Dict[str, Any]:
     if action == "look":
         if rec.get("fought"):
             return {"refused": "The battle is joined: the order of battle stands."}
-        rec["card"] = _clean_card(rec, (body or {}).get("card"))
+        # (FUN-B4, the check of the review's fixes: a look that sends no card — the
+        # client asking what stands after a lost reply — keeps the card he laid;
+        # only a card sent replaces it, as for "fight" and "leave")
+        if isinstance((body or {}).get("card"), dict):
+            rec["card"] = _clean_card(rec, body.get("card"))
     elif action == "fight":
         if rec.get("fought"):
             return {"refused": "The battle is already joined."}
@@ -800,7 +1033,10 @@ def answer(world, game_state, combat, body: Dict[str, Any]) -> Dict[str, Any]:
     rec["look"] = look
     if not _asks(look["field"]):
         # the battle is gone from under the card (it cannot be, with nothing else
-        # allowed to act meanwhile): let the order run as an order
+        # allowed to act meanwhile): let the order run as an order — and a
+        # battle of the turn goes to its marshal, and the turn goes on (FUN-B4)
+        if rec.get("in_turn"):
+            return _file(world, rec, look, hand=None)
         return {"run": dict(rec["command"], _hand=dict(_hand_of(rec), final=True))}
     hand = (look["field"] or {}).get("hand") or {}
     if not rec.get("fought"):
@@ -810,4 +1046,359 @@ def answer(world, game_state, combat, body: Dict[str, Any]) -> Dict[str, Any]:
         rec["stop"] = list(hand["stops"]).index(halted) + 1
         rec["shown"] = len((look["field"] or {}).get("timeline") or [])
         return {"block": _block(world, rec, look)}
+    if rec.get("in_turn"):
+        # FUN-B4: his last word is given — the hand is filed under its door, and
+        # the turn goes on (`main.post_battle_hand` presses End Turn again)
+        untouched = rec.get("leave") == 1 and _card_is_untouched(rec)
+        return _file(world, rec, look, hand=None if untouched else dict(_hand_of(rec), final=True))
     return {"run": dict(rec["command"], _hand=dict(_hand_of(rec), final=True))}
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Row FUN, Session FUN-B4: the hand on the defence — the turn's road
+# ═══════════════════════════════════════════════════════════════════════
+
+def _timeline_sig(record: Optional[Dict[str, Any]]) -> str:
+    """A battle's hours as fought — to tell the battle shown from the battle applied."""
+    import hashlib
+    import json
+    timeline = (record or {}).get("timeline") if isinstance(record, dict) else None
+    text = json.dumps(timeline or [], sort_keys=True, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _seats_of(look: Optional[Dict[str, Any]], side: str) -> Dict[str, str]:
+    """{corps: the place it stands in at dawn} on one side of a look's field."""
+    record = (look or {}).get("field") or {}
+    return {str(row.get("name")): str(row.get("seat") or "")
+            for row in ((record.get("sides") or {}).get(side) or {}).get("corps") or []}
+
+
+def _card_is_untouched(rec: Dict[str, Any]) -> bool:
+    """Is the card as it was filled in — every corps in the place the MARSHAL
+    gave it (the door's first look, `rec["dawn"]`), and no plan? Then "Leave it
+    to <marshal>" is his own day, and no hand at all is filed (the turn is the
+    turn with the seam down). (The review, FUNB4: read off the LAST look, the
+    card was compared with itself — a card whose places he changed and then
+    left to the marshal filed no hand, and his order of battle was lost.)"""
+    card = rec.get("card") or {}
+    if card.get("weight"):
+        return False
+    dawn = rec.get("dawn") if isinstance(rec.get("dawn"), dict) else {}
+    return all(dawn.get(str(name)) == str(seat) for name, seat in (card.get("seats") or {}).items())
+
+
+def _file(world, rec: Dict[str, Any], look: Dict[str, Any], hand: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """File the hand of a battle that came in the turn under its door (or no
+    hand: the marshal's day), with the battle's identity and the hours its last
+    look fought — and let the battle go. The caller presses End Turn again."""
+    record = getattr(world, "_turn_hands", None)
+    if not isinstance(record, dict):
+        record = {"turn": int(getattr(world, "current_turn", 0) or 0), "hands": {}}
+        world._turn_hands = record
+    record["hands"][int(rec["ordinal"])] = {
+        "hand": hand, "identity": rec.get("identity"), "battle_id": str(rec.get("battle_id") or ""),
+        "timeline": _timeline_sig(look.get("field")), "side": rec.get("side"),
+    }
+    record["last_filed"] = int(rec["ordinal"])
+    clear(world)
+    return {"turn": True, "battle_id": str(rec.get("battle_id") or "")}
+
+
+def _door_side(marshal, target, world) -> str:
+    """The side the player's nation leads at this door — "attacker" (his
+    marshal attacks), "defender" (an enemy falls on a corps of his) — or ""."""
+    player = getattr(world, "player_nation", None)
+    if not player:
+        return ""
+    if getattr(marshal, "nation", None) == player:
+        return "attacker"
+    foe = world.get_marshal(target) if isinstance(target, str) else target
+    if foe is not None and getattr(foe, "nation", None) == player:
+        return "defender"
+    if isinstance(target, str) and target in (getattr(world, "regions", None) or {}):
+        if any(getattr(m, "nation", None) == player for m in world.get_marshals_in_region(target)):
+            return "defender"                        # an attack on a province where his corps stand
+    return ""
+
+
+def _door_identity(marshal, target, world, side: str) -> List[Any]:
+    """What names a battle at its door: who attacks, whom, which side is his,
+    the turn, and how many battles the turn has fought before it."""
+    battles = getattr(world, "battles_this_turn", None)
+    return [str(getattr(marshal, "name", "") or ""),
+            target if isinstance(target, str) else str(getattr(target, "name", target) or ""),
+            side, int(getattr(world, "current_turn", 0) or 0),
+            len(battles) if isinstance(battles, (list, dict)) else 0]
+
+
+def at_the_door(combat, marshal, target, world, game_state, skip_reckless_popup, command):
+    """The turn's door (the `_execute_attack` wrapper, after FUN-B2's hook).
+
+    Inside a turn (`through_the_turn`), every OUTERMOST attack is a door,
+    counted in the order the turn fights them. Returns the door to fight this
+    attack under — `_DOOR`'s value: its filed hand, if any — or None (outside a
+    turn, inside a look, an attack inside a door's own attack).
+
+    In the turn fought AHEAD, at a door where the player's nation leads a side
+    and no hand is filed, a look asks the field: where it keeps a hand for him
+    (a key battle), the board, the dice and the process state at the door are
+    kept and the turn STOPS (`_TheTurnHalts`, raised only where the world is the
+    look ahead's own copy). The real turn never stops: a key battle it finds no
+    hand for is the marshal's day, and the log says so."""
+    turn = _TURN.get()
+    if turn is None or _NESTED.get() or _DOOR.get() is not None or world is None:
+        return None
+    if world is not turn.get("world"):
+        return None
+    turn["doors"] = int(turn.get("doors") or 0) + 1
+    ordinal = turn["doors"]
+    door: Dict[str, Any] = {"hand": None, "catch": None, "side": "", "used": False, "ordinal": ordinal}
+    try:
+        side = _door_side(marshal, target, world)
+        if not side:
+            return door
+        door["side"] = side
+        identity = _door_identity(marshal, target, world, side)
+        filed = (turn.get("hands") or {}).get(ordinal)
+        if filed is not None:
+            if filed.get("identity") == identity:
+                door["hand"], door["filed"] = filed.get("hand"), filed
+            else:
+                # (the review: only the log said so — the reply's `hand_mismatch`
+                # stayed silent, and rule 2's instrument with it)
+                turn["mismatch"] = True
+                report(RuntimeError(f"door {ordinal}: {identity} is not {filed.get('identity')}"),
+                       "battle_hand.at_the_door: a filed hand does not fit its door")
+            return door
+        if not turn.get("ahead"):
+            return door                              # the real turn never stops
+        rec = _door_record(combat, marshal, target, world, game_state, skip_reckless_popup,
+                           command, side, ordinal, identity)
+        look = _run(combat, world, game_state, rec, _hand_of(rec))
+        if _asks(look["field"]) != side:
+            return door
+        rec["kept"] = _twin(world)                   # the board as it stands at the door
+        rec["look"] = look
+        rec["dawn"] = _seats_of(look, side)          # the places the marshal gives (the card untouched)
+        rec["lead"] = str((((look["field"] or {}).get("sides") or {}).get(side) or {}).get("lead")
+                          or rec["lead"])
+    except Exception as exc:                         # a door must never break the turn
+        report(exc, "battle_hand.at_the_door")
+        return door
+    raise _TheTurnHalts(rec)
+
+
+def _door_record(combat, marshal, target, world, game_state, skip_reckless_popup, command,
+                 side: str, ordinal: int, identity: List[Any]) -> Dict[str, Any]:
+    """The waiting battle's record for a door of the turn (FUN-B2's shape, plus
+    the kept door: its combat object, its own order, its process state)."""
+    executor = getattr(combat, "_executor", None)
+    turn_no = int(getattr(world, "current_turn", 0) or 0)
+    return {
+        "in_turn": True, "ordinal": int(ordinal), "identity": identity, "side": side,
+        "battle_id": f"turn-{turn_no}-{int(ordinal)}",
+        "marshal": str(marshal.name),
+        "target": target if isinstance(target, str) else str(getattr(target, "name", target) or ""),
+        "lead": str(marshal.name) if side == "attacker" else (
+            target if isinstance(target, str) else str(getattr(target, "name", "") or "")),
+        "skip_reckless_popup": bool(skip_reckless_popup),
+        "command": copy.deepcopy(command), "dice": random.getstate(),
+        "process": _hold_process(executor), "combat": combat, "kept": world,
+        "game_state": {key: value for key, value in (game_state or {}).items() if key != "world"},
+        "turn": turn_no,
+        "card": {}, "words": [], "fought": False, "leave": 0, "stop": 0,
+        # the enemy is upon him, or his marshal has gone in: no calling it off
+        "committed": True,
+    }
+
+
+def enter_door(door: Dict[str, Any]):
+    return _DOOR.set(door)
+
+
+def leave_door(token, door: Dict[str, Any], result) -> None:
+    """The door's attack is done: the side channel is closed, and a battle
+    fought with a filed hand is kept for the reply (the window plays the last
+    one to its end, and none is shown twice)."""
+    _DOOR.reset(token)
+    turn = _TURN.get()
+    if turn is None or not door.get("filed") or not isinstance(result, dict):
+        return
+    tableau = result.get("battle_diorama")
+    if isinstance(tableau, dict) and isinstance(tableau.get("battlefield"), dict):
+        turn.setdefault("fought", {})[int(door["ordinal"])] = tableau
+
+
+def the_turn_may_wait(world) -> bool:
+    """May this End Turn stop for a battle? The seam, the hand, a played
+    campaign whose field fights; not inside a look or another turn, not over a
+    war that is over, a close that failed, a battle that already waits, a
+    question that blocks the turn, or an old save's open day."""
+    if world is None or not _field.the_hand_reaches_the_turn() or not _field.the_hand_is_given():
+        return False
+    if _TURN.get() is not None or _LOOKING.get() or _NESTED.get():
+        return False
+    if getattr(world, "game_over", False) or getattr(world, "_advance_failed", False) or waits(world):
+        return False
+    if not _field.fights(world):
+        return False
+    try:
+        if world.dialogue_manager.is_hard_stop():
+            return False
+        from backend.game_logic import battle_day, game_end
+        if game_end.terminal_ending(world) is not None or battle_day.open_days(world):
+            return False
+    except Exception as exc:
+        report(exc, "battle_hand.the_turn_may_wait")
+        return False
+    return True
+
+
+def _turn_record(world, meta, command) -> Dict[str, Any]:
+    """The turn's own record beside the world (in memory only): the hands
+    filed so far, the End Turn order as it was pressed, and the process state
+    as it stood at the turn's FIRST press — every turn fought ahead, and the
+    real one, start from it."""
+    record = getattr(world, "_turn_hands", None)
+    turn_no = int(getattr(world, "current_turn", 0) or 0)
+    if isinstance(record, dict) and record.get("turn") == turn_no and record.get("process"):
+        return record
+    same_turn = isinstance(record, dict) and record.get("turn") == turn_no
+    record = {"turn": turn_no, "hands": dict(record.get("hands") or {}) if same_turn else {},
+              "last_filed": record.get("last_filed") if same_turn else None,
+              "command": copy.deepcopy(command) if isinstance(command, dict) else {"action": "end_turn"},
+              "process": _hold_process(getattr(meta, "_executor", None))}
+    world._turn_hands = record
+    return record
+
+
+def keep_reply(world, battle_id: str, response: Dict[str, Any]) -> None:
+    """The turn's reply, kept for its last answer's battle: a client whose
+    reply was lost on the way and sends that answer again is given it again."""
+    if world is not None and battle_id and isinstance(response, dict):
+        world._turn_reply_kept = {"battle_id": str(battle_id), "response": response}
+
+
+def kept_reply(world, battle_id: Optional[str]) -> Optional[Dict[str, Any]]:
+    """The kept reply of the battle `battle_id`'s last word — the turn's, or
+    (a turn of two such battles) the next battle's card, given again only while
+    that battle still waits at its card."""
+    kept = getattr(world, "_turn_reply_kept", None) if world is not None else None
+    if not battle_id or not isinstance(kept, dict) or kept.get("battle_id") != str(battle_id):
+        return None
+    response = kept.get("response")
+    if waits(world):
+        card = (response or {}).get(RESULT_KEY) if isinstance(response, dict) else None
+        now = pending(world) or {}
+        if not isinstance(card, dict) or str(card.get("battle_id") or "") != str(now.get("battle_id") or "") \
+                or now.get("fought"):
+            return None
+    return response
+
+
+def _look_ahead(body, meta, command, game_state, world, record):
+    """Fight the whole turn AHEAD on a copy of the board, every filed hand at
+    its door, from the turn's own start; put back everything it moved outside
+    the board. Returns (the waiting battle's record or None, the turn fought)."""
+    from backend.game_logic.campaign_variance import serve_campaign
+    from backend.utils.quiet import quiet
+    executor = getattr(meta, "_executor", None)
+    held, tally = _hold_process(executor), _hold_tally()
+    turn: Dict[str, Any] = {"ahead": True, "world": None, "hands": record["hands"], "doors": 0, "fought": {}}
+    halted = None
+    try:
+        twin = _twin(world)
+        serve_campaign(twin)
+        turn["world"] = twin
+    except Exception as exc:
+        report(exc, "battle_hand._look_ahead: the copy of the world")
+        return None, turn
+    tokens = (_TURN.set(turn), _LOOKING.set(True))
+    _put_back_process(record["process"], executor)
+    try:
+        with quiet():
+            body(meta, copy.deepcopy(command), dict(game_state or {}, world=twin))
+    except _TheTurnHalts as stop:
+        halted = stop.rec
+    except Exception as exc:                          # the turn fought ahead failed: no card
+        _put_back_tally(tally)                        # the look's own lines are not the game's,
+        report(exc, "battle_hand._look_ahead: the turn fought ahead")
+        tally = _hold_tally()                         # but its failure is, and stays told
+    finally:
+        _LOOKING.reset(tokens[1])
+        _TURN.reset(tokens[0])
+        _put_back_process(held, executor)
+        _put_back_tally(tally)
+    return halted, turn
+
+
+def _check_shown(record, turn, ordinal) -> None:
+    """Is the battle this pass fought at door `ordinal` the one the player was
+    shown last (its hours)? If not: `turn["mismatch"]` and the log's line."""
+    tableau = (turn.get("fought") or {}).get(int(ordinal))
+    filed = (record.get("hands") or {}).get(int(ordinal)) or {}
+    if tableau is not None and filed.get("timeline") and filed.get("hand") is not None:
+        if _timeline_sig(tableau.get("battlefield")) != filed["timeline"]:
+            turn["mismatch"] = True
+            report(RuntimeError(f"door {ordinal}: the battle applied is not the battle shown"),
+                   "battle_hand: the battle shown and the battle applied differ")
+
+
+def _the_battle_just_given(record, turn) -> Optional[Dict[str, Any]]:
+    """The battle whose last word was the last given, as this pass fought it —
+    and the log's line if it is not the battle the player last watched."""
+    last = record.get("last_filed")
+    if last is None:
+        return None
+    _check_shown(record, turn, last)
+    return (turn.get("fought") or {}).get(int(last))
+
+
+def through_the_turn(body, meta, command, game_state) -> Dict[str, Any]:
+    """End Turn (`MetaExecutor._execute_end_turn`, wrapped). With the seam up
+    in a played campaign: the turn is fought ahead; where it stops at a key
+    battle the player's marshal leads, the battle waits and its card is the
+    reply (nothing of the turn has happened); else the REAL turn runs once,
+    every filed hand laid at its door. Otherwise the turn runs as it always did."""
+    world = (game_state or {}).get("world") if isinstance(game_state, dict) else None
+    if not the_turn_may_wait(world):
+        return body(meta, command, game_state)
+    record = _turn_record(world, meta, command)
+    halted, ahead = _look_ahead(body, meta, command, game_state, world, record)
+    done = _the_battle_just_given(record, ahead)
+    if halted is not None:
+        world._pending_battle = halted
+        block = _block(world, halted, halted["look"])
+        reply: Dict[str, Any] = {"success": True, "requires_input": True, "no_action_cost": True,
+                                 RESULT_KEY: block, "message": block["message"]}
+        if done is not None:
+            reply["battle_hand_done"] = done           # the battle just given: played to its end first
+        if ahead.get("mismatch"):
+            reply["hand_mismatch"] = True
+        return reply
+    executor = getattr(meta, "_executor", None)
+    _put_back_process(record["process"], executor)  # the turn's own start, as at its first press
+    turn: Dict[str, Any] = {"ahead": False, "world": world, "hands": record["hands"], "doors": 0, "fought": {}}
+    token = _TURN.set(turn)
+    try:
+        result = body(meta, command, game_state)
+    finally:
+        _TURN.reset(token)
+        world._turn_hands = None
+    for ordinal in sorted(record.get("hands") or {}):
+        # every battle he fought by hand, not the last alone — and one that found
+        # no door in the real turn is said too (the review)
+        _check_shown(record, turn, ordinal)
+        if (record["hands"][ordinal] or {}).get("hand") is not None and int(ordinal) not in turn["fought"]:
+            turn["mismatch"] = True
+            report(RuntimeError(f"door {ordinal}: the battle fought by hand found no door in the real turn"),
+                   "battle_hand: a battle fought by hand found no door in the real turn")
+    if isinstance(result, dict) and turn["fought"]:
+        result["hand_battles"] = [turn["fought"][key] for key in sorted(turn["fought"])]
+        last = record.get("last_filed")
+        if last is not None and turn["fought"].get(int(last)) is not None:
+            result["battle_hand_done"] = turn["fought"][int(last)]
+    if isinstance(result, dict) and (turn.get("mismatch") or ahead.get("mismatch")):
+        result["hand_mismatch"] = True               # the log has the line; a test reads this
+    return result

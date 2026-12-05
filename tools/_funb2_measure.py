@@ -194,34 +194,37 @@ def ten(runs: pathlib.Path = RUNS, also=None) -> list:
 
 # ── a battle fought with a hand ─────────────────────────────────────────────
 
-def fight(bf, cb, B1, row, mine: dict, dice):
+def fight(bf, cb, B1, row, mine: dict, dice, side: str = "attacker"):
+    """(FUN-B4: `side` is the side the player's hand is laid on — the defender's too.)"""
     setup = json.loads(json.dumps(row["setup"]))
     kept_hand = setup.get("hand") or {}
-    points = int((kept_hand.get("attacker") or {}).get("points") or 2)
-    setup["hand"] = {"attacker": dict({"points": points}, **mine),
-                     "defender": {"points": int((kept_hand.get("defender") or {}).get("points") or 2)}}
+    hand = {name: {"points": int((kept_hand.get(name) or {}).get("points") or 2)}
+            for name in ("attacker", "defender")}
+    hand[side] = dict(hand[side], **mine)
+    setup["hand"] = hand
     return bf.fight(setup, row["bodies"], row["strength"], row["price"],
                     rng=random.Random(f"{row['_id']}|{dice}"), routs=B1._routs(row, cb))
 
 
-def read(bf, cb, B1, row, mine: dict, dice_range) -> dict:
+def read(bf, cb, B1, row, mine: dict, dice_range, side: str = "attacker") -> dict:
     """A hand's exchange over these dice (the mean of enemy losses / ours), and
-    how often the enemy's army gave way."""
+    how often the enemy's army gave way. (FUN-B4: ours are `side`'s.)"""
+    foe = "defender" if side == "attacker" else "attacker"
     ratios, gave = [], 0
     for dice in dice_range:
-        fought = fight(bf, cb, B1, row, mine, dice)
-        ratios.append(fought["defender"] / float(max(fought["attacker"], 1)))
-        gave += fought["record"]["gave_way"] == "defender"
+        fought = fight(bf, cb, B1, row, mine, dice, side)
+        ratios.append(fought[foe] / float(max(fought[side], 1)))
+        gave += fought["record"]["gave_way"] == foe
     return {"exchange": sum(ratios) / len(ratios), "gave": gave, "n": len(ratios)}
 
 
-def filled_in(bf, cb, B1, row) -> dict:
+def filled_in(bf, cb, B1, row, side: str = "attacker") -> dict:
     """The card as filled in: each corps' seat as FUN-B1 deploys it."""
-    fought = fight(bf, cb, B1, row, {"ask": True, "card": True}, 0)
-    return {c["name"]: c["seat"] for c in fought["record"]["sides"]["attacker"]["corps"]}
+    fought = fight(bf, cb, B1, row, {"ask": True, "card": True}, 0, side)
+    return {c["name"]: c["seat"] for c in fought["record"]["sides"][side]["corps"]}
 
 
-def cards(row, seats: dict, rule: str = "game") -> list:
+def cards(row, seats: dict, rule: str = "game", side: str = "attacker") -> list:
     """Every card the game allows, x the plan: the corps EXCHANGE PLACES — every
     way of giving the deployed seats to the corps; the Guard stays held back; a
     corps that comes late is told where to go in (or left to go where the line
@@ -242,7 +245,7 @@ def cards(row, seats: dict, rule: str = "game") -> list:
             seatings.append(seating)
         return [{"seats": seating, "weight": weight, "mode": mode} for seating in seatings
                 for weight, mode in plans]
-    rows = {str(r["name"]): r for r in row["setup"]["attacker"]}
+    rows = {str(r["name"]): r for r in row["setup"][side]}
     late = [n for n in seats if rows[n].get("late")]
     guard = [n for n in seats if rows[n].get("sovereign") and not rows[n].get("lead") and n not in late]
     free = [n for n in seats if n not in late and n not in guard]
@@ -285,25 +288,28 @@ def _sets(offer: list, purse: int) -> list:
     return out
 
 
-def scripts(bf, cb, B1, row, card: dict) -> list:
+def scripts(bf, cb, B1, row, card: dict, side: str = "attacker") -> list:
     """Every script of words for this card: at each of the two stops a set the
     purse affords, then on; and the attack broken off at either stop. Read off
-    what the field offers at each stop (dice 0)."""
+    what the field offers at each stop (dice 0). (FUN-B4: a defender cannot
+    break off.)"""
     out = []
-    first = fight(bf, cb, B1, row, _card_hand(card, words=[]), 0)
+    first = fight(bf, cb, B1, row, _card_hand(card, words=[]), 0, side)
     hand = first["record"].get("hand") or {}
     if not first["halted"]:
         return [[]]                                   # the day ended before its first stop
-    out.append([[1, "break_off", ""]])
-    for one in _sets(hand.get("offer") or [], int(hand["points"]["attacker"][0])):
+    if side == "attacker":
+        out.append([[1, "break_off", ""]])
+    for one in _sets(hand.get("offer") or [], int(hand["points"][side][0])):
         head = [[1, w, p] for w, p in one] + [[1, "stand", ""]]
-        second = fight(bf, cb, B1, row, _card_hand(card, words=head), 0)
+        second = fight(bf, cb, B1, row, _card_hand(card, words=head), 0, side)
         if not second["halted"]:
             out.append(head)
             continue
         hand2 = second["record"].get("hand") or {}
-        out.append(head + [[2, "break_off", ""]])
-        for two in _sets(hand2.get("offer") or [], int(hand2["points"]["attacker"][0])):
+        if side == "attacker":
+            out.append(head + [[2, "break_off", ""]])
+        for two in _sets(hand2.get("offer") or [], int(hand2["points"][side][0])):
             out.append(head + [[2, w, p] for w, p in two] + [[2, "stand", ""]])
     return out
 
@@ -319,17 +325,19 @@ def _said(hand: dict) -> str:
 
 
 def one_battle(job) -> dict:
-    row, card_rule = job
+    row, card_rule = job[0], job[1]
+    side = job[2] if len(job) > 2 else "attacker"       # FUN-B4: the defender's hand too
+    foe = "defender" if side == "attacker" else "attacker"
     bf, cb, B1 = _modules()
     began = time.time()
-    seats = filled_in(bf, cb, B1, row)
+    seats = filled_in(bf, cb, B1, row, side)
     base_hand = {"ask": True, "leave": 1}
-    base = read(bf, cb, B1, row, base_hand, CHOSEN_ON)
+    base = read(bf, cb, B1, row, base_hand, CHOSEN_ON, side)
     # every card, the lead spending the points
     scored = []
-    for card in cards(row, seats, card_rule):
+    for card in cards(row, seats, card_rule, side):
         hand = _card_hand(card, leave=1)
-        scored.append((read(bf, cb, B1, row, hand, CHOSEN_ON)["exchange"], hand, card))
+        scored.append((read(bf, cb, B1, row, hand, CHOSEN_ON, side)["exchange"], hand, card))
     scored.sort(key=lambda item: -item[0])
     best_card = scored[0]
     worst_card = scored[-1]
@@ -338,26 +346,26 @@ def one_battle(job) -> dict:
     best = (best_card[0], best_card[1])
     n_scripts = 0
     for card in tried:
-        for words in scripts(bf, cb, B1, row, card):
+        for words in scripts(bf, cb, B1, row, card, side):
             n_scripts += 1
             hand = _card_hand(card, words=words, final=True)
-            got = read(bf, cb, B1, row, hand, CHOSEN_ON)["exchange"]
+            got = read(bf, cb, B1, row, hand, CHOSEN_ON, side)["exchange"]
             if got > best[0]:
                 best = (got, hand)
     held = {
-        "filled": read(bf, cb, B1, row, base_hand, SCORED_ON),
-        "best_card": read(bf, cb, B1, row, best_card[1], SCORED_ON),
-        "best": read(bf, cb, B1, row, best[1], SCORED_ON),
-        "worst_card": read(bf, cb, B1, row, worst_card[1], SCORED_ON),
+        "filled": read(bf, cb, B1, row, base_hand, SCORED_ON, side),
+        "best_card": read(bf, cb, B1, row, best_card[1], SCORED_ON, side),
+        "best": read(bf, cb, B1, row, best[1], SCORED_ON, side),
+        "worst_card": read(bf, cb, B1, row, worst_card[1], SCORED_ON, side),
     }
     ratio = held["best"]["exchange"] / max(held["filled"]["exchange"], 1e-9)
     return {
         "battle": row["_id"], "field": str(row["setup"].get("region")),
-        "lead": _lead(row["setup"]["attacker"]), "enemy": _lead(row["setup"]["defender"]),
+        "lead": _lead(row["setup"][side]), "enemy": _lead(row["setup"][foe]), "side": side,
         "men": [int(row["bodies"][0]), int(row["bodies"][1])],
         "odds": round(row["strength"][0] / max(row["strength"][1], 1e-9), 3),
-        "points": int((row["setup"]["hand"]["attacker"]).get("points") or 0),
-        "corps": [str(r["name"]) for r in row["setup"]["attacker"]],
+        "points": int((row["setup"]["hand"][side]).get("points") or 0),
+        "corps": [str(r["name"]) for r in row["setup"][side]],
         "cards_tried": len(scored), "scripts_tried": n_scripts,
         "chosen_on_0_19": {"filled": round(base["exchange"], 4), "best_card": round(best_card[0], 4),
                            "best": round(best[0], 4)},
