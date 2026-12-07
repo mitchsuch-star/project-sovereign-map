@@ -51,9 +51,13 @@ def _fun_b3s_own_turn(monkeypatch):
     BUILT IT; FUN-B4's seam — a pitched battle of the player's that comes in the
     turn waits for his card — is held down for every test here (with it down a
     turn is FUN-B3's). Its own promises are read in
-    `tests/test_funb4_the_hand_on_the_defence.py`."""
+    `tests/test_funb4_the_hand_on_the_defence.py`. FUN-B5's seams (December 5,
+    2026 — the guns) are held down here too: this file pins a gun corps coming
+    by its road AS FUN-B3 BUILT IT, into the line behind its own men; the
+    battery, its range and its place are read in `tests/test_funb5_the_guns.py`."""
     from tests._funb4_seams import FUNB4_SEAMS_DOWN
-    hold_down(monkeypatch, FUNB4_SEAMS_DOWN)
+    from tests._funb5_seams import FUNB5_SEAMS_DOWN
+    hold_down(monkeypatch, FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN)
 
 
 @contextlib.contextmanager

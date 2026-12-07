@@ -1,0 +1,2718 @@
+{
+ "_note": "Row FUN, Session FUN-B5 - an Austerlitz (December 6, 2026): the marks are in tools/_funb5_austerlitz.py's docstring, written before the data.",
+ "boards": {
+  "A": {
+   "laid": true,
+   "sizes": {
+    "Soult": 24000,
+    "Lannes": 21700,
+    "Bernadotte": 21700,
+    "Murat": 11700,
+    "Napoleon": 16700,
+    "Davout": 10100,
+    "Kutuzov": 45000,
+    "Buxhowden": 177800
+   },
+   "layings": [
+    "historical",
+    "eylau",
+    "rivoli",
+    "eckmuhl",
+    "smolensk"
+   ]
+  },
+  "B": {
+   "laid": true,
+   "sizes": {
+    "Soult": 24000,
+    "Lannes": 21700,
+    "Bernadotte": 21700,
+    "Murat": 11700,
+    "Napoleon": 16700,
+    "Davout": 10100,
+    "Kutuzov": 45000,
+    "Buxhowden": 133300
+   },
+   "layings": [
+    "historical",
+    "austerlitz",
+    "marengo",
+    "jena",
+    "lodi"
+   ]
+  }
+ },
+ "verdict": {
+  "A": {
+   "layings": 5,
+   "own": {
+    "gave_of_20": 0.0,
+    "exchange": 1.356
+   },
+   "best": {
+    "gave_of_20": 0.0,
+    "exchange": 1.597
+   },
+   "best_x_own": 1.1794,
+   "worst_x_own": 0.5981,
+   "turned": 0,
+   "a": false,
+   "b": false,
+   "c": true
+  },
+  "B": {
+   "layings": 5,
+   "own": {
+    "gave_of_20": 0.0,
+    "exchange": 1.328
+   },
+   "best": {
+    "gave_of_20": 0.0,
+    "exchange": 1.433
+   },
+   "best_x_own": 1.0772,
+   "worst_x_own": 0.6003,
+   "turned": 0,
+   "a": false,
+   "b": false,
+   "c": true
+  }
+ },
+ "battles": [
+  {
+   "battle": "austerlitz_A_historical",
+   "who": "A",
+   "field": "Moravia",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    85005,
+    74879
+   ],
+   "odds": 0.895,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 1101,
+   "cards": 420,
+   "own": {
+    "exchange": 1.1382,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6607,
+    "his": 7514
+   },
+   "best": {
+    "exchange": 1.408,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5358,
+    "his": 7536,
+    "said": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.6657,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 7049,
+    "his": 4684,
+    "said": "[Soult reserve, Davout centre, Lannes reserve, Murat right, Bernadotte left; left receive] guns {'Marmont': 'left'}; stop 1: hold left, back centre; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.237,
+   "worst_x_own": 0.5849,
+   "best_x_worst": 2.1151,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] left to the lead",
+     "best_x_own": 1.095,
+     "worst": "[Soult reserve, Davout centre, Lannes reserve, Murat right, Bernadotte left; left receive] left to the lead",
+     "worst_x_own": 0.6493,
+     "hands": 420
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'right'}, left to the lead",
+     "best_x_own": 1.0134,
+     "worst": "guns {'Marmont': 'left'}, left to the lead",
+     "worst_x_own": 0.9999,
+     "hands": 3
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.075,
+     "worst": "stop 1: guns left, hold left; then the lead",
+     "worst_x_own": 0.9114,
+     "hands": 218
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": false,
+   "card_rank": 0.0095,
+   "breaks": {
+    "exchange": 1.408,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5358,
+    "his": 7536,
+    "said": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead"
+   },
+   "spares": {
+    "exchange": 1.408,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5358,
+    "his": 7536,
+    "said": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0363,
+     "turned": false,
+     "exchange": 1.1783,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6724,
+     "his": 7917
+    },
+    "plan: weight left, receive": {
+     "x": 0.9584,
+     "turned": false,
+     "exchange": 1.0897,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6706,
+     "his": 7302
+    },
+    "plan: weight centre, attack": {
+     "x": 1.1022,
+     "turned": false,
+     "exchange": 1.2532,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6405,
+     "his": 8018
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9723,
+     "turned": false,
+     "exchange": 1.1055,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6618,
+     "his": 7311
+    },
+    "plan: weight right, attack": {
+     "x": 1.0552,
+     "turned": false,
+     "exchange": 1.1997,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6612,
+     "his": 7926
+    },
+    "plan: weight right, receive": {
+     "x": 0.9719,
+     "turned": false,
+     "exchange": 1.1051,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6618,
+     "his": 7308
+    },
+    "first: reserve centre": {
+     "x": 0.9878,
+     "turned": false,
+     "exchange": 1.1231,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6534,
+     "his": 7327
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0724,
+     "turned": false,
+     "exchange": 1.2193,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6406,
+     "his": 7802
+    },
+    "first: horse centre": {
+     "x": 0.9839,
+     "turned": false,
+     "exchange": 1.1187,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6584,
+     "his": 7354
+    },
+    "first: guns massed centre": {
+     "x": 1.0147,
+     "turned": false,
+     "exchange": 1.1538,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6180,
+     "his": 7118
+    },
+    "first: centre holds": {
+     "x": 0.9306,
+     "turned": false,
+     "exchange": 1.0581,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6627,
+     "his": 7006
+    },
+    "first: centre gives ground": {
+     "x": 0.9305,
+     "turned": false,
+     "exchange": 1.0579,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6627,
+     "his": 7005
+    },
+    "silent: no word at either stop": {
+     "x": 0.9159,
+     "turned": false,
+     "exchange": 1.0414,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6630,
+     "his": 6899
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9998,
+     "turned": false,
+     "exchange": 1.1368,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6616,
+     "his": 7515
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.137,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6616,
+     "his": 7517
+    },
+    "guns: every gun corps behind the right": {
+     "x": 1.0152,
+     "turned": false,
+     "exchange": 1.1543,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6518,
+     "his": 7516
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 22559,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     0,
+     0
+    ]
+   },
+   "seconds": 110.8
+  },
+  {
+   "battle": "austerlitz_A_eylau",
+   "who": "A",
+   "field": "Moravia",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    85005,
+    74879
+   ],
+   "odds": 0.829,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 1074,
+   "cards": 420,
+   "own": {
+    "exchange": 1.3284,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6070,
+    "his": 8054
+   },
+   "best": {
+    "exchange": 1.548,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6053,
+    "his": 9360,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.7983,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6301,
+    "his": 5026,
+    "said": "[Soult reserve, Davout right, Lannes reserve, Murat centre, Bernadotte left; left receive] guns {'Marmont': 'left'}; stop 1: hold left, back right; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.1653,
+   "worst_x_own": 0.6009,
+   "best_x_worst": 1.9392,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] left to the lead",
+     "best_x_own": 1.1129,
+     "worst": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+     "worst_x_own": 0.6606,
+     "hands": 420
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'right'}, left to the lead",
+     "best_x_own": 1.017,
+     "worst": "guns {'Marmont': 'left'}, left to the lead",
+     "worst_x_own": 1.0001,
+     "hands": 3
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.0835,
+     "worst": "stop 1: guns left, hold left; then the lead",
+     "worst_x_own": 0.9121,
+     "hands": 218
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": false,
+   "card_rank": 0.0024,
+   "breaks": {
+    "exchange": 1.548,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6053,
+    "his": 9360,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead"
+   },
+   "spares": {
+    "exchange": 1.5277,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5676,
+    "his": 8657,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0381,
+     "turned": false,
+     "exchange": 1.394,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6129,
+     "his": 8533
+    },
+    "plan: weight left, receive": {
+     "x": 0.9594,
+     "turned": false,
+     "exchange": 1.2884,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6112,
+     "his": 7865
+    },
+    "plan: weight centre, attack": {
+     "x": 1.1094,
+     "turned": false,
+     "exchange": 1.4898,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5806,
+     "his": 8638
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9723,
+     "turned": false,
+     "exchange": 1.3056,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6032,
+     "his": 7866
+    },
+    "plan: weight right, attack": {
+     "x": 1.0555,
+     "turned": false,
+     "exchange": 1.4173,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6026,
+     "his": 8530
+    },
+    "plan: weight right, receive": {
+     "x": 0.972,
+     "turned": false,
+     "exchange": 1.3052,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6032,
+     "his": 7863
+    },
+    "first: reserve centre": {
+     "x": 1.0181,
+     "turned": false,
+     "exchange": 1.3672,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5819,
+     "his": 7945
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0798,
+     "turned": false,
+     "exchange": 1.45,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5806,
+     "his": 8407
+    },
+    "first: horse centre": {
+     "x": 1.0216,
+     "turned": false,
+     "exchange": 1.3718,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5828,
+     "his": 7981
+    },
+    "first: guns massed centre": {
+     "x": 1.0097,
+     "turned": false,
+     "exchange": 1.3559,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5646,
+     "his": 7644
+    },
+    "first: centre holds": {
+     "x": 0.9308,
+     "turned": false,
+     "exchange": 1.2499,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6040,
+     "his": 7539
+    },
+    "first: centre gives ground": {
+     "x": 0.9307,
+     "turned": false,
+     "exchange": 1.2498,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6040,
+     "his": 7538
+    },
+    "silent: no word at either stop": {
+     "x": 0.9193,
+     "turned": false,
+     "exchange": 1.2345,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6037,
+     "his": 7443
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9999,
+     "turned": false,
+     "exchange": 1.3427,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6030,
+     "his": 8087
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.3428,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6030,
+     "his": 8087
+    },
+    "guns: every gun corps behind the right": {
+     "x": 1.017,
+     "turned": false,
+     "exchange": 1.3656,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5929,
+     "his": 8087
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 22235,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     0,
+     0
+    ]
+   },
+   "seconds": 109.8
+  },
+  {
+   "battle": "austerlitz_A_rivoli",
+   "who": "A",
+   "field": "Moravia",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    85005,
+    74879
+   ],
+   "odds": 0.842,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 1074,
+   "cards": 420,
+   "own": {
+    "exchange": 1.2846,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6214,
+    "his": 7973
+   },
+   "best": {
+    "exchange": 1.4938,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6197,
+    "his": 9246,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.7641,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6524,
+    "his": 4981,
+    "said": "[Soult reserve, Davout right, Lannes reserve, Murat centre, Bernadotte left; left receive] guns {'Marmont': 'left'}; stop 1: no word; stop 2: back right",
+    "layer": "together"
+   },
+   "best_x_own": 1.1629,
+   "worst_x_own": 0.5949,
+   "best_x_worst": 1.9548,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] left to the lead",
+     "best_x_own": 1.0964,
+     "worst": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+     "worst_x_own": 0.662,
+     "hands": 420
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'right'}, left to the lead",
+     "best_x_own": 1.0166,
+     "worst": "guns {'Marmont': 'left'}, left to the lead",
+     "worst_x_own": 1.0003,
+     "hands": 3
+    },
+    "words": {
+     "best": "stop 1: horse centre, guns centre; then the lead",
+     "best_x_own": 1.0593,
+     "worst": "stop 1: guns left, hold left; then the lead",
+     "worst_x_own": 0.9118,
+     "hands": 218
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "horse centre, guns centre",
+   "best_card_as_led_seats": false,
+   "card_rank": 0.0024,
+   "breaks": {
+    "exchange": 1.4938,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 6197,
+    "his": 9246,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead"
+   },
+   "spares": {
+    "exchange": 1.2302,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5822,
+    "his": 7136,
+    "said": "[Soult centre, Davout right, Lannes reserve, Murat reserve, Bernadotte left; centre receive] left to the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0389,
+     "turned": false,
+     "exchange": 1.3357,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6310,
+     "his": 8419
+    },
+    "plan: weight left, receive": {
+     "x": 0.9599,
+     "turned": false,
+     "exchange": 1.2342,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6293,
+     "his": 7758
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0925,
+     "turned": false,
+     "exchange": 1.4046,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6046,
+     "his": 8482
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9718,
+     "turned": false,
+     "exchange": 1.2495,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6210,
+     "his": 7751
+    },
+    "plan: weight right, attack": {
+     "x": 1.0558,
+     "turned": false,
+     "exchange": 1.3574,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6204,
+     "his": 8412
+    },
+    "plan: weight right, receive": {
+     "x": 0.9732,
+     "turned": false,
+     "exchange": 1.2513,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6210,
+     "his": 7762
+    },
+    "first: reserve centre": {
+     "x": 1.0011,
+     "turned": false,
+     "exchange": 1.2872,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6070,
+     "his": 7803
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0632,
+     "turned": false,
+     "exchange": 1.367,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6046,
+     "his": 8256
+    },
+    "first: horse centre": {
+     "x": 1.0012,
+     "turned": false,
+     "exchange": 1.2873,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6096,
+     "his": 7834
+    },
+    "first: guns massed centre": {
+     "x": 1.0098,
+     "turned": false,
+     "exchange": 1.2983,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5836,
+     "his": 7568
+    },
+    "first: centre holds": {
+     "x": 0.9323,
+     "turned": false,
+     "exchange": 1.1987,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6218,
+     "his": 7446
+    },
+    "first: centre gives ground": {
+     "x": 0.9325,
+     "turned": false,
+     "exchange": 1.1989,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6218,
+     "his": 7447
+    },
+    "silent: no word at either stop": {
+     "x": 0.9183,
+     "turned": false,
+     "exchange": 1.1807,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6215,
+     "his": 7330
+    },
+    "guns: every gun corps behind the left": {
+     "x": 1.0001,
+     "turned": false,
+     "exchange": 1.2859,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6208,
+     "his": 7974
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.2857,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6208,
+     "his": 7973
+    },
+    "guns: every gun corps behind the right": {
+     "x": 1.0166,
+     "turned": false,
+     "exchange": 1.307,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 6107,
+     "his": 7973
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 22235,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     0,
+     0
+    ]
+   },
+   "seconds": 110.7
+  },
+  {
+   "battle": "austerlitz_A_eckmuhl",
+   "who": "A",
+   "field": "Moravia",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    85005,
+    74879
+   ],
+   "odds": 0.811,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 1094,
+   "cards": 420,
+   "own": {
+    "exchange": 1.522,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5463,
+    "his": 8302
+   },
+   "best": {
+    "exchange": 1.7818,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5038,
+    "his": 8966,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.9311,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5678,
+    "his": 5279,
+    "said": "[Soult reserve, Davout centre, Lannes left, Murat right, Bernadotte reserve; left receive] guns {'Marmont': 'centre'}; stop 1: no word; stop 2: guns left, back right",
+    "layer": "together"
+   },
+   "best_x_own": 1.1707,
+   "worst_x_own": 0.6117,
+   "best_x_worst": 1.9137,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] left to the lead",
+     "best_x_own": 1.1063,
+     "worst": "[Soult reserve, Davout centre, Lannes left, Murat right, Bernadotte reserve; left receive] left to the lead",
+     "worst_x_own": 0.657,
+     "hands": 420
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'right'}, left to the lead",
+     "best_x_own": 1.0172,
+     "worst": "guns {'Marmont': 'centre'}, left to the lead",
+     "worst_x_own": 1.0,
+     "hands": 3
+    },
+    "words": {
+     "best": "stop 1: horse centre, guns centre; then the lead",
+     "best_x_own": 1.0808,
+     "worst": "stop 1: guns left, hold left; then the lead",
+     "worst_x_own": 0.9118,
+     "hands": 218
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "horse centre, guns centre",
+   "best_card_as_led_seats": false,
+   "card_rank": 0.0048,
+   "breaks": {
+    "exchange": 1.7818,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5038,
+    "his": 8966,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead"
+   },
+   "spares": {
+    "exchange": 1.7818,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5038,
+    "his": 8966,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0391,
+     "turned": false,
+     "exchange": 1.5795,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5555,
+     "his": 8764
+    },
+    "plan: weight left, receive": {
+     "x": 0.9602,
+     "turned": false,
+     "exchange": 1.4596,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5540,
+     "his": 8077
+    },
+    "plan: weight centre, attack": {
+     "x": 1.1062,
+     "turned": false,
+     "exchange": 1.6816,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5272,
+     "his": 8856
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9737,
+     "turned": false,
+     "exchange": 1.4801,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5465,
+     "his": 8080
+    },
+    "plan: weight right, attack": {
+     "x": 1.057,
+     "turned": false,
+     "exchange": 1.6068,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5462,
+     "his": 8766
+    },
+    "plan: weight right, receive": {
+     "x": 0.972,
+     "turned": false,
+     "exchange": 1.4775,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5467,
+     "his": 8069
+    },
+    "first: reserve centre": {
+     "x": 1.0178,
+     "turned": false,
+     "exchange": 1.5471,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5280,
+     "his": 8158
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0776,
+     "turned": false,
+     "exchange": 1.6381,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5273,
+     "his": 8627
+    },
+    "first: horse centre": {
+     "x": 1.0205,
+     "turned": false,
+     "exchange": 1.5512,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5286,
+     "his": 8188
+    },
+    "first: guns massed centre": {
+     "x": 1.0282,
+     "turned": false,
+     "exchange": 1.563,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5054,
+     "his": 7886
+    },
+    "first: centre holds": {
+     "x": 0.9314,
+     "turned": false,
+     "exchange": 1.4158,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5474,
+     "his": 7741
+    },
+    "first: centre gives ground": {
+     "x": 0.9307,
+     "turned": false,
+     "exchange": 1.4148,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5474,
+     "his": 7736
+    },
+    "silent: no word at either stop": {
+     "x": 0.9278,
+     "turned": false,
+     "exchange": 1.4104,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5438,
+     "his": 7659
+    },
+    "guns: every gun corps behind the left": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.5201,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5465,
+     "his": 8299
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.5201,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5465,
+     "his": 8299
+    },
+    "guns: every gun corps behind the right": {
+     "x": 1.017,
+     "turned": false,
+     "exchange": 1.5459,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5374,
+     "his": 8299
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 22475,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     0,
+     0
+    ]
+   },
+   "seconds": 112.0
+  },
+  {
+   "battle": "austerlitz_A_smolensk",
+   "who": "A",
+   "field": "Moravia",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    85005,
+    74879
+   ],
+   "odds": 0.802,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 1074,
+   "cards": 420,
+   "own": {
+    "exchange": 1.5063,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5540,
+    "his": 8340
+   },
+   "best": {
+    "exchange": 1.7519,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5525,
+    "his": 9673,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.9015,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5794,
+    "his": 5220,
+    "said": "[Soult reserve, Davout right, Lannes reserve, Murat centre, Bernadotte left; left receive] guns {'Marmont': 'left'}; stop 1: hold left, back right; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.163,
+   "worst_x_own": 0.5985,
+   "best_x_worst": 1.9434,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] left to the lead",
+     "best_x_own": 1.101,
+     "worst": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+     "worst_x_own": 0.6601,
+     "hands": 420
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'right'}, left to the lead",
+     "best_x_own": 1.0166,
+     "worst": "guns {'Marmont': 'left'}, left to the lead",
+     "worst_x_own": 1.0002,
+     "hands": 3
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.0712,
+     "worst": "stop 1: guns left, hold left; then the lead",
+     "worst_x_own": 0.9126,
+     "hands": 218
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": false,
+   "card_rank": 0.0048,
+   "breaks": {
+    "exchange": 1.7519,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5525,
+    "his": 9673,
+    "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead"
+   },
+   "spares": {
+    "exchange": 1.6907,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 5128,
+    "his": 8654,
+    "said": "[Soult centre, Davout left, Lannes reserve, Murat reserve, Bernadotte right; centre attack] left to the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0403,
+     "turned": false,
+     "exchange": 1.5693,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5636,
+     "his": 8837
+    },
+    "plan: weight left, receive": {
+     "x": 0.9599,
+     "turned": false,
+     "exchange": 1.4481,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5621,
+     "his": 8132
+    },
+    "plan: weight centre, attack": {
+     "x": 1.1039,
+     "turned": false,
+     "exchange": 1.6652,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5359,
+     "his": 8912
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9771,
+     "turned": false,
+     "exchange": 1.4739,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5528,
+     "his": 8136
+    },
+    "plan: weight right, attack": {
+     "x": 1.0551,
+     "turned": false,
+     "exchange": 1.5917,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5542,
+     "his": 8813
+    },
+    "plan: weight right, receive": {
+     "x": 0.9723,
+     "turned": false,
+     "exchange": 1.4666,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5547,
+     "his": 8128
+    },
+    "first: reserve centre": {
+     "x": 1.0147,
+     "turned": false,
+     "exchange": 1.5307,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5366,
+     "his": 8203
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0744,
+     "turned": false,
+     "exchange": 1.6208,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5359,
+     "his": 8675
+    },
+    "first: horse centre": {
+     "x": 1.0187,
+     "turned": false,
+     "exchange": 1.5367,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5370,
+     "his": 8241
+    },
+    "first: guns massed centre": {
+     "x": 1.0157,
+     "turned": false,
+     "exchange": 1.5322,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5175,
+     "his": 7919
+    },
+    "first: centre holds": {
+     "x": 0.9305,
+     "turned": false,
+     "exchange": 1.4037,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5554,
+     "his": 7789
+    },
+    "first: centre gives ground": {
+     "x": 0.9308,
+     "turned": false,
+     "exchange": 1.404,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5554,
+     "his": 7791
+    },
+    "silent: no word at either stop": {
+     "x": 0.9299,
+     "turned": false,
+     "exchange": 1.4027,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5504,
+     "his": 7708
+    },
+    "guns: every gun corps behind the left": {
+     "x": 1.0002,
+     "turned": false,
+     "exchange": 1.5088,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5545,
+     "his": 8359
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.5085,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5545,
+     "his": 8358
+    },
+    "guns: every gun corps behind the right": {
+     "x": 1.0168,
+     "turned": false,
+     "exchange": 1.5338,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 5453,
+     "his": 8356
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 22235,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     0,
+     0
+    ]
+   },
+   "seconds": 110.5
+  },
+  {
+   "battle": "austerlitz_B_historical",
+   "who": "B",
+   "field": "Moravia",
+   "side": "attacker",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    74879,
+    86790
+   ],
+   "odds": 0.891,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 545,
+   "cards": 7,
+   "own": {
+    "exchange": 1.2555,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8508,
+    "his": 10678
+   },
+   "best": {
+    "exchange": 1.3317,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8508,
+    "his": 11326,
+    "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.7436,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3196,
+    "his": 2373,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.0607,
+   "worst_x_own": 0.5923,
+   "best_x_worst": 1.7907,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre; right attack] left to the lead",
+     "best_x_own": 1.0019,
+     "worst": "[Soult centre; left receive] left to the lead",
+     "worst_x_own": 0.9813,
+     "hands": 7
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'centre'}, left to the lead",
+     "best_x_own": 1.0,
+     "worst": "guns {'Marmont': 'edge'}, left to the lead",
+     "worst_x_own": 0.9783,
+     "hands": 4
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.0176,
+     "worst": "stop 1: break off; then the lead",
+     "worst_x_own": 0.6097,
+     "hands": 118
+    }
+   },
+   "best_plan": "right attack",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": true,
+   "card_rank": 0.1429,
+   "breaks": {
+    "exchange": 1.3317,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8508,
+    "his": 11326,
+    "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead"
+   },
+   "spares": {
+    "exchange": 0.7436,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3196,
+    "his": 2373,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 0.9938,
+     "turned": false,
+     "exchange": 1.2588,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10638
+    },
+    "plan: weight left, receive": {
+     "x": 0.9806,
+     "turned": false,
+     "exchange": 1.2421,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10497
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0008,
+     "turned": false,
+     "exchange": 1.2677,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10713
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9857,
+     "turned": false,
+     "exchange": 1.2486,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10552
+    },
+    "plan: weight right, attack": {
+     "x": 1.0009,
+     "turned": false,
+     "exchange": 1.2678,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10714
+    },
+    "plan: weight right, receive": {
+     "x": 0.9873,
+     "turned": false,
+     "exchange": 1.2505,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10568
+    },
+    "first: reserve centre": {
+     "x": 0.9581,
+     "turned": false,
+     "exchange": 1.2136,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10256
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0179,
+     "turned": false,
+     "exchange": 1.2894,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10896
+    },
+    "first: horse centre": {
+     "x": 0.9581,
+     "turned": false,
+     "exchange": 1.2136,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10256
+    },
+    "first: guns massed centre": {
+     "x": 0.9571,
+     "turned": false,
+     "exchange": 1.2124,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8131,
+     "his": 9843
+    },
+    "first: centre holds": {
+     "x": 0.9165,
+     "turned": false,
+     "exchange": 1.1609,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 9810
+    },
+    "first: centre gives ground": {
+     "x": 0.9165,
+     "turned": false,
+     "exchange": 1.1609,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 9810
+    },
+    "silent: no word at either stop": {
+     "x": 0.9165,
+     "turned": false,
+     "exchange": 1.1609,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 9810
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9986,
+     "turned": false,
+     "exchange": 1.2649,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10689
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.2667,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10704
+    },
+    "guns: every gun corps behind the right": {
+     "x": 0.9838,
+     "turned": false,
+     "exchange": 1.2462,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8456,
+     "his": 10531
+    },
+    "break: break off at the first stop": {
+     "x": 0.6212,
+     "turned": false,
+     "exchange": 0.7868,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 3164,
+     "his": 2484
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 7667,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     204,
+     0
+    ]
+   },
+   "seconds": 46.3
+  },
+  {
+   "battle": "austerlitz_B_austerlitz",
+   "who": "B",
+   "field": "Moravia",
+   "side": "attacker",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    74879,
+    86790
+   ],
+   "odds": 0.877,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 557,
+   "cards": 7,
+   "own": {
+    "exchange": 1.2817,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8490,
+    "his": 10873
+   },
+   "best": {
+    "exchange": 1.3647,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8490,
+    "his": 11576,
+    "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.7695,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3170,
+    "his": 2435,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.0647,
+   "worst_x_own": 0.6004,
+   "best_x_worst": 1.7735,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre; no plan] left to the lead",
+     "best_x_own": 1.0,
+     "worst": "[Soult centre; left receive] left to the lead",
+     "worst_x_own": 0.9805,
+     "hands": 7
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'centre'}, left to the lead",
+     "best_x_own": 1.0,
+     "worst": "guns {'Marmont': 'edge'}, left to the lead",
+     "worst_x_own": 0.9778,
+     "hands": 4
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.0183,
+     "worst": "stop 1: break off; then the lead",
+     "worst_x_own": 0.6185,
+     "hands": 130
+    }
+   },
+   "best_plan": "no plan",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": true,
+   "card_rank": 0.1429,
+   "breaks": {
+    "exchange": 1.3647,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8490,
+    "his": 11576,
+    "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead"
+   },
+   "spares": {
+    "exchange": 0.7695,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3170,
+    "his": 2435,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 0.9935,
+     "turned": false,
+     "exchange": 1.2709,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10794
+    },
+    "plan: weight left, receive": {
+     "x": 0.9806,
+     "turned": false,
+     "exchange": 1.2544,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10653
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.2792,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10864
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9857,
+     "turned": false,
+     "exchange": 1.2609,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10709
+    },
+    "plan: weight right, attack": {
+     "x": 0.9998,
+     "turned": false,
+     "exchange": 1.2789,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10862
+    },
+    "plan: weight right, receive": {
+     "x": 0.9857,
+     "turned": false,
+     "exchange": 1.261,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10709
+    },
+    "first: reserve centre": {
+     "x": 0.9574,
+     "turned": false,
+     "exchange": 1.2247,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10401
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0182,
+     "turned": false,
+     "exchange": 1.3025,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 11062
+    },
+    "first: horse centre": {
+     "x": 0.9574,
+     "turned": false,
+     "exchange": 1.2247,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10401
+    },
+    "first: guns massed centre": {
+     "x": 0.9651,
+     "turned": false,
+     "exchange": 1.2346,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8102,
+     "his": 9992
+    },
+    "first: centre holds": {
+     "x": 0.9159,
+     "turned": false,
+     "exchange": 1.1717,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 9951
+    },
+    "first: centre gives ground": {
+     "x": 0.9159,
+     "turned": false,
+     "exchange": 1.1717,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 9951
+    },
+    "silent: no word at either stop": {
+     "x": 0.9159,
+     "turned": false,
+     "exchange": 1.1717,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 9951
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9985,
+     "turned": false,
+     "exchange": 1.2773,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10848
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.2792,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8499,
+     "his": 10864
+    },
+    "guns: every gun corps behind the right": {
+     "x": 0.9836,
+     "turned": false,
+     "exchange": 1.2583,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8497,
+     "his": 10685
+    },
+    "break: break off at the first stop": {
+     "x": 0.6183,
+     "turned": false,
+     "exchange": 0.791,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 3184,
+     "his": 2515
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 7811,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     141,
+     0
+    ]
+   },
+   "seconds": 46.3
+  },
+  {
+   "battle": "austerlitz_B_marengo",
+   "who": "B",
+   "field": "Moravia",
+   "side": "attacker",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    74879,
+    86790
+   ],
+   "odds": 0.897,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 605,
+   "cards": 7,
+   "own": {
+    "exchange": 1.2106,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8320,
+    "his": 10067
+   },
+   "best": {
+    "exchange": 1.3017,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8320,
+    "his": 10825,
+    "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.7275,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3111,
+    "his": 2260,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.0753,
+   "worst_x_own": 0.601,
+   "best_x_worst": 1.7893,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre; centre attack] left to the lead",
+     "best_x_own": 1.0143,
+     "worst": "[Soult centre; left receive] left to the lead",
+     "worst_x_own": 0.9817,
+     "hands": 7
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'centre'}, left to the lead",
+     "best_x_own": 1.0,
+     "worst": "guns {'Marmont': 'edge'}, left to the lead",
+     "worst_x_own": 0.979,
+     "hands": 4
+    },
+    "words": {
+     "best": "stop 1: guard centre; then the lead",
+     "best_x_own": 1.0183,
+     "worst": "stop 1: break off; then the lead",
+     "worst_x_own": 0.6182,
+     "hands": 148
+    }
+   },
+   "best_plan": "centre attack",
+   "best_first": "guard centre",
+   "best_card_as_led_seats": true,
+   "card_rank": 0.1429,
+   "breaks": {
+    "exchange": 1.3017,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8320,
+    "his": 10825,
+    "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead"
+   },
+   "spares": {
+    "exchange": 0.7275,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3111,
+    "his": 2260,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.0074,
+     "turned": false,
+     "exchange": 1.2175,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10124
+    },
+    "plan: weight left, receive": {
+     "x": 0.9814,
+     "turned": false,
+     "exchange": 1.186,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9862
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0143,
+     "turned": false,
+     "exchange": 1.2258,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10193
+    },
+    "plan: weight centre, receive": {
+     "x": 0.986,
+     "turned": false,
+     "exchange": 1.1917,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9909
+    },
+    "plan: weight right, attack": {
+     "x": 0.9963,
+     "turned": false,
+     "exchange": 1.2041,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10014
+    },
+    "plan: weight right, receive": {
+     "x": 0.9857,
+     "turned": false,
+     "exchange": 1.1912,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9906
+    },
+    "first: reserve centre": {
+     "x": 0.9572,
+     "turned": false,
+     "exchange": 1.1568,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9619
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0183,
+     "turned": false,
+     "exchange": 1.2307,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10234
+    },
+    "first: horse centre": {
+     "x": 0.9595,
+     "turned": false,
+     "exchange": 1.1597,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9643
+    },
+    "first: guns massed centre": {
+     "x": 0.9322,
+     "turned": false,
+     "exchange": 1.1266,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8207,
+     "his": 9231
+    },
+    "first: centre holds": {
+     "x": 0.9167,
+     "turned": false,
+     "exchange": 1.1079,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9213
+    },
+    "first: centre gives ground": {
+     "x": 0.9167,
+     "turned": false,
+     "exchange": 1.1079,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9213
+    },
+    "silent: no word at either stop": {
+     "x": 0.9167,
+     "turned": false,
+     "exchange": 1.1079,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9213
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9987,
+     "turned": false,
+     "exchange": 1.207,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10037
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.2086,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 10050
+    },
+    "guns: every gun corps behind the right": {
+     "x": 0.9844,
+     "turned": false,
+     "exchange": 1.1897,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8321,
+     "his": 9893
+    },
+    "break: break off at the first stop": {
+     "x": 0.626,
+     "turned": false,
+     "exchange": 0.7566,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 3107,
+     "his": 2346
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 8387,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     70,
+     0
+    ]
+   },
+   "seconds": 50.0
+  },
+  {
+   "battle": "austerlitz_B_jena",
+   "who": "B",
+   "field": "Moravia",
+   "side": "attacker",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    74879,
+    86790
+   ],
+   "odds": 0.876,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 557,
+   "cards": 7,
+   "own": {
+    "exchange": 1.3367,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8502,
+    "his": 11356
+   },
+   "best": {
+    "exchange": 1.4195,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8502,
+    "his": 12060,
+    "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.8093,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3155,
+    "his": 2549,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.0619,
+   "worst_x_own": 0.6055,
+   "best_x_worst": 1.7539,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre; right attack] left to the lead",
+     "best_x_own": 1.0009,
+     "worst": "[Soult centre; left receive] left to the lead",
+     "worst_x_own": 0.9816,
+     "hands": 7
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'centre'}, left to the lead",
+     "best_x_own": 1.0,
+     "worst": "guns {'Marmont': 'edge'}, left to the lead",
+     "worst_x_own": 0.9783,
+     "hands": 4
+    },
+    "words": {
+     "best": "stop 1: guard right; then the lead",
+     "best_x_own": 1.0191,
+     "worst": "stop 1: break off; then the lead",
+     "worst_x_own": 0.6237,
+     "hands": 130
+    }
+   },
+   "best_plan": "right attack",
+   "best_first": "guard right",
+   "best_card_as_led_seats": true,
+   "card_rank": 0.1429,
+   "breaks": {
+    "exchange": 1.4195,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 8502,
+    "his": 12060,
+    "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead"
+   },
+   "spares": {
+    "exchange": 0.8093,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 3155,
+    "his": 2549,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 0.9946,
+     "turned": false,
+     "exchange": 1.3266,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11285
+    },
+    "plan: weight left, receive": {
+     "x": 0.9813,
+     "turned": false,
+     "exchange": 1.3089,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11134
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.3339,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11347
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9857,
+     "turned": false,
+     "exchange": 1.3148,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11185
+    },
+    "plan: weight right, attack": {
+     "x": 1.0009,
+     "turned": false,
+     "exchange": 1.3351,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11357
+    },
+    "plan: weight right, receive": {
+     "x": 0.9867,
+     "turned": false,
+     "exchange": 1.3162,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11197
+    },
+    "first: reserve centre": {
+     "x": 0.9579,
+     "turned": false,
+     "exchange": 1.2777,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 10869
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.018,
+     "turned": false,
+     "exchange": 1.3579,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11551
+    },
+    "first: horse centre": {
+     "x": 0.9579,
+     "turned": false,
+     "exchange": 1.2777,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 10869
+    },
+    "first: guns massed centre": {
+     "x": 0.9681,
+     "turned": false,
+     "exchange": 1.2913,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8096,
+     "his": 10446
+    },
+    "first: centre holds": {
+     "x": 0.917,
+     "turned": false,
+     "exchange": 1.2231,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 10405
+    },
+    "first: centre gives ground": {
+     "x": 0.917,
+     "turned": false,
+     "exchange": 1.2231,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 10405
+    },
+    "silent: no word at either stop": {
+     "x": 0.917,
+     "turned": false,
+     "exchange": 1.2231,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 10405
+    },
+    "guns: every gun corps behind the left": {
+     "x": 0.9986,
+     "turned": false,
+     "exchange": 1.332,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11331
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.3339,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8512,
+     "his": 11347
+    },
+    "guns: every gun corps behind the right": {
+     "x": 0.984,
+     "turned": false,
+     "exchange": 1.3125,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 8513,
+     "his": 11166
+    },
+    "break: break off at the first stop": {
+     "x": 0.6229,
+     "turned": false,
+     "exchange": 0.8309,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 3171,
+     "his": 2631
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 7811,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     250,
+     0
+    ]
+   },
+   "seconds": 46.2
+  },
+  {
+   "battle": "austerlitz_B_lodi",
+   "who": "B",
+   "field": "Moravia",
+   "side": "attacker",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Kutuzov",
+   "men": [
+    74879,
+    86790
+   ],
+   "odds": 0.95,
+   "corps": 7,
+   "gun_corps": true,
+   "hands": 503,
+   "cards": 7,
+   "own": {
+    "exchange": 1.555,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 7863,
+    "his": 12219
+   },
+   "best": {
+    "exchange": 1.7487,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 7484,
+    "his": 13075,
+    "said": "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead",
+    "layer": "together"
+   },
+   "worst": {
+    "exchange": 0.9367,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 2939,
+    "his": 2750,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead",
+    "layer": "together"
+   },
+   "best_x_own": 1.1246,
+   "worst_x_own": 0.6024,
+   "best_x_worst": 1.8668,
+   "turned": false,
+   "decides": false,
+   "layers": {
+    "card": {
+     "best": "[Soult centre; left attack] left to the lead",
+     "best_x_own": 1.0101,
+     "worst": "[Soult centre; left receive] left to the lead",
+     "worst_x_own": 0.9602,
+     "hands": 7
+    },
+    "guns": {
+     "best": "guns {'Marmont': 'left'}, left to the lead",
+     "best_x_own": 0.9999,
+     "worst": "guns {'Marmont': 'edge'}, left to the lead",
+     "worst_x_own": 0.9786,
+     "hands": 4
+    },
+    "words": {
+     "best": "stop 1: guard right; then the lead",
+     "best_x_own": 1.0377,
+     "worst": "stop 1: break off; then the lead",
+     "worst_x_own": 0.6204,
+     "hands": 148
+    }
+   },
+   "best_plan": "left attack",
+   "best_first": "guard right",
+   "best_card_as_led_seats": true,
+   "card_rank": 0.1429,
+   "breaks": {
+    "exchange": 1.7487,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 7484,
+    "his": 13075,
+    "said": "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead"
+   },
+   "spares": {
+    "exchange": 0.9367,
+    "gave": 0,
+    "own_gave": 0,
+    "of": 20,
+    "ours": 2939,
+    "his": 2750,
+    "said": "[Soult centre; left receive] guns {'Marmont': 'edge'}; stop 1: break off; then the lead"
+   },
+   "trade": false,
+   "recipes": {
+    "plan: weight left, attack": {
+     "x": 1.014,
+     "turned": false,
+     "exchange": 1.5585,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12305
+    },
+    "plan: weight left, receive": {
+     "x": 0.9655,
+     "turned": false,
+     "exchange": 1.4841,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11718
+    },
+    "plan: weight centre, attack": {
+     "x": 1.0141,
+     "turned": false,
+     "exchange": 1.5587,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12307
+    },
+    "plan: weight centre, receive": {
+     "x": 0.9707,
+     "turned": false,
+     "exchange": 1.492,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11781
+    },
+    "plan: weight right, attack": {
+     "x": 1.0118,
+     "turned": false,
+     "exchange": 1.5552,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12280
+    },
+    "plan: weight right, receive": {
+     "x": 0.9715,
+     "turned": false,
+     "exchange": 1.4932,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11791
+    },
+    "first: reserve centre": {
+     "x": 0.9564,
+     "turned": false,
+     "exchange": 1.47,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11607
+    },
+    "first: Guard centre (else reserve)": {
+     "x": 1.0318,
+     "turned": false,
+     "exchange": 1.5859,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12523
+    },
+    "first: horse centre": {
+     "x": 0.9723,
+     "turned": false,
+     "exchange": 1.4945,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11801
+    },
+    "first: guns massed centre": {
+     "x": 0.9813,
+     "turned": false,
+     "exchange": 1.5084,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7518,
+     "his": 11334
+    },
+    "first: centre holds": {
+     "x": 0.9287,
+     "turned": false,
+     "exchange": 1.4274,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11271
+    },
+    "first: centre gives ground": {
+     "x": 0.9287,
+     "turned": false,
+     "exchange": 1.4274,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11271
+    },
+    "silent: no word at either stop": {
+     "x": 0.9287,
+     "turned": false,
+     "exchange": 1.4274,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 11271
+    },
+    "guns: every gun corps behind the left": {
+     "x": 1.0013,
+     "turned": false,
+     "exchange": 1.539,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12152
+    },
+    "guns: every gun corps behind the centre": {
+     "x": 1.0,
+     "turned": false,
+     "exchange": 1.537,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12136
+    },
+    "guns: every gun corps behind the right": {
+     "x": 0.9921,
+     "turned": false,
+     "exchange": 1.5249,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 7900,
+     "his": 12040
+    },
+    "break: break off at the first stop": {
+     "x": 0.6212,
+     "turned": false,
+     "exchange": 0.9548,
+     "gave": 0,
+     "own_gave": 0,
+     "ours": 2969,
+     "his": 2829
+    }
+   },
+   "first_stop": {
+    "reached": 12,
+    "sent": 0,
+    "said": {}
+   },
+   "faults": {
+    "fights": 7163,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     63,
+     0
+    ]
+   },
+   "seconds": 41.9
+  }
+ ]
+}

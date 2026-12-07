@@ -66,11 +66,16 @@ def _fun_b2s_own_battle(monkeypatch):
     that is what these 140 tests keep proving. The same promises with the roads
     up are read in `tests/test_funb3_the_roads_to_the_field.py`. FUN-B4's seam
     (the turn's battles wait for the card) is held down here too (November 30,
-    2026): its own promises are read in `tests/test_funb4_the_hand_on_the_defence.py`."""
+    2026): its own promises are read in `tests/test_funb4_the_hand_on_the_defence.py`.
+    And FUN-B5's (December 5, 2026 — the guns: a gun corps as a battery behind
+    its line, "Mass the guns" turning the fire and moving nothing, its price):
+    this file pins "Mass the guns" AS FUN-B2 BUILT IT, the guns walking to the
+    part named; the guns' own promises are read in `tests/test_funb5_the_guns.py`."""
     from tests._funb3_seams import FUNB3_SEAMS_DOWN
     from tests._funb4_seams import FUNB4_SEAMS_DOWN
+    from tests._funb5_seams import FUNB5_SEAMS_DOWN
     from tests._oct27_seams import hold_down
-    hold_down(monkeypatch, FUNB3_SEAMS_DOWN + FUNB4_SEAMS_DOWN)
+    hold_down(monkeypatch, FUNB3_SEAMS_DOWN + FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN)
 
 
 @contextlib.contextmanager

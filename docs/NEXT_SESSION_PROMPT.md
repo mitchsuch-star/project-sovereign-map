@@ -1,6 +1,143 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-B5: the guns (read the first block); then FUN-4, FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet (read the first block); then FUN-5, S16, row TU, Session H
 
-> **▶ NEXT: row FUN, Session FUN-B5 — the guns: cannons that tell in a big battle, firing from where they stand.**
+## ▶ Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026; brought up to date December 6, 2026, after FUN-B5)
+
+> **▶ NEXT: row FUN, Session FUN-4 — the turn diet.** Its brief is kept below as it was decided ("(kept) NEXT
+> SESSION PROMPT — Row FUN, Session FUN-4: the turn diet", with §5.1 of the November 28 review, the strip of what
+> is coming) — read it; this block says only what changed since it was written. Open in Plan Mode (the user's
+> standing preference).
+>
+> **Before it:** FUN-B5's commit and push (his word; his game CLOSED first — the commit's gate runs the whole
+> suite, which opens game windows of its own), and his play of FUN-B5 — one question, **"Did your cannons matter in
+> the big battle — from where they stood?"** (the hand-over is the last paragraph of this block) — and his play of
+> FUN-B4, still owed: **"When the enemy fell on you, was the battle yours to fight?"** A "no" becomes a row fixed
+> before FUN-4. FUN-B5 also put a proposal to him (`docs/GAMEPLAY_REVIEW_2026_11_28.md` §12: R1 the decisive blow, R2
+> the general is the man, R3 earn Ulm — not built, a panel's three blocking flaws written beside it): if he takes it
+> up, his word homes it as a session of its own, before or after FUN-4 — his call.
+>
+> **What changed for FUN-4 since its brief:** the battle now stands on a field (FUN-B1 … FUN-B4), and an End Turn
+> of a played campaign may now stop at a battle's card before the turn goes on (FUN-B4, `SYSTEMS_REFERENCE.md`
+> §246). The card of a turn's battle is the battle window, not a popup: say in the plan how the measure's "at most
+> one popup" counts it (the driver leaves every card to its marshal unless told otherwise — `tools/playtest_driver.py`
+> `settle_turn_cards`, its `battle_hand` dial). The morning report after such a turn is the turn's own reply, built
+> by `main._the_turn_goes_on` exactly as /command builds an End Turn's: a change to how the report is built must
+> reach both roads (`tests/test_funb4_the_hand_on_the_defence.py::TestTheTurnWaits` reads the second).
+>
+> FUN-B5 (December 5–6) put a gun corps on the 1805 map for each great power — five more corps in
+> `world.marshals`, led from each court's bench — and the courts now march their guns to their armies
+> (`EnemyAI._guns_march_to_their_army`): the enemy's list carries those marches, so count them in the measure's
+> turn lines. Every pitched battle's window now draws the guns (`SYSTEMS_REFERENCE.md` §247).
+>
+> **Where things stand — Row FUN, Session FUN-B5 ✅ BUILT December 5–6, 2026** (`SYSTEMS_REFERENCE.md` §247;
+> `BUG_FIXES.md` §"Row FUN, Session FUN-B5", FUNB5-1 … FUNB5-47, none open; `GAMEPLAY_REVIEW_2026_11_28.md` §12):
+> a gun corps per power stands behind its line and fires over it into its own part and the next, or fires in from
+> the province next door at its side's edge (heart only, nothing can reach it); every corps brings guns of its own;
+> the card asks where each gun corps goes, "Mass the guns" turns them on one part at a stop; batteries duel, horse
+> rides a battery down; seven map rules keep a gun corps with its army (COVER, FOLLOW, HOME, FLOOR, PARK, KEEP with
+> the courts' march, ROAD). Nineteen seams (`tests/_funb5_seams.py`); with every one down a battle and a campaign
+> are FUN-B4's, board for board. The measure: the old odds stand (430 of 430), the best hand ×1.042, no recipe above
+> ×1.05, France 28 / 28 / 28; missed and said — rule 2 (83 of 110), rule 4 (73 of 81), rule 6's massing (41 of
+> 154), C3 (a second gun corps next door adds more than the first). The trials on his December 6 question: no
+> Austerlitz (the one throw fixes the day's losses), the enemy plays the field as well whoever commands, the hand is
+> a way to lose, Ulm falls to the plain attack. Not committed — the commit and the push are the user's word.
+>
+> **What FUN-B5 learned, for this session:**
+> - A MARK THAT NEVER ASKS WHAT A THING ADDS SETTLES NOTHING: D6's mark said "a cheap trick" with the rule in and
+>   out; the arm with nobody on the road was what told. Write the comparison arm into the mark before the data.
+> - A FIX FOUND BY PRESSING THE GAME MAY CHANGE WHAT OLD BATTLES SAY: put it behind a seam the moment it is written.
+>   The road and the fingerprint each missed on their first reading because two fixes (LATE, SHAKEN) stood behind
+>   none.
+> - A RULE THAT MOVES THE MAP MOVES THE HARVEST: after the map rules the campaigns were played again (422 battles
+>   became 430) and every trial read on the new set; the trials were run once more with the last fix in.
+> - FRESH CAMPAIGNS IN FRESH PROCESSES MOVE: the band tool's battle counts move between runs even with every seam
+>   down (13 and 23) — the game's own process order. Read the score, or pin `PYTHONHASHSEED`.
+> - THE ENEMY PLAYS THE FIELD AS WELL WHOEVER COMMANDS (×1.020 left on the table): a general's quality is in the
+>   price of his battles and his nature on the map, not in his battle play — measure the enemy's turn knowing it.
+> - NEVER RUN A WINDOW TEST BESIDE ANOTHER: a run of the document tests started beside the whole suite's
+>   game-window lane broke two real-game tests (`tests/test_dd_b_the_client_hands.py`); run again alone, they
+>   passed, 18 of 18. Window tests run one lane at a time (`--dist loadgroup`), and nothing runs beside the suite.
+>
+> **Where things stand — Row FUN, Session FUN-B4 ✅ BUILT November 30, 2026** (`SYSTEMS_REFERENCE.md` §246;
+> `BUG_FIXES.md` §"Row FUN, Session FUN-B4", FUNB4-1 … FUNB4-22): a pitched battle that begins while the turn
+> turns, and that the player's marshal leads, waits for his card and stops for his words; it cannot be called off;
+> when he defends, every left and right he reads or presses is his own; after his last word the turn goes on by
+> itself. The whole turn is fought ahead on a copy and stops at the battle's door; the real turn runs once, with
+> every hand he gave. One seam (`tests/_funb4_seams.py`, row TURN); with it down a turn is FUN-B3's. The measure:
+> rule 1 met (80 of 80; 32 of 32; 40 of 40 turns ×3 with every card left); rule 2 met (30 battles); rule 3 missed on
+> the count in its own set (nine defences, ×1.015) and met in a second reading labelled as such (ten, ×1.023, none
+> turned); rule 4 met (5 of 5 each); France 28 / 28 / 28 with the seam down and up. The count of the plan's
+> decision 1 was measured (18 / 28 / 28) and not kept. Its review (three readers on a frozen copy, each finding tried by a skeptic): thirteen findings, all upheld, nine rows, each fixed with a test — the worst a changed order of battle lost on "Leave it" (FUNB4-9), then a capture choice of the night riding no reply after a card (FUNB4-10). The whole suite (`-n 10 --dist loadgroup`) ran across a night the machine slept (19 h 30 min): 44,590 passed; one real failure (FUNB4-21: the new Help entry said "on his own"), fixed; 25 game-window runs timed out in the sleep — run again on their own: 212 of 214 passed, every timeout gone; the 2 that failed were FUN-B3's window walk looking at a charge too late under load, a flaky claim of FUN-B3's (FUNB4-22), fixed in the walk's probe, after which the three window walks that share it passed beside their server tests at three workers (354) and twice at eight (589 and 589). Not committed when this was
+> written — the commit and the push are the user's word.
+>
+> **What FUN-B4 learned, for this session:**
+> - PROVE THE ROAD BEFORE BUILDING ON IT. The whole turn fought ahead was compared with the real turn — 80 of 80,
+>   two seeds — and a battle fought again from the board kept at its door with the turn's own — 32 of 32 — before
+>   one line was built on either. Nothing built later had to be undone.
+> - A TURN FOUGHT TWICE MOVES THINGS OUTSIDE THE BOARD: the module's dice, Berthier's rotation of remarks, a
+>   counter of sightings, a note of where glory was won, three stamps on the executor, the error log's counters,
+>   the autosave. Each is held and put back (`battle_hand._hold_process`, `_hold_tally`, `save_manager.autosave`).
+>   New state at process level that the turn writes must join them, or the look ahead leaves a trace on the real
+>   game (`test_a_turn_fought_ahead_leaves_no_trace_outside_the_board`).
+> - A SIGNAL THROUGH OLD CODE: the stop is a BaseException (`_TheTurnHalts`) because the turn's code is full of
+>   `except Exception` guards; a bare `except:` or `except BaseException` anywhere in `backend/` would swallow it
+>   (`test_the_halt_passes_every_except_exception` reads the whole tree).
+> - A RULE'S OWN SET MAY HOLD FEWER THAN ITS COUNT: rule 3's commanded campaigns held nine pitched defences, not
+>   ten. Reported as missed on the count; a second reading, labelled as such, read ten from a wider set. Count the
+>   harvest before the rule is read.
+> - A COUNT THAT DECIDES WHICH BATTLES ARE PITCHED MOVES THE WHOLE CAMPAIGN: one more corps counted made turn 1's
+>   battle at Milan pitched, both sides spent points, and France ended at 18 provinces in place of 28. Measured,
+>   and not kept (FUNB4-8).
+> - THE DEFENDER'S FRAME: the field's part names are the attacker's. Every left and right the player reads or
+>   presses in a defence passes through his frame (`battle_field._wing`, the client's `_own`, `_own_part`) — the
+>   battle panel had named a defender's wings in the attacker's frame since FUN-B1 (FUNB4-1), unseen because the
+>   player had only watched a defence, never ordered one.
+> - KEEP THE MACHINE AWAKE FOR THE WHOLE SUITE: a run that spans a sleep fails its game-window tests on their time
+>   limits (25 here) and takes 19 hours. Ask the app to keep it awake (`mcp__ccd_host__request_keep_awake`) before
+>   starting, and run again on their own whatever a sleep broke.
+> - A WALK'S LOOK TIMED BY ITS OWN CLOCK IS A RACE UNDER LOAD: FUN-B3's look at a charge, 0.52 s after the
+>   mid-hour picture at eight times speed, stepped past the charge when frames came late (FUNB4-22). Time a look
+>   off what the field draws (the first frame the thing is on screen, with a deadline so the claim can fail) and
+>   slow the hour it looks at.
+> - EVERY NEW STOP ON A REPLY'S ROAD NEEDS AN ANSWER IN THE INSTRUMENTS: the playtest driver and the release smoke
+>   took the halted End Turn's card for the turn's reply (FUNB4-4); FUN-B2's real-game walk met a card it did not
+>   expect (FUNB4-5).
+> - A CHECK FOR "UNTOUCHED" MUST READ THE ORIGINAL, NOT THE STATE THE CHANGE WAS APPLIED TO: `_card_is_untouched`
+>   compared the card with the look fought WITH it, so a changed order of battle left to the marshal was lost
+>   (FUNB4-9). Keep the baseline where it is made (the door's first look, `rec["dawn"]`).
+> - A NEW REPLY ROAD MUST TAKE EVERY EARLY RETURN OF THE ROAD IT COPIES: `/command`'s stage 13 returns a capture
+>   choice, an interrupt or a dialogue whole; the turn's road after a card copied only the card (FUNB4-10). Reuse the
+>   stage itself (`_command_question_returns(SimpleNamespace(result=…, command_text=…))` — its source is pinned by
+>   `tests/test_response_pipeline.py`, so it is called, not refactored).
+> - AN INSTRUMENT MUST SAY EVERY WAY IT CAN MISS: `hand_mismatch` read only the last battle of the turn and was
+>   blind to a hand that never met its door (FUNB4-14, FUNB4-17) — rule 2 would have passed in the case it exists for.
+> - RUN `tools/_code_health_census.py` BEFORE THE GATE: it caught a broad except that reported after its `finally`
+>   (FUNB4-18), which `tests/test_code_health_ratchet.py` refuses.
+> Commit and push only at the user's word; his game must be CLOSED before the commit (the commit's gate runs the
+> whole suite, which opens game windows of its own).
+>
+> **The hand-over for his play of FUN-B5:** start the game for him (the server in its own console window, the
+> client with `--path`; never click in his game), then: "A new campaign. Order **Soult, attack Mack** — Soult
+> stands at Lorraine beside Mack at Swabia, and Marmont's guns stand at Lorraine too; Smola's guns stand with Mack.
+> If Marmont's guns answer the call, the card has a row for them: keep them next door, or bring them up behind
+> your left, centre or right — each button says what the guns will do there. Press **Fight**. At a stop, try
+> **Mass the guns** on one part of his line. Watch where the guns stand and what they hit, hour by hour. One
+> question: **did your cannons matter in the big battle — from where they stood?**"
+>
+> **The hand-over for his play of FUN-B4:** start the game for him (the server in its own console window, the
+> client with `--path`; never click in his game), then: "A new campaign. Press **End Turn** (if it warns that your
+> corps stand in peril, press it again). The turn stops at a battle: the enemy falls on one of your marshals — Archduke Charles on Massena at Milan, or on Bernadotte in
+> Franconia — and the battle opens with your order of battle ("You defend: set your order of battle,
+> then fight."). Left and right are your own: your line is at the foot of the field. Press **Fight** (or set a
+> place or a plan first). At each stop a word or **Go on**. When the battle ends and you close it, the turn goes
+> on and the morning report comes. One question: **when the enemy fell on you, was the battle yours to fight?**"
+> Probed through the real `/new_game` on thirty rolled campaigns, twice (the second time on the finished code): the
+> first End Turn brought a card every time (Milan eighteen and fifteen times, Franconia twelve and fifteen).
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-B5: the guns — ✅ BUILT December 5–6, 2026 (the brief as it was decided, kept)
+
+> **(✅ BUILT December 5–6, 2026 — `SYSTEMS_REFERENCE.md` §247.) Row FUN, Session FUN-B5 — the guns: cannons that tell in a big battle, firing from where they stand.**
 > Its owning doc is `docs/GAMEPLAY_REVIEW_2026_11_28.md` (§3.2 promised "a battery tearing the square open"; §3.4
 > "mass the guns on one part"; §8's landing record admits "The square and the guns' own act are not drawn yet" and
 > left them with the hand — FUN-B2 built only the word, so this session owns that promise). The field's laws are
@@ -139,95 +276,6 @@
 > FUN-B5, the done-when above, STATUS ▶ NEXT UP row FUN, behaviour tests `tests/test_funb5_the_guns.py` and
 > `tests/test_funb5_the_guns_on_screen.py`. It also owns the November 28 review's open promise, "a battery tearing the
 > square open" (§3.2; §8: "the guns' own act are not drawn yet").
-
----
-
-## (after FUN-B5) NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026, kept)
-
-> **▶ THEN (after FUN-B5): row FUN, Session FUN-4 — the turn diet.** Its brief is kept below as it was decided ("(kept) NEXT
-> SESSION PROMPT — Row FUN, Session FUN-4: the turn diet", with §5.1 of the November 28 review, the strip of what
-> is coming) — read it; this block says only what changed since it was written. Open in Plan Mode (the user's
-> standing preference).
->
-> **Before it:** FUN-B5, the guns (the block above) — and, before that, the user's play of FUN-B4, one question — **"When the enemy fell on you, was the battle yours to
-> fight?"** (the hand-over below) — and FUN-B4's commit and push (his word). A "no" becomes a row fixed before
-> FUN-4.
->
-> **What changed for FUN-4 since its brief:** the battle now stands on a field (FUN-B1 … FUN-B4), and an End Turn
-> of a played campaign may now stop at a battle's card before the turn goes on (FUN-B4, `SYSTEMS_REFERENCE.md`
-> §246). The card of a turn's battle is the battle window, not a popup: say in the plan how the measure's "at most
-> one popup" counts it (the driver leaves every card to its marshal unless told otherwise — `tools/playtest_driver.py`
-> `settle_turn_cards`, its `battle_hand` dial). The morning report after such a turn is the turn's own reply, built
-> by `main._the_turn_goes_on` exactly as /command builds an End Turn's: a change to how the report is built must
-> reach both roads (`tests/test_funb4_the_hand_on_the_defence.py::TestTheTurnWaits` reads the second).
->
-> **Where things stand — Row FUN, Session FUN-B4 ✅ BUILT November 30, 2026** (`SYSTEMS_REFERENCE.md` §246;
-> `BUG_FIXES.md` §"Row FUN, Session FUN-B4", FUNB4-1 … FUNB4-22): a pitched battle that begins while the turn
-> turns, and that the player's marshal leads, waits for his card and stops for his words; it cannot be called off;
-> when he defends, every left and right he reads or presses is his own; after his last word the turn goes on by
-> itself. The whole turn is fought ahead on a copy and stops at the battle's door; the real turn runs once, with
-> every hand he gave. One seam (`tests/_funb4_seams.py`, row TURN); with it down a turn is FUN-B3's. The measure:
-> rule 1 met (80 of 80; 32 of 32; 40 of 40 turns ×3 with every card left); rule 2 met (30 battles); rule 3 missed on
-> the count in its own set (nine defences, ×1.015) and met in a second reading labelled as such (ten, ×1.023, none
-> turned); rule 4 met (5 of 5 each); France 28 / 28 / 28 with the seam down and up. The count of the plan's
-> decision 1 was measured (18 / 28 / 28) and not kept. Its review (three readers on a frozen copy, each finding tried by a skeptic): thirteen findings, all upheld, nine rows, each fixed with a test — the worst a changed order of battle lost on "Leave it" (FUNB4-9), then a capture choice of the night riding no reply after a card (FUNB4-10). The whole suite (`-n 10 --dist loadgroup`) ran across a night the machine slept (19 h 30 min): 44,590 passed; one real failure (FUNB4-21: the new Help entry said "on his own"), fixed; 25 game-window runs timed out in the sleep — run again on their own: 212 of 214 passed, every timeout gone; the 2 that failed were FUN-B3's window walk looking at a charge too late under load, a flaky claim of FUN-B3's (FUNB4-22), fixed in the walk's probe, after which the three window walks that share it passed beside their server tests at three workers (354) and twice at eight (589 and 589). Not committed when this was
-> written — the commit and the push are the user's word.
->
-> **What FUN-B4 learned, for this session:**
-> - PROVE THE ROAD BEFORE BUILDING ON IT. The whole turn fought ahead was compared with the real turn — 80 of 80,
->   two seeds — and a battle fought again from the board kept at its door with the turn's own — 32 of 32 — before
->   one line was built on either. Nothing built later had to be undone.
-> - A TURN FOUGHT TWICE MOVES THINGS OUTSIDE THE BOARD: the module's dice, Berthier's rotation of remarks, a
->   counter of sightings, a note of where glory was won, three stamps on the executor, the error log's counters,
->   the autosave. Each is held and put back (`battle_hand._hold_process`, `_hold_tally`, `save_manager.autosave`).
->   New state at process level that the turn writes must join them, or the look ahead leaves a trace on the real
->   game (`test_a_turn_fought_ahead_leaves_no_trace_outside_the_board`).
-> - A SIGNAL THROUGH OLD CODE: the stop is a BaseException (`_TheTurnHalts`) because the turn's code is full of
->   `except Exception` guards; a bare `except:` or `except BaseException` anywhere in `backend/` would swallow it
->   (`test_the_halt_passes_every_except_exception` reads the whole tree).
-> - A RULE'S OWN SET MAY HOLD FEWER THAN ITS COUNT: rule 3's commanded campaigns held nine pitched defences, not
->   ten. Reported as missed on the count; a second reading, labelled as such, read ten from a wider set. Count the
->   harvest before the rule is read.
-> - A COUNT THAT DECIDES WHICH BATTLES ARE PITCHED MOVES THE WHOLE CAMPAIGN: one more corps counted made turn 1's
->   battle at Milan pitched, both sides spent points, and France ended at 18 provinces in place of 28. Measured,
->   and not kept (FUNB4-8).
-> - THE DEFENDER'S FRAME: the field's part names are the attacker's. Every left and right the player reads or
->   presses in a defence passes through his frame (`battle_field._wing`, the client's `_own`, `_own_part`) — the
->   battle panel had named a defender's wings in the attacker's frame since FUN-B1 (FUNB4-1), unseen because the
->   player had only watched a defence, never ordered one.
-> - KEEP THE MACHINE AWAKE FOR THE WHOLE SUITE: a run that spans a sleep fails its game-window tests on their time
->   limits (25 here) and takes 19 hours. Ask the app to keep it awake (`mcp__ccd_host__request_keep_awake`) before
->   starting, and run again on their own whatever a sleep broke.
-> - A WALK'S LOOK TIMED BY ITS OWN CLOCK IS A RACE UNDER LOAD: FUN-B3's look at a charge, 0.52 s after the
->   mid-hour picture at eight times speed, stepped past the charge when frames came late (FUNB4-22). Time a look
->   off what the field draws (the first frame the thing is on screen, with a deadline so the claim can fail) and
->   slow the hour it looks at.
-> - EVERY NEW STOP ON A REPLY'S ROAD NEEDS AN ANSWER IN THE INSTRUMENTS: the playtest driver and the release smoke
->   took the halted End Turn's card for the turn's reply (FUNB4-4); FUN-B2's real-game walk met a card it did not
->   expect (FUNB4-5).
-> - A CHECK FOR "UNTOUCHED" MUST READ THE ORIGINAL, NOT THE STATE THE CHANGE WAS APPLIED TO: `_card_is_untouched`
->   compared the card with the look fought WITH it, so a changed order of battle left to the marshal was lost
->   (FUNB4-9). Keep the baseline where it is made (the door's first look, `rec["dawn"]`).
-> - A NEW REPLY ROAD MUST TAKE EVERY EARLY RETURN OF THE ROAD IT COPIES: `/command`'s stage 13 returns a capture
->   choice, an interrupt or a dialogue whole; the turn's road after a card copied only the card (FUNB4-10). Reuse the
->   stage itself (`_command_question_returns(SimpleNamespace(result=…, command_text=…))` — its source is pinned by
->   `tests/test_response_pipeline.py`, so it is called, not refactored).
-> - AN INSTRUMENT MUST SAY EVERY WAY IT CAN MISS: `hand_mismatch` read only the last battle of the turn and was
->   blind to a hand that never met its door (FUNB4-14, FUNB4-17) — rule 2 would have passed in the case it exists for.
-> - RUN `tools/_code_health_census.py` BEFORE THE GATE: it caught a broad except that reported after its `finally`
->   (FUNB4-18), which `tests/test_code_health_ratchet.py` refuses.
-> Commit and push only at the user's word; his game must be CLOSED before the commit (the commit's gate runs the
-> whole suite, which opens game windows of its own).
->
-> **The hand-over for his play of FUN-B4:** start the game for him (the server in its own console window, the
-> client with `--path`; never click in his game), then: "A new campaign. Press **End Turn** (if it warns that your
-> corps stand in peril, press it again). The turn stops at a battle: the enemy falls on one of your marshals — Archduke Charles on Massena at Milan, or on Bernadotte in
-> Franconia — and the battle opens with your order of battle ("You defend: set your order of battle,
-> then fight."). Left and right are your own: your line is at the foot of the field. Press **Fight** (or set a
-> place or a plan first). At each stop a word or **Go on**. When the battle ends and you close it, the turn goes
-> on and the morning report comes. One question: **when the enemy fell on you, was the battle yours to fight?**"
-> Probed through the real `/new_game` on thirty rolled campaigns, twice (the second time on the finished code): the
-> first End Turn brought a card every time (Milan eighteen and fifteen times, Franconia twelve and fifteen).
 
 ---
 

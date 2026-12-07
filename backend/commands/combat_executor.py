@@ -1398,6 +1398,9 @@ class AttackContext:
     defender_reinforcements: Any = field(init=False)
     arrived_names: Any = field(init=False)
     artillery_reinforced_adjacent: Any = field(init=False)
+    # Row FUN, FUN-B5 (law 14): the gun corps that answered the call and are
+    # KEPT NEXT DOOR on the field (`_field_guns`) — no corps of this battle
+    guns_next_door: Any = field(init=False)
     reinforcer_origin: Any = field(init=False)
     side_primary: Any = field(init=False)
     results_list: Any = field(init=False)
@@ -1466,6 +1469,9 @@ class AttackContext:
     _was_free: Any = field(init=False)
     _removed: Any = field(init=False)
     forced_retreat_msg: Any = field(init=False)
+    # FUN-B5 (the review, R2-4): where each lead stood before any retreat of the
+    # battle — set at the head of stage 16, read by `_guns_wait_on_their_line`.
+    _guns_stood: Any = field(init=False)
     conquered: Any = field(init=False)
     # EG-X5 (SF-RR4): the works a field win walked into, for the report.
     capture_note: Any = field(init=False)
@@ -1705,18 +1711,67 @@ def covering_ally(world, enemy):
     target that retreated this turn is covered by the strongest man of his
     nation in his province who did not retreat too — None when he stands
     exposed, or did not retreat. ONE source: the swap reads it, and so does
-    every quote of the battle (`answering_defender`)."""
-    if not getattr(enemy, 'retreated_this_turn', False):
+    every quote of the battle (`answering_defender`).
+
+    FUN-B5 (the guns on the map): a gun corps is covered besides by the line
+    it stands behind, retreat or none (`line_before_the_guns`) — read here,
+    after the old rule, so the swap, the quotes and the courts' odds
+    (`enemy_ai.priced_defender`) all follow the one source."""
+    cover = None
+    if getattr(enemy, 'retreated_this_turn', False):
+        candidates = [
+            m for m in world.marshals.values()
+            if m.location == enemy.location
+            and m.nation == enemy.nation
+            and m.name != enemy.name
+            and m.strength > 0
+            and not getattr(m, 'retreated_this_turn', False)
+        ]
+        cover = max(candidates, key=lambda m: m.strength) if candidates else None
+    if cover is None:
+        cover = line_before_the_guns(world, enemy)
+    return cover
+
+
+def line_beside_the_guns(world, gun) -> list:
+    """FUN-B5, the guns on the map: the corps of a gun corps' own nation that
+    stand in its province and are no gun corps themselves — its LINE. A corps
+    that is broken, taken or destroyed is no line, and neither is a remnant
+    (WS-R7's `counts_as_a_corps`: the review, R2-2 — fifty men left beside
+    the guns took every attack on them and lost it, and the guns stood
+    untouched). Plain reads; the one notion COVER (`line_before_the_guns`)
+    and FOLLOW (`_the_guns_go_with_their_line`) both read."""
+    from backend.game_logic.battle_scale import counts_as_a_corps
+    return [m for m in world.marshals.values()
+            if m.location == gun.location and m.nation == gun.nation and m.name != gun.name
+            and m.strength > 0 and counts_as_a_corps(m) and not getattr(m, 'artillery', False)
+            and not getattr(m, 'broken', False) and not getattr(m, 'captured_by', '')]
+
+
+def line_before_the_guns(world, enemy):
+    """FUN-B5 COVER (December 5, 2026 — the cheap trick the trials found): an
+    attacker named the enemy's 3,000-man gun corps as his target while a whole
+    army of its nation stood in the same province, and the guns fought alone
+    as a line of foot — beaten every time, and taken 4 times in 10 (Bavaria's
+    Deroy on Smola at Munich beside Mack, turn 1). The guns stand behind their
+    line: the attack falls on the strongest corps of the line — one that has
+    not been driven back today if there is one, else the strongest that has
+    (a beaten army's guns are no softer a target than the army). The same
+    rule covers them from a salvo named at them (the review, R2-1) and from the
+    stray shells of one aimed at their line, which find them by their own men
+    (`_execute_bombardment`'s collateral roll). None for a target that is no
+    gun corps, one with no line beside it, and with the seam down
+    (`world_state.the_line_covers_its_guns`)."""
+    if not getattr(enemy, 'artillery', False):
         return None
-    candidates = [
-        m for m in world.marshals.values()
-        if m.location == enemy.location
-        and m.nation == enemy.nation
-        and m.name != enemy.name
-        and m.strength > 0
-        and not getattr(m, 'retreated_this_turn', False)
-    ]
-    return max(candidates, key=lambda m: m.strength) if candidates else None
+    from backend.models.world_state import the_line_covers_its_guns
+    if not the_line_covers_its_guns():
+        return None
+    line = line_beside_the_guns(world, enemy)
+    if not line:
+        return None
+    stood = [m for m in line if not getattr(m, 'retreated_this_turn', False)]
+    return max(stood or line, key=lambda m: (m.strength, m.name))
 
 
 def answering_defender(world, enemy):
@@ -5697,6 +5752,7 @@ class CombatExecutor:
         reinforcer's committed share (`_committed_weight`, the split's own
         arithmetic) — read before the resolver moves a strength."""
         from backend.game_logic import battle_field as _battle_field
+        ctx.guns_next_door = []                # FUN-B5: none until the field says so (`_field_guns`)
         if getattr(ctx.world, "_roads_closed", None):
             ctx.world._roads_closed = []       # FUN-B3: a closed road is its own battle's (`_roads_closed`)
         if not _battle_field.fights(ctx.world):
@@ -5730,7 +5786,213 @@ class CombatExecutor:
         # the player's own order brings his card and his words (`battle_hand.lay`)
         from backend.game_logic import battle_hand as _battle_hand
         _battle_hand.lay(ctx, setup)
+        # FUN-B5 (law 14): which gun corps is THERE and which is NEXT DOOR — read
+        # after the hand is laid (the card's choice rides it)
+        self._field_guns(ctx, setup)
         return setup
+
+    # ── Row FUN, Session FUN-B5: the guns (`battle_field` law 14) ───────────
+    def _field_guns(self, ctx, setup) -> None:
+        """Law 14, the executor's half: which gun corps of each side is THERE
+        (a battery on the field) and which is NEXT DOOR (it fires in from its
+        own side's edge) — plain reads, before the resolver moves a strength.
+
+          * A gun corps standing in the battle's province is there. Its row
+            gains its number of guns (the whole corps'), and the part the card
+            puts it behind (`post`; with none the field posts it as its lead
+            would, the man he is — `battle_field._gun_post`).
+          * One that ANSWERED THE CALL from a province beside the battle's
+            (`ctx.artillery_reinforced_adjacent`, Gate 4's own muster) is brought
+            up or kept next door: by the card where the player holds one (the
+            user's answer: "I choose on the card"), else by its lead as the man
+            he is — bold: brought up, behind the part he means to strike;
+            careful: kept next door; to the letter: brought up behind the centre.
+          * One that did not answer but is fit to fire (`_fires_from_next_door`)
+            fires from next door.
+
+        A gun corps kept next door leaves the field's rows for
+        `setup["edge_guns"]` and is named in `ctx.guns_next_door`: the attack
+        then leaves it out of the committed strength, the bodies and the split
+        of the losses (`_guns_next_door_stand_out`) — it adds no weight to the
+        throw and loses nobody (the user's answer: "Frighten, not kill").
+        NOTHING is written on a marshal here (a state written before the fight
+        is a promise): a look ahead and the real attack read the same board.
+        With `the_guns_stand_back` down nothing is read at all."""
+        from backend.game_logic import battle_field as _battle_field
+        from backend.game_logic import battle_roads as _battle_roads
+        ctx.guns_next_door = []
+        if not _battle_field.the_guns_stand_back():
+            return
+        world = ctx.world
+        battle = str(getattr(ctx, "battle_region_name", "") or "")
+        region = world.get_region(battle) if battle else None
+        if region is None:
+            return
+        next_door_fires = _battle_field.the_guns_fire_from_next_door()
+        place_chosen = _battle_field.the_guns_place_is_chosen()
+        answered = {str(a.name) for a in (getattr(ctx, "artillery_reinforced_adjacent", None) or [])}
+        hand = setup.get("hand") if isinstance(setup.get("hand"), dict) else {}
+        player = getattr(world, "player_nation", None)
+        seen_enemies = None                    # the fog's list, read once and only if asked
+        lead_from = str(getattr(ctx.marshal, "location", "") or "")
+        beside = set(region.adjacent_regions or ())
+        every_gun = sorted((m for m in world.marshals.values()
+                            if getattr(m, "artillery", False) and m.location in beside),
+                           key=lambda m: str(m.name))
+        # the map's anchors for the battle, the province the attack comes from and
+        # every province beside the battle's that a gun corps stands in (ONE
+        # source for one battle: `battle_roads.anchors_for`)
+        anchors = _battle_roads.anchors_for(
+            world, [battle, lead_from] + sorted({str(m.location) for m in every_gun}))
+
+        def edge_of(gun, defending: bool) -> str:
+            """The edge of the field a gun corps next door fires in from, in its
+            own side's frame: its own edge where its province lies behind its
+            line (or the map cannot say), else the flank it lies on — a province
+            behind the enemy folds to the nearer flank."""
+            a, b, c = anchors.get(battle), anchors.get(lead_from), anchors.get(str(gun.location))
+            if not a or not b or not c or battle == lead_from:
+                return "own"
+            angle = _battle_roads.bearing(a, b, c, defending)
+            if angle is None or abs(angle) < _battle_roads.FLANK_FROM:
+                return "own"
+            return "right" if angle > 0 else "left"
+
+        def seen(gun) -> bool:
+            nonlocal seen_enemies
+            if not player or gun.nation == player:
+                return True
+            if seen_enemies is None:
+                seen_enemies = {str(m.name) for m in world.get_visible_enemies(player)}
+            return str(gun.name) in seen_enemies
+
+        edge_guns: dict = {}
+        for index, (side, lead) in enumerate(zip(_battle_field.SIDES, (ctx.marshal, ctx.enemy_marshal))):
+            rows = setup.get(side)
+            if not isinstance(rows, list) or lead is None:
+                continue
+            mine = hand.get(side) if isinstance(hand.get(side), dict) else {}
+            card = mine.get("guns") if (place_chosen and isinstance(mine.get("guns"), dict)) else {}
+            lead_row = next((row for row in rows if row.get("lead")), None) or {}
+            nature = str(lead_row.get("nature") or "")
+            own = bool(player) and getattr(lead, "nation", None) == player
+            kept = []
+            for row in list(rows):
+                if row.get("arm") != "artillery":
+                    continue
+                gun = world.marshals.get(str(row.get("name") or ""))
+                if gun is None:
+                    continue
+                name = str(gun.name)
+                row["guns"] = max(1, int(getattr(gun, "strength", 0) or 0) // _battle_field.MEN_A_GUN)
+                choice = str(card.get(name) or "")
+                if name not in answered or row.get("lead"):
+                    if choice in _battle_field.PARTS:
+                        row["post"] = choice                 # a battery in the province: its part alone
+                    continue
+                edge = edge_of(gun, bool(index))
+                if next_door_fires:
+                    row["next_door"], row["edge"] = 1, edge  # (the card: it can be kept next door)
+                if own and not row.get("from"):
+                    row["from"] = str(gun.location or "")    # our own corps alone (the fog law)
+                if not choice and place_chosen and nature == "cautious":
+                    choice = _battle_field.NEXT_DOOR         # a careful man keeps his guns next door
+                if choice == _battle_field.NEXT_DOOR and next_door_fires:
+                    kept.append((row, gun, edge))
+                elif choice in _battle_field.PARTS:
+                    row["post"] = choice
+            for row, gun, edge in kept:
+                rows.remove(row)
+                ctx.guns_next_door.append(str(gun.name))
+                edge_guns.setdefault(side, []).append(_battle_field.gun_row(
+                    gun.name, gun.nation, int(getattr(gun, "strength", 0) or 0), edge, seen(gun),
+                    {"answered": 1, "hour": row.get("hour"), "road": row.get("road"),
+                     "from": str(gun.location or "") if own else "",
+                     "nature_shown": row.get("nature_shown")}))
+            if not next_door_fires:
+                continue
+            here = {str(row.get("name") or "") for row in rows} | answered
+            for gun in every_gun:
+                if str(gun.name) in here or not self._fires_from_next_door(gun, lead, region, world):
+                    continue
+                edge_guns.setdefault(side, []).append(_battle_field.gun_row(
+                    gun.name, gun.nation, int(getattr(gun, "strength", 0) or 0),
+                    edge_of(gun, bool(index)), seen(gun),
+                    {"from": str(gun.location or "") if own else ""}))
+        if edge_guns:
+            setup["edge_guns"] = edge_guns
+
+    @staticmethod
+    def _fires_from_next_door(gun, lead, region, world) -> bool:
+        """Law 14: may this gun corps fire into `lead`'s battle from the
+        province it stands in — WITHOUT having answered the call? The muster's
+        own rules (`_is_reinforcement_eligible`) for what a gun corps can do
+        from where it stands, less the ones that are about MARCHING there (a
+        battery in its works or on its post fires from them; one that already
+        answered a call today still has its guns): its lead's own nation; a
+        province beside the battle's BY LAND (never across the sea); a corps
+        that counts; not broken, not driven back today, not recovering; no
+        enemy in its own province; not at drill; not limbered and marched this
+        turn (the guns' rule, Rule 12); not in square; not hostile to the lead
+        without his written word; and neither it nor the battle on a peaceful
+        court's soil (PT-F1's neutral arm)."""
+        if gun is None or lead is None or not getattr(gun, "artillery", False):
+            return False
+        if gun.name == lead.name or gun.nation != lead.nation:
+            return False
+        here = str(getattr(gun, "location", "") or "")
+        if not here or here == region.name or here not in (region.adjacent_regions or ()):
+            return False
+        from backend.game_logic.naval import is_sea_link
+        if is_sea_link(world, here, region.name):
+            return False
+        if not counts_as_a_corps(gun) or getattr(gun, "broken", False):
+            return False
+        if getattr(gun, "retreated_this_turn", False) or getattr(gun, "retreat_recovery", 0) != 0:
+            return False
+        if getattr(gun, "drilling", False) or getattr(gun, "drilling_locked", False):
+            return False
+        if getattr(gun, "moved_this_turn", False) or getattr(gun, "square_formation", False):
+            return False
+        if getattr(gun, "captured_by", ""):
+            return False
+        for other in world.marshals.values():
+            if (other.location == here and other.nation != gun.nation and other.strength > 0
+                    and world.is_at_war(gun.nation, other.nation)):
+                return False                         # itself engaged: its guns are needed at home
+        order = getattr(gun, "strategic_order", None)
+        written = (order is not None and getattr(order, "command_type", "") == "SUPPORT"
+                   and getattr(order, "target", "") == lead.name)
+        if gun.get_relationship(lead.name) == -2 and not written:
+            return False                             # Rule 13: a hostile man without the written word
+        origin = getattr(gun, "original_nation", None)
+        vassals = getattr(world, "vassals", None) or {}
+        if origin and origin in vassals and vassals[origin].get("lord") == gun.nation and not written:
+            from backend.game_logic.vassal import vassal_military_contribution
+            if vassal_military_contribution(world, origin) != "loyal":
+                return False                         # Rule 1b: a wavering contingent is withheld
+        for soil in (region.name, here):
+            block = pursuit_capture_block(gun, soil, world)
+            if block is not None and block.get("arm") == "neutral":
+                return False
+        return True
+
+    @staticmethod
+    def _guns_next_door_stand_out(ctx) -> None:
+        """Law 14: a gun corps kept NEXT DOOR is no corps of this battle — out
+        of both participant lists before the committed sums, the bodies and
+        the split of the losses are read (stage 13). It fired from its own
+        province: no weight in the throw, no share of the dead, no morale won
+        or lost on this field. What the battle stamped on it before
+        (`overwatch_penalty`, the presence) is still cleared with the rest
+        (`involved_regions` reads `artillery_reinforced_adjacent`), and the
+        record of the day and the men's regard for one another still count it
+        (W6-1's arrivals; `process_battle_relationships`' artillery)."""
+        names = set(getattr(ctx, "guns_next_door", None) or ())
+        if not names:
+            return
+        ctx.atk_participants = [p for p in ctx.atk_participants if p.name not in names]
+        ctx.def_participants = [p for p in ctx.def_participants if p.name not in names]
 
     # ── Row FUN, Session FUN-B3: the roads onto the field (`battle_roads`) ──
     @staticmethod
@@ -5892,6 +6154,33 @@ class CombatExecutor:
                           "closed": closed, "battle": str(ctx.battle_region_name or "")})
         if notes:
             world._roads_closed = notes
+
+    @staticmethod
+    def _day_ended_before_they_came(ctx) -> None:
+        """Row FUN, FUN-B5 (the press, Dec 6): a corps that marched to the
+        battle and whose hour came after the day ended (the field's `off`)
+        never stood on the field, and the end screen says so ("Did not come:
+        … the day ended before he came up"). Its march row keeps `arrived` —
+        he did march: his province, his order's tail and the battle's tally
+        are the map's — and is marked `day_ended`, so the two claims that he
+        CAME UP read the field: Berthier's arrival line (`battle_report`) and
+        the rescue in the book of incidents (row MC, `_came`). Only a day
+        fought to its end is read (a look ahead stopped for a word has not
+        reached the hours still to come)."""
+        from backend.game_logic import battle_field as _battle_field
+        if not _battle_field.a_corps_the_day_ended_before_never_came():
+            return
+        fought = (getattr(ctx, "field_setup", None) or {}).get("fought")
+        if not fought or fought.get("halted"):
+            return
+        sides = (fought.get("record") or {}).get("sides") or {}
+        marches = (ctx.attacker_reinforcements, ctx.defender_reinforcements)
+        for index, side in enumerate(_battle_field.SIDES):
+            off = {str(row.get("name") or "") for row in (sides.get(side) or {}).get("corps") or []
+                   if row.get("off")}
+            for row in marches[index] or []:
+                if isinstance(row, dict) and row.get("arrived") and str(row.get("marshal") or "") in off:
+                    row["day_ended"] = True
 
     def _field_split(self, ctx) -> None:
         """Where the field fought, each corps' losses are its own blocks'
@@ -8034,6 +8323,13 @@ class CombatExecutor:
                 and world.is_at_war(marshal.nation, dest_controller)
             )
         low_strength = marshal.strength < self.MARSHAL_FATE_STRENGTH_FLOOR
+        if low_strength and getattr(marshal, "artillery", False):
+            # FUN-B5 FLOOR: "under 5,000 men" is every gun corps there is,
+            # whole (3,000) — it met the fate of a broken remnant on every
+            # field it was driven from, and was taken 4 times in 10.
+            from backend.models.world_state import GUN_CORPS_REMNANT_MEN, a_gun_corps_is_no_remnant
+            if a_gun_corps_is_no_remnant():
+                low_strength = marshal.strength < GUN_CORPS_REMNANT_MEN
 
         standing_ask = self._standing_last_stand(marshal, world)
 
@@ -9065,6 +9361,16 @@ class CombatExecutor:
         for force in all_in_region:
             if _dice.random() < 0.40:
                 collateral_raw = raw_damage * 0.25  # 25% of primary raw damage
+                # FUN-B5 COVER (December 6, found while testing the review's fix):
+                # a salvo on Mack (52,000) took 750 of the 3,000 men of Smola's gun
+                # corps standing behind him — a quarter of the guns, where Mack lost
+                # a twentieth — because a stray hit is a share of the TARGET's raw
+                # damage, whatever the size of the corps it falls on. Guns that stand
+                # behind their line (`line_before_the_guns`, the one rule) are found
+                # by stray shells by their own men, never by more than before.
+                if line_before_the_guns(world, force) is not None:
+                    collateral_raw = min(collateral_raw, force.strength * base_rate * damage_multiplier
+                                         * terrain_mod * 0.25)
                 collateral_variance = _dice.uniform(0.80, 1.20)
                 collateral_casualties = int(collateral_raw * collateral_variance)
 
@@ -10967,11 +11273,25 @@ class CombatExecutor:
 
         if (getattr(ctx.marshal, 'artillery', False)
                 and ctx.marshal.location != ctx.enemy_marshal.location):
+            # FUN-B5 COVER (the review, R2-1): guns that stand behind their
+            # line are covered from a bombardment as from an assault — the
+            # salvo falls on the line (`line_before_the_guns`, the one rule;
+            # the swap of stage 9 runs after this routing, so it is read here)
+            _covered_by = line_before_the_guns(ctx.world, ctx.enemy_marshal)
+            _covered_words = ""
+            if _covered_by is not None:
+                _covered_words = (
+                    f"{humanize_entity_name(ctx.enemy_marshal.name)}'s guns stand behind "
+                    f"{humanize_entity_name(_covered_by.name)}'s line: the salvo falls on "
+                    f"{humanize_entity_name(_covered_by.name)}.\n\n")
+                ctx.enemy_marshal = _covered_by
             # BA-2: a STANDALONE bombardment carries its tableau (the cannonade
             # alone); the supporting salvo before an assault never does.
             ctx.bombard_result = _with_bombardment_tableau(ctx.world, self._execute_bombardment(
                 ctx.marshal, ctx.enemy_marshal, ctx.world, ctx.game_state),
                 ctx.marshal, ctx.enemy_marshal)
+            if _covered_words and ctx.bombard_result.get("success"):
+                ctx.bombard_result["message"] = _covered_words + str(ctx.bombard_result.get("message") or "")
             if ctx.drill_cancelled_message:
                 ctx.bombard_result["message"] = ctx.drill_cancelled_message + ctx.bombard_result["message"]
             if ctx.counter_punch_message:
@@ -11099,11 +11419,26 @@ class CombatExecutor:
         ctx.covering_message = ""
         original_target = None  # Track original target for messaging
 
-        if getattr(ctx.enemy_marshal, 'retreated_this_turn', False):
+        _retreated = bool(getattr(ctx.enemy_marshal, 'retreated_this_turn', False))
+        # FUN-B5 COVER: a gun corps is covered by its line, retreat or none —
+        # the same ONE rule (`covering_ally`); the old arm's two sentences are
+        # a retreat's alone.
+        _cover = (covering_ally(ctx.world, ctx.enemy_marshal)
+                  if _retreated or getattr(ctx.enemy_marshal, 'artillery', False) else None)
+        if _cover is not None and (not _retreated or getattr(_cover, 'retreated_this_turn', False)):
+            # The guns stand behind their line (`line_before_the_guns`): the
+            # old arm never names a man who retreated too, nor covers a man who
+            # did not retreat — so this cover is the line's.
+            original_target = ctx.enemy_marshal
+            ctx.enemy_marshal = _cover
+            ctx.covering_message = (
+                f"{humanize_entity_name(original_target.name)}'s guns stand behind "
+                f"{humanize_entity_name(_cover.name)}'s line: the attack falls on "
+                f"{humanize_entity_name(_cover.name)}.\n\n"
+            )
+        elif _retreated:
             # Target retreated this turn - check for covering allies
             # (SFR-D6: the rule is `covering_ally`, which the quotes read too).
-            _cover = covering_ally(ctx.world, ctx.enemy_marshal)
-
             if _cover is not None:
                 original_target = ctx.enemy_marshal
                 ctx.enemy_marshal = _cover  # Swap defender
@@ -11826,6 +12161,10 @@ class CombatExecutor:
         # FUN-B1: the field, or None (the one throw) — read AFTER the Guard's
         # shock, so the blocks' nerve is the morale the battle is fought at (FUNB1-15)
         ctx.field_setup = self._field_for(ctx)
+        # FUN-B5 (law 14): a gun corps kept NEXT DOOR fires in from the edge of
+        # the field and is no corps of this battle — out of the participants
+        # before anything below weighs, counts or bleeds them
+        self._guns_next_door_stand_out(ctx)
         # Row BA, BA-5: ...and what each side would still hold with this word
         # paid for — the reserve that pursues if the clash decides the day
         _battle_day.count_the_reserve(ctx)
@@ -11934,6 +12273,7 @@ class CombatExecutor:
                 lead=ctx.enemy_marshal, **_hour_def)
             self._field_split(ctx)   # FUN-B1: on the field each corps bleeds its own blocks
             self._roads_closed(ctx)  # FUN-B3: a corps that stood behind his line closes his road
+            self._day_ended_before_they_came(ctx)  # FUN-B5: no "he came up" for a corps that never did
 
             # F1a fix: resolve_battle builds the outcome description BEFORE the
             # caller distributes casualties, so it bakes the WHOLE-CORPS raw total
@@ -12559,6 +12899,10 @@ class CombatExecutor:
         # previews and odds bands as a strength the army does not have. The
         # bug is a missing REGION, and half the regions were missing.
         involved_regions.update(p.location for p in ctx.def_participants)
+        # FUN-B5 (law 14): a gun corps kept NEXT DOOR left the participants at
+        # stage 13 — after overwatch and the presence had stamped it. The bug
+        # was a missing REGION twice already: its province is named here.
+        involved_regions.update(a.location for a in (ctx.artillery_reinforced_adjacent or ()))
         self._clear_coordination_fields(involved_regions, ctx.world)
 
         # Log battle event
@@ -12606,8 +12950,10 @@ class CombatExecutor:
         atk_artillery = [a for a in ctx.artillery_reinforced_adjacent if a.nation == ctx.marshal.nation]
         def_artillery = [a for a in ctx.artillery_reinforced_adjacent if a.nation == ctx.enemy_marshal.nation]
         # Row MC: the corps that came up (the rescue rule reads them)
+        # (FUN-B5: not a corps the day ended before — `_day_ended_before_they_came`)
         _came = {side: [ctx.world.marshals[r["marshal"]] for r in (getattr(ctx, attr, None) or [])
-                        if isinstance(r, dict) and r.get("arrived") and r.get("marshal") in ctx.world.marshals]
+                        if isinstance(r, dict) and r.get("arrived") and not r.get("day_ended")
+                        and r.get("marshal") in ctx.world.marshals]
                  for side, attr in (("atk", "attacker_reinforcements"), ("def", "defender_reinforcements"))}
         relationship_changes = process_battle_relationships(
             ctx.marshal, ctx.enemy_marshal, ctx.battle_result, ctx.battle_region_name, ctx.world,
@@ -12874,6 +13220,9 @@ class CombatExecutor:
         # ============================================================
         # WS-11: the rout and the fate rolls come off the battle's own stream.
         _rng_kw = {"rng": ctx.battle_rng} if ctx.battle_rng is not None else {}
+        # FUN-B5 FOLLOW: where each lead stood before any retreat of this battle.
+        _stood = {m.name: str(m.location) for m in (ctx.marshal, ctx.enemy_marshal) if m is not None}
+        ctx._guns_stood = _stood
         ctx.forced_retreat_msg = self._handle_forced_retreat(
             ctx.battle_result, ctx.marshal, ctx.enemy_marshal, ctx.world, **_rng_kw
         )
@@ -12888,7 +13237,8 @@ class CombatExecutor:
         if ctx.is_coordinated_battle:
             if not ctx.atk_won:
                 for ctx.p in ctx.atk_participants:
-                    if ctx.p.name != ctx.marshal.name and ctx.p.strength > 0:
+                    if (ctx.p.name != ctx.marshal.name and ctx.p.strength > 0
+                            and not self._guns_wait_on_their_line(ctx, ctx.p)):
                         _p_threshold = ctx.p.get_rout_threshold(FORCED_RETREAT_THRESHOLD)
                         if ctx.p.morale <= _p_threshold:
                             msg = self._apply_forced_retreat_or_break(
@@ -12904,7 +13254,8 @@ class CombatExecutor:
                                 f"(Habsburg Resolve: holds to {int(_p_threshold)}% morale)")
             if not ctx.def_won:
                 for ctx.p in ctx.def_participants:
-                    if ctx.p.name != ctx.enemy_marshal.name and ctx.p.strength > 0:
+                    if (ctx.p.name != ctx.enemy_marshal.name and ctx.p.strength > 0
+                            and not self._guns_wait_on_their_line(ctx, ctx.p)):
                         _p_threshold = ctx.p.get_rout_threshold(FORCED_RETREAT_THRESHOLD)
                         if ctx.p.morale <= _p_threshold:
                             msg = self._apply_forced_retreat_or_break(
@@ -12951,6 +13302,11 @@ class CombatExecutor:
                             f"\n{_shown_name(ctx.p.name)} withdraws"
                             f"{_whither(ctx.world, ctx.p, origin)} after the battle.")
 
+        # FUN-B5 FOLLOW: the guns go where their line goes — after every
+        # retreat of the battle, before the dead are struck off.
+        ctx.forced_retreat_msg += self._the_guns_go_with_their_line(ctx, _stood, _rng_kw)
+
+        if ctx.is_coordinated_battle:
             # Clean up destroyed non-primary participants
             # PC15-1 sibling seam: the [S62] rout loop above can CAPTURE a
             # participant (capture sets strength=0 by design), and this pop
@@ -12974,6 +13330,179 @@ class CombatExecutor:
             ctx.battle_result, ctx.world,
             [ctx.marshal, ctx.enemy_marshal] + list(ctx.atk_participants) + list(ctx.def_participants))
         return _NEXT_STAGE
+
+    @staticmethod
+    def _guns_wait_on_their_line(ctx, p) -> bool:
+        """FUN-B5 (the guns on the map): is this corps of the battle a gun
+        corps the [S62] rout loop leaves alone?
+
+          * HOME (`guns_next_door_keep_their_ground`): one that does not stand
+            in the battle's province came to it from next door and never left
+            its own (Gate 4) — the battle does not drive it out of it.
+          * FOLLOW (`the_guns_go_with_their_line`): one that stands where its
+            lead stood is settled after every retreat, with its line
+            (`_the_guns_go_with_their_line`) — never by itself.
+
+        False for every other corps, and with both seams down. "Beside its
+        lead" reads where the lead stood before the battle's retreats (the
+        review, R2-4: this runs after the lead's own retreat has moved him)."""
+        if not getattr(p, "artillery", False):
+            return False
+        from backend.models.world_state import (
+            guns_next_door_keep_their_ground, the_guns_go_with_their_line)
+        if str(p.location) != str(ctx.battle_region_name):
+            lead = ctx.marshal if p.nation == ctx.marshal.nation else ctx.enemy_marshal
+            stood = getattr(ctx, "_guns_stood", None) or {}
+            lead_was = (stood.get(lead.name) or str(lead.location)) if lead is not None else ""
+            beside_lead = lead is not None and str(p.location) == str(lead_was)
+            if beside_lead:                       # an attack from next door: it stands with its lead
+                return the_guns_go_with_their_line()
+            return guns_next_door_keep_their_ground()
+        return the_guns_go_with_their_line()
+
+    def _the_guns_go_with_their_line(self, ctx, stood: dict, rng_kw: dict) -> str:
+        """FUN-B5 FOLLOW (December 5, 2026): what becomes of each gun corps of
+        a side that did not win, once every retreat of the battle is made.
+
+        Read for every gun corps of a lead's nation standing where that lead
+        stood before the battle (a corps of the battle or not — one driven
+        back earlier today stands there too):
+
+          * a corps of its line still stands there (`line_beside_the_guns`):
+            it stays behind it — nothing is said;
+          * its lead was driven from that province and none of its line is
+            left: it limbers up and goes with him to where he went. A march,
+            not a rout: no fate roll, no attrition; but a beaten army's march
+            (`_a_beaten_armys_march`: out of its works, its order broken as a
+            rout breaks it — the review, R2-3); it has moved and been driven
+            back today (it joins no other battle);
+          * its lead did not leave (he was taken, destroyed, or stands) but a
+            corps of the battle's line was driven from the province and none
+            is left: it goes with the strongest of those, the same march
+            (December 6: "with their line", not only with their lead);
+          * its lead did not leave and no corps of its line marches anywhere:
+            it is alone, and is driven off on its own morale as any corps of
+            the battle is (the [S62] rule, which passed it by to wait for
+            this).
+
+        Returns the lines to add to the battle's telling ("" for none). With
+        the seam down nothing is read."""
+        from backend.models.world_state import the_guns_go_with_their_line
+        if not the_guns_go_with_their_line():
+            return ""
+        world = ctx.world
+        said = ""
+        battle = str(ctx.battle_region_name)
+        sides = ((ctx.marshal, ctx.enemy_marshal, ctx.atk_participants, ctx.atk_won),
+                 (ctx.enemy_marshal, ctx.marshal, ctx.def_participants, ctx.def_won))
+        for lead, victor, participants, won in sides:
+            if lead is None or won:
+                continue
+            was = stood.get(lead.name)
+            if not was:
+                continue
+            fought = {p.name for p in (participants or [])}
+            guns = sorted((m for m in world.marshals.values()
+                           if getattr(m, "artillery", False) and m.nation == lead.nation
+                           and m.name != lead.name and m.strength > 0
+                           and not getattr(m, "captured_by", "")
+                           and (str(m.location) == was
+                                or (m.name in fought and str(m.location) == battle))),
+                          key=lambda m: str(m.name))
+            if not guns:
+                continue
+            went = str(lead.location)
+            lead_left = (lead.strength > 0 and not getattr(lead, "captured_by", "")
+                         and bool(getattr(lead, "retreated_this_turn", False)) and went != was)
+            if not lead_left:
+                # (December 6, the fresh campaigns: Mack destroyed at Tyrol, the
+                # Archduke John driven to Bohemia, and Smola - recovering, no
+                # corps of the battle - left on the field to be fallen on alone
+                # the same turn.) The guns go with their LINE, not only with
+                # their lead: the strongest corps of the battle's line that was
+                # driven from the province and still marches.
+                driven = [p for p in (participants or [])
+                          if p.name != lead.name and not getattr(p, "artillery", False)
+                          and p.strength > 0 and not getattr(p, "captured_by", "")
+                          and not getattr(p, "broken", False)
+                          and bool(getattr(p, "retreated_this_turn", False))
+                          and str(p.location) not in (was, battle)]
+                if driven:
+                    went = str(max(driven, key=lambda p: (p.strength, str(p.name))).location)
+                    lead_left = True
+            for gun in guns:
+                if line_beside_the_guns(world, gun):
+                    continue
+                if lead_left and str(gun.location) == was:
+                    gun.occupation_region = None
+                    gun.occupation_turns_held = 0
+                    gun.occupation_turns_required = 0
+                    order_words = self._a_beaten_armys_march(world, gun, went)
+                    gun.retreated_this_turn = True
+                    gun.moved_this_turn = True
+                    from backend.game_logic.diplomacy import recalculate_war_scores_for_march
+                    recalculate_war_scores_for_march(world, gun, was, went)
+                    world.log_event({"type": "retreat", "marshal": gun.name,
+                                     "nation": getattr(gun, "nation", ""), "from": was, "to": went})
+                    said += (f"\n{_shown_name(gun.name)}'s guns limber up and go with the army"
+                             f"{_whither(world, gun, went)}.{order_words}")
+                elif (gun.name in fought
+                        and gun.morale <= gun.get_rout_threshold(FORCED_RETREAT_THRESHOLD)):
+                    msg = self._apply_forced_retreat_or_break(gun, victor, world, **rng_kw)
+                    if msg:
+                        said += "\n" + msg
+                    baggage = self._tell_orders_taken(world)
+                    if baggage:
+                        said += "\n" + baggage
+        return said
+
+    @staticmethod
+    def _a_beaten_armys_march(world, gun, went: str) -> str:
+        """FUN-B5 FOLLOW, the march itself (the review, R2-3): the guns go with
+        a beaten army, and what a beaten army's march breaks breaks for them
+        too — out of their works (a fortified park carried its works to the
+        next province), their drill and stance gone (a retreat's own resets,
+        `movement_executor._execute_retreat`), and their order broken as a rout
+        breaks it (`_apply_forced_retreat_or_break`: a hold on the province
+        they left walked them back to it alone the next turn) — but a man on
+        his own keeps his task (`own_order.keeps_task`). No fate roll and no
+        attrition: a march, not a rout. Returns the words for the player's own
+        broken order ("" for none)."""
+        from backend.game_logic import own_order as _own_order
+        from backend.models.marshal import Stance
+        keeps_task = _own_order.keeps_task(gun)
+        words = ""
+        if not keeps_task and gun.strategic_order is not None:
+            cmd_type = gun.strategic_order.command_type
+            if cmd_type == "HOLD":
+                gun.holding_position = False
+                gun.hold_region = ""
+            if getattr(gun, "nation", "") == getattr(world, "player_nation", "France"):
+                words = f" {_shown_name(gun.name)}'s {cmd_type} order is cancelled."
+                from backend.notifications import (
+                    create_notification, NotificationPriority, FORCED_RETREAT_ORDER_VOIDED,
+                )
+                world.notifications.add(create_notification(
+                    notification_type=FORCED_RETREAT_ORDER_VOIDED,
+                    priority=NotificationPriority.HIGH,
+                    title=f"{_shown_name(gun.name)} orders lost",
+                    message=(f"{_shown_name(gun.name)}'s guns went with the beaten army to {went}. "
+                             f"Their {cmd_type} order has been cancelled."),
+                    turn_created=int(world.current_turn),
+                    details={"marshal": gun.name, "order_type": cmd_type, "retreat_to": went},
+                ))
+            gun.strategic_order = None
+            clear_order_bound_interrupt(gun)
+        gun.consume_drill()
+        gun.fortified = False
+        gun.defense_bonus = 0
+        gun.turns_fortified = 0
+        gun.stance = Stance.NEUTRAL
+        gun.square_formation = False
+        gun.move_to(went)
+        if keeps_task:
+            _own_order.after_retreat(world, gun)
+        return words
 
     def _refresh_sight_after_attack(self, ctx: AttackContext) -> None:
         """S14G-20 (Pre-Deploy S14h part 2, October 26, 2026): refresh the
@@ -13741,9 +14270,16 @@ class CombatExecutor:
         ctx.arrived_names = []
         for r in ctx.attacker_reinforcements:
             if r.get("arrived"):
-                reinf_messages.append(
-                    f"{_rn(r['marshal'])}'s forces arrived to reinforce "
-                    f"{_rn(ctx.marshal.name)}!")
+                if r.get("day_ended"):
+                    # FUN-B5 (the press): he marched, and the field's day ended
+                    # before his hour — the end screen says "Did not come"
+                    reinf_messages.append(
+                        f"{_rn(r['marshal'])} marched to support {_rn(ctx.marshal.name)}, "
+                        f"but the day ended before he came up.")
+                else:
+                    reinf_messages.append(
+                        f"{_rn(r['marshal'])}'s forces arrived to reinforce "
+                        f"{_rn(ctx.marshal.name)}!")
                 ctx.arrived_names.append(r["marshal"])
             else:
                 reason = r.get("reason", "unknown")

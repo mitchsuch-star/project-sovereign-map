@@ -15,6 +15,7 @@ extends SceneTree
 #   the first step has no press: its answer is the order's own reply (the card).
 #   press kinds: ["answer", "fight" | "leave" | "cancel" | "stand" | "break_off"]
 #                · ["text", "Fight"] · ["seat", corps, place] · ["plan", weight, mode]
+#                · ["guns", gun corps, "edge" | part] (FUN-B5: its place on the card)
 #                · ["kind", word] · ["part", part] · ["field", part] (a click on that
 #                third of the field) · ["key", "enter" | "escape" | "1".."9"]
 #
@@ -296,11 +297,15 @@ func _press(panel, press: Array) -> bool:
 			return _press_meta(panel, "seat", "%s|%s" % [str(press[1]), str(press[2])])
 		"plan":
 			return _press_meta(panel, "plan", "%s|%s" % [str(press[1]), str(press[2])])
+		"guns":
+			# FUN-B5: a gun corps' place on the card — next door ("edge"), or behind a part
+			return _press_meta(panel, "guns", "%s|%s" % [str(press[1]), str(press[2])])
 		"kind":
 			return _press_meta(panel, "kind", str(press[1]))
 		"answer":
 			return _press_meta(panel, "answer", str(press[1]))
 		"part":
+			_wing_reads(panel)
 			return _press_meta(panel, "part", str(press[1]))
 		"field":
 			var field = _field()
@@ -320,6 +325,31 @@ func _press(panel, press: Array) -> bool:
 			key.keycode = KEY_ENTER if name == "enter" else (KEY_ESCAPE if name == "escape" else (KEY_0 + int(name)))
 			return bool(panel.key(key))
 	return false
+
+
+func _wing_reads(panel) -> void:
+	"""FUN-B5 (December 6): a word waits for its part. Each part's button is
+	focused in turn — what a player sees when he points at it — and the help
+	line is read: does it show all the button says? (The help holds
+	`max_lines_visible` lines; the rest is on the button's tooltip.) No picture
+	is taken and nothing is pressed here."""
+	var help = panel.get("_help")
+	if help == null or not (help is Label):
+		return
+	var rows: Array = []
+	for b in panel._all_buttons(panel):
+		var btn: Button = b
+		if str(btn.get_meta("part", "")) == "" or btn.disabled:
+			continue
+		btn.grab_focus()
+		var label: Label = help
+		rows.append({"part": str(btn.get_meta("part", "")), "says": str(btn.get_meta("says", "")),
+				"lines": label.get_line_count(), "shown": label.max_lines_visible,
+				"visible": label.visible, "width": label.size.x,
+				"kind": str((panel.get("_kind") as Dictionary).get("word", "")) if panel.get("_kind") is Dictionary else ""})
+	if not _record.has("wings"):
+		_record["wings"] = []
+	(_record["wings"] as Array).append({"step": _si + 1, "parts": rows})
 
 
 func _press_meta(panel, meta: String, value: String) -> bool:
@@ -550,6 +580,10 @@ func _state(what: String) -> Dictionary:
 	# and how many squadrons of each block are out of its line now
 	if field.has_method("fx_now"):
 		out["fx"] = (field.fx_now() as Dictionary).duplicate(true)
+	# FUN-B5: the guns as they are drawn now — every battery and its look, the gun
+	# corps at the edges, the lines of fire, the words by a line under the guns
+	if field.has_method("guns_now"):
+		out["guns"] = (field.guns_now() as Dictionary).duplicate(true)
 	out["rects"] = {"title": _rect(field._title), "clock": _rect(field._clock),
 			"said": _rect(field._said), "speed": _rect(field._btn_speed),
 			"close": _rect(field._btn_close), "skip_hint": _rect(field._skip_hint)}
@@ -563,6 +597,8 @@ func _state(what: String) -> Dictionary:
 			out["panel"] = read
 			# does everything the panel holds fit in the room it was given?
 			out["panel_fits"] = float(panel.wanted_height(float(panel.size.x))) <= float(panel.size.y) + 1.0
+			out["panel_wants"] = [snappedf(float(panel.wanted_height(float(panel.size.x))), 0.1),
+					snappedf(float(panel.size.y), 0.1)]      # (what it asks for, what it was given)
 			panel.place(Rect2(panel.position, panel.size))
 	if what == "card" or what == "stop" or what == "end":
 		out["layouts"] = field.layouts()

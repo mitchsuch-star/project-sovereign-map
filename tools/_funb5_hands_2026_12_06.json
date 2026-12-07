@@ -1,0 +1,1196 @@
+{
+ "_note": "Row FUN, Session FUN-B5 - the hands (the bars in tools/_funb5_measure.py's docstring, written before this data).",
+ "summary": {
+  "france": {
+   "battles": 10,
+   "best_x_own": 1.0374,
+   "turned": 0,
+   "own_x_plain": 0.9977,
+   "matters": 1.0507,
+   "matters_on": 6
+  },
+  "courts": {
+   "battles": 10,
+   "best_x_own": 1.0064,
+   "turned": 0,
+   "own_x_plain": 1.0456,
+   "matters": 1.1531,
+   "matters_on": 2
+  },
+  "place": {
+   "battles": 10,
+   "up_beats_next": 6,
+   "next_beats_up": 2,
+   "led_up_x_next": 1.0448,
+   "gun_lost_up": 78,
+   "gun_lost_next": 0
+  }
+ },
+ "france": [
+  {
+   "battle": "commanded_historical#0",
+   "field": "Swabia",
+   "side": "attacker",
+   "lead": "Ney",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "Mack",
+   "men": [
+    65850,
+    53800
+   ],
+   "odds": 1.209,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 268,
+   "own": {
+    "exchange": 2.2949,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 2.9509,
+    "gave": 0,
+    "said": "stop 1: guard centre; then the lead"
+   },
+   "x": 1.2858,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "left"
+    },
+    "worst": {
+     "Marmont": "edge"
+    },
+    "best_x_own": 1.1652,
+    "worst_x_own": 0.9788
+   },
+   "matters": {
+    "best": "centre",
+    "worst": "right",
+    "x": 1.2311,
+    "best_x_own": 1.1735
+   },
+   "plain": {
+    "exchange": 2.3745,
+    "own_x_plain": 0.9663
+   },
+   "seconds": 25.1
+  },
+  {
+   "battle": "commanded_austerlitz#8",
+   "field": "Swabia",
+   "side": "attacker",
+   "lead": "Murat",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    27927,
+    45720
+   ],
+   "odds": 0.483,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 228,
+   "own": {
+    "exchange": 0.3997,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.431,
+    "gave": 0,
+    "said": "stop 1: guns left, back centre; then the lead, guns {'Marmont': 'left'}"
+   },
+   "x": 1.0785,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "right"
+    },
+    "worst": {
+     "Marmont": "edge"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 0.9298
+   },
+   "matters": {
+    "best": "right",
+    "worst": "centre",
+    "x": 1.0008,
+    "best_x_own": 1.0
+   },
+   "plain": {
+    "exchange": 0.3979,
+    "own_x_plain": 1.0117
+   },
+   "seconds": 16.8
+  },
+  {
+   "battle": "commanded_marengo#5",
+   "field": "Swabia",
+   "side": "defender",
+   "lead": "Lannes",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    46103,
+    21023
+   ],
+   "odds": 1.98,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Marmont"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 39,
+   "own": {
+    "exchange": 0.3483,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.3483,
+    "gave": 0,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": {
+    "best": "left",
+    "worst": "right",
+    "x": 1.0,
+    "best_x_own": 0.9409
+   },
+   "plain": {
+    "exchange": 0.346,
+    "own_x_plain": 1.0
+   },
+   "seconds": 3.6
+  },
+  {
+   "battle": "commanded_ulm#9",
+   "field": "Rhineland",
+   "side": "defender",
+   "lead": "Lannes",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    41081,
+    17073
+   ],
+   "odds": 1.797,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Marmont"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 23,
+   "own": {
+    "exchange": 0.3105,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.3105,
+    "gave": 0,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 0.3059,
+    "own_x_plain": 1.0
+   },
+   "seconds": 1.7
+  },
+  {
+   "battle": "commanded_lodi#7",
+   "field": "Swabia",
+   "side": "attacker",
+   "lead": "Davout",
+   "nation": "France",
+   "nature": "cautious",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    91531,
+    22478
+   ],
+   "odds": 9.045,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Marmont"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 1,
+   "own": {
+    "exchange": 13.379,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 13.379,
+    "gave": 20,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 13.4001,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.2
+  },
+  {
+   "battle": "ambient_historical#10",
+   "field": "Franche-Comte",
+   "side": "defender",
+   "lead": "Lannes",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "Mack",
+   "men": [
+    52000,
+    31989
+   ],
+   "odds": 1.362,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 372,
+   "own": {
+    "exchange": 0.9183,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.9186,
+    "gave": 0,
+    "said": "left to the lead, guns {'Marmont': 'centre'}"
+   },
+   "x": 1.0004,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "centre"
+    },
+    "worst": {
+     "Marmont": "edge"
+    },
+    "best_x_own": 1.0004,
+    "worst_x_own": 0.9563
+   },
+   "matters": {
+    "best": "left",
+    "worst": "centre",
+    "x": 0.9995,
+    "best_x_own": 0.74
+   },
+   "plain": {
+    "exchange": 0.9183,
+    "own_x_plain": 0.9998
+   },
+   "seconds": 26.8
+  },
+  {
+   "battle": "ambient_austerlitz#6",
+   "field": "Franche-Comte",
+   "side": "defender",
+   "lead": "Murat",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    38145,
+    16698
+   ],
+   "odds": 4.551,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Marmont"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 1,
+   "own": {
+    "exchange": 0.0581,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.0581,
+    "gave": 0,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 0.0581,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.1
+  },
+  {
+   "battle": "ambient_marengo#35",
+   "field": "Lorraine",
+   "side": "defender",
+   "lead": "Soult",
+   "nation": "France",
+   "nature": "literal",
+   "enemy": "Mack",
+   "men": [
+    49109,
+    44666
+   ],
+   "odds": 0.782,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 197,
+   "own": {
+    "exchange": 1.8411,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 1.8436,
+    "gave": 0,
+    "said": "left to the lead, guns {'Marmont': 'right'}"
+   },
+   "x": 1.0014,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "right"
+    },
+    "worst": {
+     "Marmont": "left"
+    },
+    "best_x_own": 1.0014,
+    "worst_x_own": 0.9986
+   },
+   "matters": {
+    "best": "centre",
+    "worst": "right",
+    "x": 1.0925,
+    "best_x_own": 0.8825
+   },
+   "plain": {
+    "exchange": 1.8427,
+    "own_x_plain": 1.0
+   },
+   "seconds": 17.7
+  },
+  {
+   "battle": "ambient_ulm#24",
+   "field": "Rhineland",
+   "side": "defender",
+   "lead": "Ney",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "ArchdukeCharles",
+   "men": [
+    61776,
+    47626
+   ],
+   "odds": 1.135,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 225,
+   "own": {
+    "exchange": 0.7872,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.8181,
+    "gave": 0,
+    "said": "stop 1: guard left; then the lead, guns {'Marmont': 'edge'}"
+   },
+   "x": 1.0392,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "edge"
+    },
+    "worst": {
+     "Marmont": "right"
+    },
+    "best_x_own": 1.0176,
+    "worst_x_own": 1.0
+   },
+   "matters": {
+    "best": "centre",
+    "worst": "right",
+    "x": 1.0,
+    "best_x_own": 0.9855
+   },
+   "plain": {
+    "exchange": 0.7916,
+    "own_x_plain": 0.9999
+   },
+   "seconds": 19.7
+  },
+  {
+   "battle": "ambient_lodi#17",
+   "field": "Lorraine",
+   "side": "defender",
+   "lead": "Massena",
+   "nation": "France",
+   "nature": "aggressive",
+   "enemy": "Mack",
+   "men": [
+    26151,
+    61131
+   ],
+   "odds": 0.418,
+   "guns": {
+    "batteries": [
+     "Marmont"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Marmont": ""
+    }
+   },
+   "hands_tried": 4,
+   "own": {
+    "exchange": 3.4347,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 3.4348,
+    "gave": 20,
+    "said": "left to the lead, guns {'Marmont': 'right'}"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": {
+    "best": {
+     "Marmont": "right"
+    },
+    "worst": {
+     "Marmont": "centre"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 1.0
+   },
+   "matters": null,
+   "plain": {
+    "exchange": 3.4407,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.3
+  }
+ ],
+ "courts": [
+  {
+   "battle": "commanded_historical#0",
+   "field": "Swabia",
+   "side": "defender",
+   "lead": "Mack",
+   "nation": "Austria",
+   "nature": "literal",
+   "enemy": "Ney",
+   "men": [
+    65850,
+    53800
+   ],
+   "odds": 1.209,
+   "guns": {
+    "batteries": [
+     "Smola"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Smola": ""
+    }
+   },
+   "hands_tried": 162,
+   "own": {
+    "exchange": 0.4365,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.4365,
+    "gave": 0,
+    "said": "stop 1: guns centre; stop 2: guns left"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": {
+    "best": {
+     "Smola": "centre"
+    },
+    "worst": {
+     "Smola": "left"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 0.7652
+   },
+   "matters": {
+    "best": "centre",
+    "worst": "left",
+    "x": 1.3296,
+    "best_x_own": 1.0
+   },
+   "plain": {
+    "exchange": 0.3385,
+    "own_x_plain": 1.2898
+   },
+   "seconds": 17.1
+  },
+  {
+   "battle": "commanded_austerlitz#11",
+   "field": "Bohemia",
+   "side": "defender",
+   "lead": "ArchdukeCharles",
+   "nation": "Austria",
+   "nature": "cautious",
+   "enemy": "Ney",
+   "men": [
+    49121,
+    39802
+   ],
+   "odds": 0.976,
+   "guns": {
+    "batteries": [
+     "Smola"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Smola": ""
+    }
+   },
+   "hands_tried": 4,
+   "own": {
+    "exchange": 0.9873,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 0.9874,
+    "gave": 20,
+    "said": "left to the lead, guns {'Smola': 'centre'}"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": {
+    "best": {
+     "Smola": "centre"
+    },
+    "worst": {
+     "Smola": "right"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 1.0
+   },
+   "matters": null,
+   "plain": {
+    "exchange": 0.986,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.4
+  },
+  {
+   "battle": "commanded_marengo#11",
+   "field": "Hanover",
+   "side": "attacker",
+   "lead": "Brunswick",
+   "nation": "Prussia",
+   "nature": "cautious",
+   "enemy": "Wallmoden",
+   "men": [
+    49250,
+    25000
+   ],
+   "odds": 2.22,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Holtzendorff"
+    ],
+    "as_led": {
+     "Holtzendorff": "edge"
+    }
+   },
+   "hands_tried": 144,
+   "own": {
+    "exchange": 2.562,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 2.5624,
+    "gave": 20,
+    "said": "stop 1: guns left, back right; then the lead"
+   },
+   "x": 1.0002,
+   "turned": false,
+   "place": {
+    "best": {
+     "Holtzendorff": "edge"
+    },
+    "worst": {
+     "Holtzendorff": "left"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 0.9762
+   },
+   "matters": {
+    "best": "left",
+    "worst": "right",
+    "x": 1.0,
+    "best_x_own": 1.0
+   },
+   "plain": {
+    "exchange": 2.5229,
+    "own_x_plain": 1.0135
+   },
+   "seconds": 10.2
+  },
+  {
+   "battle": "commanded_jena#10",
+   "field": "Tyrol",
+   "side": "defender",
+   "lead": "ArchdukeJohn",
+   "nation": "Austria",
+   "nature": "cautious",
+   "enemy": "Lannes",
+   "men": [
+    64221,
+    17633
+   ],
+   "odds": 2.503,
+   "guns": {
+    "batteries": [
+     "Smola"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Smola": ""
+    }
+   },
+   "hands_tried": 76,
+   "own": {
+    "exchange": 0.581,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.581,
+    "gave": 0,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": {
+    "best": {
+     "Smola": "left"
+    },
+    "worst": {
+     "Smola": "right"
+    },
+    "best_x_own": 1.0,
+    "worst_x_own": 1.0
+   },
+   "matters": null,
+   "plain": {
+    "exchange": 0.4875,
+    "own_x_plain": 1.1946
+   },
+   "seconds": 6.9
+  },
+  {
+   "battle": "commanded_wagram#9",
+   "field": "Tyrol",
+   "side": "defender",
+   "lead": "Mack",
+   "nation": "Austria",
+   "nature": "literal",
+   "enemy": "Ney",
+   "men": [
+    51070,
+    13102
+   ],
+   "odds": 3.405,
+   "guns": {
+    "batteries": [
+     "Smola"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Smola": ""
+    }
+   },
+   "hands_tried": 4,
+   "own": {
+    "exchange": 0.154,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 0.154,
+    "gave": 0,
+    "said": "left to the lead, guns {'Smola': 'left'}"
+   },
+   "x": 0.9999,
+   "turned": false,
+   "place": {
+    "best": {
+     "Smola": "left"
+    },
+    "worst": {
+     "Smola": "right"
+    },
+    "best_x_own": 0.9999,
+    "worst_x_own": 1.0
+   },
+   "matters": null,
+   "plain": {
+    "exchange": 0.1546,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.4
+  },
+  {
+   "battle": "commanded_lodi#12",
+   "field": "Osnabruck",
+   "side": "attacker",
+   "lead": "Brunswick",
+   "nation": "Prussia",
+   "nature": "cautious",
+   "enemy": "Wallmoden",
+   "men": [
+    47448,
+    4718
+   ],
+   "odds": 14.388,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Holtzendorff"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 1,
+   "own": {
+    "exchange": 3.9283,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 3.9283,
+    "gave": 20,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 3.9237,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.1
+  },
+  {
+   "battle": "ambient_historical#4",
+   "field": "Franconia",
+   "side": "attacker",
+   "lead": "ArchdukeCharles",
+   "nation": "Austria",
+   "nature": "cautious",
+   "enemy": "Bernadotte",
+   "men": [
+    36490,
+    17000
+   ],
+   "odds": 1.733,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Smola"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 30,
+   "own": {
+    "exchange": 2.7781,
+    "gave": 0
+   },
+   "best": {
+    "exchange": 2.9609,
+    "gave": 0,
+    "said": "stop 1: guns centre; then the lead"
+   },
+   "x": 1.0658,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 2.779,
+    "own_x_plain": 1.0
+   },
+   "seconds": 1.9
+  },
+  {
+   "battle": "ambient_austerlitz#2",
+   "field": "Munich",
+   "side": "attacker",
+   "lead": "ArchdukeCharles",
+   "nation": "Austria",
+   "nature": "cautious",
+   "enemy": "Deroy",
+   "men": [
+    46790,
+    15479
+   ],
+   "odds": 3.886,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Smola"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 1,
+   "own": {
+    "exchange": 8.9279,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 8.9279,
+    "gave": 20,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 8.9323,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.1
+  },
+  {
+   "battle": "ambient_marengo#11",
+   "field": "Munich",
+   "side": "attacker",
+   "lead": "Mack",
+   "nation": "Austria",
+   "nature": "literal",
+   "enemy": "Bernadotte",
+   "men": [
+    42161,
+    37880
+   ],
+   "odds": 0.928,
+   "guns": {
+    "batteries": [],
+    "next_door": [
+     "Smola"
+    ],
+    "as_led": {}
+   },
+   "hands_tried": 1,
+   "own": {
+    "exchange": 0.8149,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 0.8149,
+    "gave": 20,
+    "said": "own"
+   },
+   "x": 1.0,
+   "turned": false,
+   "place": null,
+   "matters": null,
+   "plain": {
+    "exchange": 0.8142,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.2
+  },
+  {
+   "battle": "ambient_ulm#2",
+   "field": "Franconia",
+   "side": "attacker",
+   "lead": "Mack",
+   "nation": "Austria",
+   "nature": "literal",
+   "enemy": "Bernadotte",
+   "men": [
+    53332,
+    11084
+   ],
+   "odds": 6.103,
+   "guns": {
+    "batteries": [
+     "Smola"
+    ],
+    "next_door": [],
+    "as_led": {
+     "Smola": ""
+    }
+   },
+   "hands_tried": 5,
+   "own": {
+    "exchange": 5.3517,
+    "gave": 20
+   },
+   "best": {
+    "exchange": 5.3541,
+    "gave": 20,
+    "said": "left to the lead, guns {'Smola': 'edge'}"
+   },
+   "x": 1.0004,
+   "turned": false,
+   "place": {
+    "best": {
+     "Smola": "edge"
+    },
+    "worst": {
+     "Smola": "right"
+    },
+    "best_x_own": 1.0004,
+    "worst_x_own": 1.0
+   },
+   "matters": null,
+   "plain": {
+    "exchange": 5.3582,
+    "own_x_plain": 1.0
+   },
+   "seconds": 0.2
+  }
+ ],
+ "place": [
+  {
+   "battle": "commanded_historical#0",
+   "field": "Swabia",
+   "side": "attacker",
+   "gun": "Marmont",
+   "lead": "Ney",
+   "nature": "aggressive",
+   "as_fought": "",
+   "up_behind": "left",
+   "up_x_next": 1.1904,
+   "led_up_x_next": 1.0216,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 11,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "commanded_austerlitz#8",
+   "field": "Swabia",
+   "side": "attacker",
+   "gun": "Marmont",
+   "lead": "Murat",
+   "nature": "aggressive",
+   "as_fought": "",
+   "up_behind": "right",
+   "up_x_next": 1.0755,
+   "led_up_x_next": 1.0754,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "commanded_marengo#11",
+   "field": "Hanover",
+   "side": "attacker",
+   "gun": "Holtzendorff",
+   "lead": "Brunswick",
+   "nature": "cautious",
+   "as_fought": "edge",
+   "up_behind": "centre",
+   "up_x_next": 0.9743,
+   "led_up_x_next": 0.9857,
+   "up_gave": 20,
+   "next_gave": 20,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "commanded_ulm#11",
+   "field": "Rhineland",
+   "side": "defender",
+   "gun": "Marmont",
+   "lead": "Lannes",
+   "nature": "aggressive",
+   "as_fought": "",
+   "up_behind": "left",
+   "up_x_next": 1.2554,
+   "led_up_x_next": 1.2542,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 766,
+   "gun_lost_next": 0,
+   "driven_off_up": 20,
+   "driven_off_next": 20
+  },
+  {
+   "battle": "ambient_historical#10",
+   "field": "Franche-Comte",
+   "side": "defender",
+   "gun": "Marmont",
+   "lead": "Lannes",
+   "nature": "aggressive",
+   "as_fought": "",
+   "up_behind": "centre",
+   "up_x_next": 1.0461,
+   "led_up_x_next": 1.046,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "ambient_austerlitz#0",
+   "field": "Franconia",
+   "side": "attacker",
+   "gun": "Smola",
+   "lead": "ArchdukeCharles",
+   "nature": "cautious",
+   "as_fought": "edge",
+   "up_behind": "left",
+   "up_x_next": 0.9872,
+   "led_up_x_next": 0.9835,
+   "up_gave": 20,
+   "next_gave": 20,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "ambient_marengo#22",
+   "field": "Dresden",
+   "side": "attacker",
+   "gun": "Kutaisov",
+   "lead": "Buxhowden",
+   "nature": "literal",
+   "as_fought": "",
+   "up_behind": "right",
+   "up_x_next": 1.0827,
+   "led_up_x_next": 1.0817,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "ambient_ulm#2",
+   "field": "Franconia",
+   "side": "attacker",
+   "gun": "Smola",
+   "lead": "Mack",
+   "nature": "literal",
+   "as_fought": "",
+   "up_behind": "left",
+   "up_x_next": 0.9996,
+   "led_up_x_next": 0.9996,
+   "up_gave": 20,
+   "next_gave": 20,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "ambient_jena#23",
+   "field": "Swabia",
+   "side": "attacker",
+   "gun": "Smola",
+   "lead": "Mack",
+   "nature": "literal",
+   "as_fought": "",
+   "up_behind": "left",
+   "up_x_next": 0.997,
+   "led_up_x_next": 0.9967,
+   "up_gave": 20,
+   "next_gave": 20,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  },
+  {
+   "battle": "ambient_lodi#5",
+   "field": "Rhineland",
+   "side": "defender",
+   "gun": "Marmont",
+   "lead": "Ney",
+   "nature": "aggressive",
+   "as_fought": "",
+   "up_behind": "left",
+   "up_x_next": 1.0292,
+   "led_up_x_next": 1.0292,
+   "up_gave": 0,
+   "next_gave": 0,
+   "gun_lost_up": 0,
+   "gun_lost_next": 0,
+   "driven_off_up": 0,
+   "driven_off_next": 0
+  }
+ ],
+ "faults": {
+  "fights": 40582,
+  "count": {},
+  "shown": [],
+  "ridden": [
+   1330,
+   0
+  ]
+ }
+}

@@ -726,6 +726,196 @@ def bench_stands(nation: str) -> bool:
     return True
 
 
+def the_gun_corps_stand() -> bool:
+    """Row FUN, FUN-B5 "the guns" (December 5, 2026 — the user's answer in
+    Plan Mode: "A gun corps per power"): each great power's gun corps stands
+    on the map when a campaign of 1805 begins. They are authored in
+    `europe_1805.json`'s `gun_corps_start` block — {court: {name, location}},
+    each NAMING a man of that court's bench (`marshal_pool`), so no man is
+    written twice; `from_scenario` reads the block through this seam before
+    validation (`stand_the_gun_corps`): up, the man stands where the block
+    puts him with the corps a commission would raise him (3,000 men: 30 guns)
+    and is struck from the bench; down, he stays on the bench and no gun
+    corps is on the map, as before the session. No gold, no manpower, no
+    notice. A saved campaign keeps the start it was begun with — nothing here
+    is read on a load.
+
+    Held down two ways, as the field is (`battle_field.the_field_fights`): a
+    tool's `--seam backend.models.world_state:the_gun_corps_stand=False`, and
+    the environment (`INK_IRON_GUN_CORPS=0`). The suite pins the second
+    (`tests/conftest.py`), because a variable reaches what a patch cannot —
+    the driver's children and the sandboxed backends — so every board recorded
+    before the session boots as it was recorded; the session's own tests
+    raise it."""
+    return os.environ.get("INK_IRON_GUN_CORPS", "") != "0"
+
+
+# ── FUN-B5, the guns on the MAP (December 5, 2026 — the user: "does the ai
+# effectivley fight these battles are there cheese methods or faults") ──────
+# Fourteen fresh campaigns with the gun corps standing (443 battles) showed
+# what a 3,000-man corps of guns is on the map when nothing says it belongs
+# to a line: an attacker named it as his target while a whole army of its
+# nation stood in its province, and it fought alone as a line of foot (43
+# such battles, the guns never once the attacker); driven back it was a
+# "broken remnant" under the fate floor, and taken 4 times in 10; a court's
+# levies all went to it as "the weakest corps" (corps of 150 to 290 guns); a
+# court marched or shipped it alone into hostile ground on the first turn.
+# Six rules, each its own switch - and a seventh, ROAD, of December 6 (the
+# user: "without obvious cheese"). Each stands with the gun corps
+# (`the_gun_corps_stand`: the suite and every recorded board hold that down,
+# so a gun corps commissioned on an older board is the corps it was), and a
+# tool's `--seam backend.models.world_state:<name>=False` holds one alone.
+GUN_CORPS_MAX_MEN = 6000       # a gun park's ceiling: 60 guns - the corps' own batch and one levy
+GUN_CORPS_REMNANT_MEN = 1500   # a gun corps is a broken remnant under half its batch (a line corps: 5,000)
+
+
+def the_line_covers_its_guns() -> bool:
+    """COVER: an attack named at a gun corps falls on the strongest corps of
+    its nation standing in its province that is no gun corps — the guns stand
+    behind their line (`combat_executor.line_before_the_guns`, read by the
+    game's ONE cover rule, so the swap, every quote and the courts' own odds
+    follow). Down: a gun corps is a target like any other."""
+    return the_gun_corps_stand()
+
+
+def the_guns_go_with_their_line() -> bool:
+    """FOLLOW: a gun corps is not driven off a field by itself. While a corps
+    of its nation that is no gun corps still stands in its province it stays
+    behind it; when the lead it stood with is driven from that province and
+    none is left there, it limbers up and goes with him — no rout, no fate
+    roll (`combat_executor._the_guns_go_with_their_line`). And (December 6,
+    2026) where its lead did not leave — taken, destroyed, or standing — it
+    goes with the strongest corps of its line that was driven from the
+    province: the guns go with their LINE, not only with their lead. Down: it
+    is routed on its own morale, like any corps of the battle."""
+    return the_gun_corps_stand()
+
+
+def guns_next_door_keep_their_ground() -> bool:
+    """HOME: a gun corps that came to a battle from the province beside it
+    never left that province (Gate 4), so the battle does not drive it out of
+    it. Down: it is routed from its own province — into the battle's, where
+    the road was free (the victor had not yet advanced), and taken there."""
+    return the_gun_corps_stand()
+
+
+def a_gun_corps_is_no_remnant() -> bool:
+    """FLOOR: the fate of a cornered marshal waits on a corps "under 5,000
+    men" (`MARSHAL_FATE_STRENGTH_FLOOR`) — every gun corps there is, whole
+    (3,000). A gun corps is a remnant under `GUN_CORPS_REMNANT_MEN`. Down: the
+    one floor for every arm."""
+    return the_gun_corps_stand()
+
+
+def a_gun_park_has_a_ceiling() -> bool:
+    """PARK: a gun corps takes a levy only while all of it fits under
+    `GUN_CORPS_MAX_MEN` (`gun_park_is_full`: the named order is refused in
+    plain words, every levy selector passes it over). Down: no ceiling."""
+    return the_gun_corps_stand()
+
+
+def the_courts_keep_their_guns_with_the_line() -> bool:
+    """KEEP (the courts' side alone): a court never ships its gun corps on a
+    descent, and a gun corps with no corps of its own line in its province and
+    an enemy army beside it steps back to its nearest foot. And (December 6,
+    2026) the guns march with their army: a gun corps with no army of its line
+    beside it takes the road to the nearest one within six provinces, by land
+    (`EnemyAI._guns_march_to_their_army`), one that stands with its line
+    is not walked off alone by its court's other rungs
+    (`_guns_would_leave_their_line`), one driven back with its army rallies
+    WITH it (`_guns_rally_with_their_army`), and no corps of the line marches
+    off and leaves its nation's gun corps alone beside the enemy
+    (`_line_would_leave_its_guns`). Down: the courts move their gun corps as
+    they did."""
+    return the_gun_corps_stand()
+
+
+def a_lone_gun_corps_closes_no_road() -> bool:
+    """ROAD (December 6, 2026 — the user: "also test battles allow creative
+    depth overalll without obvious cheese"): a beaten army may not retreat
+    into a province where an enemy corps stands — but guns with no line to
+    stand behind hold no ground. Where every enemy corps in a province is a
+    gun corps the retreat reads it as if they were not there: he goes where he
+    would go with nobody on that road (`WorldState.
+    get_safe_retreat_destination`). Measured in the real game
+    (`tools/_funb5_austerlitz.py --cork`): any corps with men closed a road,
+    so Marmont's 3,000 guns marched alone onto Mack's one road made a ring of
+    it — captured outright — and no general, able or poor, ever fell on the
+    cork (7 openings of 7). A first form of this rule kept the gun-held
+    province as his LAST road; he then took a worse one to avoid the guns, and
+    the cork still turned 5 catches in 7 into 7. Down: any corps with men
+    closes a road."""
+    return the_gun_corps_stand()
+
+
+def gun_park_is_full(marshal) -> bool:
+    """PARK: True where `marshal` is a gun corps one more levy does not fit
+    in (`ARTILLERY_RECRUIT_AMOUNT` over `GUN_CORPS_MAX_MEN`). ONE source: the
+    named order's refusal, the player's levy selectors, the courts' purse."""
+    if not getattr(marshal, "artillery", False) or not a_gun_park_has_a_ceiling():
+        return False
+    try:
+        men = int(getattr(marshal, "strength", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return men + ARTILLERY_RECRUIT_AMOUNT > GUN_CORPS_MAX_MEN
+
+
+def gun_park_refusal(marshal) -> str:
+    """PARK: the refusal's one sentence, or "" where the park has room."""
+    if not gun_park_is_full(marshal):
+        return ""
+    from backend.game_logic.battle_field import MEN_A_GUN
+    men = int(getattr(marshal, "strength", 0) or 0)
+    return (f"{getattr(marshal, 'name', '')}'s gun park is full: it has {men // MEN_A_GUN} guns, a levy brings "
+            f"{ARTILLERY_RECRUIT_AMOUNT // MEN_A_GUN} more, and a gun corps holds "
+            f"{GUN_CORPS_MAX_MEN // MEN_A_GUN} at most.")
+
+
+def stand_the_gun_corps(scenario_data: dict) -> None:
+    """FUN-B5: stand each court's authored gun corps (`gun_corps_start`) —
+    in place, on the scenario's own data, before the S14k filters and the
+    validator read it. The block is the BOOT's alone and never reaches the
+    world: it is taken off the data whether the seam is up or down. A man
+    moves from his court's bench to the roster with the bench entry's own
+    fields (its price aside), the province the block names, and the corps a
+    commission would raise for his arm; he is seated after every authored
+    seat, in roster order, as a man commissioned later would be
+    (`precedence.seat_of`). A block that is not sound FAILS THE BOOT, seam
+    up or down (`modding.validator.gun_corps_start_problems` — a gun corps
+    that silently does not stand is an authoring error)."""
+    if "gun_corps_start" in scenario_data:
+        from backend.modding.validator import gun_corps_start_problems
+        regions = scenario_data.get("regions")
+        problems = gun_corps_start_problems(scenario_data, set(regions) if isinstance(regions, dict) else None)
+        if problems:
+            raise ValueError("Invalid scenario: " + "; ".join(f"{path}: {why}" for path, why in problems))
+    block = scenario_data.pop("gun_corps_start", None)
+    scenario_data.pop("_gun_corps_start_comment", None)
+    if not isinstance(block, dict) or not the_gun_corps_stand():
+        return
+    marshals = scenario_data.get("marshals")
+    pool = scenario_data.get("marshal_pool")
+    if not isinstance(marshals, dict) or not isinstance(pool, dict):
+        return
+    from backend.game_logic.recruitment import corps_requirement
+    for court, entry in block.items():
+        rows = pool.get(court)
+        if not isinstance(entry, dict) or not isinstance(rows, list):
+            continue
+        name = entry.get("name")
+        man = next((row for row in rows if isinstance(row, dict) and row.get("name") == name), None)
+        if man is None or name in marshals or not isinstance(entry.get("location"), str):
+            continue
+        stood = {key: copy.deepcopy(value) for key, value in man.items() if key != "cost"}
+        stood["name"], stood["nation"], stood["location"] = name, court, entry["location"]
+        strength = entry.get("strength")
+        stood["strength"] = (int(strength) if isinstance(strength, int) and not isinstance(strength, bool)
+                             and strength > 0 else int(corps_requirement(man)[1]))
+        marshals[name] = stood
+        pool[court] = [row for row in rows if row is not man]
+
+
 def force_limit_floor(world, nation: str) -> int:
     """S14k K5: the force-limit floor of `nation`'s tier — the authored
     `NATION_POWER_TIERS` the capital garrisons read (unauthored courts read
@@ -6587,6 +6777,9 @@ class WorldState:
 
         roads_closed = self.roads_closed_to(marshal)
 
+        # Row FUN, FUN-B5 ROAD: a gun corps standing alone closes no road.
+        guns_close_no_road = a_lone_gun_corps_closes_no_road()
+
         # Check ADJACENT regions only (distance 1)
         for candidate_name in current_region.adjacent_regions:
             candidate_region = self.get_region(candidate_name)
@@ -6627,7 +6820,12 @@ class WorldState:
             debug_print(f"    [RETREAT DEBUG] Checking {candidate_name}: controller={controller}, allies={len(allied_marshals)}, enemies={len(enemy_marshals)}, dist_from_attacker={dist_from_attacker}")
 
             # Skip regions with enemy marshals (can't retreat INTO enemies!)
-            if enemy_marshals:
+            # FUN-B5 ROAD: ... unless every one of them is a gun corps — guns
+            # with no line hold no ground, and the province is read below as
+            # if they were not in it (its own tier, FUN-B3's closed road and
+            # a neutral court's frontier all as they are).
+            if enemy_marshals and not (guns_close_no_road and all(
+                    getattr(m, "artillery", False) for m in enemy_marshals)):
                 debug_print("      -> Skip: enemy marshals present")
                 continue
 
@@ -7705,6 +7903,9 @@ class WorldState:
             _client = levy_passes_over(self, m) if for_levy else None
             if _client:
                 filtered_out.append(_client)
+            elif for_levy and gun_park_is_full(m):
+                # FUN-B5 PARK: the levy's selector passes over a full gun park.
+                filtered_out.append(f"{m.name} (his gun park is full)")
             elif for_order and isinstance(getattr(m, "trial", None), dict):
                 # Row IC, Session 2b (the review): `for_order` — the pick is a
                 # man to be ORDERED, and one on his task to prove himself
@@ -12057,6 +12258,11 @@ class WorldState:
                 for name, marshal in default_marshals.items()
             }
 
+        # FUN-B5: each great power's gun corps stands at the start through its
+        # own seam (`gun_corps_start`: a man of the bench, a province) — read
+        # first, off the bench as authored, so the S14k seams below and the
+        # validator see the board that boots.
+        stand_the_gun_corps(scenario_data)
         # S14k K1/K2: the courts' 1805 field corps and their benches stand at
         # boot through their seams, read before validation so the validator
         # sees the board that boots.

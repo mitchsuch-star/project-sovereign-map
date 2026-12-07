@@ -1595,6 +1595,10 @@ class TestTheReportIsTheEnemysMoves:
         # card before a pitched battle he orders, and its three rounds.
         # 68 -> 69 (row FUN, FUN-B3, November 29, 2026): "The horse on the
         # battlefield" — the horse's charge (the user's word), filed under H.
-        assert len(names) == 69 and "Order of battle" in names
+        # 69 -> 70 (row FUN, FUN-B5, December 5, 2026): "The guns in a big
+        # battle" — every corps' own guns and what a gun corps does more, filed
+        # under G, after the Guard.
+        assert len(names) == 70 and "Order of battle" in names
         horse = names.index("The horse on the battlefield")
-        assert names[horse - 1] == "The Guard" and names[horse + 1] == "Intelligence levels"
+        assert names[horse - 1] == "The guns in a big battle" and names[horse + 1] == "Intelligence levels"
+        assert names[horse - 2] == "The Guard"

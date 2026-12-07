@@ -218,8 +218,13 @@ NO_HEADLINE = "(no headline)"
 # battle is the one throw; unset or anything else, a played 1805 campaign's
 # field battles are fought on the field. A run made before November 28, 2026
 # has no such key and was the one throw.)
+# (Row FUN, FUN-B5: `INK_IRON_GUN_CORPS` — "0" begins a campaign of 1805 as it
+# began before December 5, 2026, every gun corps on its court's bench; unset
+# or anything else, each great power's gun corps stands on the map at the
+# start. A run made before that day has no such key and began without them.)
 BOARD_ENV_KEYS = ("SOVEREIGN_SCENARIO", "SOVEREIGN_SMOKE_START", "SOVEREIGN_MAP",
-                  "SOVEREIGN_SEED", "LLM_MODE", "DEBUG_MODE", "INK_IRON_FIELD")
+                  "SOVEREIGN_SEED", "LLM_MODE", "DEBUG_MODE", "INK_IRON_FIELD",
+                  "INK_IRON_GUN_CORPS")
 # What THE_DRIVER_SETS_THE_BOARD_ENV sets. Each is the engine's own no-op:
 # `_resolve_scenario_path` / `_build_new_world` `.strip()` the scenario and the
 # smoke preset and read "" as unset; `europe` is `_resolve_sovereign_map`'s

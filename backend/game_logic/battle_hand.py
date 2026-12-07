@@ -92,7 +92,11 @@ ACTIONS = ("look", "fight", "word", "leave", "cancel")
 # `_raw_input`: it re-arms asks the first order already passed)
 CARRIED_FLAGS = ("_army_order", "_in_a_list", "held_back", "_auto_assigned",
                  "_auto_assign_explanation", "_target_disclosure", "_target_disclosure_fought")
-HAND_KEYS = ("ask", "card", "final", "seats", "weight", "mode", "words", "leave")
+# (FUN-B5: `guns` — the card's place for each of the player's gun corps: a part
+# of his line to stand behind, or `battle_field.NEXT_DOOR` for one that answered
+# the call and is kept in its province; read by `combat_executor._field_guns`)
+HAND_KEYS = ("ask", "card", "final", "seats", "weight", "mode", "words", "leave", "guns")
+GUN_PLACES = _field.PARTS + (_field.NEXT_DOOR,)
 
 WAITS = "A battle waits for your word, Sire: fight it, or call it off, before anything else."
 NOTHING_WAITS = "No battle is waiting for your word."
@@ -363,6 +367,8 @@ def _hand_of(rec: Dict[str, Any]) -> Dict[str, Any]:
         hand["seats"] = dict(card["seats"])
     if card.get("weight"):
         hand["weight"], hand["mode"] = str(card["weight"]), str(card.get("mode") or "attack")
+    if card.get("guns"):
+        hand["guns"] = dict(card["guns"])            # FUN-B5: where each of his gun corps stands
     if rec.get("leave"):
         hand["leave"] = int(rec["leave"])
     if not rec.get("fought") and not rec.get("leave"):
@@ -613,6 +619,128 @@ def _closed_by_the_road(row: Dict[str, Any], marching: bool, enemy: str) -> str:
     return ""
 
 
+# ── Row FUN, FUN-B5: the guns on the card (`battle_field` law 14) ──────────
+
+EDGE_WORDS = {"own": "behind your line", "left": "on your left", "right": "on your right"}
+MASSING_SAYS = ("Every gun of yours that can reach — on the field and next door — turns all its fire "
+                "on the part of his line you choose, until the next stop. His men there lose heart "
+                "faster; the rest of his line goes without your guns' fire meanwhile. No gun moves.")
+# (the user's word, December 5: "give all units some guns just make the main gun
+# units do more") — with every corps' own guns on the field, the word is the GUN
+# CORPS' alone, and both sentences say so
+MASSING_SAYS_GUN_CORPS = ("Every gun corps of yours that can reach — on the field and next door — turns all "
+                          "its fire on the part of his line you choose, until the next stop. His men there "
+                          "lose heart faster; the rest of his line goes without that fire meanwhile. No gun "
+                          "moves, and each corps' own guns fire on as before.")
+NO_GUN_CORPS_SAYS = ("A gun corps turns all its fire on one part of his line. Each corps' own guns stay "
+                     "with it and fire at the men in front of them.")
+
+
+def _corps_bring_guns() -> bool:
+    return bool(_field.the_guns_stand_back() and _field.every_corps_brings_guns())
+
+
+def _gun_rows(record: Optional[Dict[str, Any]], side: str) -> Dict[str, Dict[str, Any]]:
+    """One side's gun corps in a look's field, by name: the batteries on the
+    field or coming to it (the corps' own rows), and the gun corps next door
+    (`record["guns"]["edge"]`) — each with `place`: the part it stands behind,
+    or `battle_field.NEXT_DOOR`; and `answered`: the card may move it between
+    the two (it answered the call from a province beside the battle's)."""
+    record = record if isinstance(record, dict) else {}
+    out: Dict[str, Dict[str, Any]] = {}
+    for row in ((record.get("sides") or {}).get(side) or {}).get("corps") or []:
+        if row.get("battery"):
+            out[str(row.get("name"))] = dict(row, place=str(row.get("post") or ""),
+                                             answered=1 if row.get("next_door") else 0)
+    for gun in (record.get("guns") or {}).get("edge") or []:
+        if gun.get("side") == side and gun.get("corps"):
+            out[str(gun["corps"])] = dict(gun, name=str(gun["corps"]), place=_field.NEXT_DOOR,
+                                          answered=1 if gun.get("answered") else 0)
+    return out
+
+
+def _gun_places(look: Optional[Dict[str, Any]], side: str) -> Dict[str, str]:
+    """{gun corps: the place it has} on one side of a look's field."""
+    return {name: str(row.get("place") or "") for name, row in _gun_rows((look or {}).get("field"), side).items()}
+
+
+def _guns_on_card(record: Dict[str, Any], mine: str, enemy: str) -> List[Dict[str, Any]]:
+    """The card's guns (the user's answer: "I choose on the card"): each of
+    the player's gun corps with the place it has as the card is filled in, the
+    places it may take, and what each will DO — said before it is pressed
+    (golden rule 11), in his own frame. One that answered the call from next
+    door may be kept there or brought up behind a part of his line; one that
+    stands in the battle's province chooses its part; one that did not answer
+    fires from where it stands, and the card says so."""
+    side = _field.SIDES.index(mine)
+    share = _field.EDGE_SHARE
+    as_much = ("as much" if share >= 0.9 else "about three quarters as much" if share >= 0.63
+               else "about half as much" if share >= 0.42 else "about a third as much" if share >= 0.29
+               else "about a quarter as much")
+    out: List[Dict[str, Any]] = []
+    for name, row in _gun_rows(record, mine).items():
+        who = f"{_shown(name)}'s"
+        guns = int(row.get("guns") or 0)
+        place = str(row.get("place") or "")
+        answered = bool(row.get("answered"))
+        next_door = place == _field.NEXT_DOOR
+        province = str(row.get("from") or "")
+        hour = int(row.get("hour") or 0)
+        when = f"in the {_field._ordinal(hour)} hour" if hour else "from the first hour"
+        edge = EDGE_WORDS.get(str(row.get("edge") or "own"), EDGE_WORDS["own"])
+        # (the review, R1-4: a park of fewer men than one gun's crew is one gun —
+        # "Marmont's 1 guns stay" — so the words agree with the count)
+        one = guns == 1
+        n = "one gun" if one else f"{guns} guns"
+        s = "s" if one else ""
+        they, them, their = ("It", "it", "its") if one else ("They", "them", "their")
+        choices: List[Dict[str, str]] = []
+        if answered or next_door:
+            stay = (f"stay{s} in {province}" if province
+                    else f"stay{s} in {'its' if one else 'their'} own province")
+            choices.append({
+                "place": _field.NEXT_DOOR, "label": "From next door",
+                "does": (f"{who} {n} {stay} and fire{s} in {edge} from the first hour. "
+                         f"{they} only frighten{s} {enemy}'s men — {as_much} as guns on the field — "
+                         f"and add{s} no weight to the battle. Nothing can reach {them}: "
+                         f"{they.lower()} lose{'s' if one else ''} no men.")})
+        if answered or not next_door:
+            comes = f"come{s} onto the field {when} and stand{s}" if hour else f"stand{s}"
+            # (the game's own rule for guns that answer a call: they fire and go
+            # back — the corps is in its own province again when the battle is done)
+            back = f" After the battle the corps is back in {province}." if (answered and province) else ""
+            for part in (_field.PARTS if side == 0 else tuple(reversed(_field.PARTS))):
+                wing = _field._wing(side, part)
+                reach = ((f"in front of {them} and on both wings") if part == "centre"
+                         else f"in front of {them} and at the centre, not on the far wing")
+                choices.append({
+                    "place": part, "label": f"Behind the {wing}",
+                    "does": (f"{who} {n} {comes} behind your {wing}. {they} fire{s} over your men at "
+                             f"{enemy}'s line {reach}: {they.lower()} kill{s} a little and frighten{s} "
+                             f"a lot, and {their} weight counts in the battle. His guns can silence "
+                             f"{them}, and his horse can ride {them} down if your line there is driven "
+                             f"off.{back}")})
+        if next_door:
+            whence = f"from {province}" if province else "from the next province"
+            says = (f"Fires in {edge} from the first hour, {whence}." if answered else
+                    f"Fires in {edge} from the first hour, {whence}. It did not answer the call "
+                    f"to this battle, so it cannot be brought up.")
+        else:
+            wing = _field._wing(side, place) if place in _field.PARTS else "centre"
+            says = (f"Comes up {when} and stands behind your {wing}." if hour
+                    else f"Stands behind your {wing}.")
+        out.append({
+            "name": name, "shown": _shown(name), "guns": guns, "place": place,
+            "answered": answered, "edge": str(row.get("edge") or ""),
+            "from": str(row.get("from") or ""), "hour": hour,
+            # (one place alone is no choice; and with the place's seam down the
+            # card asks nothing — each gun corps stands where the field puts it)
+            "says": says,
+            "choices": choices if (len(choices) > 1 and _field.the_guns_place_is_chosen()) else [],
+        })
+    return out
+
+
 def _plans(lead: str, stops: List[int], side: int = 0) -> List[Dict[str, str]]:
     """The plan's choices, each with what it will do — in everyday words, in
     the player's own frame (FUN-B4: a defender's left is the field's right);
@@ -656,9 +784,19 @@ def _kinds(offer: List[Dict[str, Any]], commanders: Dict[str, str], side: int = 
         why = "" if ok else (whys.pop() if len(whys) == 1 else " ".join(
             f"{_field._wing(side, str(row.get('part') or '')).capitalize()}: {row.get('why')}"
             for row in rows if row.get("why")))
+        # FUN-B5 (law 14): guns MASSED turn their fire and do not move — the
+        # word's own sentence says so (each part's row says whose guns, and what
+        # it leaves unanswered: `battle_field._offer`)
+        does = MASSING_SAYS if (word == "guns" and any(row.get("mass") for row in rows)) else WORD_SAYS[word]
+        if word == "guns" and _corps_bring_guns():
+            # every corps brings its own guns: the word is the gun corps' alone — and
+            # with none in this battle the button says what it would be for
+            massing = any(row.get("mass") for row in rows)
+            no_gun_corps = (not massing) and (not ok) and why == _field.NO_GUN_CORPS
+            does = (MASSING_SAYS_GUN_CORPS if massing else NO_GUN_CORPS_SAYS if no_gun_corps else does)
         out.append({"word": word, "label": WORD_LABELS[word], "price": int(rows[0].get("price") or 0),
                     "ok": 1 if ok else 0, "why": why,
-                    "does": WORD_SAYS[word], "parts": rows})
+                    "does": does, "parts": rows})
     for word in ("break_off", "stand", "leave"):
         row = next((dict(o) for o in offer if o.get("word") == word), None)
         if row is not None:
@@ -816,6 +954,12 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             "men": int(row.get("men") or 0), "arm": str(row.get("arm") or ""),
             "seat": str(row.get("seat") or ""), "late": int(row.get("late") or 0),
             "guard": bool(row.get("sovereign")) and not row.get("lead"), "lead": bool(row.get("lead")),
+            # FUN-B5 (law 14): a battery holds no place in the line — its place is
+            # the card's guns item (`guns`, below), never one of the seats
+            "battery": bool(row.get("battery")),
+            # ... and every corps' own guns (0 for a gun corps — its guns are the
+            # card's guns item — and with that seam down)
+            "own_guns": int(row.get("own_guns") or 0),
             "blocks": len(row.get("blocks") or []),
             "note": " ".join(notes),
             # FUN-B3 (law 12): the road he comes by and his hour; the province he
@@ -852,6 +996,17 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         record["sides"] = dict(sides, **{theirs: {"corps": [], "lead": ""}})
         record["timeline"] = []
         record["why"] = ""
+        if isinstance(record.get("guns"), dict):
+            # FUN-B5: ...nor of his guns next door (they are seen when they fire),
+            # nor of the guns his corps bring (`line`: his own figure is struck)
+            ours = _field.SIDES.index(mine)
+            line = {str(part): [int(guns[side]) if side == ours else 0 for side in (0, 1)]
+                    for part, guns in (record["guns"].get("line") or {}).items()
+                    if isinstance(guns, (list, tuple)) and len(guns) == 2}
+            record["guns"] = {"edge": [gun for gun in record["guns"].get("edge") or []
+                                       if gun.get("side") != theirs], "told": []}
+            if line:
+                record["guns"]["line"] = line
     else:
         _hide_what_has_not_come(record, theirs)
         # (the review) the day is not over: nothing says yet how it went — the look
@@ -891,6 +1046,8 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
     }
     if at_card:
         out["plans"] = _plans(lead_shown, out["stops"], side_index)
+        # FUN-B5 (law 14): his own gun corps, the place each has and may take
+        out["guns"] = _guns_on_card(record, mine, _shown(foe_name))
         # (FUN-B4: one line under the field, as FUN-B2's card says it — on a small
         # window a second line took the card's rows' room, and the panel then grew
         # at the first stop; that the card is filled in as the marshal would have
@@ -926,7 +1083,7 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         out["coming_line"] = ("Still to come: " + "; ".join(out["coming"]) + ".") if out["coming"] else ""
         # the words he has given at THIS stop so far (it waits until he goes on)
         out["given"] = [line for line in (
-            _field._word_line(word, side_index, lead_shown, _shown(word.get("corps")))
+            _field._word_line(word, side_index, lead_shown, _shown(word.get("corps")), _shown(foe_name))
             for word in hand.get("said") or []
             if word.get("side") == mine and word.get("yours")
             and int(word.get("hour") or 0) == hour) if line]
@@ -960,6 +1117,8 @@ def _clean_card(rec: Dict[str, Any], card: Any) -> Dict[str, Any]:
         # and one that comes up behind our line goes straight into the line
         if road_fixes_the_place(row) or (row.get("road") and str(seat) == _field.RESERVE):
             continue
+        if row.get("battery"):
+            continue                                 # FUN-B5: a battery holds no place in the line
         seats[str(name)] = str(seat)
     weight = str(card.get("weight") or "")
     mode = str(card.get("mode") or "")
@@ -967,7 +1126,22 @@ def _clean_card(rec: Dict[str, Any], card: Any) -> Dict[str, Any]:
         weight, mode = "", ""
     elif mode not in ("attack", "receive"):
         mode = "attack"
-    return {"seats": seats, "weight": weight, "mode": mode}
+    out = {"seats": seats, "weight": weight, "mode": mode}
+    # FUN-B5 (law 14): the guns' places — his own gun corps of this battle alone;
+    # a part of his line for a battery, or for one that answered the call from
+    # next door; "next door" only for one that answered the call
+    guns: Dict[str, str] = {}
+    known = _gun_rows((rec.get("look") or {}).get("field"), mine)
+    for name, place in (card.get("guns") or {}).items() if isinstance(card.get("guns"), dict) else ():
+        row = known.get(str(name))
+        if row is None or str(place) not in GUN_PLACES:
+            continue
+        if not row.get("answered") and (str(place) == _field.NEXT_DOOR) != (row.get("place") == _field.NEXT_DOOR):
+            continue                                 # it did not answer the call: it stays where it is
+        guns[str(name)] = str(place)
+    if guns:
+        out["guns"] = guns
+    return out
 
 
 def answer(world, game_state, combat, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -1085,7 +1259,11 @@ def _card_is_untouched(rec: Dict[str, Any]) -> bool:
     if card.get("weight"):
         return False
     dawn = rec.get("dawn") if isinstance(rec.get("dawn"), dict) else {}
-    return all(dawn.get(str(name)) == str(seat) for name, seat in (card.get("seats") or {}).items())
+    if not all(dawn.get(str(name)) == str(seat) for name, seat in (card.get("seats") or {}).items()):
+        return False
+    # FUN-B5: ...and every gun corps where the marshal put it (the door's first look)
+    dawn_guns = rec.get("dawn_guns") if isinstance(rec.get("dawn_guns"), dict) else {}
+    return all(dawn_guns.get(str(name)) == str(place) for name, place in (card.get("guns") or {}).items())
 
 
 def _file(world, rec: Dict[str, Any], look: Dict[str, Any], hand: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -1181,6 +1359,7 @@ def at_the_door(combat, marshal, target, world, game_state, skip_reckless_popup,
         rec["kept"] = _twin(world)                   # the board as it stands at the door
         rec["look"] = look
         rec["dawn"] = _seats_of(look, side)          # the places the marshal gives (the card untouched)
+        rec["dawn_guns"] = _gun_places(look, side)   # FUN-B5: ...and where he puts his guns
         rec["lead"] = str((((look["field"] or {}).get("sides") or {}).get(side) or {}).get("lead")
                           or rec["lead"])
     except Exception as exc:                         # a door must never break the turn

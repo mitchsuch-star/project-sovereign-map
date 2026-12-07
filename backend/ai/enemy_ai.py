@@ -57,6 +57,7 @@ from backend.models.world_state import (
     INFANTRY_RECRUIT_AMOUNT, CAVALRY_RECRUIT_AMOUNT, ARTILLERY_RECRUIT_AMOUNT,
     INFANTRY_RECRUIT_GOLD_COST_BASE, CAVALRY_RECRUIT_GOLD_COST_BASE, ARTILLERY_RECRUIT_GOLD_COST_BASE,
     MAX_CAVALRY_POOL,
+    gun_park_is_full,
 )
 from backend.models.marshal import Marshal, Stance
 from backend.game_logic import withdrawal
@@ -191,6 +192,9 @@ def ai_records_the_visit(action: Dict) -> bool:
 # the Marshalate's commission rung alone (`execute_commission_only`).
 A_COURT_WITHOUT_A_GENERAL_MAY_COMMISSION = True
 COURT_ARMS_RESERVE = 1000          # gold kept after the levy (the laws rung's floor)
+GUNS_ALONE_BESIDE_THE_ENEMY = 60   # FUN-B5 KEEP: a gun post's score lost where it would stand alone beside an enemy corps
+GUNS_MARCH_REACH = 6               # FUN-B5 KEEP: provinces a gun corps marches to stand with an army of its line
+GUNS_MARCH_ROADS = 3               # ... and the armies it tries a road to, nearest first (the search's bound)
 COURT_ARMS_UPKEEP_TURNS = 5        # turns of the new bill the chest must hold
 COURT_ARMS_PEACE_FACTOR = 1.25     # at peace: up to this × the boot establishment
 # FA-9 (slice 17, Sept 11 2026): a corps in the RETREAT-RECOVERY window takes
@@ -2376,7 +2380,9 @@ class EnemyAI:
             if action and reevaluates_blocked_rung():
                 excluded = set()
                 while (action and len(excluded) < 3
-                       and self._order_refused(marshal.name, action, failed_actions)):
+                       and (self._order_refused(marshal.name, action, failed_actions)
+                            or self._guns_would_leave_their_line(marshal, action, action_priority, world)
+                            or self._line_would_leave_its_guns(marshal, action, action_priority, world))):
                     signature = order_signature(action)
                     if signature in excluded:
                         break
@@ -2394,6 +2400,17 @@ class EnemyAI:
                 # Skip actions on cross-turn cooldown (failed recently)
                 if self._is_action_on_cooldown(marshal.name, action.get("action", ""),
                                                action.get("target")):
+                    continue
+
+                # FUN-B5 KEEP: a gun corps that stands with its line gives
+                # no march of its own (asked again above; still a march: none)
+                if self._guns_would_leave_their_line(marshal, action, action_priority, world):
+                    ai_debug(f"  [SKIP] {marshal.name}'s guns stay with their line (no march to {action.get('target')})")
+                    continue
+                # ... and the last corps of a line does not march off from its
+                # guns with the enemy beside them (December 6)
+                if self._line_would_leave_its_guns(marshal, action, action_priority, world):
+                    ai_debug(f"  [SKIP] {marshal.name} stays with his guns (no march to {action.get('target')})")
                     continue
 
                 # SFR-D35: no hop back onto ground he stood on this phase
@@ -2694,6 +2711,16 @@ class EnemyAI:
             # blow the same night; survival (below) is still his.
             ai_debug(f"  P0: {marshal.name} acted on his written orders tonight - no second blow")
             enemies_in_region = []
+        if enemies_in_region and self._engaged_guns_wait_on_their_line(marshal, world):
+            # FUN-B5 KEEP: guns do not lead the blow. The rung below prices
+            # every corps of the court in the province and then sends THIS
+            # corps in by itself - a gun corps of 1,813 men, its heart at 15,
+            # led an attack on 12,177 while the two beaten corps it had
+            # counted stood by, and not a man of it was left (the trials'
+            # campaigns, Wagram, turn 7). Its line strikes or goes by its own
+            # rung; the guns fire in the line's battle, and go when it goes.
+            ai_debug(f"  P0: {marshal.name}'s guns leave the blow to their line")
+            return None, 999
         if enemies_in_region:
             ai_debug(f"  P0: ENGAGED with {[e.name for e in enemies_in_region]}!")
 
@@ -2842,6 +2869,8 @@ class EnemyAI:
             # Can: move, wait, defend, defensive stance
             # Cannot: attack, fortify, drill, aggressive stance
             action = self._get_recovery_action(marshal, world, nation)
+            # FUN-B5 KEEP (December 6): a gun corps rallies WITH its army.
+            action = self._guns_rally_with_their_army(marshal, nation, world, action)
             if action:
                 ai_debug(f"  -> Recovery action: {action}")
                 return (action, 1)
@@ -2896,21 +2925,28 @@ class EnemyAI:
         # must retreat toward nearest friendly infantry for protection.
         # ════════════════════════════════════════════════════════════
         if getattr(marshal, 'artillery', False):
-            if not self._artillery_has_screen(marshal, nation, world):
-                if self._enemy_cavalry_within_range(marshal, nation, world, max_range=2):
-                    retreat_dest = self._find_nearest_friendly_infantry(marshal, nation, world)
-                    if retreat_dest and retreat_dest != marshal.location:
-                        if self._screen_retreat_unfortifies(marshal):
-                            # The works come down first (a fortified corps
-                            # cannot march - the sweep); the retreat next.
-                            ai_debug(f"  P2: ARTILLERY SCREEN — {marshal.name} exposed, unfortifying to reach the screen at {retreat_dest}")
-                            return ({"marshal": marshal.name, "action": "unfortify"}, 2)
-                        ai_debug(f"  P2: ARTILLERY SCREEN — {marshal.name} exposed to cavalry, retreating to screen at {retreat_dest}")
-                        return ({
-                            "marshal": marshal.name,
-                            "action": "move",
-                            "target": retreat_dest
-                        }, 2)
+            _exposed = (not self._artillery_has_screen(marshal, nation, world)
+                        and self._enemy_cavalry_within_range(marshal, nation, world, max_range=2))
+            if not _exposed:
+                # FUN-B5 KEEP: the old screen counted foot a province away and
+                # feared horse alone — a gun corps stood by itself beside an
+                # enemy ARMY and was fallen on (43 such battles in the trials'
+                # campaigns, the guns never once the attacker).
+                _exposed = self._guns_stand_alone_beside_the_enemy(marshal, nation, world)
+            if _exposed:
+                retreat_dest = self._find_nearest_friendly_infantry(marshal, nation, world)
+                if retreat_dest and retreat_dest != marshal.location:
+                    if self._screen_retreat_unfortifies(marshal):
+                        # The works come down first (a fortified corps
+                        # cannot march - the sweep); the retreat next.
+                        ai_debug(f"  P2: ARTILLERY SCREEN — {marshal.name} exposed, unfortifying to reach the screen at {retreat_dest}")
+                        return ({"marshal": marshal.name, "action": "unfortify"}, 2)
+                    ai_debug(f"  P2: ARTILLERY SCREEN — {marshal.name} exposed, retreating to screen at {retreat_dest}")
+                    return ({
+                        "marshal": marshal.name,
+                        "action": "move",
+                        "target": retreat_dest
+                    }, 2)
 
         # ════════════════════════════════════════════════════════════
         # PRIORITY 2: CRITICAL SURVIVAL
@@ -2950,6 +2986,25 @@ class EnemyAI:
                     return (strike, 4)
             ai_debug(f"  PLAN: {marshal.name} is under his court's written orders - skipped")
             return None, 999
+
+        # ════════════════════════════════════════════════════════════
+        # THE GUNS MARCH WITH THEIR ARMY (FUN-B5 KEEP, December 6, 2026 —
+        # the gunner's own rung, the first of his court's judgement). The
+        # trials' campaigns: Prussia's gun corps sat in Berlin to the end
+        # while Brunswick's 57,916 men stood two provinces off; Britain's
+        # left its foot in London for Cornwall. A gun corps that stands
+        # with no army of its line takes the road to the nearest one.
+        # ════════════════════════════════════════════════════════════
+        if getattr(marshal, 'artillery', False):
+            _to_the_army = self._guns_march_to_their_army(marshal, nation, world)
+            if _to_the_army:
+                if self._screen_retreat_unfortifies(marshal):
+                    # The works come down first (a fortified corps cannot
+                    # march - the sweep); the march next.
+                    ai_debug(f"  KEEP: {marshal.name}'s guns leave their works to march to their army")
+                    return ({"marshal": marshal.name, "action": "unfortify"}, 2)
+                ai_debug(f"  KEEP: {marshal.name}'s guns march to their army -> {_to_the_army}")
+                return ({"marshal": marshal.name, "action": "move", "target": _to_the_army}, 2)
 
         # ════════════════════════════════════════════════════════════
         # PRIORITY 2.5: SQUARE FORMATION (Session 67)
@@ -6102,6 +6157,15 @@ class EnemyAI:
             if not marshal_region:
                 return None
 
+            # FUN-B5 KEEP (December 6, 2026): a gun corps that stands with a
+            # corps of its own line does not walk off to a "better post" by
+            # itself (Britain's left Moore in London for Cornwall on turn 3,
+            # by this score, and sat there) - it moves when its line moves
+            # (`_guns_march_to_their_army`).
+            if self._guns_keep_to_their_line(marshal, world):
+                ai_debug(f"    P7: Artillery {marshal.name} stays with its line")
+                return None
+
             current_score = self._score_artillery_position(marshal.location, marshal, nation, world)
             best_dest = None
             best_score = current_score
@@ -7873,6 +7937,11 @@ class EnemyAI:
                 continue
             if levy_passes_over(world, m) or getattr(m, "square_formation", False):
                 continue
+            if gun_park_is_full(m):
+                # FUN-B5 PARK: "the weakest corps first" gave every levy to
+                # the 3,000-man gun corps (corps of 150 to 290 guns in the
+                # trials' campaigns) — a full gun park is passed over.
+                continue
             region = world.get_region(m.location)
             if (region is None or region.controller != nation
                     or getattr(region, "stability", 100) <= 50):
@@ -8122,6 +8191,8 @@ class EnemyAI:
                 # fills a serving contingent's ranks either — its satellite
                 # raises and pays its men (`contingent.lord_fill_refusal`).
                 continue
+            if gun_park_is_full(marshal):
+                continue                     # FUN-B5 PARK: a full gun park takes no levy
             if getattr(marshal, 'square_formation', False):
                 # R1-3: the admin phase runs AFTER the corps squared against
                 # the cavalry beside it; recruiting into him broke the square
@@ -8403,6 +8474,241 @@ class EnemyAI:
                 return True
         return False
 
+    def _guns_stand_alone_beside_the_enemy(self, marshal: Marshal, nation: str, world: WorldState) -> bool:
+        """FUN-B5 KEEP: a gun corps with no corps of its own nation's line in
+        its province (any corps that is no gun corps - the cover rule's own
+        notion, `combat_executor.line_beside_the_guns`) and an enemy corps in
+        its province or the next. False with the seam down."""
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return False
+        region = world.get_region(marshal.location)
+        if not region:
+            return False
+        self._ensure_marshal_indexes(world)
+        here = world.get_friendly_marshals_in_region_indexed(
+            marshal.location, nation, exclude_name=marshal.name)
+        if any(not getattr(m, 'artillery', False) and not getattr(m, 'broken', False) for m in here):
+            return False
+        return any(world.get_hostile_marshals_in_region_indexed(name, nation)
+                   for name in [marshal.location] + list(region.adjacent_regions))
+
+    @staticmethod
+    def _engaged_guns_wait_on_their_line(marshal: Marshal, world: WorldState) -> bool:
+        """FUN-B5 KEEP: a gun corps that shares its province with an enemy AND
+        with a corps of its own nation's line (`combat_executor.
+        line_beside_the_guns` - the cover rule's own notion) gives no order of
+        its own: the line strikes, stands or goes by its own rung, an attack
+        on the guns falls on that line, and the guns fire in its battle. With
+        no line beside it the engagement rung is its own, as before (it flees
+        bad odds on its own strength). False with the seam down."""
+        if not getattr(marshal, 'artillery', False):
+            return False
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return False
+        from backend.commands.combat_executor import line_beside_the_guns
+        return bool(line_beside_the_guns(world, marshal))
+
+    def _guns_rally_with_their_army(self, marshal: Marshal, nation: str, world: WorldState,
+                                    action: Optional[Dict]) -> Optional[Dict]:
+        """FUN-B5 KEEP (December 6, 2026 - the fresh campaigns): a gun corps
+        driven back with its army rallies WITH it. The recovery rung sent it
+        to a refuge of its own or held it where it stood while its army
+        marched on, and it was fallen on alone (Smola at Tyrol, turn 5: the
+        Archdukes gone, 1,970 men against Deroy's 11,412).
+
+          * its army stands elsewhere and a road leads there
+            (`_guns_march_to_their_army`): it marches to it - recovery allows
+            a march - and its own refuge is forgotten;
+          * it stands with a corps of its line and the recovery rung would
+            march it to a province where none stands: it waits behind that
+            line instead.
+
+        `action` (the recovery rung's own answer) is returned untouched for
+        every other corps, for guns behind their works, and with the seam
+        down."""
+        if not getattr(marshal, 'artillery', False):
+            return action
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return action
+        if self._recovery_holds_fortified(marshal):
+            return action
+        step = self._guns_march_to_their_army(marshal, nation, world)
+        if step:
+            marshal._recovery_destination = None      # (assigned, never deleted: `Marshal.to_dict` reads it)
+            ai_debug(f"  KEEP: {marshal.name}'s guns rally with their army -> {step}")
+            return {"marshal": marshal.name, "action": "move", "target": step}
+        if (action and action.get("action") == "move"
+                and self._guns_keep_to_their_line(marshal, world)
+                and not self._armies_of_the_line(marshal, nation, world).get(action.get("target"))):
+            marshal._recovery_destination = None
+            ai_debug(f"  KEEP: {marshal.name}'s guns rally behind their line (no march to {action.get('target')})")
+            return {"marshal": marshal.name, "action": "wait"}
+        return action
+
+    @staticmethod
+    def _guns_keep_to_their_line(marshal: Marshal, world: WorldState) -> bool:
+        """FUN-B5 KEEP: True for a gun corps with a corps of its own nation's
+        line in its province - the engagement gate's own test
+        (`_engaged_guns_wait_on_their_line`), read where the P7 position
+        score would move it from there. False with the seam down."""
+        return EnemyAI._engaged_guns_wait_on_their_line(marshal, world)
+
+    def _guns_would_leave_their_line(self, marshal: Marshal, action: Optional[Dict], action_priority: int,
+                                     world: WorldState) -> bool:
+        """FUN-B5 KEEP (December 6, 2026): a gun corps that stands with a corps
+        of its own line gives no MARCH by its court's judgement - the rungs
+        below the gunner's own (priority 3 and on): supply, a better post, a
+        walk-in, a threatened ally and the stagnation breaker each walked it
+        off alone (Prussia's, turn 15 of the trials' campaign: into Hanover by
+        itself, its army a province behind). It fires, digs in and waits where
+        its line stands; when the line marches it follows
+        (`_guns_march_to_their_army`). A march to a province where a corps of
+        that line stands is no leaving; a retreat, the road home and the
+        gunner's own rungs (priority 0 to 2) are never held. False with the
+        seam down."""
+        if not action or action.get("action") != "move" or action_priority < 3:
+            return False
+        if not self._guns_keep_to_their_line(marshal, world):
+            return False
+        return not self._armies_of_the_line(marshal, marshal.nation, world).get(action.get("target"))
+
+    def _line_would_leave_its_guns(self, marshal: Marshal, action: Optional[Dict], action_priority: int,
+                                   world: WorldState) -> bool:
+        """FUN-B5 KEEP (December 6, 2026 - the fresh campaigns): is this a
+        march that would leave the nation's gun corps ALONE beside the enemy?
+
+        Tyrol, turn 5: Smola's guns fired on Davout from beside the Archduke
+        John; John then marched to Carniola, the court's actions were spent,
+        and Bavaria's Deroy fell on the guns alone (2,572 men against 11,412)
+        - nine such battles in fourteen campaigns. A corps that is the LAST
+        of its line beside its nation's gun corps does not march off from
+        them while an enemy corps stands in their province or in one beside
+        it: it fights, digs in or stands where it is (the tree is asked
+        again). Where no enemy is near it marches as it did, and the guns
+        follow (`_guns_march_to_their_army`).
+
+        Never a gun corps' own march (`_guns_would_leave_their_line`), never
+        an order that is no march, never the rungs that save a corps or walk
+        it home (priority under 3). False with the seam down."""
+        if not action or action.get("action") != "move" or action_priority < 3:
+            return False
+        if getattr(marshal, 'artillery', False) or action.get("target") == marshal.location:
+            return False
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return False
+        from backend.commands.combat_executor import line_beside_the_guns
+        for gun in world.get_marshals_by_nation(marshal.nation):
+            if (not getattr(gun, 'artillery', False) or gun.location != marshal.location
+                    or gun.strength <= 0 or getattr(gun, 'captured_by', '')):
+                continue
+            line = line_beside_the_guns(world, gun)
+            if len(line) != 1 or line[0].name != marshal.name:
+                continue                   # he is no line of theirs, or another corps stays beside them
+            self._ensure_marshal_indexes(world)
+            if (self._get_hostile_marshals_in_region(gun.location, gun.nation, world)
+                    or self._get_hostile_marshals_in_adjacent_regions(gun, world)):
+                return True
+        return False
+
+    @staticmethod
+    def _armies_of_the_line(marshal: Marshal, nation: str, world: WorldState) -> Dict[str, int]:
+        """FUN-B5 KEEP: where the corps of a gun corps' own nation's LINE stand
+        (no gun corps, none broken, taken or destroyed - `combat_executor.
+        line_beside_the_guns`' own notion) - {province: their men}. Reads the
+        court's own marshals alone (golden rule 8: no region is scanned)."""
+        armies: Dict[str, int] = {}
+        for m in world.get_marshals_by_nation(nation):
+            if (m.name == marshal.name or m.strength <= 0 or getattr(m, 'artillery', False)
+                    or getattr(m, 'broken', False) or getattr(m, 'captured_by', '')):
+                continue
+            armies[m.location] = armies.get(m.location, 0) + int(m.strength)
+        return armies
+
+    def _guns_stand_with_their_army(self, marshal: Marshal, nation: str, world: WorldState) -> bool:
+        """FUN-B5 KEEP: a gun corps stands with its army where the corps of its
+        line in its own province are at least half the largest body of them
+        within `GUNS_MARCH_REACH` provinces - with an army, not with a
+        remnant on the road. False with the seam down, and for any corps that
+        is no gun corps."""
+        if not getattr(marshal, 'artillery', False):
+            return False
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return False
+        armies = self._armies_of_the_line(marshal, nation, world)
+        here = armies.get(marshal.location, 0)
+        if here <= 0:
+            return False
+        in_reach = [men for place, men in armies.items()
+                    if world.get_distance(marshal.location, place) <= GUNS_MARCH_REACH]
+        return here * 2 >= max(in_reach)
+
+    def _guns_march_to_their_army(self, marshal: Marshal, nation: str, world: WorldState) -> Optional[str]:
+        """FUN-B5 KEEP (December 6, 2026) - the guns march with their army:
+        the next province on a gun corps' road to an army of its own line, or
+        None where it has no march to make.
+
+        It marches when no army of its line stands with it
+        (`_guns_stand_with_their_army`) and one stands within
+        `GUNS_MARCH_REACH` provinces. Of the bodies of the line in reach it
+        keeps those at least half the largest (an army, not a remnant) and
+        tries the nearest first, then the largest, then by name - at most
+        `GUNS_MARCH_ROADS` roads, so a turn costs a handful of searches for
+        the one gun corps a court has. A road is taken only by land (a court
+        never ships its gun corps - KEEP's first clause), only through ground
+        the corps may enter, and never into a province where the enemy
+        stands (the movement law). It does not step where it would stand
+        alone beside an enemy corps - unless that step is its army's province
+        or the one beside it, where it is covered, or fires in from next
+        door, on the next turn. Existing verbs only: the march is a `move`.
+        None with the seam down."""
+        if not getattr(marshal, 'artillery', False):
+            return None
+        from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+        if not the_courts_keep_their_guns_with_the_line():
+            return None
+        if getattr(marshal, 'drilling', False) or getattr(marshal, 'drilling_locked', False):
+            return None                      # a corps at drill does not march (P7's own guard)
+        here = marshal.location
+        armies = self._armies_of_the_line(marshal, nation, world)
+        in_reach = {place: (men, world.get_distance(here, place)) for place, men in armies.items()}
+        in_reach = {place: row for place, row in in_reach.items() if row[1] <= GUNS_MARCH_REACH}
+        if not in_reach:
+            return None
+        largest = max(men for men, _far in in_reach.values())
+        if here in in_reach and in_reach[here][0] * 2 >= largest:
+            return None                      # it stands with its army
+        self._ensure_marshal_indexes(world)
+        if here in in_reach and self._get_hostile_marshals_in_adjacent_regions(marshal, world):
+            return None                      # a corps of its line beside it and the enemy next door: its work is here
+        wanted = sorted(((far, -men, place) for place, (men, far) in in_reach.items()
+                         if place != here and men * 2 >= largest))
+        from backend.game_logic.naval import is_sea_link
+        for _far, _men, place in wanted[:GUNS_MARCH_ROADS]:
+            path = world.find_path(marshal.location, place, passable_for=nation)   # WO-17: the start is the mover
+            if not path or len(path) < 2 or len(path) - 1 > GUNS_MARCH_REACH:
+                continue
+            if any(is_sea_link(world, a, b) for a, b in zip(path, path[1:])):
+                continue
+            step = path[1]
+            if world.get_live_visible_enemies_in_region(step, nation):
+                continue
+            if not self._can_ai_move_to(world, nation, step, origin=here):
+                continue
+            if step != place and armies.get(step, 0) <= 0:
+                step_region = world.get_region(step)
+                near_its_army = bool(step_region) and place in step_region.adjacent_regions
+                if not near_its_army and step_region and any(
+                        world.get_hostile_marshals_in_region_indexed(name, nation)
+                        for name in [step] + list(step_region.adjacent_regions)):
+                    continue                 # alone beside the enemy, its army still a march away
+            return step
+        return None
+
     def _enemy_cavalry_within_range(self, marshal: Marshal, nation: str, world: WorldState, max_range: int = 2) -> bool:
         """Check if enemy cavalry is within max_range regions (BFS)."""
         region = world.get_region(marshal.location)
@@ -8504,6 +8810,16 @@ class EnemyAI:
         # Own territory preferred (+10)
         if region.controller == nation:
             score += 10
+
+        # FUN-B5 KEEP: no foot of its own in the province and an enemy corps
+        # in the next one is where a gun corps is fallen on alone — the rear
+        # post is "one behind the foot", never "alone beside the enemy".
+        if not has_local_infantry and any(adjacent_hostiles.values()):
+            # (read through its module at the call, as every seam is: a tool's
+            # `--seam` and a test's patch reach it there)
+            from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+            if the_courts_keep_their_guns_with_the_line():
+                score -= GUNS_ALONE_BESIDE_THE_ENEMY
 
         # ── Frontline avoidance ──────────────────────────────────
         # Artillery should NOT advance onto the front line.  It is

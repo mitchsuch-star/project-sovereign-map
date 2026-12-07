@@ -5994,10 +5994,16 @@ def find_ai_expedition(world, nation: str) -> Optional[Dict]:
     candidates.sort()
 
     # The corps: the largest that the transports will lift, from a yard.
+    # FUN-B5 KEEP: never the gun corps — "the largest corps the transports
+    # will lift" was Britain's 3,000 gunners, alone, to Lisbon on turn 3 in
+    # every campaign of the trials (the verb itself is open to the player).
+    from backend.models.world_state import the_courts_keep_their_guns_with_the_line
+    _guns_stay = the_courts_keep_their_guns_with_the_line()
     embarkable = [
         m for m in world.get_marshals_by_nation(nation)
         if (m.strength >= AI_EXPEDITION_MIN_TROOPS
             and m.strength <= EXPEDITION_MAX_TROOPS
+            and not (_guns_stay and getattr(m, "artillery", False))
             and m.location in yards
             # S14G-X85: the verb refuses a sovereign (`sovereign_stays`);
             # the rung does not propose him. No AI nation has one on the

@@ -292,6 +292,22 @@ from tests._funb4_seams import FUNB4_SEAMS_BY_ROW  # noqa: E402
 
 OCT27_SEAMS_DOWN += [spec for row in FUNB4_SEAMS_BY_ROW for spec in FUNB4_SEAMS_BY_ROW[row]]
 
+# Row FUN, Session FUN-B5 "the guns" (December 5, 2026): a gun corps standing
+# as a battery behind its line and firing at range, guns firing in from the
+# province next door, the card's place for them, "Mass the guns" turning every
+# gun on one part, the duel, the horse on the guns, the square under them, a
+# commander massing as the man he is — and each great power's gun corps on the
+# map at the start. A board recorded before the session is replayed with all
+# nine down (where no battle is fought on a field the eight battlefield seams
+# never bite; the start's is also held down through the environment). The
+# seams' own rows: `tests/_funb5_seams.py`.
+from tests._funb5_seams import FUNB5_MAP_SEAMS_DOWN, FUNB5_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB5_SEAMS_BY_ROW for spec in FUNB5_SEAMS_BY_ROW[row]]
+# ...and the seven rules for the guns on the MAP (cover, follow, home, floor,
+# park, keep, road — each falls with the start's seam too).
+OCT27_SEAMS_DOWN += FUNB5_MAP_SEAMS_DOWN
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

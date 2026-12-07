@@ -1464,6 +1464,63 @@ def _validate_battlefield(result, data: dict) -> None:
             result.add_error(f"battlefield.{key}", f"Must be an integer in [{lo}, {hi}]")
 
 
+def gun_corps_start_problems(data: dict, region_names=None) -> list:
+    """Row FUN, FUN-B5 ("the guns"): what is wrong with the top-level
+    `gun_corps_start` block — [(path, message)], empty where it is sound or
+    absent. {court: {name, location[, strength]}}: `name` a man of THAT
+    court's `marshal_pool` who is a gun corps (`artillery: true`) and is not
+    on the roster already; `location` a province (checked where the provinces
+    are known — a Europe scenario omits them and the boot injects them);
+    `strength`, where given, a positive integer; an unknown key is an error.
+    One reader for the validator and for the boot (`world_state.
+    stand_the_gun_corps` raises on any of these: a gun corps that silently
+    does not stand is an authoring error)."""
+    if not isinstance(data, dict) or "gun_corps_start" not in data:
+        return []
+    block = data.get("gun_corps_start")
+    if not isinstance(block, dict):
+        return [("gun_corps_start", f"Must be an object, got {type(block).__name__}")]
+    out = []
+    pool = data.get("marshal_pool") if isinstance(data.get("marshal_pool"), dict) else {}
+    roster = data.get("marshals") if isinstance(data.get("marshals"), dict) else {}
+    for court, entry in block.items():
+        path = f"gun_corps_start.{court}"
+        if not isinstance(entry, dict):
+            out.append((path, f"Must be an object, got {type(entry).__name__}"))
+            continue
+        for key in sorted(set(entry) - {"name", "location", "strength"}):
+            out.append((f"{path}.{key}", "Unknown key (allowed: location, name, strength)"))
+        name = entry.get("name")
+        rows = pool.get(court)
+        man = next((row for row in (rows if isinstance(rows, list) else [])
+                    if isinstance(row, dict) and row.get("name") == name), None)
+        if not isinstance(name, str) or not name:
+            out.append((f"{path}.name", "Required: the name of a man of this court's marshal_pool"))
+        elif name in roster:
+            out.append((f"{path}.name", f"'{name}' is on the starting roster already"))
+        elif man is None:
+            out.append((f"{path}.name", f"'{name}' is no man of {court}'s marshal_pool - nobody would stand"))
+        elif not man.get("artillery"):
+            out.append((f"{path}.name", f"'{name}' is not a gun corps (his bench entry has no artillery: true)"))
+        location = entry.get("location")
+        if not isinstance(location, str) or not location:
+            out.append((f"{path}.location", "Required: the province he stands in"))
+        elif region_names and location not in region_names:
+            out.append((f"{path}.location", f"References unknown province '{location}'"))
+        if "strength" in entry:
+            strength = entry.get("strength")
+            if isinstance(strength, bool) or not isinstance(strength, int) or strength <= 0:
+                out.append((f"{path}.strength", "Must be a positive integer"))
+    return out
+
+
+def _validate_gun_corps_start(result, data: dict, region_names) -> None:
+    """Row FUN, FUN-B5: the top-level `gun_corps_start` block
+    (`gun_corps_start_problems`). Absent = no gun corps stands at the start."""
+    for path, message in gun_corps_start_problems(data, region_names):
+        result.add_error(path, message)
+
+
 def _validate_crowns(result, data: dict) -> None:
     """DY-6 (DYNAMISM_SPEC.md §6, Tier 8): the top-level `crowns` block —
     an object; `princes` a list of at most six distinct non-empty names
@@ -4450,6 +4507,7 @@ def validate_scenario(
     _validate_awakening(result, data)
     _validate_fear(result, data)       # row FUN, FUN-2
     _validate_battlefield(result, data)   # row FUN, FUN-B1
+    _validate_gun_corps_start(result, data, all_region_names)   # row FUN, FUN-B5
 
     # DY-6 (DYNAMISM_SPEC §6): the authored `crowns` block (the princes, the
     # recognition rule); each template's `crown` block is checked beside it.

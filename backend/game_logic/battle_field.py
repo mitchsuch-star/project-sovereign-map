@@ -137,6 +137,89 @@ ROW FUN, SESSION FUN-B3 — "the roads onto the field" (November 29, 2026;
     block. A commander on his own sends his horse where there are shaken men
     to charge (`_ripe`). With the seam down (`the_horse_charges`) a block of
     horse fights as a block of foot, as FUN-B1 fought it.
+
+ROW FUN, SESSION FUN-B5 — "the guns" (December 5, 2026;
+`docs/SYSTEMS_REFERENCE.md` §247). The thirteen laws stand. On top of them:
+
+14. THE GUNS STAND BEHIND THE LINE AND FIRE AT RANGE (the user's word, December
+    4, 2026: "make cannons work better in big battles — remember they don't
+    need to be in the same space as what they hit"). A gun corps is THERE or
+    NEXT DOOR (his word: "maybe different items for if they are there or
+    adjacent").
+    THERE — a BATTERY. Where a side has a line to stand behind, its gun corps
+    holds no part of that line: its blocks stand at `GUNS`, posted behind one
+    part (`post`), and each hour they fire into the part in front and the
+    parts beside it (`BESIDE`; a wing's battery cannot reach the far wing) —
+    wherever an enemy line stands; with none in front, all of it beside. The
+    battery's weight is its own share of the side's strength, as a block of
+    foot's would be (laws 2 and 3: the guns move WHERE and WHEN that weight
+    tells, never how much the resolver gave); it joins the fire of the part it
+    lands in before the hour's fortune and the pace are told (law 8), and no
+    new die is thrown for it (law 5). Muskets do not reach it: the losses of
+    a part fall on its line. Where its fire lands in a part its own line does
+    not stand in, the enemy there takes it and gives none back. What the guns
+    do most is to HEART: every enemy block of the line under them loses
+    `GUN_FEAR` an hour for each ten guns that bear on it (`GUN_FEAR_CAP` at
+    most; as much in a great battle as in a small one) — heart, not weight,
+    as the horse's charge is (law 13) — and half again in square.
+    NEXT DOOR — a gun corps in a province beside the battle's fires in from
+    its own side's edge, from the first hour, attack and defence, both armies
+    (`setup["edge_guns"]`, the executor's list). It is no block and no corps
+    of this field: the pool, the strength and the losses never see it. It
+    frightens only, at `EDGE_SHARE` of a gun on the field; it cannot be
+    duelled, silenced or ridden down.
+    "MASS THE GUNS" moves nothing: every gun of the side that can bear — the
+    batteries in reach, every gun next door — turns ALL its fire on the one
+    part named, until the next stop. THE DUEL: a battery firing into a part
+    with an enemy battery behind it spends `DUEL_SHARE` of that fire on those
+    guns (their men fall to it, within the side's own sum). THE HEAVIER FIRE
+    WINS: a battery is hurt by the guns on it over the guns it puts on the
+    enemy's (`DUEL_AN_HOUR`, to its own number of guns) — two that answer each
+    other gun for gun hurt neither, and massed guns win the duel in front of
+    them; hurt whole, it falls silent for the day and the line it stood
+    behind loses heart once (`SILENCED_NERVE`). THE HORSE: a battery
+    whose own line in front of it is gone, with enemy horse standing there, is
+    RIDDEN DOWN — out for the day, and it pays most if its army is then driven
+    off; with no horse there it LIMBERS UP, pulls back behind the nearest part
+    its side still holds (the next hour is spent on the move) and fires again
+    the hour after. Horse that came up behind the enemy rides down the battery
+    of the part it goes in on; foot that came up there makes it limber up. A
+    battery with no enemy left in its reach limbers up and follows its line.
+    Its PLACE is the card's (the row's `post`), else its lead's as the man he
+    is: bold — behind the part where his odds are best; careful — behind the
+    part hardest pressed; to the letter — behind the centre. MASSED guns
+    frighten `MASS_FEAR` as much as the same guns unmassed. And a commander
+    left to it masses his guns as the man he is — never for fewer than
+    `MASS_HOURS` hours (at the day's last stop the guns break nothing), and
+    never with the two points his Guard may still want: bold — where the
+    enemy is shaken, else where his own odds are best; careful — only on a
+    sure thing, where his massed guns can bring the enemy's line to the
+    edge of breaking before the next stop (`_guns_can_break`); to the
+    letter — where the plan's weight is, and with no plan by the book: the
+    part most of his guns fire on already. (The December 6 massing study:
+    massed where the guns already bear on a worn line the word pays; turned
+    on a fresh line, on a line already shaken, or for the last two hours,
+    it does not — and "careful: where he is hardest pressed", the first
+    rule, cost the careful man more than it mended.) Every field battle,
+    both sides (golden rule 5). A side
+    whose guns have no line to stand behind (a gun corps alone) fights them in
+    the line, as before; and with the seam down (`the_guns_stand_back`) every
+    battle is FUN-B4's, byte for byte.
+    EVERY CORPS BRINGS GUNS OF ITS OWN (the user's word, December 5, 2026:
+    "give all units some guns just make the main gun units do more and able
+    to bombard"). A corps that is not a battery has one gun to each
+    `CORPS_MEN_A_GUN` men (`own_guns`; each block of its line carries its
+    share). They stand IN its line and fire only at the enemy line in front of
+    it, where both lines stand: every block of that line loses
+    `CORPS_GUN_FEAR` an hour for each ten of them (`CORPS_GUN_CAP` at most,
+    beside what the gun corps take). HEART ALONE — their weight is in the corps' own fire already,
+    so not a man more falls for them and no die is thrown (laws 1 to 5). They
+    share their line's fate: they are never massed, never fire from next
+    door, never reach the part beside, never duel, and are not ridden down
+    apart from it. THE GUN CORPS DOES MORE: gun for gun six times the fear
+    (`GUN_FEAR` against `CORPS_GUN_FEAR`), the reach, the fire from next door,
+    the massing, the duel, and men killed. With that seam down (`every_corps_brings_guns`) only a gun corps
+    has guns, and a battle with none shows no cannon.
 """
 from __future__ import annotations
 
@@ -177,6 +260,8 @@ WAVER_MARGIN = 20        # a block wavers this far above the nerve it breaks at
 DAWN_NERVE = 10          # ... and stands at least this far above it when the day opens
 FLANKED_NERVE = 3        # nerve lost for each hour with an enemy on the flank
 CHARGE_NERVE = 8         # nerve a wavering block loses, once, when horse charges it (FUN-B3)
+SHAKEN_AT_DAWN = 10      # a lead this near the morale he breaks at goes at the first losing hour — the
+                         # resolver's smallest losing blow (`combat._morale_loss`, base 10): said so (FUN-B5)
 NEIGHBOUR_NERVE = 5      # ... and for each block of its own part already gone
 BLOCK_SPENT = 0.6        # a block that has lost this share of its men is gone
 LATE_HOUR = 6            # "came up at the last hour"
@@ -207,6 +292,36 @@ ROAD_OWN, ROAD_LEFT, ROAD_RIGHT, ROAD_BEHIND = "own", "left", "right", "behind"
 ROADS = (ROAD_OWN, ROAD_LEFT, ROAD_RIGHT, ROAD_BEHIND)
 SCREEN_BLOCKS = 3        # with corps still on the road a line is laid as this many blocks at least
 BEHIND_SEAT = "behind"   # the card's word for a corps that comes up behind the enemy
+
+# Row FUN, FUN-B5 — the guns (law 14; `tools/_funb5_measure.py`, the rules
+# written before their data: SYSTEMS_REFERENCE §247.5).
+GUNS = "guns"            # a battery's place: behind its own line, in no part of it
+NEXT_DOOR = "edge"       # the card's word for a gun corps kept in the province beside the battle's
+EDGES = ("own", "left", "right")   # the edge of the field a gun corps next door fires in from (its own frame)
+MEN_A_GUN = 100          # a gun corps of 3,000 men is 30 guns
+BESIDE = 0.3             # of a battery's fire, what goes into the parts beside the one in front
+EDGE_SHARE = 0.5         # what a gun next door frightens, of a gun on the field
+GUN_FEAR = 3.0           # heart every block of a line loses in an hour under each ten guns of a gun corps that bear on it
+GUN_FEAR_CAP = 12.0      # ... in one hour, at most
+SQUARE_FEAR = 1.5        # a square under the guns: half again
+DUEL_SHARE = 0.35        # of the fire into a part with an enemy battery behind it, what goes on those guns
+DUEL_AN_HOUR = 1.25      # the hurt a battery takes in an hour (one whole: silenced) from guns on it, over what
+#                          it puts on the enemy's guns, to its own number of guns — the heavier fire wins
+DUEL_CAP = 0.25          # ... in one hour, at most (no battery falls silent in less than four hours under fire:
+#                          the day's first stop always comes before a battery can be silenced)
+SILENCED_NERVE = 5       # heart a line loses, once, when the battery behind it falls silent
+RIDDEN_WEIGHT = 4.0      # a ridden-down battery's share of what its beaten army loses as it runs
+MASS_PRICE = 1           # what "Mass the guns" costs of the battle's points (rule 3: the lowest of 1 and 2 that meets it)
+CORPS_MEN_A_GUN = 2500   # every corps brings a gun of its own to each 2,500 men (a corps of 25,000: ten guns)
+CORPS_GUN_FEAR = 0.5     # heart a line loses in an hour under each ten of the corps' own guns before it
+CORPS_GUN_CAP = 0.75     # ... in one hour, at most
+MASS_FEAR = 1.5          # massed guns: their fear on the part they are turned on, against the same guns unmassed
+MASS_HOURS = 3           # massed for fewer hours than this the guns break nothing: no commander masses for less
+MASS_SURE = 10           # a careful commander masses where his massed guns can bring the line this near its
+#                          breaking before the next stop (half of `WAVER_MARGIN`: horse and foot do the rest)
+NO_GUN_CORPS = "You have no gun corps in this battle. Each corps' own guns stay with it."
+# what a battery is doing, in the record: firing · silenced · ridden down · limbered up · gone with its army
+GUNS_FIRE, GUNS_SILENT, GUNS_RIDDEN, GUNS_LIMBER, GUNS_GONE = 0, 1, 2, 3, 4
 
 # kind -> (the feature of one part, the word for the other two, the defender's
 # edge there, his edge elsewhere). The three edges average one: the ground
@@ -350,6 +465,114 @@ def a_gift_is_shown_where_it_tells() -> bool:
     return True
 
 
+# ── Row FUN, Session FUN-B5: the guns (law 14). Every seam below but the
+# first also needs the first: with `the_guns_stand_back` down there is no
+# battery, no gun next door, and the battle is FUN-B4's.
+
+def the_guns_stand_back() -> bool:
+    """FUN-B5's first seam (a function; the user's word, December 4, 2026:
+    "they don't need to be in the same space as what they hit"). Up: where a
+    side has a line to stand behind, its gun corps stands as a BATTERY behind
+    one part of it, fires into the part in front and the parts beside, is not
+    reached by muskets, and takes the heart of the men under it. Down: a block
+    of guns fights in the line as a block of foot, as FUN-B4 fought it."""
+    return True
+
+
+def the_guns_fire_from_next_door() -> bool:
+    """FUN-B5's seam (a function). Up: a gun corps in a province beside the
+    battle's fires in from its own side's edge (`setup["edge_guns"]`) — heart
+    only, at `EDGE_SHARE`. Down: guns next door do nothing unless they
+    answered the call, and those that did come onto the field."""
+    return True
+
+
+def the_guns_place_is_chosen() -> bool:
+    """FUN-B5's seam (a function; the user's answer: "I choose on the card").
+    Up: a battery stands behind the part the card gives it (the row's `post`),
+    else where its lead would put it as the man he is; a gun corps that
+    answered the call from next door is brought up or kept there by the card,
+    else by the lead's nature (`combat_executor._field_guns`). Down: every
+    battery stands behind the centre, and every gun corps that answered the
+    call comes up."""
+    return True
+
+
+def the_guns_mass() -> bool:
+    """FUN-B5's seam (a function). Up: "Mass the guns" moves nothing — every
+    gun of the side that can bear turns all its fire on the part named until
+    the next stop. Down: the word re-posts the batteries behind that part
+    (FUN-B2's "the guns move there")."""
+    return True
+
+
+def the_guns_duel() -> bool:
+    """FUN-B5's seam (a function). Up: a battery firing into a part with an
+    enemy battery behind it spends a share of that fire on those guns; the
+    one that takes the heavier fire for its size falls silent for the day.
+    Down: guns never fire at guns."""
+    return True
+
+
+def the_horse_takes_the_guns() -> bool:
+    """FUN-B5's seam (a function). Up: a battery whose line is gone, or behind
+    which the enemy has come, is ridden down where enemy horse stands. Down:
+    it always limbers up and pulls back."""
+    return True
+
+
+def the_guns_break_the_square() -> bool:
+    """FUN-B5's seam (a function). Up: men in square lose heart half again as
+    fast under the guns (the game's own Tactical Triangle: a square is the
+    guns' target). Down: a square is frightened as any line."""
+    return True
+
+
+def commanders_mass_their_guns() -> bool:
+    """FUN-B5's seam (a function). Up: a commander left to it — ours, and
+    every enemy's — masses his guns at a stop as the man he is. Down: only
+    the player's own word masses them."""
+    return True
+
+
+def every_corps_brings_guns() -> bool:
+    """FUN-B5's seam (a function; the user's word, December 5, 2026: "give
+    all units some guns just make the main gun units do more and able to
+    bombard"). Up: every corps that is not a battery brings guns of its own —
+    one to each `CORPS_MEN_A_GUN` men — which stand in its line, fire only at
+    the enemy line in front of it, and take a little of that line's heart each
+    hour (heart alone: their weight is in the corps' own fire already). They
+    share their line's fate. A GUN CORPS does more: it has many more guns, it
+    reaches the part beside, it fires in from next door, it is massed, it
+    duels, and it kills. Down: only a gun corps has guns."""
+    return True
+
+
+def a_shaken_army_is_told_as_shaken() -> bool:
+    """FUN-B5's seam for a fault of FUN-B1's words, found in the real game on
+    December 6 ("Mack's army gave way in the first hour under its losses" -
+    85 men, his army still shaken from a defeat two turns before). Up: a lead
+    that came onto the field near his breaking point and went in the first
+    two hours is said to have been shaken when the day began. Down: the day's
+    end says "under its losses", as FUN-B4 said it. Words alone: no block,
+    loss or hour moves (`tools/_funb5_fingerprint.py`: 252 of the 1,308 kept
+    battles say the new line, every loss the same)."""
+    return True
+
+
+def a_corps_the_day_ended_before_never_came() -> bool:
+    """FUN-B5's seam for a fault of FUN-B1's and FUN-B3's record, found in the
+    real game on December 6 (Berthier wrote that Teulie's corps arrived; the
+    end screen said the day ended before he came up). Up: a corps that marched
+    to the battle and was still off the field when the day ended is marked
+    `day_ended` (`combat_executor._day_ended_before_they_came`), so Berthier's
+    arrival line, the command window's and the rescue in the book of incidents
+    read the field. Down: nothing is marked, as FUN-B4 had it - a rescue it
+    wrote moves a marshal's bond, so the road (`tools/_funb5_road.py`) reads
+    FUN-B4's board only with this seam down too."""
+    return True
+
+
 def guard_shock() -> int:
     """The Guard's blow on the lead it falls on — the game's own figure
     (`battle_day.GUARD_SHOCK`, NP-D1), 0 with its numbers switched off."""
@@ -455,7 +678,10 @@ def corps_row(marshal, men: float, lead: bool, late: bool, world=None,
     men he ENGAGED (the executor's `_committed_weight` — the split's own
     arithmetic). `more` (FUN-B3): the keys law 12 reads — `road`, `hour`,
     `from`, `whole`, `gift`, `title`, `closes` — written only where they say
-    something, so a row without them is FUN-B2's row."""
+    something, so a row without them is FUN-B2's row. FUN-B5 (law 14): a gun
+    corps' `guns` (its number of guns), its `post` (the part the card puts it
+    behind), and — for one that answered the call from next door — `next_door`
+    with the `edge` it would have fired in from had it been kept there."""
     from backend.display_names import nature_of
     nature = str(getattr(getattr(marshal, "personality", ""), "value",
                          getattr(marshal, "personality", "")) or "").lower()
@@ -480,11 +706,11 @@ def corps_row(marshal, men: float, lead: bool, late: bool, world=None,
         "late": bool(late),
     }
     for key, value in (more or {}).items():
-        if key in ("road", "from", "title") and value:
+        if key in ("road", "from", "title", "post", "edge") and value:
             row[key] = str(value)
-        elif key in ("hour", "whole") and _int_or(value, 0) > 0:
+        elif key in ("hour", "whole", "guns") and _int_or(value, 0) > 0:
             row[key] = _int_or(value, 0)
-        elif key in ("closes", "square") and value:
+        elif key in ("closes", "square", "next_door") and value:
             row[key] = 1
         elif key == "gift" and isinstance(value, dict) and value.get("name"):
             row[key] = {"name": str(value["name"]), "says": str(value.get("says") or ""),
@@ -534,9 +760,41 @@ def _share_out(total: int, weights: Sequence[float]) -> List[int]:
     return out
 
 
+def gun_row(name: str, nation: str, men: int, edge: str, seen: bool = True, more: Optional[Dict[str, Any]] = None
+            ) -> Dict[str, Any]:
+    """FUN-B5 (law 14): one gun corps NEXT DOOR as the field reads it — a row
+    of `setup["edge_guns"][side]`, never a corps of the field. `edge`: the edge
+    of the field it fires in from, in its own side's frame (`EDGES`). `seen`:
+    may the player be told whose guns they are (the fog law: his own always;
+    an enemy's only where he sees that corps on the map). `more`: `from` (the
+    province — the player's own corps alone), `answered` (it answered the call
+    and could have been brought up), `hour` and `road` (when and how it would
+    have come), `nature_shown`."""
+    row: Dict[str, Any] = {
+        "name": str(name or ""), "nation": str(nation or ""),
+        "men": max(0, int(men)), "guns": max(1, int(men) // MEN_A_GUN),
+        "edge": edge if edge in EDGES else "own", "seen": 1 if seen else 0,
+    }
+    for key, value in (more or {}).items():
+        if key in ("from", "road", "nature_shown") and value:
+            row[key] = str(value)
+        elif key == "hour" and _int_or(value, 0) > 0:
+            row[key] = _int_or(value, 0)
+        elif key == "answered" and value:
+            row[key] = 1
+    return row
+
+
+def _reach(post: str) -> tuple:
+    """Law 14: the parts a battery behind `post` can fire into — the part in
+    front and the parts beside it; a wing's battery cannot reach the far wing."""
+    return (post,) + (("left", "right") if post == "centre" else ("centre",))
+
+
 class _Block:
     __slots__ = ("id", "side", "corps", "arm", "men0", "lost", "mood", "at", "was",
-                 "flank", "free", "flanked", "wavered", "fresh", "has", "came", "rear", "charged")
+                 "flank", "free", "flanked", "wavered", "fresh", "has", "came", "rear", "charged",
+                 "post", "guns", "silent", "limber", "hits", "shelled", "took", "own")
 
     def __init__(self, block_id: str, side: int, corps: int, arm: str, men: int):
         self.id = block_id
@@ -557,6 +815,18 @@ class _Block:
         self.came = ""                         # FUN-B3: the part it came in on from a flank or the rear
         self.rear = False                      # ... and whether it stands BEHIND the enemy's line there
         self.charged = 0                       # FUN-B3: 1 — horse charged it home; 2 — it stood in square
+        # FUN-B5 (law 14). A battery: the part it stands behind, its guns, whether it
+        # is out for the day (GUNS_SILENT / GUNS_RIDDEN), the hour it is limbered up
+        # through, the hits of the duel. A block of the line: the heart the guns took
+        # (`took`: the same, as the record shows it — hundredths of its heart at dawn).
+        self.post = ""
+        self.guns = 0
+        self.silent = 0
+        self.limber = 0
+        self.hits = 0.0
+        self.shelled = 0.0
+        self.took = 0
+        self.own = 0.0                         # a block of the line: its share of its corps' own guns
 
     @property
     def men(self) -> int:
@@ -584,6 +854,26 @@ class _Field:
         self.roaded = a_corps_comes_by_its_road() and any(
             str(row.get("road") or "") in ROADS for rows in self.rows for row in rows)
         self.came_by: Dict[tuple, tuple] = {}             # (side, corps name) -> (hour, part, road)
+        # FUN-B5 (law 14): the gun corps that stand as batteries behind their
+        # line, and the guns next door. With neither — and with the seam down —
+        # `guns_on` is False and every branch below is FUN-B4's
+        self.battery = [self._batteries(side) for side in (0, 1)]
+        for side in (0, 1):
+            for index in self.battery[side]:
+                self.rows[side][index]["battery"] = 1
+        self.edge_guns = self._edge_guns(setup_)
+        # ... and every corps' own guns (the user's word, December 5: "give all
+        # units some guns"): with that seam up every field battle has guns
+        self.own_guns = bool(the_guns_stand_back() and every_corps_brings_guns())
+        self.guns_on = bool(self.battery[0] or self.battery[1] or self.edge_guns[0] or self.edge_guns[1]
+                            or self.own_guns)
+        self.line_guns: Dict[str, List[int]] = {}         # part -> each side's corps guns that fired there, this hour
+        self.massed = ["", ""]                            # the part each side's guns are massed on
+        self.silenced: Dict[tuple, int] = {}              # (side, part) -> batteries fallen silent behind it
+        self.shots: List[List[Any]] = []                  # the hour's shots, for the record
+        self.under: Dict[str, List[int]] = {}             # part -> the guns on each side's line there, this hour
+        self.gun_fates: List[tuple] = []                  # (hour, what, side, corps, by)
+        self.guns_opened: set = set()                     # the batteries whose first fire has been told
         self.pool = [max(1, int(bodies[0])), max(1, int(bodies[1]))]
         self.strength = [max(1.0, float(strength[0])), max(1.0, float(strength[1]))]
         self.price = [max(0.0, float(price[0])), max(0.0, float(price[1]))]
@@ -610,6 +900,7 @@ class _Field:
         self.pace: Dict[str, int] = {}
         self.posture_told: set = set()
         self.spent: Optional[int] = None
+        self.destroyed: Optional[int] = None   # law 14 (g): the army that left because no man of it was left
         self.ground = ground_of(setup_.get("terrain"), setup_.get("region"))
         self.blocks: List[_Block] = []
         for side in (0, 1):
@@ -633,7 +924,11 @@ class _Field:
             self._deploy(side)
         if self.roaded:
             self.plan_seats = [self._plan_seats(0), self._plan_seats(1)]
+        if self.guns_on:
+            self.edge = self._edges()              # (the posts read each part's odds)
+            self._post_guns()                      # law 14: the batteries behind their line
         self.opening = {b.id: b.at for b in self.blocks}
+        self.dawn_line = self._dawn_guns()         # law 14: every corps' own guns, as the lines stand at dawn
         self.edge = self._edges()
         self.stops = stops_of(self.hours)
         self.dawn_seats = [self.seats_now(side) for side in (0, 1)]
@@ -667,14 +962,22 @@ class _Field:
         shares = _share_out(self.pool[side], [max(1, int(r["men"])) for r in rows])
         counts = [max(1, min(MAX_BLOCKS_A_CORPS, int(round(men / float(self.block_men)))))
                   for men in shares]
-        self._screen(rows, counts)
+        self._screen(rows, counts, side)
         for index, (row, men) in enumerate(zip(rows, shares)):
             row["men"] = men
             count = counts[index]
             row["blocks"] = []
+            own = 0
+            if self.own_guns and not row.get("battery"):
+                # law 14: the corps' own guns — a gun corps that fights in the line
+                # (it has no line to stand behind) brings every gun it has
+                own = (self._guns_of(row) if row.get("arm") == "artillery"
+                       else max(1, int(round(men / float(CORPS_MEN_A_GUN)))))
+                row["own_guns"] = own
             for part_men in _share_out(men, [1] * count):
                 block = _Block(f"{'ad'[side]}{len(self._of(side))}", side, index,
                                str(row.get("arm") or "infantry"), part_men)
+                block.own = own * part_men / float(max(1, men))
                 self.blocks.append(block)
                 row["blocks"].append(block.id)
 
@@ -737,14 +1040,17 @@ class _Field:
         due = {self._road_place(side, row) for row in self.rows[side] if self._marches(row)}
         return (mine[0],) + tuple(sorted(mine[1:], key=lambda part: part in due))
 
-    def _screen(self, rows: List[Dict[str, Any]], counts: List[int]) -> None:
+    def _screen(self, rows: List[Dict[str, Any]], counts: List[int], side: Optional[int] = None) -> None:
         """Law 12: while corps are still on the road, a line of fewer than
         three blocks is laid as three — the lead screens the whole front, so
-        no part of it stands open at dawn for the enemy to walk through."""
-        if not self.roaded or not any(self._marches(row) for row in rows):
+        no part of it stands open at dawn for the enemy to walk through.
+        (Law 14: a battery is no corps of the line — it neither screens the
+        front nor, on the road, asks for a screen.)"""
+        guns = self.battery[side] if side is not None else frozenset()
+        if not self.roaded or not any(self._marches(row) for i, row in enumerate(rows) if i not in guns):
             return
         line = [i for i, row in enumerate(rows)
-                if not self._marches(row) and not self._held_back_kind(row)]
+                if not self._marches(row) and not self._held_back_kind(row) and i not in guns]
         if not line:
             return
         short = SCREEN_BLOCKS - sum(counts[i] for i in line)
@@ -773,6 +1079,8 @@ class _Field:
             row = rows[i]
             if self._marches(row):
                 continue                                   # off the field until his hour
+            if i in self.battery[side]:
+                continue                                   # law 14: behind the line (`_post_guns`)
             if not row.get("lead") and (row.get("arm") == "cavalry" or row.get("sovereign")):
                 reserve.append(i)
             else:
@@ -811,7 +1119,10 @@ class _Field:
         """Where a corps stands, for the card: the place most of its blocks
         hold (the line before the reserve, the centre before a wing); a corps
         not yet on the field, where it will go in ("" — hardest pressed).
-        FUN-B3: a corps whose road brings it to a place holds that place."""
+        FUN-B3: a corps whose road brings it to a place holds that place.
+        FUN-B5: a battery holds no place of the line — `GUNS`."""
+        if row.get("battery"):
+            return GUNS
         by_id = {b.id: b for b in self.blocks}
         if self._marches(row):
             # (the review) once it has come onto the field its seat is where it
@@ -859,7 +1170,8 @@ class _Field:
             return
         rows = self.rows[side]
         by_id = {b.id: b for b in self.blocks}
-        filled = {i: self.seat_of(side, row) for i, row in enumerate(rows) if not self._marches(row)}
+        filled = {i: self.seat_of(side, row) for i, row in enumerate(rows)
+                  if not self._marches(row) and not row.get("battery")}
         guard = self.guard_of(side)
         want = dict(filled)
 
@@ -966,6 +1278,665 @@ class _Field:
             raw[part] = wishes[0][1] * wishes[1][1]
         return raw
 
+    # ── the guns (FUN-B5, law 14) ────────────────────────────────────────
+
+    def _batteries(self, side: int) -> frozenset:
+        """Law 14: the rows of a side that stand as BATTERIES behind its line
+        — its gun corps, where the side has a line to stand behind at dawn
+        without them (a corps that is not guns, is not on the road, and is
+        not the horse or the Guard a commander holds back). A gun corps alone
+        — or with only held-back corps beside it — fights in the line, as
+        FUN-B4 fought it."""
+        if not the_guns_stand_back():
+            return frozenset()
+        rows = self.rows[side]
+        guns = [i for i, row in enumerate(rows) if row.get("arm") == "artillery"]
+        if not guns:
+            return frozenset()
+        line = any(row.get("arm") != "artillery" and not self._marches(row)
+                   and not self._held_back_kind(row) for row in rows)
+        return frozenset(guns) if line else frozenset()
+
+    @staticmethod
+    def _edge_guns(setup_: Dict[str, Any]) -> List[List[Dict[str, Any]]]:
+        """Law 14: each side's gun corps NEXT DOOR, as the executor listed
+        them (`gun_row`) — none with either seam down."""
+        out: List[List[Dict[str, Any]]] = [[], []]
+        by = setup_.get("edge_guns")
+        if not (isinstance(by, dict) and the_guns_stand_back() and the_guns_fire_from_next_door()):
+            return out
+        for side, name in enumerate(SIDES):
+            for raw in by.get(name) or []:
+                if not isinstance(raw, dict) or _int_or(raw.get("guns"), 0) <= 0:
+                    continue
+                gun = dict(raw)
+                gun["id"] = f"{'ad'[side]}e{len(out[side])}"
+                gun["guns"] = _int_or(raw.get("guns"), 0)
+                gun["edge"] = gun.get("edge") if gun.get("edge") in EDGES else "own"
+                gun["aim"] = ""
+                out[side].append(gun)
+        return out
+
+    @staticmethod
+    def _guns_of(row: Dict[str, Any]) -> int:
+        """A gun corps' number of guns: the row's own (`guns`, the executor's
+        count of the whole corps), else one to each `MEN_A_GUN` men it brings."""
+        guns = _int_or(row.get("guns"), 0)
+        return guns if guns > 0 else max(1, int(round(int(row.get("men") or 0) / float(MEN_A_GUN))))
+
+    def _gun_post(self, side: int, row: Dict[str, Any]) -> str:
+        """The part of its own line a battery stands behind. The card's
+        (`post`) where its side's line stands there — else the nearest part
+        that line holds; with no card, its lead's choice as the man he is:
+        bold — where his odds are best (the plan's weight first); careful —
+        where he is hardest pressed; to the letter — the centre."""
+        held = [p for p in PARTS if self._engaged(side, p)] or ["centre"]
+
+        def nearest(part: str) -> str:
+            if part in held:
+                return part
+            return "centre" if "centre" in held else held[0]
+
+        if not the_guns_place_is_chosen():
+            return nearest("centre")
+        # (the card's own choice — kept apart at dawn, so a battery that comes up
+        # later stands where the card put it if its line holds that part by then)
+        post = str(row.get("chosen") or row.get("post") or "")
+        if post in PARTS:
+            return nearest(post)
+        fought = [p for p in held if self._engaged(1 - side, p)]
+        nature = str(self._lead(side).get("nature") or "")
+        if nature == "aggressive":
+            weight = self.plan[side][0]
+            if weight in held:
+                return weight
+            if fought:
+                return max(fought, key=lambda p: (self._balance(side, p), p == "centre"))
+        elif nature == "cautious" and fought:
+            return min(fought, key=lambda p: (self._balance(side, p), p != "centre"))
+        return nearest("centre")
+
+    def _post_guns(self) -> None:
+        """Law 14: at dawn every battery is given its post. One on the field
+        takes it now; one still on the road takes it when it comes
+        (`_guns_come`) — or the nearest part its side then holds."""
+        by_id = {b.id: b for b in self.blocks}
+        for side in (0, 1):
+            for index in sorted(self.battery[side]):
+                row = self.rows[side][index]
+                blocks = [by_id[i] for i in row["blocks"]]
+                for b, guns in zip(blocks, _share_out(self._guns_of(row), [1] * len(blocks))):
+                    b.guns = max(1, guns)
+                # (the review, December 6: the dawn post was written over the card's
+                # choice, and a battery still on the road then took the dawn post —
+                # behind the centre where the card had said the left, and the left's
+                # corps came up in the same hour)
+                row["chosen"] = str(row.get("post") or "")
+                row["post"] = self._gun_post(side, row)
+                if self._marches(row):
+                    continue
+                for b in blocks:
+                    b.at, b.post = GUNS, row["post"]
+
+    def _guns_come(self, coming: List[tuple]) -> None:
+        """Law 14: the batteries whose hour this is unlimber behind their
+        line — after the hour's other corps of both sides have come in, so
+        each side's guns find the same field."""
+        fresh = self.hours / float(self.hours - self.hour + 1)
+        for side, row in coming:
+            blocks = [b for b in self._of(side) if b.id in row["blocks"] and b.at == OFF]
+            if not blocks:
+                continue
+            post = self._gun_post(side, row)
+            row["post"] = post
+            for b in blocks:
+                b.at, b.post, b.fresh = GUNS, post, fresh
+            road = self._road(row)
+            self.came_by[(side, str(row["name"]))] = (int(self.hour), GUNS, road)
+            self.events.append({"t": "arrive", "side": SIDES[side], "corps": row["name"],
+                                "part": post, "road": road, "guns": 1})
+
+    def _fires(self, b: _Block) -> bool:
+        """Is this battery in action this hour? On the field, not silenced or
+        ridden down, not gone with its army, and not limbered up."""
+        return b.at == GUNS and b.mood != BROKEN and not b.silent and self.hour > b.limber
+
+    def _guns_behind(self, side: int, part: str) -> List[_Block]:
+        """A side's batteries that stand behind a part of its line (silenced
+        ones too; not the ones ridden down or gone)."""
+        return [b for b in self.blocks if b.side == side and b.at == GUNS and b.post == part
+                and b.mood != BROKEN and b.silent != GUNS_RIDDEN]
+
+    def _gun_state(self, b: _Block) -> int:
+        if b.silent == GUNS_RIDDEN:
+            return GUNS_RIDDEN
+        if b.mood == BROKEN:
+            return GUNS_GONE
+        if b.silent:
+            return GUNS_SILENT
+        return GUNS_LIMBER if self.hour <= b.limber else GUNS_FIRE
+
+    def _aim(self, side: int, b: _Block) -> Dict[str, float]:
+        """Where a battery's fire goes this hour — {part: its share}. Massed:
+        all of it on the part named, where it can reach. Else the part in
+        front, with `BESIDE` of it into the parts beside; no enemy in front,
+        all of it beside. {} — no enemy line stands in its reach."""
+        foe = 1 - side
+        reach = _reach(b.post)
+        mass = self.massed[side]
+        if mass and mass in reach and self._engaged(foe, mass):
+            return {mass: 1.0}
+        there = [p for p in reach if self._engaged(foe, p)]
+        if not there:
+            return {}
+        if b.post not in there:
+            return {p: 1.0 / len(there) for p in there}
+        beside = [p for p in there if p != b.post]
+        if not beside:
+            return {b.post: 1.0}
+        aim = {b.post: 1.0 - BESIDE}
+        for p in beside:
+            aim[p] = BESIDE / len(beside)
+        return aim
+
+    def _edge_aim(self, side: int, gun: Dict[str, Any]) -> str:
+        """The part a gun corps next door fires into: the part its side has
+        massed on; else the part its own edge looks along (a flank's edge, that
+        wing; its own rear, the centre) — or, with no enemy line there, the
+        nearest part that has one ("" — none stands anywhere)."""
+        foe = 1 - side
+        mass = self.massed[side]
+        if mass and self._engaged(foe, mass):
+            return mass
+        first = _wing(side, gun["edge"]) if gun["edge"] in ("left", "right") else "centre"
+        rest = [p for p in PARTS if p != first]
+        if first == "centre":
+            rest.sort(key=lambda p: -sum(b.men for b in self._engaged(foe, p)))
+        else:
+            rest.sort(key=lambda p: p != "centre")
+        return next((p for p in [first] + rest if self._engaged(foe, p)), "")
+
+    def _guns_fire(self) -> Dict[str, Any]:
+        """The hour's gun fire, read before the exchange: each side's weight
+        of fire into each part (`fire`), what of it goes on the enemy battery
+        there (`duel`), the guns bearing on his line (`bear` — a gun next door
+        counts `EDGE_SHARE`), the guns on each enemy battery (`hits`) and who
+        fired at whom (`pairs`). No die is thrown here (law 5)."""
+        fire = [{p: 0.0 for p in PARTS}, {p: 0.0 for p in PARTS}]
+        duel = [{p: 0.0 for p in PARTS}, {p: 0.0 for p in PARTS}]
+        bear = [{p: 0.0 for p in PARTS}, {p: 0.0 for p in PARTS}]
+        told = [{p: 0.0 for p in PARTS}, {p: 0.0 for p in PARTS}]    # ... of them, the guns the record may count
+        hits: Dict[str, float] = {}
+        sent: Dict[str, float] = {}                # the guns each battery put on the enemy's guns
+        pairs: List[tuple] = []
+        duels = the_guns_duel()
+        self.shots = []
+        for side in (0, 1):
+            if self.massed[side] and not self._engaged(1 - side, self.massed[side]):
+                self.massed[side] = ""             # the enemy there is gone: the guns are massed on nothing
+        for b in self.blocks:
+            if not self._fires(b):
+                continue
+            side, foe = b.side, 1 - b.side
+            aim = self._aim(side, b)
+            weight = b.men0 * b.fresh * self.per_man[side]
+            row = self.rows[side][b.corps]
+            for part in PARTS:
+                share = aim.get(part)
+                if not share:
+                    continue
+                his = [e for e in self._guns_behind(foe, part) if self._fires(e)] if duels else []
+                on_guns = DUEL_SHARE if his else 0.0
+                fire[side][part] += weight * share
+                duel[side][part] += weight * share * on_guns
+                bear[side][part] += b.guns * share * (1.0 - on_guns)
+                told[side][part] += b.guns * share * (1.0 - on_guns)
+                self.shots.append([b.id, part, 0, max(1, int(round(b.guns * share * (1.0 - on_guns))))])
+                if his:
+                    each = b.guns * share * on_guns / float(len(his))
+                    sent[b.id] = sent.get(b.id, 0.0) + b.guns * share * on_guns
+                    for e in his:
+                        hits[e.id] = hits.get(e.id, 0.0) + each
+                        pairs.append((b.id, e.id))
+                    self.shots.append([b.id, part, 1, max(1, int(round(b.guns * share * on_guns)))])
+            if aim and b.id not in self.guns_opened:
+                self.guns_opened.add(b.id)
+                if not any(e.get("t") == "guns" and e.get("corps") == row["name"]
+                           and e.get("side") == SIDES[side] for e in self.events):
+                    self.events.append({"t": "guns", "side": SIDES[side], "corps": row["name"],
+                                        "part": max(aim, key=lambda p: (aim[p], p == b.post))})
+        for side in (0, 1):
+            for gun in self.edge_guns[side]:
+                part = self._edge_aim(side, gun)
+                gun["aim"] = part
+                if not part:
+                    continue
+                bear[side][part] += gun["guns"] * EDGE_SHARE
+                seen = bool(gun.get("seen"))           # (the fog law: an unseen corps' guns are not counted out)
+                told[side][part] += gun["guns"] if seen else 0
+                self.shots.append([gun["id"], part, 0, int(gun["guns"]) if seen else 0])
+                if gun["id"] not in self.guns_opened:
+                    self.guns_opened.add(gun["id"])
+                    self.events.append({"t": "guns", "side": SIDES[side], "part": part,
+                                        "corps": gun["name"] if seen else "",
+                                        "edge": gun["edge"]})
+        # every corps' own guns: they stand in its line and fire at the enemy line in
+        # front of it — heart alone, and only where both lines stand
+        light = [{p: 0.0 for p in PARTS}, {p: 0.0 for p in PARTS}]
+        self.line_guns = self._line_guns()
+        if self.own_guns:
+            for part in self.line_guns:
+                for side in (0, 1):
+                    light[side][part] = sum(b.own for b in self._engaged(side, part))
+        return {"fire": fire, "duel": duel, "bear": bear, "told": told, "hits": hits, "sent": sent,
+                "pairs": pairs, "light": light}
+
+    def _line_guns(self) -> Dict[str, List[int]]:
+        """Law 14, every corps' own guns: {part: [the attacker's, the
+        defender's]} — the guns of the corps that stand in each side's line
+        where BOTH lines stand (the corps' guns fire at the line in front of
+        them and at nothing else). {} with the seam down."""
+        out: Dict[str, List[int]] = {}
+        if not self.own_guns:
+            return out
+        for part in PARTS:
+            lines = (self._engaged(0, part), self._engaged(1, part))
+            if lines[0] and lines[1]:
+                out[part] = [int(round(sum(b.own for b in lines[0]))),
+                             int(round(sum(b.own for b in lines[1])))]
+        return out
+
+    def _dawn_guns(self) -> Dict[str, List[int]]:
+        """Law 14: the corps' own guns as each side's line stands at dawn —
+        {part: [the attacker's, the defender's]}, whether or not an enemy
+        stands before them yet (the card shows the player's own alone)."""
+        return {part: [int(round(sum(b.own for b in self._engaged(side, part)))) for side in (0, 1)]
+                for part in PARTS
+                if self.own_guns and (self._engaged(0, part) or self._engaged(1, part))}
+
+    def _guns_tell(self, guns: Dict[str, Any], tilts: Dict[str, float]) -> None:
+        """Law 14, after the hour's exchange. THE DUEL: THE HEAVIER FIRE WINS
+        — a battery is hurt by the guns on it (by the hour's fortune in its
+        part) over the guns it puts on the enemy's, to its own number; two
+        that answer each other gun for gun hurt neither. At one whole it falls
+        silent for the day and the line it stood behind loses heart — and of
+        two batteries that fought each other only the harder hit falls silent.
+        THE HEART: every enemy block of the line under the guns loses
+        `GUN_FEAR` for each ten guns that bear on it."""
+        by_id = {b.id: b for b in self.blocks}
+        crossed: List[_Block] = []
+        for block_id in sorted(set(guns["hits"]) | set(guns["sent"])):
+            e = by_id[block_id]
+            tilt = tilts.get(e.post, 1.0)
+            luck = tilt if e.side == 1 else 1.0 / tilt     # the part's fortune this hour is the shooter's too
+            net = guns["hits"].get(block_id, 0.0) * luck - guns["sent"].get(block_id, 0.0)
+            e.hits = max(0.0, e.hits + min(DUEL_CAP, DUEL_AN_HOUR * net / float(max(1, e.guns))))
+            if e.hits >= 1.0:
+                crossed.append(e)
+        spared: set = set()
+        for e in sorted(crossed, key=lambda b: (-b.hits, b.id)):
+            if e.id in spared:
+                continue
+            shooters = [by_id[s] for s, target in guns["pairs"] if target == e.id]
+            spared.update(s.id for s in shooters)
+            e.silent = GUNS_SILENT
+            key = (e.side, e.post)
+            self.silenced[key] = self.silenced.get(key, 0) + 1
+            by = max(shooters, key=lambda b: (b.guns, b.id)) if shooters else None
+            who = self.rows[e.side][e.corps]["name"]
+            by_name = self.rows[by.side][by.corps]["name"] if by is not None else ""
+            self.events.append({"t": "silence", "side": SIDES[1 - e.side], "part": e.post,
+                                "corps": by_name, "guns": who})
+            self.gun_fates.append((int(self.hour), "silence", e.side, who, by_name))
+        square = the_guns_break_the_square()
+        for side in (0, 1):
+            foe = 1 - side
+            for part in PARTS:
+                bearing = guns["bear"][side][part]
+                light = guns["light"][side][part]       # (the corps' own guns before this line)
+                line = self._engaged(foe, part)
+                if (bearing <= 0.0 and light <= 0.0) or not line:
+                    continue
+                # (a gun corps' guns massed on this part frighten `MASS_FEAR` as much)
+                massed = MASS_FEAR if (bearing > 0.0 and self.massed[side] == part) else 1.0
+                rate = (min(GUN_FEAR_CAP * massed, GUN_FEAR * massed * bearing / 10.0)
+                        + min(CORPS_GUN_CAP, CORPS_GUN_FEAR * light / 10.0))
+                for b in line:
+                    in_square = square and self.rows[foe][b.corps].get("square")
+                    b.shelled += rate * (SQUARE_FEAR if in_square else 1.0)
+                if bearing <= 0.0:
+                    continue                       # (only the corps' own guns: every line is under those)
+                # the GUN CORPS' guns on this line, for the record: the ones it may count
+                # (-1: under guns, and none of them a corps the player sees — the fog law)
+                told = int(round(guns["told"][side][part]))
+                self.under.setdefault(part, [0, 0])[foe] = told if told > 0 else -1
+
+    def _guns_keep_their_line(self) -> None:
+        """Law 14, as the hour ends. A battery whose own line in front of it
+        is gone while the enemy stands there — or behind which the enemy has
+        come — is ridden down by his horse, or limbers up and pulls back; a
+        battery with no enemy line left in its reach limbers up and follows
+        its own line to where it can bear."""
+        for side in (0, 1):
+            foe = 1 - side
+            for part in PARTS:
+                guns = self._guns_behind(side, part)
+                if not guns:
+                    continue
+                his = self._engaged(foe, part)
+                threat = [b for b in his if b.rear] or ([] if self._engaged(side, part) else his)
+                if threat:
+                    horse = [b for b in threat if b.arm == "cavalry"]
+                    actor = max(horse or threat, key=lambda b: (b.men, b.id))
+                    self._guns_lose_their_line(side, part, guns, bool(horse),
+                                               self.rows[foe][actor.corps]["name"])
+                    continue
+                if any(self._engaged(foe, p) for p in _reach(part)):
+                    continue
+                to = [p for p in PARTS if p != part and self._engaged(side, p)
+                      and any(self._engaged(foe, q) for q in _reach(p))]
+                if not to:
+                    continue
+                to.sort(key=lambda p: (p != "centre", self._balance(side, p)))
+                moved = [b for b in guns if b.mood != BROKEN and self.hour >= b.limber]
+                for b in moved:
+                    b.post, b.limber = to[0], self.hour + 1
+                for name in sorted({self.rows[side][b.corps]["name"] for b in moved if not b.silent}):
+                    self.events.append({"t": "limber", "side": SIDES[side], "corps": name,
+                                        "part": to[0], "from": part, "forward": 1})
+
+    def _guns_lose_their_line(self, side: int, part: str, guns: List[_Block], horse: bool,
+                              by: str) -> None:
+        """The batteries behind a part where their line is gone, or where the
+        enemy has come in behind it: ridden down where his horse is (out for
+        the day); else limbered up and pulled back behind the nearest part
+        their side still holds — or, with nowhere left to go, taken."""
+        foe = 1 - side
+        ridden = horse and the_horse_takes_the_guns()
+        held = [p for p in PARTS if p != part and self._engaged(side, p)
+                and not any(b.rear for b in self._engaged(foe, p))]
+        if not ridden and not held:
+            ridden = True                          # nowhere to pull back to: the guns are taken
+        names = sorted({self.rows[side][b.corps]["name"] for b in guns})
+        if ridden:
+            for b in guns:
+                b.silent = GUNS_RIDDEN
+            for name in names:
+                self.events.append({"t": "ridden", "side": SIDES[foe], "corps": by, "guns": name,
+                                    "part": part, "horse": 1 if horse else 0})
+                self.gun_fates.append((int(self.hour), "ridden" if horse else "taken", side, name, by))
+            return
+        held.sort(key=lambda p: (p != "centre", -sum(b.men for b in self._engaged(side, p))))
+        for b in guns:
+            b.post, b.limber = held[0], self.hour + 1
+        for name in names:
+            self.events.append({"t": "limber", "side": SIDES[side], "corps": name,
+                                "part": held[0], "from": part})
+
+    def _guns_that_bear(self, side: int, part: str, hour: Optional[int] = None) -> List[tuple]:
+        """The gun corps of a side whose fire can be turned on a part: the
+        batteries on the field that are not out of action and reach it, and
+        every gun corps next door — (name, guns, where it stands). `hour`:
+        only the batteries that will be in action in that hour (one limbering
+        until then fires after it: the review, R1-5)."""
+        out: List[tuple] = []
+        for index in sorted(self.battery[side]):
+            blocks = [b for b in self._of(side) if b.corps == index and b.at == GUNS
+                      and b.mood != BROKEN and not b.silent and (hour is None or hour > b.limber)]
+            if blocks and any(part in _reach(b.post) for b in blocks):
+                out.append((str(self.rows[side][index]["name"]), sum(b.guns for b in blocks),
+                            blocks[0].post))
+        for gun in self.edge_guns[side]:
+            out.append((str(gun["name"]), int(gun["guns"]), NEXT_DOOR))
+        return out
+
+    def _left_unanswered(self, side: int, part: str) -> List[tuple]:
+        """Massing on `part`, said before the press: this side's batteries that
+        would turn away from enemy guns now firing on them — (ours, his) by
+        name. Guns that are not answered win their duel (the heavier fire).
+        Only a duel being FOUGHT is left (the review, December 6): his battery
+        fires on ours, and ours fires on the part he stands behind now — a
+        battery already turned elsewhere (massed at an earlier stop) leaves
+        nothing it was answering."""
+        foe = 1 - side
+        out: List[tuple] = []
+        for b in self._of(side):
+            if not self._fires(b) or part not in _reach(b.post):
+                continue
+            aimed = self._aim(side, b)
+            for e in self._of(foe):
+                if (self._fires(e) and e.post != part and b.post in self._aim(foe, e)
+                        and e.post in aimed and the_guns_duel()):
+                    pair = (str(self.rows[side][b.corps]["name"]), str(self.rows[foe][e.corps]["name"]))
+                    if pair not in out:
+                        out.append(pair)
+        return out
+
+    def _guns_mass(self, side: int) -> bool:
+        """Does "Mass the guns" turn this side's fire (law 14) — it has a
+        battery or guns next door, and the seam is up? Else the word moves
+        guns, as FUN-B2 had it."""
+        return bool(the_guns_mass() and (self.battery[side] or self.edge_guns[side]))
+
+    def _price(self, side: int, word: str) -> int:
+        """What a word costs this side of the battle's points."""
+        if word == "guns" and self._guns_mass(side):
+            return int(MASS_PRICE)
+        return int(WORD_PRICES[word])
+
+    def _cannot_mass(self, side: int, part: str) -> str:
+        """Why the guns cannot be massed on this part now — "" when they can."""
+        if not self._engaged(1 - side, part):
+            return "No enemy stands there."
+        if self.massed[side] == part:
+            return "Your guns are massed there already."
+        if self._guns_that_bear(side, part):
+            return ""
+        on_the_road = self._not_yet_up(side, "guns")
+        if on_the_road:
+            return on_the_road
+        left = [b for b in self._of(side) if b.at == GUNS and b.mood != BROKEN and not b.silent]
+        if left:
+            return "Your guns cannot reach that part of the field from where they stand."
+        if any(b.at == GUNS for b in self._of(side)):
+            return "Your guns are out of action."
+        return "Your gun corps is not on the field yet." if self.own_guns else "There are no guns on this field."
+
+    def _heart_left(self, side: int, part: str) -> Optional[float]:
+        """The heart a side's line in a part has left above breaking: the mean
+        over its blocks, by their men (`_nerve`, the one reading). None — no
+        line of that side stands there."""
+        line = self._engaged(side, part)
+        men = float(sum(b.men for b in line))
+        if not line or men <= 0.0:
+            return None
+        total = 0.0
+        for b in line:
+            nerve, breaks_at, _took, _dawn = self._nerve(side, part, b)
+            total += (nerve - breaks_at) * b.men
+        return total / men
+
+    def _heart_seen(self, side: int, part: str) -> Optional[float]:
+        """Law 14, the reading a BUTTON says (the review, December 6 — the fog
+        law): the heart a side's line in a part has left above breaking as the
+        other side can judge it. What the day has taken from it is shown on the
+        field — its men lost, an enemy on its flank, its neighbours gone, a
+        charge, the heart the guns have taken, its battery silenced — so it is
+        `_nerve`'s own; the heart it stood with at dawn is its commander's,
+        which nobody across the field can see, so an ordinary corps' stands in
+        for it (morale 100). The nerve it breaks at is the corps' own: the one
+        thing that moves it is a gift the field shows by its name (Habsburg
+        Resolve, "hold longer before they give way" — `Marshal.
+        get_rout_threshold`; read as the resolver's `FORCED_RETREAT_THRESHOLD`
+        for every other corps). The commanders' own readings (`_heart_left`)
+        are unchanged. None — no line of that side stands there."""
+        line = self._engaged(side, part)
+        men = float(sum(b.men for b in line))
+        if not line or men <= 0.0:
+            return None
+        total = 0.0
+        for b in line:
+            nerve, breaks_at, _took, own_dawn = self._nerve(side, part, b)
+            dawn = max(100.0, breaks_at + DAWN_NERVE)
+            total += (dawn - (own_dawn - nerve) - breaks_at) * b.men
+        return total / men
+
+    def _guns_now_on(self, side: int, part: str) -> float:
+        """The guns of this side's gun corps that fire on a part as they stand,
+        unmassed (a gun next door counts `EDGE_SHARE`)."""
+        total = 0.0
+        for b in self._of(side):
+            if b.at == GUNS and b.mood != BROKEN and not b.silent:
+                total += b.guns * (self._aim(side, b).get(part) or 0.0)
+        for gun in self.edge_guns[side]:
+            if self._edge_aim(side, gun) == part:
+                total += gun["guns"] * EDGE_SHARE
+        return total
+
+    def _massed_fear(self, side: int, part: str, hour: Optional[int] = None) -> float:
+        """Law 14: the heart every block of the enemy's line in a part would
+        lose in an hour with this side's guns massed on it (`_guns_fire`'s own
+        arithmetic: a battery gives `DUEL_SHARE` of its fire to enemy guns in
+        action behind that line; a gun next door counts `EDGE_SHARE`). `hour`:
+        in that hour - a battery limbering until then is not yet firing."""
+        foe = 1 - side
+        duel = the_guns_duel() and any(self._fires(e) for e in self._guns_behind(foe, part))
+        guns = 0.0
+        for _name, count, stands in self._guns_that_bear(side, part, hour=hour):
+            if stands == NEXT_DOOR:
+                guns += count * EDGE_SHARE
+            else:
+                guns += count * ((1.0 - DUEL_SHARE) if duel else 1.0)
+        return min(GUN_FEAR_CAP * MASS_FEAR, GUN_FEAR * MASS_FEAR * guns / 10.0)
+
+    def _hours_massed(self, index: int) -> int:
+        """The hours guns massed at stop `index` (1-based) stay massed: to the
+        next stop, or to nightfall."""
+        if not self.stops or index < 1 or index > len(self.stops):
+            return 0
+        until = self.stops[index] if index < len(self.stops) else self.hours
+        return max(0, int(until) - int(self.stops[index - 1]))
+
+    def _guns_can_break(self, side: int, part: str, index: int, seen: bool = False) -> bool:
+        """Law 14, a commander's reading (and, `seen`, the button's, said before
+        the press): massed on this part at stop `index`, can this side's guns
+        bring the enemy's line there to the edge of breaking (`MASS_SURE` above
+        it) before the next stop? Not a line already shaken — shaken men are the
+        horse's and the foot's, and the guns add little there. A commander reads
+        the enemy's heart as the field holds it; the button reads what the
+        player can see of it (`_heart_seen`: the fog law)."""
+        heart = (self._heart_seen if seen else self._heart_left)(1 - side, part)
+        if heart is None or heart <= WAVER_MARGIN:
+            return False
+        return heart <= self._massed_fear_over(side, part, index) + MASS_SURE
+
+    def _massed_fear_over(self, side: int, part: str, index: int) -> float:
+        """Law 14: the heart the enemy's line in a part would lose with this
+        side's guns massed on it from stop `index` to the next stop (or
+        nightfall). The review (R1-5, December 6): a battery limbering at the
+        stop fires an hour late, and the forecast - the button's and a careful
+        commander's - counted it from the first hour; it now counts each hour
+        the guns that will be firing in it. With no battery limbering it is
+        the hourly figure times the hours, as it always was."""
+        hours = self._hours_massed(index)
+        if not 1 <= index <= len(self.stops):
+            return self._massed_fear(side, part) * hours
+        start = int(self.stops[index - 1])
+        if not any(b.at == GUNS and b.mood != BROKEN and not b.silent and b.limber > start
+                   for b in self._of(side)):
+            return self._massed_fear(side, part) * hours
+        return sum(self._massed_fear(side, part, hour=h) for h in range(start + 1, start + hours + 1))
+
+    def _nature_mass(self, side: int, index: int, words: List[tuple]) -> List[tuple]:
+        """Law 14: a commander left to it masses his guns at a stop as the man
+        he is — one more word, where his purse can spare it (never with the
+        two points his Guard may still want), and never for fewer than
+        `MASS_HOURS` hours (at the day's last stop the guns break nothing).
+        Bold — where the enemy is shaken, else where his own odds are best.
+        Careful — only on a sure thing: where his massed guns can bring the
+        enemy's line to the edge of breaking before the next stop
+        (`_guns_can_break`); of those, where most of his guns fire already. To
+        the letter — where the plan's weight is; with no plan, by the book:
+        the part most of his guns fire on already. [] — he does not."""
+        if not (self.guns_on and commanders_mass_their_guns() and self._guns_mass(side)):
+            return []
+        if self._hours_massed(index) < MASS_HOURS:
+            return []
+        price = self._price(side, "guns")
+        purse = self.purse[side] - sum(self._price(side, word) for word, _part in words)
+        if purse < price:
+            return []
+        rows = self.rows[side]
+        guard_waits = any(b.at == RESERVE and rows[b.corps].get("sovereign") for b in self._of(side))
+        if guard_waits and purse - price < WORD_PRICES["guard"]:
+            return []
+        foe = 1 - side
+        can = [p for p in PARTS if self._engaged(foe, p) and self._guns_that_bear(side, p)]
+        if not can:
+            return []
+        fought = [p for p in can if self._engaged(side, p)]
+        nature = str(self._lead(side).get("nature") or "")
+        if nature == "aggressive":
+            shaken = [p for p in can if self._shaken(foe, p)]
+            where = shaken or sorted(fought, key=lambda p: (-self._balance(side, p), p != "centre", p)) or can
+            return [("guns", where[0])]
+        # (the part most of his guns fire on already first: turned wholly away
+        # from where they bore, massed guns lost more than they won)
+        posted = sorted(can, key=lambda p: (-self._guns_now_on(side, p), p != "centre", p))
+        if nature == "cautious":
+            sure = [p for p in posted if self._guns_can_break(side, p, index)]
+            return [("guns", sure[0])] if sure else []
+        weight = self.plan[side][0]
+        if weight:
+            return [("guns", weight)] if weight in can else []
+        return [("guns", posted[0])]
+
+    def _edge_shown(self, side: int, gun: Dict[str, Any]) -> Dict[str, Any]:
+        """One gun corps next door as the record shows it. Whose guns they
+        are, how many, and the province they stand in — only where `seen`
+        (the fog law: the player's own; an enemy's he sees on the map)."""
+        seen = bool(gun.get("seen"))
+        shown: Dict[str, Any] = {"id": gun["id"], "side": SIDES[side], "edge": gun["edge"],
+                                 "corps": str(gun["name"]) if seen else "",
+                                 "guns": int(gun["guns"]) if seen else 0}
+        if seen:
+            for key in ("from", "road", "nature_shown"):
+                if gun.get(key):
+                    shown[key] = str(gun[key])
+            if gun.get("answered"):
+                shown["answered"] = 1              # it answered the call: the card could have brought it up
+                if _int_or(gun.get("hour"), 0) > 0:
+                    shown["hour"] = _int_or(gun.get("hour"), 0)
+        return shown
+
+    def _guns_took(self) -> Dict[str, int]:
+        """Law 14, for the record: {block: the hundredths of its dawn heart the
+        guns have taken so far} — the blocks that stand in a line, and only
+        those the guns have touched."""
+        return {b.id: int(b.took) for b in self.blocks
+                if b.took > 0 and b.at in PARTS and b.mood != BROKEN}
+
+    def _guns_told(self) -> Dict[str, Any]:
+        """The hour's guns, for the record (ints and names only): where each
+        battery stands and what it is doing, each shot, where each gun corps
+        next door fired, the part each side's guns are massed on, the guns
+        on each line, and the heart the guns have taken from each block that
+        stands in a line (`took`: hundredths of its heart at dawn); `line`:
+        every corps' own guns that fired this hour, part by part ([the
+        attacker's, the defender's] — only where both lines stood)."""
+        return {
+            "at": {b.id: [b.post, self._gun_state(b), min(100, int(b.hits * 100))]
+                   for b in self.blocks if b.at == GUNS},
+            "took": self._guns_took(),
+            "line": {part: list(guns) for part, guns in self.line_guns.items()},
+            "edge": {gun["id"]: (str(gun.get("aim") or "")
+                                 if any(shot[0] == gun["id"] for shot in self.shots) else "")
+                     for side in (0, 1) for gun in self.edge_guns[side]},
+            "shots": [list(shot) for shot in self.shots],
+            "massed": {SIDES[side]: self.massed[side] for side in (0, 1) if self.massed[side]},
+            "under": {part: list(guns) for part, guns in self.under.items()},
+        }
+
     # ── an hour ──────────────────────────────────────────────────────────
 
     def play(self) -> None:
@@ -976,6 +1947,8 @@ class _Field:
             self.hour = hour
             self.events, self.next_events = self.next_events, []
             self.edge = self._edges()
+            if self.guns_on:
+                self.shots, self.under, self.line_guns = [], {}, {}
             self._arrive()
             self._wheel()
             for side in (0, 1):
@@ -983,16 +1956,31 @@ class _Field:
             self._exchange()
             self._moods()
             self._carry()
+            if self.guns_on:
+                self._guns_keep_their_line()       # law 14: ridden down, limbered up, or following
             loser = self._gives_way()
+            if loser is None and self.guns_on:
+                # law 14 (g): an army with no man left has left the field — the
+                # morale law reads the two losses against each other and can find
+                # a wiped-out army "standing" (a lone gun corps of 5,453 before
+                # 42,161: the field told "Night falls; neither army has left the
+                # field" over a line with no man in it, and the game then struck
+                # the corps off). Shown as the army that left; nobody is chased.
+                loser = next((side for side in (0, 1)
+                              if sum(b.men for b in self._of(side)) <= 0), None)
+                if loser is not None:
+                    self.destroyed = loser
             if loser is not None:
                 self.gave_way, self.gave_way_hour = loser, hour
-                self.events.append({"t": "give_way", "side": SIDES[loser]})
+                self.events.append({"t": "give_way", "side": SIDES[loser],
+                                    **({"dead": 1} if self.destroyed == loser else {})})
                 self._break_up(loser)
             elif hour == self.hours:
                 self.events.append({"t": "night"})
             self._tell()
             if loser is not None:
-                self._rout(loser)
+                if self.destroyed != loser:
+                    self._rout(loser)
                 break
             if hour in self.stops and not self._stop(hour):
                 break                              # the day waits for a word, or is broken off
@@ -1012,6 +2000,8 @@ class _Field:
             for row in self.rows[side]:
                 if not row.get("late"):
                     continue
+                if row.get("battery"):
+                    continue                           # law 14: the guns unlimber once the line is laid (below)
                 held = [p for p in PARTS if self._engaged(side, p)] or ["centre"]
                 seat = self.seats[side].get(row["name"])       # FUN-B2: where the card sends him
                 part = (seat if seat in held
@@ -1023,6 +2013,9 @@ class _Field:
                 self.stood[(side, part)] = True
                 self.events.append({"t": "arrive", "side": SIDES[side], "corps": row["name"],
                                     "part": part})
+        if self.guns_on:
+            self._guns_come([(side, row) for side in (0, 1) for row in self.rows[side]
+                             if row.get("late") and row.get("battery")])
 
     def _arrive_by_road(self) -> None:
         """Law 12: the corps whose hour this is come onto the field, each by
@@ -1042,6 +2035,8 @@ class _Field:
             blocks = [b for b in self._of(side) if b.id in row["blocks"] and b.at == OFF]
             if not blocks:
                 continue
+            if row.get("battery"):
+                continue                           # law 14: the guns unlimber once the line is laid (below)
             road = self._road(row)
             place = self._road_place(side, row)
             hit, rear, found_none = "", False, False
@@ -1096,6 +2091,8 @@ class _Field:
                 if self.carried.get(part) is not None and stands[(foe, part)]:
                     del self.carried[part]         # the part is fought for again
                 self._takes_command(side, part, index)
+        if self.guns_on:
+            self._guns_come([(side, row) for side, _index, row in coming if row.get("battery")])
 
     def _plan_seats(self, side: int) -> Dict[str, str]:
         """Law 12: where a corps that comes up behind its own line goes in, as
@@ -1107,12 +2104,15 @@ class _Field:
         by_id = {b.id: b for b in self.blocks}
         taken = set()
         for row in rows:
+            if row.get("battery"):
+                continue                                   # law 14: a battery takes no seat of the line
             if self._marches(row):
                 taken.add(self._road_place(side, row))
             elif not row.get("lead"):
                 taken.update(by_id[i].at for i in row["blocks"])
         free = [wing for wing in self._mine(side)[1:] if wing not in taken]
-        order = sorted((row for row in rows if self._road(row) and not self._road_place(side, row)),
+        order = sorted((row for row in rows if self._road(row) and not self._road_place(side, row)
+                        and not row.get("battery")),
                        key=lambda row: (-int(row["men"]), str(row["name"])))
         return {str(row["name"]): (free.pop(0) if free else "") for row in order}
 
@@ -1177,12 +2177,26 @@ class _Field:
         pace = self._paces()
         best = ("", 0)
         due: Dict[str, List[float]] = {}
+        # FUN-B5 (law 14): the guns' fire joins the fire of the part it lands in
+        # BEFORE the hour's fortune and the pace are told — and where it fell on
+        # the enemy's guns, that share of his losses there is his battery's
+        guns = self._guns_fire() if self.guns_on else None
+        tilts: Dict[str, float] = {}
+        on_guns: Dict[str, List[float]] = {}
         for part in PARTS:
             ours, theirs = self._engaged(0, part), self._engaged(1, part)
             if not ours or not theirs:
                 continue
             tilt = self.rng.uniform(1.0 - TILT, 1.0 + TILT)
             fire = [self._fire(0, ours, part) * tilt, self._fire(1, theirs, part) / tilt]
+            if guns is not None:
+                tilts[part] = tilt
+                plain = [self._fire(0, ours, part) + guns["fire"][0][part],
+                         self._fire(1, theirs, part) + guns["fire"][1][part]]
+                fire = [plain[0] * tilt, plain[1] / tilt]
+                # (of side 0's losses here, what falls on ITS battery: side 1's fire on those guns)
+                on_guns[part] = [guns["duel"][1][part] / plain[1] if plain[1] > 0.0 else 0.0,
+                                 guns["duel"][0][part] / plain[0] if plain[0] > 0.0 else 0.0]
             due[part] = [base * self.price[0] * fire[1] / self._worth(0, part),
                          base * self.price[1] * fire[0] / self._worth(1, part)]
         scale = [1.0, 1.0]
@@ -1198,8 +2212,13 @@ class _Field:
             ours, theirs = self._engaged(0, part), self._engaged(1, part)
             stood = [float(sum(b.men for b in ours)) or 1.0, float(sum(b.men for b in theirs)) or 1.0]
             before = list(self.lost)
-            self._bleed(0, ours, due[part][0] * pace.get(part, 1.0) * scale[0])
-            self._bleed(1, theirs, due[part][1] * pace.get(part, 1.0) * scale[1])
+            spared = on_guns.get(part)
+            if spared is None:
+                self._bleed(0, ours, due[part][0] * pace.get(part, 1.0) * scale[0])
+                self._bleed(1, theirs, due[part][1] * pace.get(part, 1.0) * scale[1])
+            else:
+                self._bleed(0, ours, due[part][0] * pace.get(part, 1.0) * scale[0] * (1.0 - spared[0]))
+                self._bleed(1, theirs, due[part][1] * pace.get(part, 1.0) * scale[1] * (1.0 - spared[1]))
             gain = ((self.lost[1] - before[1]) / stood[1]) - ((self.lost[0] - before[0]) / stood[0])
             step = max(-GAIN_AN_HOUR, min(GAIN_AN_HOUR, int(round(gain * GAIN_SCALE))))
             for side in (0, 1):                    # a wing giving ground yields it, seen
@@ -1208,11 +2227,42 @@ class _Field:
             self._shift(part, step)
             if abs(step) > abs(best[1]):
                 best = (part, step)
+            if spared is not None:
+                # law 14: what the enemy's guns put on a battery falls on the battery
+                # (told after the ground: the line's push reads the line's own losses)
+                for side in (0, 1):
+                    if spared[side] > 0.0:
+                        self._bleed(side, [b for b in self._guns_behind(side, part) if self._fires(b)],
+                                    due[part][side] * pace.get(part, 1.0) * scale[side] * spared[side])
         if best[0] and abs(best[1]) >= GAIN_TOLD:
             side = 0 if best[1] > 0 else 1
             head = max(self._engaged(side, best[0]), key=lambda b: (b.men, b.id))
             self.events.append({"t": "gain", "side": SIDES[side], "part": best[0],
                                 "corps": self.rows[side][head.corps]["name"]})
+        if guns is not None:
+            self._guns_fire_alone(guns, due, base)
+            self._guns_tell(guns, tilts)           # law 14: the duel, and the heart the guns took
+
+    def _guns_fire_alone(self, guns: Dict[str, Any], due: Dict[str, List[float]], base: float) -> None:
+        """Law 14: guns that fire into a part where their own line does not
+        stand (the part beside, with the enemy unopposed in it). His line there
+        takes their fire and gives none back — the guns are out of his muskets'
+        reach. No die is thrown for it (law 5): the hour's fortune is one."""
+        for part in PARTS:
+            if part in due:
+                continue
+            for side in (0, 1):
+                foe = 1 - side
+                fire = guns["fire"][side][part]
+                line = self._engaged(foe, part)
+                if fire <= 0.0 or not line:
+                    continue
+                men = base * self.price[foe] * fire / self._worth(foe, part)
+                on_his_guns = guns["duel"][side][part] / fire
+                self._bleed(foe, line, men * (1.0 - on_his_guns))
+                if on_his_guns > 0.0:
+                    self._bleed(foe, [b for b in self._guns_behind(foe, part) if self._fires(b)],
+                                men * on_his_guns)
 
     def _shift(self, part: str, step: int) -> None:
         self.push[part] = max(-90, min(90, self.push[part] + int(step)))
@@ -1227,6 +2277,9 @@ class _Field:
         weights = [b.men * (0.5 if (b.arm == "artillery"
                                     and any(o.arm != "artillery" for o in blocks)) else 1.0)
                    for b in blocks]
+        if self.guns_on:                           # law 14: a ridden-down battery pays most as its army runs
+            weights = [w * (RIDDEN_WEIGHT if b.silent == GUNS_RIDDEN else 1.0)
+                       for b, w in zip(blocks, weights)]
         whole = float(sum(weights))
         if whole <= 0.0:
             return
@@ -1236,6 +2289,29 @@ class _Field:
             taken = min(max(0.0, float(b.has) - b.lost), men * weight / whole)
             b.lost += taken
             self.lost[side] += taken
+
+    def _nerve(self, side: int, part: str, b: _Block) -> tuple:
+        """A block's heart as the day has left it — (its nerve now, the nerve
+        it breaks at, what the guns have taken of it, its nerve at dawn). The
+        ONE reading: `_moods` judges by it, and a commander weighing where his
+        guns can tell (`_heart_left`) reads the same figure."""
+        row = self.rows[side][b.corps]
+        breaks_at = int(row["rout_at"])
+        # A corps already shaken stands in the line at dawn and
+        # fights before it breaks (FUNB1-5: the one throw counts
+        # its whole weight; a block of a corps at morale 10 that
+        # ran in the first hour took a third off its enemy's losses)
+        dawn = max(int(row["morale"]), breaks_at + DAWN_NERVE)
+        nerve = (dawn - NERVE_PER_LOSS * 100.0 * b.lost / b.men0
+                 - FLANKED_NERVE * b.flanked
+                 - NEIGHBOUR_NERVE * self.gone.get((side, part), 0)
+                 - (CHARGE_NERVE if b.charged == 1 else 0))
+        guns_took = 0.0
+        if self.guns_on:
+            # law 14: the heart the guns took, and the battery behind it silenced
+            guns_took = b.shelled + SILENCED_NERVE * self.silenced.get((side, part), 0)
+            nerve -= guns_took
+        return nerve, breaks_at, guns_took, dawn
 
     def _moods(self) -> None:
         by_road = self.roaded and a_road_hits_the_flank()
@@ -1267,17 +2343,13 @@ class _Field:
                             struck.append(b)
                         else:
                             squares += 1
-                    breaks_at = int(row["rout_at"])
-                    # A corps already shaken stands in the line at dawn and
-                    # fights before it breaks (FUNB1-5: the one throw counts
-                    # its whole weight; a block of a corps at morale 10 that
-                    # ran in the first hour took a third off its enemy's losses)
-                    dawn = max(int(row["morale"]), breaks_at + DAWN_NERVE)
-                    nerve = (dawn - NERVE_PER_LOSS * 100.0 * b.lost / b.men0
-                             - FLANKED_NERVE * b.flanked
-                             - NEIGHBOUR_NERVE * self.gone.get((side, part), 0)
-                             - (CHARGE_NERVE if b.charged == 1 else 0))
-                    breaks = nerve <= breaks_at or b.lost >= BLOCK_SPENT * b.men0
+                    nerve, breaks_at, guns_took, dawn = self._nerve(side, part, b)
+                    if self.guns_on:
+                        # ... for the record: of the heart it had at dawn (down to where it
+                        # breaks), the hundredths the guns have taken — the screen's red strip
+                        b.took = min(100, int(round(100.0 * guns_took / max(1.0, float(dawn - breaks_at)))))
+                    spent = b.lost >= BLOCK_SPENT * b.men0
+                    breaks = nerve <= breaks_at or spent
                     if breaks and sum(len(self._engaged(side, p)) for p in PARTS) <= 1:
                         breaks = False              # law 7(b): the last of his line stands
                     if breaks:
@@ -1287,12 +2359,17 @@ class _Field:
                         self._shift(part, -25 if side == 0 else 25)
                         self.events.append({"t": "break", "side": SIDES[side], "block": b.id,
                                             "corps": row["name"], "part": part})
-                    elif nerve <= breaks_at + WAVER_MARGIN or b.lost >= BLOCK_SPENT * b.men0:
+                        if guns_took and not spent and nerve + guns_took > breaks_at:
+                            # (law 14) "... under the guns": without them it would still stand
+                            self.events[-1]["guns"] = 1
+                    elif nerve <= breaks_at + WAVER_MARGIN or spent:
                         b.mood = WAVERING
                         if not b.wavered:
                             b.wavered = True
                             self.events.append({"t": "waver", "side": SIDES[side], "block": b.id,
                                                 "corps": row["name"], "part": part})
+                            if guns_took and not spent and nerve + guns_took > breaks_at + WAVER_MARGIN:
+                                self.events[-1]["guns"] = 1
                 if struck or squares:
                     head = max(horse, key=lambda e: (e.men, e.id))
                     self.events.append({
@@ -1547,8 +2624,14 @@ class _Field:
         if word == "horse":
             return [b for b in reserve if b.arm == "cavalry" and not rows[b.corps].get("sovereign")]
         if word == "guns":
-            return [b for b in self._of(side) if b.arm == "artillery" and b.mood != BROKEN
-                    and (b.at in PARTS or b.at == RESERVE) and b.at != part]
+            if self._guns_mass(side):
+                return []                          # law 14: massed guns turn their fire; nothing moves
+            moved = [b for b in self._of(side) if b.arm == "artillery" and b.mood != BROKEN
+                     and (b.at in PARTS or b.at == RESERVE) and b.at != part]
+            if self.battery[side]:                 # (the massing seam down: the batteries re-post)
+                moved += [b for b in self._of(side) if b.at == GUNS and b.mood != BROKEN
+                          and not b.silent and b.post != part]
+            return moved
         return []
 
     def _not_yet_up(self, side: int, word: str) -> str:
@@ -1574,6 +2657,7 @@ class _Field:
         price = WORD_PRICES.get(word)
         if price is None:
             return "No such word."
+        price = self._price(side, word)
         if price > self.purse[side]:
             return ("The battle's points are spent." if self.purse[side] <= 0 else
                     f"That asks {price} points; {self.purse[side]} is left.")
@@ -1583,6 +2667,8 @@ class _Field:
             return "" if side == 0 else "Only the attacker can break off."
         if part not in PARTS:
             return "Name the part of the field."
+        if word == "guns" and self._guns_mass(side):
+            return self._cannot_mass(side, part)    # law 14: the guns are turned, not moved
         rows = self.rows[side]
         if word in ("hold", "back"):
             if not self._engaged(side, part):
@@ -1594,7 +2680,14 @@ class _Field:
                 return "He has that word already."
             return ""
         if part not in self._held(side):
-            return "That part of the field is lost."
+            # (seen in the real game, December 6: "That part of the field is lost."
+            # stood under a part France had CARRIED — the one sentence was said of
+            # every part his men cannot be sent to)
+            if self.carried.get(part) == side:
+                return "That part of the field is yours: no enemy stands there."
+            if self.carried.get(part) == 1 - side:
+                return "That part of the field is lost."
+            return "No line of yours stands there."
         if self._moved_by(side, word, part):
             return ""
         guns_up = self.roaded and word == "guns" and any(
@@ -1626,7 +2719,10 @@ class _Field:
         if word == "horse":
             return "No horse is held back."
         guns = [b for b in self._of(side) if b.arm == "artillery" and b.mood != BROKEN]
-        return "The guns already stand there." if guns else "There are no guns on this field."
+        if guns:
+            return "The guns already stand there."
+        # (every corps brings its own guns: "no guns on this field" would not be true)
+        return (NO_GUN_CORPS if self.own_guns else "There are no guns on this field.")
 
     def _say(self, side: int, word: str, part: str, yours: bool) -> bool:
         """Give a word. It moves blocks or changes a wing's posture; it adds no
@@ -1635,13 +2731,23 @@ class _Field:
             return False
         rows = self.rows[side]
         corps = ""
-        if word in ("reserve", "guard", "horse", "guns"):
+        massing = word == "guns" and self._guns_mass(side)
+        if massing:
+            # law 14: every gun that can bear turns on this part until the next stop
+            self.massed[side] = part
+            bearing = self._guns_that_bear(side, part)
+            corps = max(bearing, key=lambda gun: (gun[1], gun[0]))[0] if bearing else ""
+        elif word in ("reserve", "guard", "horse", "guns"):
             moved = self._moved_by(side, word, part)
             for b in moved:
+                if b.at == GUNS:
+                    b.post = part                  # (law 14, the massing seam down) the battery re-posts
+                    continue
                 b.at = part
                 if b.rear:
                     b.came = part                  # (law 12) held behind his line: it goes in from his rear
-            self.stood[(side, part)] = True
+            if any(b.at == part for b in moved):
+                self.stood[(side, part)] = True
             corps = rows[max(moved, key=lambda b: (b.men, b.id)).corps]["name"]
             if word == "guard":
                 self.guard_in[side] = self.hour + 1
@@ -1650,9 +2756,13 @@ class _Field:
             corps = (self._commander(side, part) or {}).get("name", "")
         elif word == "break_off":
             self.broke_off = side
-        self.purse[side] -= WORD_PRICES[word]
+        self.purse[side] -= self._price(side, word)
         said = {"hour": int(self.hour), "side": SIDES[side], "word": word, "part": part,
                 "corps": corps, "yours": 1 if yours else 0}
+        if massing:
+            said["mass"] = 1
+            if self.own_guns:
+                said["gun_corps"] = 1              # (every corps has guns of its own: only the gun corps' turn)
         self.words_said.append(said)
         if word != "stand":
             self.next_events.append(dict(said, t="word"))
@@ -1674,6 +2784,8 @@ class _Field:
         index = self.stops.index(hour) + 1
         said: List[List[tuple]] = []
         waits = False
+        if self.guns_on:
+            self.massed = ["", ""]                 # law 14: massed until the next stop — this one
         for side in (0, 1):
             hand = self.hand[side]
             given = [(str(w[1]), str(w[2]), True) for w in (hand.get("words") or [])
@@ -1684,8 +2796,10 @@ class _Field:
                 waits = waits or not (closed or hand.get("final"))
                 said.append(given)
             else:
-                said.append(given + [(word, part, False)
-                                     for word, part in self._nature_words(side, index)])
+                own = self._nature_words(side, index)
+                if self.guns_on:
+                    own = own + self._nature_mass(side, index, own)   # law 14: and his guns, as the man he is
+                said.append(given + [(word, part, False) for word, part in own])
         for side in (0, 1):
             if waits and not self.hand[side].get("ask"):
                 continue                           # his words are his when the day goes on
@@ -1732,6 +2846,9 @@ class _Field:
         for b in self._of(loser):
             if b.at == OFF:
                 continue                       # a corps that never reached the field
+            if b.at == GUNS:
+                b.mood = BROKEN                # law 14: its guns go off with the army (shown so)
+                continue
             if b.at in PARTS:
                 b.was = b.at
             b.mood, b.at = BROKEN, REAR
@@ -1759,6 +2876,10 @@ class _Field:
             owed[victor] = self._rest(victor) * VICTOR_REST / hours
         for _ in range(hours):
             self.hour += 1
+            # law 14: no gun fires into a rout — a gun corps', nor a corps' own (found
+            # by the walk: the last fought hour's corps guns were told again in each
+            # hour of the chase, and the screen had nobody left to fire them)
+            self.shots, self.under, self.line_guns = [], {}, {}
             self.events = [{"t": "pursue", "side": SIDES[victor], "horse": 1 if horse else 0}]
             chased = [b for b in self._of(loser) if b.men > 0 and b.at != OFF]
             chasers = [b for p in PARTS for b in self._engaged(victor, p)]
@@ -1815,6 +2936,8 @@ class _Field:
         })
         if self.roaded:
             self.timeline[-1]["rear"] = self._rear_now()
+        if self.guns_on:
+            self.timeline[-1]["guns"] = self._guns_told()      # law 14
 
     def split(self, side: int) -> Dict[str, int]:
         """Each corps' share of the side's losses, in whole men that sum to
@@ -1842,6 +2965,18 @@ class _Field:
                 shown[key] = row[key]
         if isinstance(row.get("gift"), dict):
             shown["gift"] = dict(row["gift"])
+        if _int_or(row.get("own_guns"), 0) > 0:
+            shown["own_guns"] = _int_or(row.get("own_guns"), 0)   # law 14: the corps' own guns
+        if row.get("battery"):
+            # law 14: a battery — its guns, the part it stands behind (or will, when
+            # it comes), and whether it answered the call from next door (the card's
+            # choice to keep it there; `edge`: the edge it would fire in from)
+            shown["battery"] = 1
+            shown["guns"] = int(self._guns_of(row))
+            shown["post"] = str(row.get("post") or "")
+            if row.get("next_door"):
+                shown["next_door"] = 1
+                shown["edge"] = str(row.get("edge") or "own")
         if self._marches(row) and the_men_shown_are_the_men_who_fought():
             off = {b.id for b in self.blocks if b.at == OFF}
             if row["blocks"] and all(i in off for i in row["blocks"]):
@@ -1878,6 +3013,19 @@ class _Field:
             "spent": SIDES[self.spent] if self.spent is not None else "",
             "why": _why(self),
         }
+        if self.guns_on:
+            # law 14: each battery's guns and dawn post beside its block, and the
+            # gun corps next door (whose they are only where `seen`: the fog law)
+            for b in self.blocks:
+                if self.rows[b.side][b.corps].get("battery"):
+                    out["blocks"][b.id]["guns"] = int(b.guns)
+                    out["blocks"][b.id]["post"] = str(self.rows[b.side][b.corps].get("post") or "")
+            out["guns"] = {"edge": [self._edge_shown(side, gun) for side in (0, 1)
+                                    for gun in self.edge_guns[side]],
+                           "told": _guns_said(self)}
+            if self.own_guns:
+                # ... and every corps' own guns as the lines stood at dawn
+                out["guns"]["line"] = {part: list(guns) for part, guns in self.dawn_line.items()}
         hand = self._hand_record()
         if hand:
             out["hand"] = hand                 # FUN-B2: only where a hand rode the setup
@@ -1910,6 +3058,13 @@ class _Field:
                               "wings": self._wings(as_told=True)}
                 if self.roaded:
                     out["now"]["rear"] = self._rear_now()
+                if self.guns_on:                   # law 14: the guns as they stand after the words given here
+                    out["now"]["guns"] = {
+                        "at": {b.id: [b.post, self._gun_state(b), min(100, int(b.hits * 100))]
+                               for b in self.blocks if b.at == GUNS},
+                        "took": self._guns_took(),
+                        "line": self._line_guns(),
+                        "massed": {SIDES[side]: self.massed[side] for side in (0, 1) if self.massed[side]}}
             if self.roaded:
                 # law 12: the asking side's corps still on the road, soonest first
                 out["coming"] = [{"name": str(row["name"]), "hour": int(self._hour_of(row)),
@@ -1962,8 +3117,8 @@ def fight(setup_: Dict[str, Any], bodies: Sequence[float], strength: Sequence[fl
         field = _Field(setup_, bodies, strength, price, random.Random(dice), routs, not_before)
         field.play()
         loser = field.gave_way
-        if loser is None or field.would_rout(loser):
-            break
+        if loser is None or field.destroyed == loser or field.would_rout(loser):
+            break                                     # (an army with no man left is not fought again)
         not_before[loser] = field.gave_way_hour + 1
     if field.gave_way is not None and field.would_rout(1 - field.gave_way):
         field.spent = 1 - field.gave_way              # a drawn day that spends both armies
@@ -1976,8 +3131,8 @@ def fight(setup_: Dict[str, Any], bodies: Sequence[float], strength: Sequence[fl
 # The words (golden rule 11: everyday words; names as the map shows them)
 # ═══════════════════════════════════════════════════════════════════════
 
-_EVENT_RANK = ("give_way", "pursue", "charge", "word", "carry", "break", "check", "wheel", "commit",
-               "arrive", "lapse", "waver", "night", "gain", "command")
+_EVENT_RANK = ("give_way", "pursue", "ridden", "charge", "word", "silence", "carry", "break", "check",
+               "wheel", "commit", "limber", "arrive", "lapse", "waver", "night", "guns", "gain", "command")
 
 
 def _name(raw: Any) -> str:
@@ -2023,6 +3178,8 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
     part = str(event.get("part") or "")
     wing = f"{lead}'s {_wing(side, part) if part else 'line'}"
     if kind == "give_way":
+        if event.get("dead"):
+            return f"{lead}'s army is destroyed: not a man of it is left on the field."
         return f"{lead}'s army gives way."
     if kind == "pursue":
         return (f"{lead}'s horse rides down the beaten army." if event.get("horse")
@@ -2031,12 +3188,37 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
         if event.get("open"):
             return f"{corps} finds no enemy before him on {his_lead}'s {_wing(foe, part)}."
         return f"{corps} takes {his_lead}'s {_wing(foe, part)}."
+    under = " under the guns" if event.get("guns") else ""     # law 14 (never set with the seam down)
     if kind == "break":
         whole_wing, whole_corps = _part_or_all(field, event, side, part, BROKEN)
         if corps == lead:
-            return f"{wing} breaks and runs." if whole_wing else f"Part of {wing} breaks and runs."
-        return (f"{corps}'s men break and run." if whole_corps
-                else f"Some of {corps}'s men break and run.")
+            return (f"{wing} breaks and runs{under}." if whole_wing
+                    else f"Part of {wing} breaks and runs{under}.")
+        return (f"{corps}'s men break and run{under}." if whole_corps
+                else f"Some of {corps}'s men break and run{under}.")
+    if kind == "guns":
+        # law 14: the first fire of a battery — or of guns in the next province
+        his = f"{his_lead}'s {_wing(foe, part)}"
+        if event.get("edge"):
+            whose = f"{_name(event.get('corps'))}'s guns" if event.get("corps") else "Guns"
+            return f"{whose} open on {his} from the next province."
+        return f"{corps}'s guns open on {his}."
+    if kind == "silence":
+        whose = f"{corps}'s guns" if event.get("corps") else f"{lead}'s guns"
+        return (f"{whose} silence {_name(event.get('guns'))}'s guns behind {his_lead}'s "
+                f"{_wing(foe, part)}.")
+    if kind == "ridden":
+        row = next((r for r in field.rows[side] if r["name"] == event.get("corps")), None)
+        who, many = _called(row, corps)
+        where = f"{_name(event.get('guns'))}'s guns behind {his_lead}'s {_wing(foe, part)}"
+        if event.get("horse"):
+            return f"{who} {'ride' if many else 'rides'} down {where}."
+        return f"{who} {'take' if many else 'takes'} {where}."
+    if kind == "limber":
+        to = f"behind {lead}'s {_wing(side, part)}"
+        if event.get("forward"):
+            return f"{corps}'s guns limber up and follow the line {to}."
+        return f"{corps}'s guns limber up and pull back {to}."
     if kind == "wheel":
         return f"{corps} turns on {his_lead}'s {_wing(foe, part)} from the flank."
     if kind == "commit":
@@ -2049,6 +3231,8 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
             return f"{lead} sends in more of his men {where}."
         return f"{lead} sends {corps} in {where}."
     if kind == "arrive":
+        if event.get("guns"):                      # law 14: a battery comes up behind its line
+            return f"{corps}'s guns come up and unlimber behind {lead}'s {_wing(side, part)}."
         if event.get("road"):
             row = next((r for r in field.rows[side] if r["name"] == event.get("corps")), None)
             return _road_line(event, side, row, corps, lead, his_lead, part)
@@ -2069,12 +3253,12 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
     if kind == "waver":
         whole_wing, whole_corps = _part_or_all(field, event, side, part, WAVERING)
         if corps == lead:
-            return f"{wing} wavers." if whole_wing else f"Part of {wing} wavers."
-        return f"{corps}'s men waver." if whole_corps else f"Some of {corps}'s men waver."
+            return f"{wing} wavers{under}." if whole_wing else f"Part of {wing} wavers{under}."
+        return f"{corps}'s men waver{under}." if whole_corps else f"Some of {corps}'s men waver{under}."
     if kind == "night":
         return "Night falls; neither army has left the field."
     if kind == "word":
-        return _word_line(event, side, lead, corps)
+        return _word_line(event, side, lead, corps, his_lead)
     if kind == "lapse":
         return f"{corps} will be held no longer: he presses again."
     if kind == "gain":
@@ -2132,9 +3316,11 @@ def _road_line(event: Dict[str, Any], side: int, row: Optional[Dict[str, Any]], 
     return f"{who} {comes} up behind {lead}'s line and {'go' if many else 'goes'} in {_where(side, part)}."
 
 
-def _word_line(event: Dict[str, Any], side: int, lead: str, corps: str) -> str:
+def _word_line(event: Dict[str, Any], side: int, lead: str, corps: str, his_lead: str = "") -> str:
     """A word given at a stop (FUN-B2). The player's own is said as his —
-    "You send in the Guard at the centre." — a commander's as the commander's."""
+    "You send in the Guard at the centre." — a commander's as the commander's.
+    FUN-B5 (law 14): guns MASSED turn their fire and do not move — said of the
+    enemy's wing they turn on (`his_lead`, where the caller has his name)."""
     word = str(event.get("word") or "")
     part = str(event.get("part") or "")
     where = _where(side, part) if part else ""
@@ -2143,6 +3329,17 @@ def _word_line(event: Dict[str, Any], side: int, lead: str, corps: str) -> str:
         return f"You send the reserve in {where}." if yours else f"{lead} sends his reserve in {where}."
     if word == "guard":
         return f"You send in the Guard {where}." if yours else f"{lead} sends in the Guard {where}."
+    if word == "guns" and event.get("mass"):
+        on = (f"{his_lead}'s {_wing(1 - side, part)}" if his_lead
+              else f"the enemy before {'your' if yours else 'his'} {_wing(side, part)}")
+        # (said with the button's own word, "Mass the guns": December 6, the readers of
+        # the player's own window did not know "turns his gun corps' fire on" for the
+        # enemy's massing — two of three missed it)
+        if event.get("gun_corps"):
+            # (every corps brings its own guns, and those are not turned: the word is the gun corps')
+            return (f"You mass your gun corps' fire on {on}." if yours
+                    else f"{lead} masses his gun corps' fire on {on}.")
+        return f"You mass every gun on {on}." if yours else f"{lead} masses every gun on {on}."
     if word == "guns":
         return f"You mass the guns {where}." if yours else f"{lead} masses his guns {where}."
     if word == "horse":
@@ -2202,6 +3399,39 @@ _QUIET_HOURS = ("The firing goes on along the line.", "Neither line gives ground
                 "The guns answer one another.", "Both lines hold; the smoke thickens.")
 
 
+def _quiet_hours(field: "_Field") -> tuple:
+    """A quiet hour's lines. FUN-B5 (law 14): "The guns answer one another."
+    is said only of an hour in which both sides' guns fired; one side's —
+    "Ney's guns keep up their fire."; no gun fired — the muskets'. (Seam down:
+    FUN-B1's four lines, whatever stands on the field.)"""
+    if not the_guns_stand_back():
+        return _QUIET_HOURS
+    fired = sorted({0 if str(shot[0]).startswith("a") else 1 for shot in field.shots}
+                   | {side for guns in field.line_guns.values() for side in (0, 1) if guns[side] > 0})
+    if len(fired) == 2:
+        return _QUIET_HOURS
+    line = (f"{_name(field._lead(fired[0])['name'])}'s guns keep up their fire." if fired
+            else "The musketry rolls along the line.")
+    return _QUIET_HOURS[:2] + (line,) + _QUIET_HOURS[3:]
+
+
+def _guns_said(field: "_Field") -> List[str]:
+    """Law 14: what became of the guns, for the day's end — one plain line for
+    each battery silenced, ridden down or taken, in the order it happened."""
+    out: List[str] = []
+    for hour, what, side, corps, by in field.gun_fates:
+        when = f"in the {_ordinal(hour)} hour"
+        theirs = f"{_name(corps)}'s guns"
+        if what == "silence":
+            out.append(f"{_name(by)}'s guns silenced {theirs} {when}." if by
+                       else f"{theirs} fell silent {when}.")
+            continue
+        row = next((r for r in field.rows[1 - side] if r["name"] == by), None)
+        who, _many = _called(row, _name(by))
+        out.append(f"{who} {'rode down' if what == 'ridden' else 'took'} {theirs} {when}.")
+    return out
+
+
 def _said(field: "_Field") -> str:
     """The hour's one line: its heaviest happening — and never the line the
     hour before it had (a second hour of the same thing is said another way).
@@ -2226,7 +3456,8 @@ def _said(field: "_Field") -> str:
     postures = _posture_lines(field)
     lines += postures
     lines += [line for line in (_line_for(field, e) for e in events if e.get("t") == "gain") if line]
-    lines += [_QUIET_HOURS[(field.hour + k) % len(_QUIET_HOURS)] for k in range(len(_QUIET_HOURS))]
+    quiet = _quiet_hours(field)
+    lines += [quiet[(field.hour + k) % len(quiet)] for k in range(len(quiet))]
     for line in lines:
         if line != last:
             if line in postures:
@@ -2397,11 +3628,27 @@ def _why(field: "_Field") -> str:
         return "Neither line broke before night." + guard
     loser = field.gave_way
     hour = _ordinal(field.gave_way_hour)
+    if field.destroyed == loser:
+        return f"{lead[loser]}'s army was destroyed in the {hour} hour: not a man of it was left on the field."
     first = field.first_carry.get(loser)
     came = _came_said(field, 1 - loser, first[2]) if first else _first_road_said(field, 1 - loser)
     if not first:
-        line = (f"{came}; {lead[loser]}'s army gave way in the {hour} hour under its losses."
-                if came else f"{lead[loser]}'s army gave way in the {hour} hour under its losses.")
+        # (seen in the real game, December 6: "Mack's army gave way in the first hour
+        # under its losses" — 85 men; his army came onto the field still shaken from
+        # the defeat of two turns before, and the line gave no reason the player
+        # could see. A lead this near his breaking point at dawn goes at the first
+        # losing hour: the resolver's smallest losing blow, `SHAKEN_AT_DAWN`.)
+        row = field._lead(loser)
+        shaken = (a_shaken_army_is_told_as_shaken()
+                  and _int_or(row.get("morale"), 100) <= _int_or(row.get("rout_at"), 25) + SHAKEN_AT_DAWN
+                  and field.gave_way_hour <= 2)
+        why = "already shaken when the day began" if shaken else "under its losses"
+        if shaken:
+            line = (f"{came}; {lead[loser]}'s army was {why}, and gave way in the {hour} hour."
+                    if came else f"{lead[loser]}'s army was {why}, and gave way in the {hour} hour.")
+        else:
+            line = (f"{came}; {lead[loser]}'s army gave way in the {hour} hour {why}."
+                    if came else f"{lead[loser]}'s army gave way in the {hour} hour {why}.")
     else:
         part, when, taker = first
         mine = "" if came else _given(field, 1 - loser, part, taker)
@@ -2453,10 +3700,70 @@ def _offer(field: "_Field", side: int) -> List[Dict[str, Any]]:
     later = [h for h in field.stops if h > field.halted]
     until = f"the {_ordinal(later[0])} hour" if later else "nightfall"
 
-    def add(word: str, part: str, label: str, does: str) -> None:
+    def add(word: str, part: str, label: str, does: str, mass: bool = False) -> None:
         why = "" if word == "leave" else field.cannot(side, word, part)
-        out.append({"word": word, "part": part, "price": int(WORD_PRICES.get(word, 0)),
+        out.append({"word": word, "part": part,
+                    "price": field._price(side, word) if word in WORD_PRICES else 0,
                     "ok": 0 if why else 1, "why": why, "label": label, "does": does})
+        if mass:
+            out[-1]["mass"] = 1                    # law 14: this word turns the guns' fire; nothing moves
+
+    def tell(part: str) -> str:
+        """Law 14 — what the massed guns can do to that line in the hours they
+        have, said before the press (the reading a careful commander masses by,
+        `_guns_can_break` — on what the player can SEE of that line: the review,
+        December 6, found it read the enemy's own morale, which no screen shows,
+        and the button told a corps shaken before the battle from a fresh one)."""
+        index = (field.stops.index(field.halted) + 1) if field.halted in field.stops else 0
+        if index and field._hours_massed(index) < MASS_HOURS:
+            return "Too little of the day is left for massed guns to break a line."
+        heart = field._heart_seen(1 - side, part)
+        if field._shaken(1 - side, part) or (heart is not None and heart <= WAVER_MARGIN):
+            return ("His men there are shaken already: your horse and foot can break them, and the "
+                    "guns add little.")
+        if index and field._guns_can_break(side, part, index, seen=True):
+            return f"His men there look worn: your guns should bring them to breaking before {until}."
+        return (f"His men there look fresh: your guns will wear them down, not break them, "
+                f"before {until}.")
+
+    def massed_on(part: str) -> str:
+        """Law 14 — what "Mass the guns" will do, said before the press: which
+        guns turn, on whom, for how long, what they can do to that line in
+        those hours, and what the rest of his line is spared. (December 6,
+        2026: in fewer words — at the player's own window, 5120x1440 at 1.8
+        with his text at 115 %, the panel's help shows two lines and this ran
+        to three; the hour is said once, by the reading where it says it.)"""
+        his = f"{foe}'s {_wing(1 - side, part)}"
+        bearing = field._guns_that_bear(side, part)
+        if not bearing:
+            return f"Your guns turn their fire on {his}."
+        turned = _listed([
+            f"{_name(name)}'s {guns} gun{'' if int(guns) == 1 else 's'} "
+            + ("from next door" if stands == NEXT_DOOR else f"behind your {_wing(side, stands)}")
+            for name, guns, stands in bearing])
+        verb = "turns its" if len(bearing) == 1 and int(bearing[0][1]) == 1 else "turn their"
+        reading = tell(part)
+        when = "" if f"before {until}" in reading else f" until {until}"
+        names = {name for name, _guns, _stands in bearing}
+        others = sorted({_name(rows[b.corps]["name"]) for b in field._of(side)
+                         if field._fires(b) and rows[b.corps]["name"] not in names})
+        rest = (f" {_listed(others)}'s guns cannot reach it and fire on as before." if others
+                else " The rest of his line is spared your guns' fire.")
+        if field.own_guns:
+            # (every corps brings its own guns: those are not turned — the word's
+            # own help says so, `battle_hand.MASSING_SAYS_GUN_CORPS`, shown as the
+            # word is chosen; each part's sentence says only the gun corps')
+            rest = (f" {_listed(others)}'s guns cannot reach it and fire on as before." if others
+                    else " The rest of his line is spared your gun corps' fire.")
+        # the duel, said before the press: his guns behind that part take some of
+        # this fire; his guns that fire on yours go unanswered where yours turn away
+        behind = sorted({_name(field.rows[1 - side][e.corps]["name"])
+                         for e in field._guns_behind(1 - side, part) if field._fires(e)})
+        duel = f" Some of your fire falls on {_listed(behind)}'s guns behind them." if behind else ""
+        for ours, theirs in field._left_unanswered(side, part):
+            duel += (f" {_name(theirs)}'s guns fire on {_name(ours)}'s, which will not answer meanwhile "
+                     f"and may be silenced.")
+        return f"{turned} {verb} fire on {his}{when}. {reading}{duel}{rest}"
 
     def who(word: str, part: str) -> str:
         moved = field._moved_by(side, word, part)
@@ -2494,7 +3801,18 @@ def _offer(field: "_Field", side: int) -> List[Dict[str, Any]]:
         else:
             add("horse", part, f"Loose the horse {where}",
                 f"{men}'s horse charges {where}." if men else f"The horse held back charges {where}.")
+        if field._guns_mass(side):
+            add("guns", part, f"Mass the guns on {foe}'s {_wing(1 - side, part)}", massed_on(part),
+                mass=True)
+            continue
         men = who("guns", part)
+        if field.own_guns and not any(b.arm == "artillery" and b.mood != BROKEN for b in field._of(side)):
+            # every corps brings its own guns, and this side has no gun corps to mass:
+            # the button says what the word is for (its `why`: `NO_GUN_CORPS`)
+            add("guns", part, f"Mass the guns on {foe}'s {_wing(1 - side, part)}",
+                "A gun corps turns all its fire on one part of his line. Each corps' own guns "
+                "stay with it and fire at the men in front of them.")
+            continue
         add("guns", part, f"Mass the guns {where}",
             f"{men}'s guns move {to}." if men else f"The guns move {to}.")
     for part in PARTS:

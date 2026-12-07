@@ -997,6 +997,14 @@
             }
         ]
     },
+    "_gun_corps_start_comment": "Row FUN, FUN-B5 'the guns' (December 5, 2026 - the user: 'A gun corps per power'): the gun corps each great power has on the map when the campaign begins. Each entry NAMES a man of that court's marshal_pool and the province he stands in; at boot he leaves the bench for the roster with the corps a commission would raise him (3,000 men: 30 guns) - no gold, no manpower, no notice - and is seated after every authored seat. Marmont stands in Lorraine with Soult and the Guard, beside Mack's Swabia; Smola with Mack in Swabia; Kutaisov with Kutuzov in Podolia; Holtzendorff with Brunswick at Berlin; Shrapnel with Moore at London. Senarmont stays on France's bench. An optional 'strength' (a positive integer) overrides the corps. The seam backend.models.world_state.the_gun_corps_stand (INK_IRON_GUN_CORPS=0) holds the block down: every man then stays on his bench, as before FUN-B5.",
+    "gun_corps_start": {
+        "France": {"name": "Marmont", "location": "Lorraine"},
+        "Austria": {"name": "Smola", "location": "Swabia"},
+        "Russia": {"name": "Kutaisov", "location": "Podolia"},
+        "Prussia": {"name": "Holtzendorff", "location": "Berlin"},
+        "Britain": {"name": "Shrapnel", "location": "London"}
+    },
     "_contingents_comment": "VD-C 'The Contingent' (docs/VASSAL_DEEPENING_SPEC.md section 9.1): the commanders a satellite sends at the head of its contingent when it shares its lord's war - the first who is not serving, not fallen and not on any bench; past the list, '<Adjective> Contingent'. The bench's candidate shape, never commissioned (no cost). Authored for the boot satellites and the courts most likely to become one, each a general who led his court's contingent beside the French: Dumonceau's Batavian division with Marmont in 1805, Teulie's Italians the same year, Amey's Swiss at the Berezina, Raglovich's Bavarians in Saxony in 1813, Thielmann's Saxons, Poniatowski's Poles, Kindelan's Spaniards in Denmark (who stayed when La Romana walked out in 1808), Grawert's Prussian auxiliary corps of 1812. Wrede and La Romana sit their own courts' benches (EG-D3), so a court's commission and its contingent never share a man.",
     "contingents": {
         "Holland": [

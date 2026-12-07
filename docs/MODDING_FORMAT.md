@@ -563,3 +563,28 @@ Read by `backend/game_logic/war_plans.py`, checked by `validator._validate_war_p
 - A step `ends` on exactly one of `turns`, `line_used` (`{marshal, index}`) or `until` (`{"if": "place_falls", "place": …}`).
 - `favour` is a province, or `$aim` (the nearest of the court's own war aims). It is a priority among the court's own aims — it never adds ground to what a court may take.
 - `orders` are keyed by a marshal who follows orders to the letter, or `any_literal`. `order` is `hold` / `march` (with `place`: a province, `$here`, `$capital`) or `support` / `chase` (with `whom`). `lines` are the if-thens of `backend/commands/if_thens.py`, under its rules: at most three, at most one attack, no repeat, `join` only with `friend_attacked`, never "outnumbered → attack"; `attacked` and `friend_attacked` are refused in the default set (only France's battles are known when the lines are read).
+
+## The `gun_corps_start` block (row FUN, Session FUN-B5 — the guns, December 5, 2026)
+
+The gun corps each great power has on the map when the campaign begins (`SYSTEMS_REFERENCE.md` §247).
+
+```json
+"gun_corps_start": {
+  "France":  {"name": "Marmont", "location": "Lorraine"},
+  "Austria": {"name": "Smola",   "location": "Swabia", "strength": 3000}
+}
+```
+
+- **The key is a court; `name` is a man of THAT court's `marshal_pool`** who is a gun corps (`"artillery": true`) and
+  is not on the roster already. At boot he leaves the bench for the roster with the corps a commission would raise
+  him — 3,000 men, 30 guns — with no gold, no manpower and no notice, seated after every authored seat.
+- **`location`** is a province (checked where the provinces are known; a Europe scenario omits them and the boot
+  injects them). **`strength`** (optional) is a positive integer that overrides the corps. Any other key is an error.
+- **One reader** for the validator and the boot: `backend/modding/validator.gun_corps_start_problems`. The boot
+  (`world_state.stand_the_gun_corps`) raises on any problem it lists — a gun corps that silently does not stand is an
+  authoring error.
+- **The seam** `backend.models.world_state.the_gun_corps_stand` (env `INK_IRON_GUN_CORPS=0`) holds the block down:
+  every man stays on his bench, as before FUN-B5. A campaign saved before the block keeps its own start.
+- A park holds at most 6,000 men (60 guns; `GUN_CORPS_MAX_MEN`): a levy into a full park is refused.
+- The shipped 1805 file: Marmont at Lorraine, Smola at Swabia, Kutaisov at Podolia, Holtzendorff at Berlin, Shrapnel
+  at London (`_gun_corps_start_comment` beside the block says why each stands where he does).

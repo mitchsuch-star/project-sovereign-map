@@ -1023,7 +1023,11 @@ def _pick_observation(battle_result: Dict, player_nation: str = "France") -> str
         return _fill(_rng.choice(_OBSERVATIONS["coordination_full_triangle"]))
 
     # Priority 0.7: Reinforcement results (our side)
-    arrived = [r for r in our_reinforcements if r.get("arrived")]
+    # FUN-B5 (the press, Dec 6): a corps that marched but whose hour came after
+    # the field's day ended never came up — the end screen lists it under "Did
+    # not come" — so it is neither an arrival to praise nor a failure to ask
+    # about (`combat_executor._day_ended_before_they_came`).
+    arrived = [r for r in our_reinforcements if r.get("arrived") and not r.get("day_ended")]
     # DDB-37 (Pre-Deploy S13b part 2): a corps that did not come BY RULE —
     # a literal marshal with no support order, a field on soil we are at
     # peace with — is not a failure to ask about ("Where was Soult?" of a

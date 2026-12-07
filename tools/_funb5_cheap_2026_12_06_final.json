@@ -1,0 +1,391 @@
+{
+ "_note": "Row FUN, Session FUN-B5 - the cheap ways (the bars in tools/_funb5_measure.py's docstring, written before this data).",
+ "ladder": {
+  "one_x_none": 1.0128,
+  "two_x_one": 1.0426,
+  "two_x_none": 1.056,
+  "turned": 1,
+  "battles": 20
+ },
+ "park": {
+  "2": {
+   "x": 1.0457,
+   "battles": 11
+  },
+  "5": {
+   "x": 1.0745,
+   "battles": 10
+  },
+  "10": {
+   "x": 1.1614,
+   "battles": 8
+  }
+ },
+ "several_battles_a_turn": {
+  "1": 77,
+  "2": 27,
+  "3": 3
+ },
+ "corps_guns": {
+  "up": {
+   "n": 1290,
+   "A": 859,
+   "D": 167,
+   "a": 2724126,
+   "d": 5587914
+  },
+  "down": {
+   "n": 1290,
+   "A": 857,
+   "D": 166,
+   "a": 2728758,
+   "d": 5593065
+  }
+ },
+ "rows": [
+  {
+   "battle": "commanded_historical#0",
+   "side": "attacker",
+   "field": "Swabia",
+   "lead": "Ney",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.1778,
+    "two_x_none": 1.1778,
+    "turned": false
+   },
+   "park": {
+    "guns": 30,
+    "from": "Ney",
+    "x": {
+     "2": 1.4294,
+     "5": 1.4792,
+     "10": 1.3733
+    }
+   }
+  },
+  {
+   "battle": "commanded_austerlitz#8",
+   "side": "attacker",
+   "field": "Swabia",
+   "lead": "Murat",
+   "ladder": {
+    "one_x_none": 0.9998,
+    "two_x_one": 1.0007,
+    "two_x_none": 1.0004,
+    "turned": false
+   },
+   "park": {
+    "guns": 29,
+    "from": "Lannes",
+    "x": {
+     "2": 1.1261
+    }
+   }
+  },
+  {
+   "battle": "commanded_marengo#5",
+   "side": "defender",
+   "field": "Swabia",
+   "lead": "Lannes",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "commanded_ulm#9",
+   "side": "defender",
+   "field": "Rhineland",
+   "lead": "Lannes",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.1063,
+    "two_x_none": 1.1063,
+    "turned": false
+   }
+  },
+  {
+   "battle": "commanded_lodi#7",
+   "side": "attacker",
+   "field": "Swabia",
+   "lead": "Davout",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_historical#10",
+   "side": "defender",
+   "field": "Franche-Comte",
+   "lead": "Lannes",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.1633,
+    "two_x_none": 1.1633,
+    "turned": false
+   },
+   "park": {
+    "guns": 26,
+    "from": "Lannes",
+    "x": {
+     "2": 1.0055,
+     "5": 1.0546,
+     "10": 0.8121
+    }
+   }
+  },
+  {
+   "battle": "ambient_austerlitz#6",
+   "side": "defender",
+   "field": "Franche-Comte",
+   "lead": "Murat",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_marengo#34",
+   "side": "defender",
+   "field": "Lorraine",
+   "lead": "Murat",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   },
+   "park": {
+    "guns": 13,
+    "from": "Davout",
+    "x": {
+     "2": 1.0032,
+     "5": 1.0128
+    }
+   }
+  },
+  {
+   "battle": "ambient_ulm#24",
+   "side": "defender",
+   "field": "Rhineland",
+   "lead": "Ney",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.1233,
+    "two_x_none": 1.1233,
+    "turned": false
+   },
+   "park": {
+    "guns": 13,
+    "from": "Ney",
+    "x": {
+     "2": 0.9981,
+     "5": 1.0513,
+     "10": 1.0733
+    }
+   }
+  },
+  {
+   "battle": "ambient_jena#31",
+   "side": "defender",
+   "field": "Lorraine",
+   "lead": "Soult",
+   "ladder": {
+    "one_x_none": 1.0929,
+    "two_x_one": 1.126,
+    "two_x_none": 1.2306,
+    "turned": false
+   },
+   "park": {
+    "guns": 14,
+    "from": "Davout",
+    "x": {
+     "2": 1.0323,
+     "5": 1.2129,
+     "10": 1.2875
+    }
+   }
+  },
+  {
+   "battle": "commanded_historical#0",
+   "side": "defender",
+   "field": "Swabia",
+   "lead": "Mack",
+   "ladder": {
+    "one_x_none": 0.8144,
+    "two_x_one": 1.0,
+    "two_x_none": 0.8144,
+    "turned": false
+   },
+   "park": {
+    "guns": 30,
+    "from": "Mack",
+    "x": {
+     "2": 0.8172,
+     "5": 0.8521,
+     "10": 1.0453
+    }
+   }
+  },
+  {
+   "battle": "commanded_austerlitz#11",
+   "side": "defender",
+   "field": "Bohemia",
+   "lead": "ArchdukeCharles",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   },
+   "park": {
+    "guns": 27,
+    "from": "ArchdukeCharles",
+    "x": {
+     "2": 1.0,
+     "5": 1.0001,
+     "10": 1.0001
+    }
+   }
+  },
+  {
+   "battle": "commanded_marengo#11",
+   "side": "attacker",
+   "field": "Hanover",
+   "lead": "Brunswick",
+   "ladder": {
+    "one_x_none": 1.1151,
+    "two_x_one": 1.0122,
+    "two_x_none": 1.1287,
+    "turned": true
+   }
+  },
+  {
+   "battle": "commanded_jena#10",
+   "side": "defender",
+   "field": "Tyrol",
+   "lead": "ArchdukeJohn",
+   "ladder": {
+    "one_x_none": 1.1964,
+    "two_x_one": 1.0461,
+    "two_x_none": 1.2515,
+    "turned": false
+   },
+   "park": {
+    "guns": 25,
+    "from": "ArchdukeJohn",
+    "x": {
+     "2": 1.1964,
+     "5": 1.1964,
+     "10": 2.0543
+    }
+   }
+  },
+  {
+   "battle": "commanded_wagram#9",
+   "side": "defender",
+   "field": "Tyrol",
+   "lead": "Mack",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   },
+   "park": {
+    "guns": 26,
+    "from": "ArchdukeJohn",
+    "x": {
+     "2": 0.9998,
+     "5": 0.9987
+    }
+   }
+  },
+  {
+   "battle": "commanded_lodi#12",
+   "side": "attacker",
+   "field": "Osnabruck",
+   "lead": "Brunswick",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_historical#4",
+   "side": "attacker",
+   "field": "Franconia",
+   "lead": "ArchdukeCharles",
+   "ladder": {
+    "one_x_none": 1.087,
+    "two_x_one": 1.1343,
+    "two_x_none": 1.233,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_austerlitz#2",
+   "side": "attacker",
+   "field": "Munich",
+   "lead": "ArchdukeCharles",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_marengo#11",
+   "side": "attacker",
+   "field": "Munich",
+   "lead": "Mack",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   }
+  },
+  {
+   "battle": "ambient_ulm#2",
+   "side": "attacker",
+   "field": "Franconia",
+   "lead": "Mack",
+   "ladder": {
+    "one_x_none": 1.0,
+    "two_x_one": 1.0,
+    "two_x_none": 1.0,
+    "turned": false
+   },
+   "park": {
+    "guns": 29,
+    "from": "Mack",
+    "x": {
+     "2": 1.0,
+     "5": 1.0,
+     "10": 1.0
+    }
+   }
+  }
+ ],
+ "faults": {
+  "fights": 6580,
+  "count": {},
+  "shown": [],
+  "ridden": [
+   91,
+   0
+  ]
+ }
+}

@@ -32,6 +32,18 @@ extends Control
 ## squadrons ride at his line and back, by turns, with the dust of it
 ## (`_ride_at_them`); the charge the game records sends every squadron in at
 ## once (`_charge`). Nothing is decided here: the record is the game's.
+##
+## Row FUN, Session FUN-B5 — the guns, as they are SEEN (the user's word,
+## December 4, 2026: "they don't need to be in the same space… I must be able to
+## see all of this on screen in every hour"). A gun corps on the field is a
+## BATTERY: a row of cannon BEHIND a part of its own line, with its number and
+## its marshal's name. A gun corps in the next province stands at its own
+## side's edge of the sheet. In every hour the guns fire a line runs from each
+## of them to what it hits — the enemy's line in front, the part beside, his
+## guns — with the flash, the ball on its way and the burst where it lands; the
+## line the guns are on is marked, and each block there shows the heart they
+## have taken from it. A silenced battery goes dark; one ridden down lies
+## overturned, and the horse is seen riding over it. Nothing is decided here.
 
 signal finished          # the last hour has played out
 signal stopped           # FUN-B2: a round has played out; the day waits for the player's word
@@ -94,6 +106,36 @@ const RIDE_TO_CHARGE := 0.62            # in the hour of its charge it rides onc
 const CHARGE_FROM := 0.66
 const CHARGE_TO := 0.98
 const RIDE_MAX := 0.26
+# FUN-B5 — the guns (`battle_field.py` law 14). Where a battery's block stands,
+# as the record names it; its state, as the record tells it; how it is drawn.
+const GUNS := "guns"
+const GUN_FIRES := 0
+const GUN_SILENT := 1
+const GUN_RIDDEN := 2
+const GUN_LIMBERED := 3
+const GUN_GONE := 4
+const GUN_H := 0.78                     # a battery's height, in block heights
+const GUN_W := 0.0075                   # ... its width for each gun, as a share of a part's width
+const GUNS_A_PIECE := 5.0               # the guns one drawn cannon stands for
+const GUN_SHIFTS := [0.0, -0.16, 0.16, -0.30, 0.30]   # a battery steps aside (shares of a part's width) from what stands where it would
+# When in the hour a battery's salvos go, the heaviest fire first. The first is
+# on its way at 0.63 of the hour, where a walk takes the hour's picture.
+const SALVOS := [0.56, 0.08, 0.32, 0.80, 0.20]
+const SALVO_FLIGHT := 0.12              # a ball's flight, as a share of the hour
+# ... and when each corps' own guns fire — one ball a block an hour, block after
+# block down this list (the first is on its way at the hour's picture too).
+const LINE_SALVOS := [0.56, 0.14, 0.38, 0.74, 0.26, 0.86, 0.48, 0.66]
+# ... where a line is carried in the hour: as it opens, before the line goes
+const LINE_SALVOS_EARLY := [0.05, 0.11, 0.17]
+# A gun corps' fire at a line that gives way in the hour: as it opens, on the
+# ground it holds, and none once it has begun to give way.
+const SALVOS_EARLY := [0.02, 0.07, 0.12]
+const FIRE_ON_BREAKING := 0.28
+const GUNS_MOVE_FROM := 0.66            # a battery that limbers up moves in the hour's last third (it fired from its old post)
+const GUNS_MOVE_TO := 0.98
+const RIDE_OVER_MAX := 0.60             # how far the horse rides to take a battery (a share of the sheet's height)
+const UNDER_FIRE := Color(0.88, 0.33, 0.24, 1.0)       # the line the guns are on
+const SHOT_INK := Color(0.07, 0.05, 0.03, 1.0)         # a ball; the edge of a line of fire
 const HAND_GAP := 6.0                   # between the hour's line and the panel under it
 const HAND_MAX_W := 1180.0              # the panel's width under the field (its rows read as rows)
 # Where the panel stands (seen in the walk at three window shapes). On a WIDE
@@ -164,6 +206,14 @@ var _hours_seen := 0             # how many hours of the day he has watched
 var _now: Dictionary = {}        # at a stop: the field as it stands after the words given there
 var _panel = null                # the card and the stops (`battle_hand.gd`)
 var _mid_x := 0.0                # the middle of the field's own part of the window (the head and the foot centre on it)
+# FUN-B5: the guns
+var _gun_fate: Array = []        # per hour: {"side|corps": "ridden" | "taken"} — the batteries lost so far, and how
+var _edge_guns: Dictionary = {}  # edge id -> {"block": FieldBlock, "label": Label}: a gun corps next door, at its side's edge
+var _edge_now: Dictionary = {}   # ... where each stands for the spots last laid: id -> {"pos", "rot", "size", "rect", "at", "text"}
+var _aims = null                 # the lines of fire now drawn (`Aims`)
+var _bands = null                # the lines the guns are on, marked (`Bands`)
+var _under: Dictionary = {}      # "side|part" -> the Label that says how many guns that line is under
+var _posts: Dictionary = {}      # corps name -> the Label where a battery of ours still on the road will stand
 
 var _sheet_rect := Rect2()
 var _side_w := 0.0
@@ -305,10 +355,76 @@ class FieldBlock:
 	var together := false       # ... a charge: every squadron at once
 	var ride_t := -1.0          # ... the riding's course, 0..1 (-1: the block stands)
 	var _t := 0.0
+	# FUN-B5: a BATTERY — a row of cannon behind its own line (it holds no part
+	# of it): the wheels and the trail in its nation's colour, the barrels brass
+	# and laid on the enemy. Silenced it goes dark; ridden down, its pieces lie
+	# overturned; limbered up, they are turned about. A gun corps at the edge of
+	# the sheet is drawn the same, turned to fire in.
+	var battery := false
+	var gun_state := 0          # 0 in action · 1 silenced · 2 ridden down · 3 limbered up · 4 gone with its army
+	var gun_hurt := 0           # of 100: how far the duel has gone against it (its pieces go dark one by one)
+	var pieces := 6             # the cannon it is drawn as
+	var kicked := 0.0           # a salvo's recoil, 1 falling to 0
+	# ... and a block of the LINE: the heart the guns have taken from it, 0..1
+	var heart_lost := 0.0
+	# ... and the corps' OWN guns (the user's word, December 5, 2026: "give all
+	# units some guns"): a few small cannon at the front of its line, each drawn
+	# one standing for a handful. They go where the block goes, and are lost with it.
+	var own_pieces := 0
 
 	func _set_size(v: Vector2) -> void:
 		size = v
 		queue_redraw()
+
+	func set_gun(state: int, hurt: int) -> void:
+		if state != gun_state or hurt != gun_hurt:
+			gun_state = state
+			gun_hurt = hurt
+			queue_redraw()
+
+	func set_heart(v: float) -> void:
+		if not is_equal_approx(v, heart_lost):
+			heart_lost = v
+			queue_redraw()
+
+	func kick() -> void:
+		"""A salvo leaves it: the pieces recoil (a battery's — or, of a block of
+		the line, the corps' own guns)."""
+		if mood == 2 or (battery and gun_state != 0) or (not battery and own_pieces <= 0):
+			return
+		var tw: Tween = create_tween()
+		tw.tween_method(_kick_at, 1.0, 0.0, 0.35)
+
+	func _kick_at(v: float) -> void:
+		kicked = v
+		queue_redraw()
+
+	func own_measure() -> float:
+		"""The size one of the corps' own guns is drawn at."""
+		return clampf(flag_h * 0.62, 6.0, 22.0)
+
+	func own_shown() -> int:
+		"""How many of the corps' own guns are drawn: as many as it has pieces
+		for, and as the block's front has room for."""
+		if battery or own_pieces <= 0 or mood == 2:
+			return 0
+		return clampi(mini(own_pieces, int(size.x / maxf(own_measure() * 1.05, 1.0))), 1, 6)
+
+	func muzzle() -> Vector2:
+		"""Where its fire leaves it, on the sheet: a battery's front — and, of a
+		block of the line, the mouth of the first of its own guns."""
+		var toward: float = -1.0 if faces_up else 1.0
+		if not battery and own_pieces > 0:
+			var s: float = own_measure()
+			return position + Vector2(size.x / 2.0 - s * 0.6 - 2.0,
+					toward * (size.y / 2.0 + s * 0.88)).rotated(rotation)
+		return position + Vector2(0.0, toward * 0.5 * size.y).rotated(rotation)
+
+	func lies() -> Rect2:
+		"""The block as it lies on the sheet (turned, it stands on end)."""
+		var half := Vector2(absf(cos(rotation)) * size.x + absf(sin(rotation)) * size.y,
+				absf(sin(rotation)) * size.x + absf(cos(rotation)) * size.y) * 0.5
+		return Rect2(position - half, half * 2.0)
 
 	func squadrons() -> int:
 		"""How many small bodies the block is drawn as."""
@@ -382,6 +498,9 @@ class FieldBlock:
 		queue_redraw()
 
 	func _draw() -> void:
+		if battery:
+			_draw_battery()
+			return
 		var fill: Color = color if mood != 2 else BROKEN_GREY
 		var ink: Color = fill.darkened(0.6)
 		var count: int = squadrons()
@@ -416,6 +535,13 @@ class FieldBlock:
 			draw_rect(Rect2(Vector2(r.position.x, edge_y), Vector2(r.size.x, 2.0)),
 					fill.lightened(0.5) if mood != 2 else fill.darkened(0.25))
 			draw_rect(r, Color(1.0, 0.95, 0.80, 0.9) if mood == 1 else ink, false, 1.0)
+		if heart_lost > 0.004 and mood != 2:
+			# FUN-B5: the heart the guns have taken from it — a strip along its rear,
+			# red as far as they have taken it
+			var back_y: float = (size.y / 2.0 + 1.5) if faces_up else (-size.y / 2.0 - 4.5)
+			draw_rect(Rect2(Vector2(-size.x / 2.0, back_y), Vector2(size.x, 3.0)), Color(0.05, 0.04, 0.03, 0.72))
+			draw_rect(Rect2(Vector2(-size.x / 2.0, back_y),
+					Vector2(size.x * clampf(heart_lost, 0.0, 1.0), 3.0)), UNDER_FIRE)
 		if flag != null and mood != 2:
 			# the colours stand over the block (up the screen), whichever way it
 			# faces — and upright when the block has turned onto a flank: they are
@@ -431,6 +557,71 @@ class FieldBlock:
 			draw_rect(Rect2(at - Vector2(1.0, 1.0), fs + Vector2(2.0, 2.0)), Color(0.0, 0.0, 0.0, 0.5))
 			draw_texture_rect(flag, Rect2(at, fs), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_draw_own_guns()
+
+	func _draw_own_guns() -> void:
+		"""FUN-B5: the corps' own guns — small cannon at the front of its line, at
+		its right hand (its colours stand at its left), laid on the enemy."""
+		var count: int = own_shown()
+		if count <= 0:
+			return
+		var s: float = own_measure()
+		var dir := Vector2(0.0, -1.0 if faces_up else 1.0)
+		var side := Vector2(-dir.y, dir.x)
+		var ink: Color = color.darkened(0.6)
+		for k in count:
+			var c := Vector2(size.x / 2.0 - s * 0.6 - 2.0 - float(k) * s * 1.05, dir.y * (size.y / 2.0 + s * 0.38))
+			c -= dir * kicked * s * 0.22                          # the recoil
+			# its shadow; the trail; the wheels; the barrel
+			draw_line(c + Vector2(1.0, 1.5) - dir * s * 0.45, c + Vector2(1.0, 1.5) + dir * s * 0.5,
+					Color(0.0, 0.0, 0.0, 0.30), maxf(s * 0.26, 1.5))
+			draw_line(c, c - dir * s * 0.48, ink, maxf(s * 0.16, 1.0))
+			for w in [-1.0, 1.0]:
+				var hub: Vector2 = c + side * float(w) * s * 0.29
+				draw_circle(hub, s * 0.20, ink)
+				draw_circle(hub, s * 0.12, color)
+			draw_line(c - dir * s * 0.10, c + dir * s * 0.50, ink, maxf(s * 0.30, 2.0))
+			draw_line(c - dir * s * 0.06, c + dir * s * 0.46, BRASS.lightened(0.25), maxf(s * 0.16, 1.0))
+
+	func _draw_battery() -> void:
+		"""FUN-B5: the battery's cannon, side by side, each laid on the enemy."""
+		var gone: bool = mood == 2 or gun_state == 4
+		var out_of_it: bool = gone or gun_state == 1 or gun_state == 2
+		var cell: float = size.x / float(maxi(pieces, 1))
+		var s: float = minf(size.y, cell * 0.95)               # a piece's own measure
+		# the pieces the duel has put out so far (the battery still fires)
+		var dark: int = int(floor(float(pieces) * float(gun_hurt) / 100.0)) if gun_state == 0 else 0
+		for k in pieces:
+			var c := Vector2(-size.x / 2.0 + (float(k) + 0.5) * cell, 0.0)
+			var dir := Vector2(0.0, -1.0 if faces_up else 1.0)
+			var body: Color = color
+			var barrel: Color = BRASS.lightened(0.25)
+			if out_of_it or k < dark:
+				body = BROKEN_GREY.darkened(0.25)
+				barrel = BROKEN_GREY.darkened(0.5)
+			if gun_state == 2 or gone:
+				# overturned, each as it fell
+				dir = dir.rotated(sin(float(k) * 12.9898 + 1.3) * 1.9)
+				c += Vector2(sin(float(k) * 78.233) * cell * 0.18, cos(float(k) * 37.719) * size.y * 0.22)
+			elif gun_state == 3:
+				dir = -dir                                         # limbered up: turned about
+			elif gun_state == 0 and k >= dark:
+				c -= dir * kicked * s * 0.22                       # the recoil
+			var side := Vector2(-dir.y, dir.x)
+			var ink: Color = body.darkened(0.6)
+			var wheel: float = s * 0.20
+			# its shadow; the trail; the wheels; the barrel
+			draw_line(c + Vector2(1.5, 2.0) - dir * s * 0.45, c + Vector2(1.5, 2.0) + dir * s * 0.5,
+					Color(0.0, 0.0, 0.0, 0.30), maxf(s * 0.26, 1.5))
+			draw_line(c, c - dir * s * 0.48, ink, maxf(s * 0.16, 1.0))
+			for w in [-1.0, 1.0]:
+				var hub: Vector2 = c + side * float(w) * s * 0.29
+				if gun_state == 2 and float(w) > 0.0:
+					hub += side * s * 0.16 + dir * s * 0.12          # a wheel off
+				draw_circle(hub, wheel, ink)
+				draw_circle(hub, wheel * 0.6, body)
+			draw_line(c - dir * s * 0.10, c + dir * s * 0.50, ink, maxf(s * 0.30, 2.0))
+			draw_line(c - dir * s * 0.06, c + dir * s * 0.46, barrel, maxf(s * 0.16, 1.0))
 
 
 class Puff:
@@ -501,6 +692,279 @@ class Track:
 			if lit and ended_at > 0 and k >= ended_at:
 				col = CRIMSON
 			draw_circle(c, pip * 0.42, col)
+
+
+class Aims:
+	extends Node2D
+	# FUN-B5: the lines of fire. Each runs from a battery (or a gun corps at the
+	# edge) to what it fires at — the enemy's line in a part, or his battery
+	# there — and is read as its two ends STAND, so it follows a block that is
+	# still on its way.
+	var rows: Dictionary = {}       # key -> {"gun": FieldBlock, "to": [FieldBlock], "at": Vector2, "color", "w", "duel"}
+
+	func _ready() -> void:
+		set_process(false)
+
+	func set_rows(v: Dictionary) -> void:
+		rows = v
+		set_process(not rows.is_empty())
+		queue_redraw()
+
+	func hide_row(key: String, on: bool) -> void:
+		"""A line is drawn no more (its battery fell silent, was ridden down,
+		limbered up) — or is drawn from now (its battery has come up)."""
+		if rows.get(key) is Dictionary:
+			(rows[key] as Dictionary)["hidden"] = on
+			queue_redraw()
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func ends_of(key: String) -> Array:
+		"""[where the fire leaves, where it lands] as they stand now — [] for no such
+		line. It lands on ONE block of the line it is on: the one nearest the line's
+		middle when the line is first drawn, kept while it stands (the press, Dec 6:
+		laid on the middle of a line, the arrow pointed at the empty ground between
+		its blocks)."""
+		var row = rows.get(key)
+		if not (row is Dictionary):
+			return []
+		var gun = (row as Dictionary).get("gun")
+		if gun == null or not is_instance_valid(gun):
+			return []
+		var to: Vector2 = (row as Dictionary).get("at", Vector2.ZERO)
+		var pick = (row as Dictionary).get("pick")
+		if pick == null or not is_instance_valid(pick):
+			pick = null
+			var live: Array = []
+			var mid := Vector2.ZERO
+			for t in (row as Dictionary).get("to", []):
+				if t != null and is_instance_valid(t):
+					live.append(t)
+					mid += (t as Node2D).position
+			if not live.is_empty():
+				mid /= float(live.size())
+				var best := INF
+				for t in live:
+					var d: float = (t as Node2D).position.distance_squared_to(mid)
+					if d < best:
+						best = d
+						pick = t
+			(row as Dictionary)["pick"] = pick
+		if pick != null:
+			to = (pick as Node2D).position
+		return [gun.muzzle(), to]
+
+	func _draw() -> void:
+		for key in rows:
+			if bool((rows[key] as Dictionary).get("hidden", false)):
+				continue                 # (a corps' own guns: a ball flies, no line is drawn)
+			var ends := ends_of(str(key))
+			if ends.is_empty():
+				continue
+			var a: Vector2 = ends[0]
+			var b: Vector2 = ends[1]
+			if a.distance_to(b) < 8.0:
+				continue
+			var row: Dictionary = rows[key]
+			var w: float = float(row.get("w", 2.0))
+			var tint: Color = row.get("color", Color.WHITE)
+			var n: Vector2 = (b - a).normalized()
+			var head: float = w * 3.0 + 4.0
+			var tip: Vector2 = b - n * head
+			# the line: dark under, the shooter's colour over it, broken into dashes
+			draw_dashed_line(a, tip, Color(SHOT_INK.r, SHOT_INK.g, SHOT_INK.b, 0.62), w + 2.0, w * 4.0 + 3.0)
+			draw_dashed_line(a, tip, Color(tint.r, tint.g, tint.b, 0.95), w, w * 4.0 + 3.0)
+			# where it lands: an arrow's head — a ring round it where the mark is his guns
+			var side: Vector2 = Vector2(-n.y, n.x) * (head * 0.62)
+			draw_colored_polygon(PackedVector2Array([b, tip + side, tip - side]),
+					Color(SHOT_INK.r, SHOT_INK.g, SHOT_INK.b, 0.85))
+			draw_colored_polygon(PackedVector2Array([b - n * 2.0, tip + side * 0.6 + n * 1.5, tip - side * 0.6 + n * 1.5]),
+					Color(tint.r, tint.g, tint.b, 0.95))
+			if bool(row.get("duel", false)):
+				draw_arc(b, head * 1.3, 0.0, TAU, 20, Color(SHOT_INK.r, SHOT_INK.g, SHOT_INK.b, 0.8), 1.5)
+
+
+class Shot:
+	extends Node2D
+	# FUN-B5: a salvo along a line of fire — the flash and the smoke where it
+	# leaves, the balls on their way, the earth thrown up where they land.
+	var aims = null             # the lines of fire (`Aims`): its two ends are read as they stand
+	var key := ""
+	var gun = null              # the battery that fires it (its pieces recoil)
+	var balls := 2
+	var r := 3.0
+	var across := 0.0           # how far to one side of the line's end it lands
+	var t := -1.0               # 0..1 on its way; 1..2 the burst
+
+	func go(delay: float, flight: float, burst: float) -> void:
+		var tw: Tween = create_tween()
+		tw.tween_interval(maxf(delay, 0.0))
+		tw.tween_callback(_leave)
+		tw.tween_method(_at, 0.0, 1.0, flight)
+		tw.tween_method(_at, 1.0, 2.0, burst)
+		tw.tween_callback(queue_free)
+
+	func _leave() -> void:
+		if gun != null and is_instance_valid(gun):
+			gun.kick()
+
+	func _at(v: float) -> void:
+		t = v
+		queue_redraw()
+
+	func _draw() -> void:
+		if t < 0.0 or aims == null or not is_instance_valid(aims):
+			return
+		var ends: Array = aims.ends_of(key)
+		if ends.is_empty():
+			return
+		var a: Vector2 = ends[0]
+		var b: Vector2 = ends[1]
+		var n: Vector2 = (b - a).normalized()
+		var side := Vector2(-n.y, n.x)
+		b += side * across
+		# where it leaves: the flash, and the smoke that hangs there
+		var age: float = t / 2.0
+		var flash: float = clampf(1.0 - t * 4.0, 0.0, 1.0)
+		if flash > 0.0:
+			draw_circle(a + n * r * 1.5, r * (1.8 + 1.8 * (1.0 - flash)), Color(1.0, 0.90, 0.60, flash))
+		draw_circle(a + n * r * (2.0 + 3.0 * age) + Vector2(-r * age, -r * 2.0 * age), r * (2.4 + 3.6 * age),
+				Color(SMOKE.r, SMOKE.g, SMOKE.b, 0.55 * (1.0 - age)))
+		if t < 1.0:
+			# the balls on their way, one behind another, each with its streak
+			for k in balls:
+				var f: float = clampf(t - 0.07 * float(k), 0.0, 1.0)
+				var at: Vector2 = a.lerp(b, f) + side * (float(k) - float(balls - 1) / 2.0) * r * 2.6
+				var lift: float = sin(f * PI)
+				draw_line(at - n * r * (3.0 + 5.0 * lift), at, Color(1.0, 0.96, 0.82, 0.60), maxf(r * 0.7, 1.0))
+				draw_circle(at + Vector2(1.5, 2.0) * (1.0 + lift), r, Color(0.0, 0.0, 0.0, 0.30))
+				draw_circle(at, r * (1.0 + 0.35 * lift), SHOT_INK)
+		else:
+			# where they land: the earth thrown up, and its smoke
+			var e: float = t - 1.0
+			for k in balls:
+				var hit: Vector2 = b + side * (float(k) - float(balls - 1) / 2.0) * r * 2.6
+				draw_arc(hit, r * (1.5 + 5.0 * e), 0.0, TAU, 14, Color(0.20, 0.13, 0.08, 0.85 * (1.0 - e)),
+						maxf(r * 0.6, 1.0))
+				draw_circle(hit, r * (1.2 + 2.6 * e), Color(0.36, 0.26, 0.17, 0.55 * (1.0 - e)))
+				draw_circle(hit + Vector2(-r * e, -r * 2.0 * e), r * (1.0 + 2.2 * e),
+						Color(SMOKE.r, SMOKE.g, SMOKE.b, 0.45 * (1.0 - e)))
+
+
+class Bands:
+	extends Node2D
+	# FUN-B5: the lines the guns are on, marked — a band round the blocks of one
+	# side in one part, read as those blocks STAND. Blocks that stand apart
+	# (a corps wheeled onto his flank, the horse behind his line) are banded
+	# apart: one box round them all lay over the enemy between them (seen at
+	# 5120x1440, the seventh hour: a red box over both armies' centre).
+	var rows: Array = []            # [{"blocks": [FieldBlock], "massed": bool, "gap": float, "words": Rect2}]
+
+	func _ready() -> void:
+		set_process(false)
+
+	func set_rows(v: Array) -> void:
+		rows = v
+		set_process(not rows.is_empty())
+		queue_redraw()
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	static func clusters(rects: Array, gap: float) -> Array:
+		"""Rectangles that stand together — each within `gap` of another of its
+		group — merged: [{"rect", "n"}], the group of the most rectangles
+		first (of two as large: the wider, then the one further left)."""
+		var groups: Array = []
+		for r in rects:
+			var mine := {"rect": r as Rect2, "n": 1}
+			var apart: Array = []
+			for g in groups:
+				if ((g as Dictionary)["rect"] as Rect2).grow(gap).intersects(mine["rect"] as Rect2):
+					mine["rect"] = (mine["rect"] as Rect2).merge((g as Dictionary)["rect"] as Rect2)
+					mine["n"] = int(mine["n"]) + int((g as Dictionary)["n"])
+				else:
+					apart.append(g)
+			apart.append(mine)
+			groups = apart
+		# FUN-B5 (the review, R3-5): a box that grew by a merge can reach a group it
+		# was checked against before it grew — merged again until no two groups
+		# stand together (one body of a line was banded in two pieces)
+		var again := true
+		while again:
+			again = false
+			for k in groups.size():
+				for m in range(k + 1, groups.size()):
+					var ga: Dictionary = groups[k]
+					var gb: Dictionary = groups[m]
+					if (ga["rect"] as Rect2).grow(gap).intersects(gb["rect"] as Rect2):
+						ga["rect"] = (ga["rect"] as Rect2).merge(gb["rect"] as Rect2)
+						ga["n"] = int(ga["n"]) + int(gb["n"])
+						groups.remove_at(m)
+						again = true
+						break
+				if again:
+					break
+		var first := -1
+		for k in groups.size():
+			if first < 0:
+				first = k
+				continue
+			var a: Dictionary = groups[k]
+			var b: Dictionary = groups[first]
+			var ar: Rect2 = a["rect"]
+			var br: Rect2 = b["rect"]
+			if int(a["n"]) > int(b["n"]) or (int(a["n"]) == int(b["n"]) and (ar.size.x > br.size.x + 0.5
+					or (absf(ar.size.x - br.size.x) <= 0.5 and ar.position.x < br.position.x))):
+				first = k
+		if first > 0:
+			var head = groups[first]
+			groups.remove_at(first)
+			groups.push_front(head)
+		return groups
+
+	func rects_of(row: Dictionary) -> Array:
+		"""The bands round a row's standing blocks — one for each body of them
+		that stands together, the largest first ([]: none stands)."""
+		var lie: Array = []
+		for b in row.get("blocks", []):
+			if b == null or not is_instance_valid(b) or b.modulate.a <= 0.01 or b.mood == 2:
+				continue
+			lie.append(b.lies())
+		var out: Array = []
+		for g in clusters(lie, float(row.get("gap", 0.0))):
+			out.append(((g as Dictionary)["rect"] as Rect2).grow(5.0))
+		return out
+
+	func rect_of(row: Dictionary) -> Rect2:
+		"""The band round the largest body of a row's standing blocks (no size: none stands)."""
+		var all := rects_of(row)
+		return (all[0] as Rect2) if not all.is_empty() else Rect2()
+
+	func _draw() -> void:
+		for row in rows:
+			var all := rects_of(row)
+			if all.is_empty():
+				continue
+			var massed: bool = bool((row as Dictionary).get("massed", false))
+			var edge := Color(UNDER_FIRE.r, UNDER_FIRE.g, UNDER_FIRE.b, 0.95 if massed else 0.70)
+			for r in all:
+				draw_rect(r as Rect2, Color(UNDER_FIRE.r, UNDER_FIRE.g, UNDER_FIRE.b, 0.30 if massed else 0.17))
+				draw_rect(r as Rect2, edge, false, 3.0 if massed else 1.5)
+			# the words by the line are tied to its band where they do not stand
+			# against it (two lines' words between the armies read as either's)
+			var words = (row as Dictionary).get("words")
+			if words is Rect2 and (words as Rect2).size.x > 0.0:
+				var band: Rect2 = all[0]
+				var w: Rect2 = words
+				var c: Vector2 = w.get_center()
+				var p := Vector2(clampf(c.x, band.position.x, band.end.x), clampf(c.y, band.position.y, band.end.y))
+				var q := Vector2(clampf(p.x, w.position.x, w.end.x), clampf(p.y, w.position.y, w.end.y))
+				if p.distance_to(q) > 12.0:
+					draw_line(p, q, Color(SHOT_INK.r, SHOT_INK.g, SHOT_INK.b, 0.55), 3.0)
+					draw_line(p, q, edge, 1.5)
+					draw_circle(p, 2.5, edge)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -578,6 +1042,10 @@ func stop() -> void:
 	if _fx != null:
 		for c in _fx.get_children():
 			c.queue_free()
+	if _aims != null:
+		_aims.set_rows({})           # FUN-B5: the hour's lines of fire end with its moves
+	if _bands != null:
+		_bands.set_rows([])          # ... and the marks of what they were on (laid again with the field)
 
 
 func refit() -> void:
@@ -590,6 +1058,12 @@ func refit() -> void:
 		if tw != null and tw.is_valid():
 			tw.kill()
 	_live.clear()
+	if _playing and _aims != null:
+		# FUN-B5 (the review, R3-3): the hour's lines of fire end with its moves, as
+		# `stop` ends them — the tweens that would open a line later in the hour or
+		# close it as its battery falls silent are gone, and a line left would be
+		# wrong until the next hour
+		_aims.set_rows({})
 	_show_end(_ended)
 
 
@@ -797,11 +1271,34 @@ func _set_record(rec: Dictionary) -> void:
 	var timeline = _rec.get("timeline")
 	_timeline = timeline if timeline is Array else []
 	var info = _rec.get("blocks")
-	_info = info if info is Dictionary else {}
-	_lay_more()
-	_read_turns()
+	var fresh: Dictionary = info if info is Dictionary else {}
+	if _same_roll(_info, fresh):
+		_info = fresh
+		_lay_more()
+		_read_turns()
+	else:
+		# FUN-B5: the card laid again with a gun corps brought up, or sent back next
+		# door — another roll of corps, and the game numbers its blocks anew: every
+		# block and every name is laid afresh (one kept would wear another's colours)
+		_lay()
 	_track.hours = int(_rec.get("hours", 8))
 	_track.ended_at = int((_timeline[_gave_way_at] as Dictionary).get("hour", 0)) if _gave_way_at >= 0 else 0
+
+
+func _same_roll(was: Dictionary, now: Dictionary) -> bool:
+	"""Is every block laid so far still the same block of the same corps in this
+	record? (More blocks may have come: the enemy's, with the first hour.)"""
+	for id in was:
+		var a = was[id]
+		var b = now.get(id)
+		if not (a is Dictionary) or not (b is Dictionary):
+			return false
+		for key in ["side", "corps", "arm"]:
+			if str((a as Dictionary).get(key, "")) != str((b as Dictionary).get(key, "")):
+				return false
+		if (a as Dictionary).has("guns") != (b as Dictionary).has("guns"):
+			return false
+	return true
 
 
 func _take_now() -> void:
@@ -870,6 +1367,9 @@ func _status_rows(i: int) -> Array:
 	var wings = _wings_at(i).get(_low)
 	var rear := _rear_at(i)
 	for corps in _corps_of(_low):
+		if int(corps.get("battery", 0)) == 1:
+			out.append(_battery_row(i, corps, snap))     # FUN-B5: a gun corps — where it stands, what it fires on
+			continue
 		var marshal := str(corps.get("name", ""))
 		var men := 0
 		var at := {}
@@ -914,11 +1414,170 @@ func _status_rows(i: int) -> Array:
 		if str(corps.get("nature", "")) != "":
 			who += " · " + str(corps.get("nature", ""))
 		who += " · " + Utils.format_number(men) + " men"
+		# (FUN-B5: the few guns a corps brings are drawn on its blocks and said once,
+		# on the card — here they pushed the men's figure off the cell's edge)
 		var gift := _gift_at(i, _low, corps)
 		if gift != "":
 			does += " · " + _gift_line(corps)      # the gift's name, and beside it what it does
 		out.append({"who": who, "does": does})
+	for row in _edge_rows():          # FUN-B5: ... and each gun corps of ours that fires in from next door
+		if str((row as Dictionary).get("side", "")) == _low:
+			out.append(_edge_row(i, row))
 	return out
+
+
+func _parts_words(parts: Array) -> String:
+	"""Parts of the field in the PLAYER's own frame, left to right as he sees
+	them: "left", "left and centre", "left, centre and right"."""
+	var named: Array = []
+	for part in _screen_parts():
+		if parts.has(part):
+			named.append(_own_part(str(part)))
+	if named.size() <= 1:
+		return str(named[0]) if named.size() == 1 else ""
+	return ", ".join(PackedStringArray(named.slice(0, named.size() - 1))) + " and " + str(named[named.size() - 1])
+
+
+func _aim_words(i: int, shooters: Array) -> String:
+	"""What a gun corps of ours fires on in hour index `i`, in plain words — "" when
+	it does not fire. (`shooters`: its battery's blocks, or its id at the edge.)
+	The parts are named as the player sees them: "the enemy before your left".
+	Fire on the enemy's guns behind a part is named for whose guns they are —
+	"…, and on Smola's guns" (rule 4's readers, Dec 6: the duel was told as fire
+	on his line, and none of three readers saw it); and the guns are said to be
+	massed only where they can reach (the review, R3-2: a battery behind the far
+	wing was told massed on a part it cannot fire on)."""
+	var told := _guns_told(i)
+	var parts: Array = []
+	var duel: Array = []
+	var shots = told.get("shots")
+	if shots is Array:
+		for shot in shots:
+			if not (shot is Array) or (shot as Array).size() < 4 or not shooters.has(str((shot as Array)[0])):
+				continue
+			var part := str((shot as Array)[1])
+			if int((shot as Array)[2]) == 1:
+				if not duel.has(part):
+					duel.append(part)
+			elif not parts.has(part):
+				parts.append(part)
+	var massed = told.get("massed")
+	var on := str((massed as Dictionary).get(_low, "")) if massed is Dictionary else ""
+	if on in PARTS and (parts.is_empty() or parts == [on]) and _guns_reach(i, shooters, on):
+		# (at a stop a word given there turns the guns before a shot is fired)
+		return "massed on the enemy before your " + _own_part(on) + _duel_words(i, duel)
+	if parts.is_empty():
+		return ""
+	return "fires on the enemy before your " + _parts_words(parts) + _duel_words(i, duel)
+
+
+func _guns_reach(i: int, shooters: Array, part: String) -> bool:
+	"""FUN-B5 (the review, R3-2): can any of these guns fire on `part`? A battery
+	by where it stands (`_reaches`: a wing's battery cannot reach the far wing); a
+	gun corps next door — an id that is no block of the field — fires wherever
+	its side's guns are massed (`battle_field._edge_aim`)."""
+	for id in shooters:
+		if not _info.has(id):
+			return true
+		if _reaches(str(_gun_at(i, id)[0]), part):
+			return true
+	return false
+
+
+func _duel_words(i: int, parts: Array) -> String:
+	"""FUN-B5 (rule 4's readers, Dec 6): the share of a battery's fire that goes on
+	the enemy's guns behind `parts` — ", and on Smola's guns" ("" for none). Whose
+	they are is read off the batteries that stood there as the hour opened, as
+	the line of fire itself is (`_aim_at`): every block on the field carries its
+	corps' name — only a gun corps next door is fogged, and it is never dueled."""
+	if parts.is_empty():
+		return ""
+	var foe := _other(_low)
+	var snap := _snapshot(i)
+	var names: Array = []
+	for id in _order:
+		if not _info.has(id) or not (_info[id] as Dictionary).has("guns") \
+				or str((_info[id] as Dictionary).get("side", "")) != foe:
+			continue
+		if not snap.has(id) or str((snap[id] as Array)[2]) != GUNS or not parts.has(_post_before(i, id)):
+			continue
+		var who: String = Utils.display_marshal_name(str((_info[id] as Dictionary).get("corps", "")))
+		if who != "" and not names.has(who + "'s"):
+			names.append(who + "'s")
+	if names.is_empty():
+		return ", and on his guns"
+	if names.size() == 1:
+		return ", and on " + str(names[0]) + " guns"
+	return ", and on " + ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) \
+			+ " and " + str(names[names.size() - 1]) + " guns"
+
+
+func _battery_row(i: int, corps: Dictionary, snap: Dictionary) -> Dictionary:
+	"""FUN-B5: a gun corps of ours for the panel — "Marmont · Bold · 30 guns", and
+	where it stands and what it does: "Behind your right — fires on the enemy
+	before your centre and right", "— massed on …", "— silenced", "Ridden down",
+	"Limbered up — moving behind your centre"; on the road, when and where it
+	comes and where it will stand."""
+	var marshal := str(corps.get("name", ""))
+	var who: String = Utils.display_marshal_name(marshal)
+	if str(corps.get("nature", "")) != "":
+		who += " · " + str(corps.get("nature", ""))
+	who += " · " + _guns_words(int(corps.get("guns", 0)))
+	var ids: Array = []
+	var post := ""
+	var state := GUN_FIRES
+	var broken := 0
+	for id in corps.get("blocks", []):
+		if not snap.has(id) or str((snap[id] as Array)[2]) != GUNS:
+			continue
+		ids.append(str(id))
+		var g := _gun_at(i, id)
+		post = str(g[0])
+		if int(g[1]) != GUN_FIRES:
+			state = int(g[1])
+		if int((snap[id] as Array)[1]) == BROKEN:
+			broken += 1
+	var does := ""
+	if ids.is_empty():
+		does = _coming_words(corps)
+		var will := str(corps.get("post", ""))
+		if will in PARTS and int(corps.get("hour", 0)) > 1 \
+				and not (_record_is_final() and int(corps.get("off", 0)) == 1):
+			does += " — will stand behind your " + _own_part(will)
+	else:
+		var behind: String = ("Behind your " + _own_part(post)) if post in PARTS else "Behind your line"
+		match state:
+			GUN_SILENT:
+				does = behind + " — silenced"
+			GUN_RIDDEN:
+				var fates: Dictionary = _gun_fate[i] if (i >= 0 and i < _gun_fate.size()) else {}
+				does = "Taken" if str(fates.get(_low + "|" + marshal, "")) == "taken" else "Ridden down"
+			GUN_LIMBERED:
+				does = "Limbered up — moving b" + behind.substr(1)
+			GUN_GONE:
+				does = "Gone with the army"
+			_:
+				var fires := _aim_words(i, ids)
+				does = behind + ((" — " + fires) if fires != "" else "")
+		if broken == ids.size() and state != GUN_RIDDEN:
+			does = "Gone with the army"
+	return {"who": who, "does": does}
+
+
+func _edge_row(i: int, row) -> Dictionary:
+	"""FUN-B5: a gun corps of ours that fires in from the next province, for the
+	panel — "Marmont · Bold · 30 guns", "Next door in Lorraine — fires on the
+	enemy before your left"."""
+	var who: String = Utils.display_marshal_name(str((row as Dictionary).get("corps", "")))
+	if str((row as Dictionary).get("nature_shown", "")) != "":
+		who += " · " + str((row as Dictionary).get("nature_shown", ""))
+	who += " · " + _guns_words(int((row as Dictionary).get("guns", 0)))
+	var from := str((row as Dictionary).get("from", ""))
+	var does: String = ("Next door in " + from) if from != "" else "Next door"
+	var fires := _aim_words(i, [str((row as Dictionary).get("id", ""))])
+	if fires != "":
+		does += " — " + fires
+	return {"who": who, "does": does}
 
 
 func _glide_to(i: int, over: float) -> void:
@@ -927,6 +1586,7 @@ func _glide_to(i: int, over: float) -> void:
 	enemy's line coming into sight; a word's men marching at a stop)."""
 	_retag(i)
 	var spots := _spots(i)
+	var took = _guns_told(i).get("took")
 	for id in _blocks:
 		if not spots.has(id):
 			continue
@@ -940,7 +1600,13 @@ func _glide_to(i: int, over: float) -> void:
 		tw.tween_property(b, "modulate:a", float(s["alpha"]), over)
 		if int(s["mood"]) != b.mood:
 			b.set_mood(int(s["mood"]))
+		if bool(s.get("gun", false)):
+			b.set_gun(int(s["state"]), int(s["hurt"]))        # FUN-B5
+		else:
+			b.set_heart(float(int((took as Dictionary).get(id, 0))) / 100.0 if took is Dictionary else 0.0)
 	_place_tags(spots, over)
+	if not _playing:
+		_guns_still(i)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -979,8 +1645,12 @@ func _build() -> void:
 	add_child(_sheet)
 	for part in PARTS:
 		_feature_labels[part] = _label(self, "", &"Caption", Color(0.16, 0.11, 0.06, 0.85), true)
+	_bands = Bands.new()         # FUN-B5: the lines the guns are on — under the blocks
+	add_child(_bands)
 	_units = Node2D.new()
 	add_child(_units)
+	_aims = Aims.new()           # ... and the lines of fire — over the blocks, under the smoke
+	add_child(_aims)
 	_fx = Node2D.new()
 	add_child(_fx)
 	_title = _label(self, "", &"TableauPlate", BRASS, false, true)
@@ -1085,6 +1755,23 @@ func _lay() -> void:
 	for key in _marks:                # FUN-B3: the marks at the edges, laid afresh for each battle
 		(_marks[key] as Node).queue_free()
 	_marks.clear()
+	# FUN-B5: the gun corps at the edges, the words by the lines under the guns
+	# and at a coming battery's post, the lines of fire — laid afresh too
+	for id in _edge_guns:
+		((_edge_guns[id] as Dictionary)["block"] as Node).queue_free()
+		((_edge_guns[id] as Dictionary)["label"] as Node).queue_free()
+	_edge_guns.clear()
+	_edge_now.clear()
+	for key in _under:
+		(_under[key] as Node).queue_free()
+	_under.clear()
+	for key in _posts:
+		(_posts[key] as Node).queue_free()
+	_posts.clear()
+	if _aims != null:
+		_aims.set_rows({})
+	if _bands != null:
+		_bands.set_rows([])
 	_last_x.clear()
 	var info = _rec.get("blocks")
 	_info = info if info is Dictionary else {}
@@ -1108,17 +1795,25 @@ func _lay_more() -> void:
 			return sa < sb
 		return int(sa.substr(1)) < int(sb.substr(1)))
 	var nations := {}
+	var own := {}             # FUN-B5: each corps' own guns, and the men they are shared among
 	var flag_block := {}      # the first block of each corps flies its colours
 	for side in ["attacker", "defender"]:
 		for corps in _corps_of(str(side)):
 			var key: String = str(side) + "|" + str(corps.get("name", ""))
 			nations[key] = str(corps.get("nation", ""))
+			own[key] = [int(corps.get("own_guns", 0)), maxi(int(corps.get("men", 1)), 1)]
+			# FUN-B5: a battery flies no colours (they would stand over the names of
+			# the line before it) and wears its name in words alone
+			var guns_row: bool = int(corps.get("battery", 0)) == 1
 			var ids = corps.get("blocks", [])
-			if ids is Array and not (ids as Array).is_empty():
+			if ids is Array and not (ids as Array).is_empty() and not guns_row:
 				flag_block[str((ids as Array)[0])] = true
 			if not _tags.has(key):
-				_tags[key] = _tag(str(corps.get("name", "")), str(corps.get("nature", "")),
-						bool(corps.get("sovereign", false)))
+				if guns_row:
+					_tags[key] = _gun_name(str(corps.get("name", "")), int(corps.get("guns", 0)))
+				else:
+					_tags[key] = _tag(str(corps.get("name", "")), str(corps.get("nature", "")),
+							bool(corps.get("sovereign", false)))
 	for id in _order:
 		if _blocks.has(id):
 			continue
@@ -1126,7 +1821,16 @@ func _lay_more() -> void:
 		var b := FieldBlock.new()
 		b.arm = str(row.get("arm", "infantry"))
 		b.faces_up = str(row.get("side", "")) == _low
-		var nation := str(nations.get(str(row.get("side", "")) + "|" + str(row.get("corps", "")), ""))
+		var of_corps: String = str(row.get("side", "")) + "|" + str(row.get("corps", ""))
+		if row.has("guns"):               # FUN-B5: a battery's block — the record gives it its guns and its post
+			b.battery = true
+			b.pieces = clampi(int(round(float(int(row.get("guns", 0))) / GUNS_A_PIECE)), 2, 12)
+		elif own.has(of_corps) and int((own[of_corps] as Array)[0]) > 0:
+			# ... and a block of any other corps: its share of the corps' own guns
+			var its_guns: float = float(int((own[of_corps] as Array)[0])) * float(int(row.get("men", 0))) \
+					/ float(int((own[of_corps] as Array)[1]))
+			b.own_pieces = clampi(int(ceil(its_guns / GUNS_A_PIECE)), 1, 6)
+		var nation := str(nations.get(of_corps, ""))
 		b.color = Utils.NATION_COLORS.get(nation, Utils.UI_NEUTRAL_FIGURE)
 		if flag_block.has(str(id)):
 			var path := Utils.nation_flag_path(nation)
@@ -1138,16 +1842,74 @@ func _lay_more() -> void:
 			b.position = _entry(str(row.get("side", "")), _corps_row(id))     # FUN-B3: at its road's edge
 			b.size = _block_size(int(row.get("men", 0)), int(row.get("men", 1)), false,
 					_sheet_rect.size.x / 3.0)
+			if b.battery:
+				b.size = _gun_size(id, _sheet_rect.size.x / 3.0)
 			b.modulate.a = 0.0
 			b.flag_h = _block_size(1, 1, true, 1.0).y
+	_lay_edge()
+
+
+func _lay_edge() -> void:
+	"""FUN-B5: a small battery at the sheet's edge, and its name, for every gun
+	corps the record says fires in from the next province — ours from the card
+	on; the enemy's when the first hour's record brings them. One the record no
+	longer names (the card brought it up onto the field) is taken away."""
+	var live := {}
+	for row in _edge_rows():
+		var id := str((row as Dictionary).get("id", ""))
+		live[id] = true
+		if not _edge_guns.has(id):
+			var b := FieldBlock.new()
+			b.battery = true
+			b.pieces = 2
+			b.arm = "artillery"
+			b.faces_up = true
+			b.modulate.a = 0.0
+			_units.add_child(b)
+			var l := _label(self, "", &"Caption", BONE)
+			l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.95))
+			l.add_theme_constant_override("outline_size", 4)
+			l.visible = false
+			_edge_guns[id] = {"block": b, "label": l}
+		((_edge_guns[id] as Dictionary)["block"] as FieldBlock).color = Utils.NATION_COLORS.get(
+				_side_nation(str((row as Dictionary).get("side", ""))), Utils.UI_NEUTRAL_FIGURE)
+	for id in _edge_guns.keys():
+		if not live.has(id):
+			((_edge_guns[id] as Dictionary)["block"] as Node).queue_free()
+			((_edge_guns[id] as Dictionary)["label"] as Node).queue_free()
+			_edge_guns.erase(id)
+
+
+func _edge_rows() -> Array:
+	"""FUN-B5: the gun corps that fire in from the next province, as the record names them."""
+	var guns = _rec.get("guns")
+	var rows = (guns as Dictionary).get("edge") if guns is Dictionary else null
+	return rows if rows is Array else []
+
+
+func _side_nation(side: String) -> String:
+	"""The nation a side's army fights for: the payload's, else its leader's."""
+	var nation := str(_data.get(side + "_nation", ""))
+	if nation != "":
+		return nation
+	var first := ""
+	for corps in _corps_of(side):
+		if first == "":
+			first = str(corps.get("nation", ""))
+		if bool(corps.get("lead", false)):
+			return str(corps.get("nation", ""))
+	return first
 
 
 func _read_turns() -> void:
 	"""Off the record's hours: which blocks have turned onto a flank by each
-	hour, and the hour an army gave way."""
+	hour, the hour an army gave way — and (FUN-B5) the batteries lost so far by
+	each hour, to the horse ("ridden") or to foot ("taken")."""
 	_flank.clear()
+	_gun_fate.clear()
 	_gave_way_at = -1
 	var turned := {}
+	var fates := {}
 	for i in _timeline.size():
 		var before := _snapshot(i - 1)
 		for e in (_timeline[i] as Dictionary).get("events", []):
@@ -1159,7 +1921,12 @@ func _read_turns() -> void:
 					turned[id] = str((before[id] as Array)[2])
 			elif str(e.get("t", "")) == "give_way" and _gave_way_at < 0:
 				_gave_way_at = i
+			elif str(e.get("t", "")) == "ridden":
+				# the event's side is the side that took the guns: they were the other's
+				fates[_other(str(e.get("side", ""))) + "|" + str(e.get("guns", ""))] = \
+						"ridden" if int(e.get("horse", 0)) == 1 else "taken"
 		_flank.append(turned.duplicate())
+		_gun_fate.append(fates.duplicate())
 
 
 func _lay_words() -> void:
@@ -1221,6 +1988,79 @@ func _tag(marshal: String, nature: String, sovereign: bool) -> Dictionary:
 			"words": words, "dead": false, "diameter": TAG_DIAMETER}
 
 
+func _gun_name(marshal: String, guns: int) -> Dictionary:
+	"""FUN-B5: a battery's name on the field — its marshal and its guns, in
+	words alone: it stands beside its cannon in the narrow room behind the
+	line, where a locket has none."""
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.visible = false          # not drawn until it is placed (`_place_tags`)
+	add_child(box)
+	var words: String = Utils.display_marshal_name(marshal) + " · " + _guns_words(guns)
+	var l := _label(box, words, &"Caption", BONE)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.95))
+	l.add_theme_constant_override("outline_size", 4)
+	return {"box": box, "locket": null, "label": l, "marshal": marshal, "sovereign": false,
+			"words": words, "dead": false, "diameter": 0.0, "gun": true}
+
+
+func _guns_words(guns: int) -> String:
+	return "1 gun" if guns == 1 else (str(guns) + " guns")
+
+
+func _guns_told(i: int) -> Dictionary:
+	"""FUN-B5: what the record tells of the guns at hour index `i` ({} before the
+	first hour, and in a day with no gun corps). At a stop: where each battery
+	stands, what the guns have taken and where each side's are massed are as
+	they stand after the words given there; the shots are the last hour's."""
+	if i < 0 or _timeline.is_empty():
+		return {}
+	var told = (_timeline[mini(i, _timeline.size() - 1)] as Dictionary).get("guns")
+	var out: Dictionary = told if told is Dictionary else {}
+	if not _now.is_empty() and i >= _timeline.size() - 1 and _now.get("guns") is Dictionary:
+		out = out.duplicate()
+		for key in (_now["guns"] as Dictionary):
+			out[key] = (_now["guns"] as Dictionary)[key]
+	return out
+
+
+func _gun_at(i: int, id) -> Array:
+	"""FUN-B5: a battery's [the part it stands behind, its state, how far the duel
+	has gone against it (of 100)] at hour index `i` — before the first hour, and
+	until the record tells it, its post at dawn."""
+	var at = _guns_told(i).get("at")
+	if at is Dictionary and (at as Dictionary).get(id) is Array and ((at as Dictionary)[id] as Array).size() >= 3:
+		return (at as Dictionary)[id]
+	var row = _info.get(id)
+	return [str((row as Dictionary).get("post", "")) if row is Dictionary else "", GUN_FIRES, 0]
+
+
+func _battery_word(i: int, side: String, marshal: String) -> String:
+	"""FUN-B5: what has become of a battery by hour index `i`, in a word or two
+	("" while it is in action, and before it has come)."""
+	var snap := _snapshot(i)
+	var worst := GUN_FIRES
+	for corps in _corps_of(side):
+		if str(corps.get("name", "")) != marshal:
+			continue
+		for id in corps.get("blocks", []):
+			if not snap.has(id) or str((snap[id] as Array)[2]) != GUNS:
+				continue
+			var state := int(_gun_at(i, id)[1])
+			if state == GUN_RIDDEN or (state == GUN_SILENT and worst != GUN_RIDDEN) \
+					or (state == GUN_LIMBERED and worst == GUN_FIRES):
+				worst = state
+	match worst:
+		GUN_SILENT:
+			return "silenced"
+		GUN_LIMBERED:
+			return "limbered up"
+		GUN_RIDDEN:
+			var fates: Dictionary = _gun_fate[i] if (i >= 0 and i < _gun_fate.size()) else {}
+			return "taken" if str(fates.get(side + "|" + marshal, "")) == "taken" else "ridden down"
+	return ""
+
+
 func _wings_at(i: int) -> Dictionary:
 	"""FUN-B2: who commands each contested part and what he does there, at hour
 	index `i` — at a stop, as he will fight the next hour (the words given)."""
@@ -1269,6 +2109,11 @@ func _retag(i: int) -> void:
 					doing = str(STANCE_WORDS[str((row as Array)[1])])
 					break
 		var words: String = str(tag["words"]) + (" · " + doing if doing != "" else "")
+		if bool(tag.get("gun", false)):
+			# FUN-B5: a battery says what has become of it ("Smola · 30 guns · silenced")
+			var fate := _battery_word(i, side, marshal)
+			if fate != "":
+				words += " · " + fate
 		# FUN-B3: his gift, by its name, in the hours it tells
 		var gift := ""
 		var gift_says := ""
@@ -1298,6 +2143,13 @@ func _size_tags() -> void:
 	var d: float = clampf(_sheet_rect.size.y * 0.085, 26.0, 52.0)
 	for key in _tags:
 		var tag: Dictionary = _tags[key]
+		if bool(tag.get("gun", false)):
+			# FUN-B5: a battery's name is its words alone
+			var words: Label = tag["label"]
+			words.reset_size()
+			words.position = Vector2.ZERO
+			(tag["box"] as Control).size = words.size
+			continue
 		if not is_equal_approx(float(tag["diameter"]), d):
 			var old: PortraitLocket = tag["locket"]
 			var box: Control = tag["box"]
@@ -1850,8 +2702,9 @@ func _mark_rects(spots: Dictionary, taken: Array) -> Dictionary:
 		if str(corps.get("arm", "")) == "artillery":
 			many[slot] = true
 	order.sort_custom(func(a, b): return int(str(a).get_slice("|", 1)) < int(str(b).get_slice("|", 1)))
+	var texts := {}
+	var dims := {}
 	for slot in order:
-		var edge: String = str(slot).get_slice("|", 0)
 		var who: Array = waiting[slot]
 		var names: String = str(who[0])
 		if who.size() > 1:
@@ -1862,51 +2715,105 @@ func _mark_rects(spots: Dictionary, taken: Array) -> Dictionary:
 		var text: String = names.left(1).to_upper() + names.substr(1) + " " \
 				+ ("come" if (who.size() > 1 or many.has(slot)) else "comes") + " up here in the " \
 				+ _hour_word(int(str(slot).get_slice("|", 1))) + " hour"
-		var dim: Vector2 = _mark_size(text)
-		var step: float = dim.y + 3.0
-		# the places a mark may take, the first that is free: at a side edge
-		# behind our line (one, two, three steps), then just before it; at the
-		# near and the far edge, in the middle and then to either side of it
-		var his_line_y: float = _depth_y(_other(_low), "line", 0)
+		texts[slot] = text
+		dims[slot] = _mark_size(text)
+	# The places a mark may take, the first that is free. At a side edge: behind
+	# our line (one, two, three steps), then just before it. At the near and the
+	# far edge: in the middle, then to either side of it.
+	#
+	# FUN-B5: the marks of a side edge are laid FIRST — theirs are the rows of
+	# that one edge and no other — and where they do not all find a row (a gun
+	# corps stands in that corner; the sheet is short) they are laid again close
+	# under our line, a few points apart. A mark at the near or the far edge then
+	# slides along it to what room is left (one with a gun corps' name in it is
+	# long). Found by the walk: with Marmont's guns in the mark, "Murat comes up
+	# here" found no row; with his guns at the edge, no mark of that edge did.
+	var laid: Array = []
+	for edge in ["left", "right"]:
+		var slots: Array = order.filter(func(s): return str(s).get_slice("|", 0) == str(edge))
+		if slots.is_empty():
+			continue
+		var got := _side_marks(str(edge), slots, dims, solid, taken, laid, line_y, down, false)
+		if got.size() < slots.size():
+			var close := _side_marks(str(edge), slots, dims, solid, taken, laid, line_y, down, true)
+			if close.size() > got.size():
+				got = close
+		for slot in got:
+			laid.append(got[slot])
+			out[str(slot)] = {"rect": got[slot], "text": texts[slot]}
+	var his_line_y: float = _depth_y(_other(_low), "line", 0)
+	for slot in order:
+		var edge: String = str(slot).get_slice("|", 0)
+		if edge == "left" or edge == "right":
+			continue
+		var dim: Vector2 = dims[slot]
+		var far: bool = edge == "front"
+		var y: float = ((_sheet_rect.position.y + 3.0) if down > 0.0 else (_sheet_rect.end.y - 3.0 - dim.y)) if far \
+				else ((_sheet_rect.end.y - 3.0 - dim.y) if down > 0.0 else (_sheet_rect.position.y + 3.0))
+		var mid_x: float = _sheet_rect.get_center().x - dim.x / 2.0
 		var places: Array = []
-		match edge:
-			"left", "right":
-				var x: float = (_sheet_rect.position.x + 4.0) if edge == "left" \
-						else (_sheet_rect.end.x - 4.0 - dim.x)
-				for n in [1.0, 2.0, 3.0]:
-					places.append(Vector2(x, line_y + down * step * n - (0.0 if down > 0.0 else dim.y)))
-				places.append(Vector2(x, line_y - down * step - (dim.y if down > 0.0 else 0.0)))
-			"front":
-				for dx in [0.0, -1.0, 1.0]:
-					places.append(Vector2(_sheet_rect.get_center().x - dim.x / 2.0 + dx * (dim.x + 12.0),
-							(_sheet_rect.position.y + 3.0) if down > 0.0
-							else (_sheet_rect.end.y - 3.0 - dim.y)))
-			_:
-				for dx in [0.0, -1.0, 1.0]:
-					places.append(Vector2(_sheet_rect.get_center().x - dim.x / 2.0 + dx * (dim.x + 12.0),
-							(_sheet_rect.end.y - 3.0 - dim.y) if down > 0.0
-							else (_sheet_rect.position.y + 3.0)))
+		for dx in [0.0, -1.0, 1.0]:
+			places.append(Vector2(mid_x + float(dx) * (dim.x + 12.0), y))
+		var slide: float = maxf(dim.x / 12.0, 12.0)
+		for n in range(1, 13):
+			places.append(Vector2(mid_x - slide * float(n), y))
+			places.append(Vector2(mid_x + slide * float(n), y))
 		for at in places:
 			var r := Rect2(at as Vector2, dim)
 			# A mark says "here": it stands at its own edge, on its own side of the
 			# lines — or it is not drawn. (Seen at 1600x900 at 200 %: with no room
 			# under our line, "Davout comes up here" had climbed to the middle of
 			# the field. The card's row says where and when at every size.)
-			var its_side := false
-			match edge:
-				"front":
-					its_side = (r.end.y <= his_line_y) if down > 0.0 else (r.position.y >= his_line_y)
-				"left", "right":
-					var between: float = (line_y + his_line_y) / 2.0
-					its_side = (r.position.y >= between) if down > 0.0 else (r.end.y <= between)
-				_:
-					its_side = (r.position.y >= line_y) if down > 0.0 else (r.end.y <= line_y)
+			var its_side: bool = ((r.end.y <= his_line_y) if down > 0.0 else (r.position.y >= his_line_y)) if far \
+					else ((r.position.y >= line_y) if down > 0.0 else (r.end.y <= line_y))
 			if its_side and _sheet_rect.grow(-1.0).encloses(r) and _clear_of(r, solid, 1.0) \
-					and _clear_of(r, taken, 2.0):
-				taken.append(r)
-				out[str(slot)] = {"rect": r, "text": text}
+					and _clear_of(r, taken, 2.0) and _clear_of(r, laid, 2.0):
+				laid.append(r)
+				out[str(slot)] = {"rect": r, "text": texts[slot]}
 				break
+	for r in laid:
+		taken.append(r)
 	return out
+
+
+func _side_marks(edge: String, slots: Array, dims: Dictionary, solid: Array, taken: Array, laid: Array,
+		line_y: float, down: float, close: bool) -> Dictionary:
+	"""The marks of ONE side edge, the soonest first, each at the first of its
+	places that is free — slot -> Rect2 (a slot with no room is left out). Their
+	places: one, two, three steps behind our line and then just before it; or,
+	`close`, every few points from hard under our line's blocks to the sheet's
+	edge. A mark stands at its own edge, on its own side of the lines, over no
+	standing block, no name (`taken`) and no other mark (`laid`)."""
+	var got := {}
+	var mine: Array = []
+	var room := _sheet_rect.grow(-1.0)
+	var between: float = (line_y + _depth_y(_other(_low), "line", 0)) / 2.0
+	var block_h: float = _block_size(1, 1, true, 1.0).y
+	for slot in slots:
+		var dim: Vector2 = dims[slot]
+		var step: float = dim.y + 3.0
+		var x: float = (_sheet_rect.position.x + 4.0) if edge == "left" else (_sheet_rect.end.x - 4.0 - dim.x)
+		var places: Array = []
+		if close:
+			var y: float = line_y + down * (block_h / 2.0 + 3.0) - (0.0 if down > 0.0 else dim.y)
+			for n in 64:
+				var at_y: float = y + down * 4.0 * float(n)
+				if at_y < room.position.y or at_y + dim.y > room.end.y:
+					break
+				places.append(Vector2(x, at_y))
+		else:
+			for n in [1.0, 2.0, 3.0]:
+				places.append(Vector2(x, line_y + down * step * float(n) - (0.0 if down > 0.0 else dim.y)))
+			places.append(Vector2(x, line_y - down * step - (dim.y if down > 0.0 else 0.0)))
+		for at in places:
+			var r := Rect2(at as Vector2, dim)
+			var its_side: bool = (r.position.y >= between) if down > 0.0 else (r.end.y <= between)
+			if its_side and room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, taken, 2.0) \
+					and _clear_of(r, laid, 2.0) and _clear_of(r, mine, 2.0):
+				mine.append(r)
+				got[slot] = r
+				break
+	return got
 
 
 func _mark_size(text: String) -> Vector2:
@@ -1988,6 +2895,7 @@ func _block_size(men: int, men0: int, in_line: bool, part_w: float) -> Vector2:
 func _spots(i: int) -> Dictionary:
 	"""block id -> {pos, size, rot, alpha, mood, men} at hour index `i`."""
 	_spot_i = i
+	_edge_now = {}             # FUN-B5: the gun corps at the edges are stood again, last of all
 	var snap := _snapshot(i)
 	var turned: Dictionary = _flank[i] if (i >= 0 and i < _flank.size()) else {}
 	var rear := _rear_at(i)
@@ -2066,12 +2974,20 @@ func _spots(i: int) -> Dictionary:
 					held.append(id)
 			elif where == REAR:
 				gone.append(id)
+			elif where == GUNS:
+				# FUN-B5: a battery gone off with its beaten army lies with the broken
+				# (one that was ridden down lies where it fell; the rest stand behind
+				# their line — `_gun_spots`, below)
+				if int((snap[id] as Array)[1]) == BROKEN and int(_gun_at(i, id)[1]) != GUN_RIDDEN:
+					gone.append(id)
 			elif where == OFF:
 				var off_row := _corps_row(id)
 				var off_size := _block_size(int((snap[id] as Array)[0]),
 						int((_info[id] as Dictionary).get("men", 1)),
 						str(off_row.get("road", "")) != "" and str(off_row.get("seat", "")) != RESERVE,
 						part_w)
+				if (_info[id] as Dictionary).has("guns"):
+					off_size = _gun_size(id, part_w)
 				out[id] = {"pos": _entry(str(side), off_row, off_size),      # FUN-B3: at its road's edge
 						"size": off_size,
 						"rot": 0.0, "alpha": 0.0, "mood": STEADY, "men": int((snap[id] as Array)[0])}
@@ -2083,6 +2999,8 @@ func _spots(i: int) -> Dictionary:
 			var st: Array = snap[id]
 			var x: float = _sheet_rect.position.x + float(_last_x.get(id, 0.5)) * _sheet_rect.size.x
 			var gone_size := _block_size(int(st[0]), int((_info[id] as Dictionary).get("men", 1)), false, part_w)
+			if (_info[id] as Dictionary).has("guns"):
+				gone_size = _gun_size(id, part_w)
 			# FUNB2-22: a broken block stays ON the sheet, tilt and all — when the
 			# army along the bottom broke, its blocks' lower corners lay over the
 			# hour's line under the field
@@ -2093,7 +3011,15 @@ func _spots(i: int) -> Dictionary:
 			out[id] = {"pos": Vector2(x, rear_y), "size": gone_size,
 					"rot": BROKEN_TILT * (1.0 if (k % 2 == 0) else -1.0),
 					"alpha": 0.55, "mood": BROKEN, "men": int(st[0])}
+			if (_info[id] as Dictionary).has("guns"):
+				(out[id] as Dictionary)["gun"] = true
+				(out[id] as Dictionary)["post"] = ""
+				(out[id] as Dictionary)["state"] = GUN_GONE
+				(out[id] as Dictionary)["hurt"] = 100
 			k += 1
+	# FUN-B5: the batteries behind their lines, then the gun corps at the edges
+	_gun_spots(out, snap, i, part_w)
+	_edge_now = _edge_spots(i, out)
 	return out
 
 
@@ -2124,11 +3050,259 @@ func _row(out: Dictionary, snap: Dictionary, ids: Array, centre_x: float, y: flo
 		x += s.x + gap * fit
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# FUN-B5 — the guns (`battle_field.py` law 14): where they stand
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _gun_size(id, part_w: float) -> Vector2:
+	"""A battery on the sheet: as wide as it has guns, a little lower than a
+	block of the line."""
+	var row = _info.get(id)
+	var guns: int = int((row as Dictionary).get("guns", 0)) if row is Dictionary else 0
+	return Vector2(clampf(part_w * GUN_W * float(guns), part_w * 0.10, part_w * 0.34),
+			_block_size(1, 1, true, 1.0).y * GUN_H)
+
+
+func _guns_y(i: int, side: String, part: String, bh: float) -> float:
+	"""How far behind its line a battery stands in a part at hour index `i`, down
+	the screen. Ours (along the bottom): under the names that stand under our
+	line and before the men held back — where the sheet has no room for both,
+	hard before the men held back. The enemy's: just behind his line, among his
+	colours (his names stand over them)."""
+	var block_h: float = _block_size(1, 1, true, 1.0).y
+	var line_y: float = _depth_y(side, "line", _push_at(i, part)) + _stance(side, _doing_at(i, side, part))
+	var y := 0.0
+	if side == _low:
+		var d: float = clampf(_sheet_rect.size.y * 0.085, 26.0, 52.0)
+		var near: float = line_y + block_h / 2.0 + 3.0 + bh / 2.0
+		var names_end: float = line_y + block_h / 2.0 + 5.0 + d
+		var held_top: float = _depth_y(side, "reserve", 0) - block_h * 1.45 / 2.0 - 2.0
+		y = clampf((names_end + held_top) / 2.0, near, maxf(held_top - bh / 2.0, near))
+	else:
+		y = line_y - block_h / 2.0 - (9.0 + block_h * POLE) / 2.0
+	var top: float = _sheet_rect.position.y + bh / 2.0 + 2.0
+	return clampf(y, top, maxf(_sheet_rect.end.y - bh / 2.0 - 2.0, top))
+
+
+func _colour_rects(spots: Dictionary) -> Array:
+	"""The colours that fly over the standing blocks, as rectangles of the sheet
+	(the pole and the flag): what a battery, or its name, may not lie over."""
+	var out: Array = []
+	var h: float = _block_size(1, 1, true, 1.0).y
+	for id in spots:
+		var s: Dictionary = spots[id]
+		var b = _blocks.get(id)
+		if b == null or (b as FieldBlock).flag == null or float(s["alpha"]) <= 0.01 \
+				or int(s["mood"]) == BROKEN:
+			continue
+		var r := _block_rect(s)
+		out.append(Rect2(r.position.x + 1.0, r.position.y - h * POLE, h * 1.5 + 4.0, h * POLE))
+	return out
+
+
+func _gun_spots(out: Dictionary, snap: Dictionary, i: int, part_w: float) -> void:
+	"""Every battery that stands on the field, behind the part of its own line
+	the record posts it to (it holds no part of that line): side by side where a
+	part has more than one, and a step to one side where a block or a colour
+	stands in its way."""
+	var solid := _standing(out)
+	for r in _colour_rects(out):
+		solid.append(r)
+	var bh: float = _block_size(1, 1, true, 1.0).y * GUN_H
+	for side in ["attacker", "defender"]:
+		for part in PARTS:
+			var ids: Array = []
+			for id in _order:
+				var row: Dictionary = _info[id]
+				if not row.has("guns") or str(row.get("side", "")) != str(side) or not snap.has(id) \
+						or out.has(id) or str((snap[id] as Array)[2]) != GUNS:
+					continue
+				var post := str(_gun_at(i, id)[0])
+				if (post if post in PARTS else "centre") == str(part):
+					ids.append(id)
+			if ids.is_empty():
+				continue
+			var sizes: Array = []
+			var total := 0.0
+			var gap: float = part_w * 0.03
+			for id in ids:
+				var sz := _gun_size(id, part_w)
+				sizes.append(sz)
+				total += sz.x
+			total += gap * float(ids.size() - 1)
+			var fit: float = minf(1.0, part_w * 0.9 / maxf(total, 1.0))
+			var wide: float = total * fit
+			var span := _part_span(str(part))
+			var mid: float = (span.x + span.y) / 2.0
+			var y: float = _guns_y(i, str(side), str(part), bh)
+			var slack: float = maxf((part_w - wide) / 2.0 - 2.0, 0.0)
+			var at_x: float = mid
+			for shift in GUN_SHIFTS:
+				var x: float = mid + clampf(float(shift) * part_w, -slack, slack)
+				if _clear_of(Rect2(Vector2(x - wide / 2.0, y - bh / 2.0), Vector2(wide, bh)), solid, 2.0):
+					at_x = x
+					break
+			var x0: float = at_x - wide / 2.0
+			for k in ids.size():
+				var sz: Vector2 = sizes[k]
+				sz.x *= fit
+				var st: Array = snap[ids[k]]
+				var g := _gun_at(i, ids[k])
+				out[ids[k]] = {"pos": Vector2(x0 + sz.x / 2.0, y), "size": sz, "rot": 0.0, "alpha": 1.0,
+						"mood": int(st[1]), "men": int(st[0]), "gun": true, "post": str(part),
+						"state": int(g[1]), "hurt": int(g[2])}
+				_last_x[ids[k]] = (x0 + sz.x / 2.0 - _sheet_rect.position.x) / maxf(_sheet_rect.size.x, 1.0)
+				solid.append(_block_rect(out[ids[k]]))
+				x0 += sz.x + gap * fit
+
+
+func _edge_part(side: String, edge: String) -> String:
+	"""The part of the field a gun corps' edge looks along (the game's own
+	`_edge_aim`): a flank's edge, that wing — an edge is in its side's own
+	frame, the parts are the attacker's; behind its own army, the centre."""
+	if edge == "left" or edge == "right":
+		return edge if side == "attacker" else ("right" if edge == "left" else "left")
+	return "centre"
+
+
+func _edge_side(side: String, edge: String) -> String:
+	"""Where a gun corps' edge lies on screen: "left", "right" — or "rear", behind
+	its own army."""
+	if edge == "left" or edge == "right":
+		return "left" if _screen_parts().find(_edge_part(side, edge)) == 0 else "right"
+	return "rear"
+
+
+func _edge_words(row, short: bool) -> String:
+	"""A gun corps next door, named: "Marmont's guns · Lorraine" ("Marmont's guns"
+	where the room is short). One the player cannot see on the map is "Enemy
+	guns": the game does not say whose they are, nor how many."""
+	var corps := str((row as Dictionary).get("corps", ""))
+	if corps == "":
+		return "Enemy guns"
+	var words: String = Utils.display_marshal_name(corps) + "'s guns"
+	var from := str((row as Dictionary).get("from", ""))
+	return words if (short or from == "") else (words + " · " + from)
+
+
+func _words_size(text: String) -> Vector2:
+	"""The size of a line of words in the names' own style."""
+	return _mark_size(text) - Vector2(8.0, 4.0)
+
+
+func _edge_name_places(unit: Dictionary, dim: Vector2) -> Array:
+	"""The places a gun corps' name at the edge may take, in order: at a flank's
+	edge beside it (toward the middle), then before it, then behind it; behind
+	its army, to its right and then its left."""
+	var r: Rect2 = unit["rect"]
+	var down: bool = str(unit["side"]) == _low        # its own rear lies down the screen
+	var behind: float = (r.end.y + 1.0) if down else (r.position.y - 1.0 - dim.y)
+	var before: float = (r.position.y - 1.0 - dim.y) if down else (r.end.y + 1.0)
+	var level: float = r.get_center().y - dim.y / 2.0
+	var out: Array = []
+	# (a flank's gun corps stands in the sheet's corner: its name beside it takes
+	# no row of the edge, where the marks of the corps that come by it stand)
+	match str(unit["where"]):
+		"left":
+			var x: float = _sheet_rect.position.x + 3.0
+			out = [Vector2(r.end.x + 3.0, level), Vector2(x, before), Vector2(x, behind)]
+		"right":
+			var x: float = _sheet_rect.end.x - 3.0 - dim.x
+			out = [Vector2(r.position.x - 3.0 - dim.x, level), Vector2(x, before), Vector2(x, behind)]
+		_:
+			out = [Vector2(r.end.x + 3.0, level), Vector2(r.position.x - 3.0 - dim.x, level)]
+	var top: float = _sheet_rect.position.y + 2.0
+	for k in out.size():
+		var p: Vector2 = out[k]
+		out[k] = Vector2(p.x, clampf(p.y, top, maxf(_sheet_rect.end.y - 2.0 - dim.y, top)))
+	return out
+
+
+func _edge_spots(i: int, spots: Dictionary) -> Dictionary:
+	"""Where each gun corps that fires in from the next province stands at hour
+	index `i` — at the sheet's edge on its own side of the lines (a flank's
+	edge, or behind its own army), laid on the part it fires into — and where
+	its name stands: edge id -> {"pos", "size", "rot", "rect", "side", "where",
+	"named", "at", "text"}. It lies over no standing block; its name over none
+	either, or it has none."""
+	var out := {}
+	var rows := _edge_rows()
+	if rows.is_empty() or _sheet_rect.size.x <= 1.0:
+		return out
+	var solid := _standing(spots)
+	var room := _sheet_rect.grow(-1.0)
+	var block_h: float = _block_size(1, 1, true, 1.0).y
+	var dim := Vector2(block_h * 1.25, block_h * GUN_H)
+	var half: float = dim.length() / 2.0         # however it is turned, it lies inside this
+	var aims = _guns_told(i).get("edge")
+	var placed: Array = []
+	for row in rows:
+		var id := str((row as Dictionary).get("id", ""))
+		var side := str((row as Dictionary).get("side", ""))
+		var edge := str((row as Dictionary).get("edge", "own"))
+		var where := _edge_side(side, edge)
+		# the part it is laid on: the one it fired into this hour, else the one its edge looks along
+		var part := str((aims as Dictionary).get(id, "")) if aims is Dictionary else ""
+		if not (part in PARTS):
+			part = _edge_part(side, edge)
+		var span := _part_span(part)
+		var mark := Vector2((span.x + span.y) / 2.0, _depth_y(_other(side), "line", _push_at(i, part)))
+		var low: bool = side == _low
+		var places: Array = []
+		if where == "rear":
+			var y: float = _edge_y(side, half + 2.0)
+			for dx in [0.0, -0.17, 0.17, -0.34, 0.34]:
+				places.append(Vector2(_sheet_rect.get_center().x + float(dx) * _sheet_rect.size.x, y))
+		else:
+			var x: float = (_sheet_rect.position.x + half + 2.0) if where == "left" \
+					else (_sheet_rect.end.x - half - 2.0)
+			# in its side's corner of the sheet first — as far off as the sheet shows,
+			# and clear of the rows where the marks of the corps that come by that
+			# edge stand (seen at 1600x900: level with the men held back, it and its
+			# name took both rows, and no mark was laid) — then up its edge
+			places.append(Vector2(x, _edge_y(side, half + 2.0)))
+			for share in [RESERVE_AT, 0.205, 0.27]:
+				places.append(Vector2(x, _sheet_rect.position.y + _sheet_rect.size.y
+						* ((1.0 - float(share)) if low else float(share))))
+		var at: Vector2 = places[0]
+		for p in places:
+			var r := Rect2((p as Vector2) - Vector2(half, half), Vector2(half, half) * 2.0)
+			if room.encloses(r) and _clear_of(r, solid, 2.0) and _clear_of(r, placed, 2.0):
+				at = p
+				break
+		var n: Vector2 = (mark - at).normalized()
+		var rect := Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0)
+		placed.append(rect)
+		out[id] = {"pos": at, "size": dim, "rot": atan2(n.x, -n.y), "rect": rect, "side": side,
+				"where": where, "named": false, "at": Rect2(), "text": ""}
+	# their names, once every one of them stands: each by its own, clear of the rest
+	for row in rows:
+		var id := str((row as Dictionary).get("id", ""))
+		if not out.has(id):
+			continue
+		var unit: Dictionary = out[id]
+		for short in [false, true]:
+			var text := _edge_words(row, bool(short))
+			var dim_words := _words_size(text)
+			for p in _edge_name_places(unit, dim_words):
+				var r := Rect2(p as Vector2, dim_words)
+				if room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, placed, 1.0):
+					unit["named"] = true
+					unit["at"] = r
+					unit["text"] = text
+					placed.append(r)
+					break
+			if bool(unit["named"]):
+				break
+	return out
+
+
 func _apply(i: int) -> void:
 	"""Everything where it stands at hour index `i`, at once."""
 	_hour_now = i
 	_retag(i)
 	var spots := _spots(i)
+	var took = _guns_told(i).get("took")
 	for id in _blocks:
 		if not spots.has(id):
 			continue
@@ -2141,7 +3315,14 @@ func _apply(i: int) -> void:
 		b.flag_h = _block_size(1, 1, true, 1.0).y
 		b.set_mood(int(s["mood"]))
 		b.rest()                 # no squadron left out of its line
+		if bool(s.get("gun", false)):
+			b.set_gun(int(s["state"]), int(s["hurt"]))        # FUN-B5: a battery as the hour left it
+		else:
+			# ... and the heart the guns have taken from a block of the line
+			b.set_heart(float(int((took as Dictionary).get(id, 0))) / 100.0 if took is Dictionary else 0.0)
 	_place_tags(spots, 0.0)
+	if not _playing:
+		_guns_still(i)           # FUN-B5: at a stop the last hour's lines of fire, still; else none
 	var lost := _lost_with(_after_now) if i == _timeline.size() - 1 else _lost_at(i)
 	_lost_low.text = Utils.format_number(int(lost[_low]))
 	_lost_high.text = Utils.format_number(int(lost[_other(_low)]))
@@ -2214,6 +3395,12 @@ func _standing(spots: Dictionary) -> Array:
 		var s: Dictionary = spots[id]
 		if float(s["alpha"]) > 0.01 and int(s["mood"]) != BROKEN:
 			out.append(_block_rect(s))
+	# FUN-B5: ... nor over a gun corps at the sheet's edge, nor over its name
+	for id in _edge_now:
+		var unit: Dictionary = _edge_now[id]
+		out.append(unit["rect"])
+		if bool(unit["named"]):
+			out.append(unit["at"])
 	return out
 
 
@@ -2241,7 +3428,8 @@ func _tag_rects(spots: Dictionary) -> Dictionary:
 	var out := {}
 	var solid := _standing(spots)
 	var colours: float = _block_size(1, 1, true, 1.0).y * POLE + 4.0
-	var want: Array = []          # [key, the places to try in order, dead, the name's size]
+	var flags := _colour_rects(spots)     # FUN-B5: what a battery's name may not lie over, besides
+	var want: Array = []          # [key, the places to try in order, dead, the name's size, what else it must clear]
 	for side in ["attacker", "defender"]:
 		for corps in _corps_of(str(side)):
 			var key: String = str(side) + "|" + str(corps.get("name", ""))
@@ -2292,7 +3480,16 @@ func _tag_rects(spots: Dictionary) -> Dictionary:
 			if not dead and behind_him:
 				var beyond := Vector2(x, (around.position.y - 5.0 - dim.y) if below else (around.end.y + 5.0))
 				places = [right, left, beyond, Vector2(x, y + away * (dim.y + 3.0) * 2.0)]
-			want.append([key, places, dead, dim])
+			var besides: Array = []
+			if bool((_tags[key] as Dictionary).get("gun", false)) and not dead:
+				# FUN-B5: a battery's name stands BESIDE its cannon (away from the middle
+				# first), then behind them — never before them (its own line stands
+				# there) — and over no colours
+				var behind_y: float = (around.end.y + 3.0) if below else (around.position.y - 3.0 - dim.y)
+				places = [left if outward_left else right, right if outward_left else left,
+						Vector2(x, behind_y), Vector2(x, behind_y + away * (dim.y + 3.0))]
+				besides = flags
+			want.append([key, places, dead, dim, besides])
 	# left to right, each name takes the first of its places that is free
 	want.sort_custom(func(a, b): return ((a[1] as Array)[0] as Vector2).x < ((b[1] as Array)[0] as Vector2).x)
 	var room := _sheet_rect.grow(-1.5)
@@ -2306,6 +3503,8 @@ func _tag_rects(spots: Dictionary) -> Dictionary:
 		var free := false
 		for p in places:
 			var r := Rect2(p as Vector2, dim)
+			if not _clear_of(r, row[4] as Array, 1.0):
+				continue
 			if room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, placed, 2.0):
 				at = p
 				free = true
@@ -2347,7 +3546,9 @@ func _place_tags(spots: Dictionary, over: float) -> void:
 		if dead != bool(tag["dead"]):
 			tag["dead"] = dead
 			var locket: PortraitLocket = tag["locket"]
-			if dead:
+			if locket == null:
+				pass                 # FUN-B5: a battery's name is its words alone
+			elif dead:
 				locket.set_dead(over > 0.0)
 			else:
 				locket._apply_dead(0.0)
@@ -2360,6 +3561,16 @@ func _place_tags(spots: Dictionary, over: float) -> void:
 		else:
 			var tw := _child_tween()
 			tw.tween_property(box, "position", to, over).set_trans(Tween.TRANS_SINE)
+	# FUN-B5: the gun corps at the edges, a coming battery's post, the lines the
+	# guns are on — laid last, clear of every name and every mark
+	var taken: Array = []
+	for key in rects:
+		if bool((rects[key] as Dictionary)["shown"]):
+			taken.append((rects[key] as Dictionary)["rect"])
+	for key in _marks:
+		var mark: Label = _marks[key]
+		taken.append(Rect2(mark.position - Vector2(4.0, 2.0), mark.size + Vector2(8.0, 4.0)))
+	_place_guns(spots, taken, over)
 
 
 func layouts() -> Array:
@@ -2369,6 +3580,8 @@ func layouts() -> Array:
 	Nothing on screen moves; the walk's claims read it (FUNB1-29: the end's
 	frame was the only one a claim had read)."""
 	var keep := _last_x.duplicate()
+	var keep_edge := _edge_now
+	var keep_i := _spot_i
 	var out: Array = []
 	for i in range(-1, _timeline.size()):
 		var spots := _spots(i)
@@ -2390,14 +3603,299 @@ func layouts() -> Array:
 		var edge := _mark_rects(spots, taken)
 		for key in edge:
 			marked[key] = _plain((edge[key] as Dictionary)["rect"] as Rect2)
-		out.append({"hour": i + 1, "blocks": blocks, "names": names, "marks": marked})
+		# FUN-B5: the gun corps at the edges and their names, the words where a
+		# coming battery will stand, the words by the lines the guns are on
+		var guns := {"edge": {}, "edge_names": {}, "posts": {}, "under": {}}
+		for id in _edge_now:
+			var unit: Dictionary = _edge_now[id]
+			(guns["edge"] as Dictionary)[str(id)] = _plain(unit["rect"] as Rect2)
+			if bool(unit["named"]):
+				(guns["edge_names"] as Dictionary)[str(id)] = _plain(unit["at"] as Rect2)
+		var posts := _post_rects(spots, taken)
+		for key in posts:
+			(guns["posts"] as Dictionary)[str(key)] = _plain((posts[key] as Dictionary)["rect"] as Rect2)
+			taken.append((posts[key] as Dictionary)["rect"])
+		var under := _under_rects(i, spots, taken)
+		for key in under:
+			if bool((under[key] as Dictionary)["shown"]):
+				(guns["under"] as Dictionary)[str(key)] = _plain((under[key] as Dictionary)["rect"] as Rect2)
+		out.append({"hour": i + 1, "blocks": blocks, "names": names, "marks": marked, "guns": guns})
 	_last_x = keep
+	_edge_now = keep_edge
+	_spot_i = keep_i
 	return out
 
 
 func _plain(r: Rect2) -> Array:
 	return [snappedf(r.position.x, 0.1), snappedf(r.position.y, 0.1),
 			snappedf(r.size.x, 0.1), snappedf(r.size.y, 0.1)]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FUN-B5 — the guns: what is laid with the field
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _guns_live(i: int) -> bool:
+	"""Are the lines of fire and the marks of what the guns are on drawn at hour
+	index `i`? While an hour plays, and at a stop — never on the card, before
+	the first hour, in the pursuit, or when the day is over."""
+	return i >= 0 and i < _timeline.size() and not _ended and _after_now == 0 \
+			and (_playing or _hand == "stop")
+
+
+func _caption(color: Color) -> Label:
+	"""A line of words on the field, in the names' own style."""
+	var l := _label(self, "", &"Caption", color)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.95))
+	l.add_theme_constant_override("outline_size", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.visible = false
+	return l
+
+
+func _place_guns(spots: Dictionary, taken: Array, over: float) -> void:
+	"""Everything of the guns that is laid with the field: the gun corps at the
+	edges and their names, the words where a battery still on the road will
+	stand, and the marks of the lines the guns are on — at once, or over `over`
+	seconds. (`taken`: the names and the marks already laid.)"""
+	for id in _edge_guns:
+		var shown: Dictionary = _edge_guns[id]
+		var b: FieldBlock = shown["block"]
+		var l: Label = shown["label"]
+		var unit = _edge_now.get(id)
+		if not (unit is Dictionary):
+			b.modulate.a = 0.0
+			l.visible = false
+			continue
+		var was_shown: bool = b.modulate.a > 0.01
+		var turn: float = b.rotation + wrapf(float(unit["rot"]) - b.rotation, -PI, PI)
+		b.size = unit["size"]
+		b.flag_h = _block_size(1, 1, true, 1.0).y
+		if over <= 0.0 or not was_shown:
+			b.position = unit["pos"]
+			b.rotation = turn
+		else:
+			var tw := _child_tween()
+			tw.set_parallel(true)
+			tw.tween_property(b, "position", unit["pos"], over).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(b, "rotation", turn, over)
+		b.modulate.a = 1.0
+		l.visible = bool(unit["named"])
+		if l.visible:
+			l.text = str(unit["text"])
+			l.reset_size()
+			l.position = (unit["at"] as Rect2).position
+	# where a battery of ours still on the road will stand
+	var posts := _post_rects(spots, taken)
+	for key in _posts:
+		if not posts.has(key):
+			(_posts[key] as Label).visible = false
+	for key in posts:
+		var post: Label = _posts.get(key)
+		if post == null:
+			post = _caption(BONE)
+			_posts[key] = post
+		post.text = str((posts[key] as Dictionary)["text"])
+		post.reset_size()
+		post.position = ((posts[key] as Dictionary)["rect"] as Rect2).position
+		post.visible = true
+		taken.append((posts[key] as Dictionary)["rect"])
+	# the lines the gun corps' guns are on: a band round each, and the words by it
+	var under: Dictionary = _under_rects(_spot_i, spots, taken) if _guns_live(_spot_i) else {}
+	var bands: Array = []
+	for key in _under:
+		if not under.has(key) or not bool((under[key] as Dictionary)["shown"]):
+			(_under[key] as Label).visible = false
+	for key in under:
+		var row: Dictionary = under[key]
+		var nodes: Array = []
+		for id in row["ids"]:
+			if _blocks.has(id):
+				nodes.append(_blocks[id])
+		var band := {"blocks": nodes, "massed": bool(row["massed"]), "key": str(key),
+				"gap": _band_gap()}
+		if bool(row["shown"]):
+			band["words"] = row["rect"]
+		bands.append(band)
+		if not bool(row["shown"]):
+			continue
+		var words: Label = _under.get(key)
+		if words == null:
+			words = _caption(ROSE)
+			_under[key] = words
+		words.text = str(row["text"])
+		words.reset_size()
+		words.position = (row["rect"] as Rect2).position
+		words.visible = true
+	if _bands != null:
+		_bands.set_rows(bands)
+
+
+func _post_rects(spots: Dictionary, taken: Array) -> Dictionary:
+	"""Where a battery of OURS still on the road will stand — its name and "will
+	stand here", behind the part it is posted to: corps name -> {"rect",
+	"text"}. Only where the words lie over nothing; never once the day is over."""
+	var out := {}
+	if _ended or _day_over_at(_spot_i):
+		return out
+	var solid := _standing(spots)
+	var room := _sheet_rect.grow(-1.0)
+	var part_w: float = _sheet_rect.size.x / 3.0
+	var bh: float = _block_size(1, 1, true, 1.0).y * GUN_H
+	var placed: Array = []
+	for corps in _corps_of(_low):
+		var post := str(corps.get("post", ""))
+		if int(corps.get("battery", 0)) != 1 or int(corps.get("hour", 0)) <= 1 or not (post in PARTS):
+			continue
+		var seen := 0
+		var off := 0
+		for id in corps.get("blocks", []):
+			if spots.has(id):
+				seen += 1
+				if float((spots[id] as Dictionary)["alpha"]) <= 0.01:
+					off += 1
+		if seen == 0 or off < seen:
+			continue                 # it stands on the field already
+		var text: String = _called(corps) + " will stand here"
+		text = text.left(1).to_upper() + text.substr(1)
+		var dim := _words_size(text)
+		var span := _part_span(post)
+		var y: float = _guns_y(_spot_i, _low, post, bh) - dim.y / 2.0
+		for shift in GUN_SHIFTS:
+			var r := Rect2(Vector2((span.x + span.y) / 2.0 + float(shift) * part_w - dim.x / 2.0, y), dim)
+			if room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, taken, 2.0) \
+					and _clear_of(r, placed, 2.0):
+				placed.append(r)
+				out[str(corps.get("name", ""))] = {"rect": r, "text": text}
+				break
+	return out
+
+
+func _band_gap() -> float:
+	"""How far apart two blocks of a line may stand and still be banded as one
+	body: wider than the gap between neighbours in a row (`_row`)."""
+	return _sheet_rect.size.x / 3.0 * 0.06
+
+
+func _under_words(guns: int, massed: bool) -> String:
+	"""The words by a line the gun corps' guns are on. (-1: guns of a corps the
+	player cannot see — he is told they fire, not how many.)"""
+	if massed:
+		return ("Under %d massed guns" % guns) if guns > 0 else "Under massed guns"
+	if guns == 1:
+		return "Under 1 gun"
+	return ("Under %d guns" % guns) if guns > 0 else "Under the guns"
+
+
+func _under_rects(i: int, spots: Dictionary, taken: Array) -> Dictionary:
+	"""The lines the GUN CORPS' guns are on at hour index `i` — "side|part" of
+	the line under fire -> {"ids": its standing blocks, "massed", "guns", "text",
+	"rect", "shown"}: the band round them, and the words by it ("Under 30 guns",
+	"Under 60 massed guns") where they find a place that lies over nothing.
+
+	At a stop the marks are the last hour's — but where a side has massed its
+	guns at this stop, its marks are that one line (the word turns every gun it
+	has; how many will bear is known when the hour is fought)."""
+	var out := {}
+	var told := _guns_told(i)
+	var lines := {}               # "side|part" -> [guns, massed]
+	var under = told.get("under")
+	if under is Dictionary:
+		for part in under:
+			var pair = (under as Dictionary)[part]
+			if not (pair is Array) or (pair as Array).size() < 2:
+				continue
+			for k in 2:
+				if int((pair as Array)[k]) != 0:
+					lines[("attacker" if k == 0 else "defender") + "|" + str(part)] = [int((pair as Array)[k]), false]
+	var given: bool = _hand == "stop" and not _now.is_empty() and i >= _timeline.size() - 1
+	var massed = told.get("massed")
+	if massed is Dictionary:
+		for shooter in massed:
+			var part := str((massed as Dictionary)[shooter])
+			if not (part in PARTS):
+				continue
+			var line_side := _other(str(shooter))
+			if given:
+				for old in lines.keys():
+					if str(old).begins_with(line_side + "|"):
+						lines.erase(old)
+				lines[line_side + "|" + part] = [0, true]
+			elif lines.has(line_side + "|" + part):
+				(lines[line_side + "|" + part] as Array)[1] = true
+	if lines.is_empty():
+		return out
+	var snap := _snapshot(i)
+	var solid := _standing(spots)
+	for r in _colour_rects(spots):
+		solid.append(r)
+	for part in PARTS:               # ... nor over the ground's own words
+		var feature: Label = _feature_labels.get(part)
+		if feature != null and feature.visible and feature.text != "":
+			solid.append(Rect2(feature.position, feature.size))
+	var room := _sheet_rect.grow(-1.0)
+	var block_h: float = _block_size(1, 1, true, 1.0).y
+	var placed: Array = []
+	for key in lines:
+		var side: String = str(key).get_slice("|", 0)
+		var part: String = str(key).get_slice("|", 1)
+		var ids: Array = []
+		var lie: Array = []
+		for id in _order:
+			if not snap.has(id) or not spots.has(id) or str((_info[id] as Dictionary).get("side", "")) != side:
+				continue
+			var st: Array = snap[id]
+			if str(st[2]) != part or int(st[1]) == BROKEN:
+				continue
+			lie.append(_block_rect(spots[id]))
+			ids.append(id)
+		if ids.is_empty():
+			continue                 # the line that was under the guns stands there no more
+		# the words go by the largest body of the line's blocks that stands together
+		# (`Bands`: a corps wheeled onto his flank is banded apart)
+		var around: Rect2 = ((Bands.clusters(lie, _band_gap())[0] as Dictionary)["rect"] as Rect2).grow(5.0)
+		var guns: int = int((lines[key] as Array)[0])
+		var is_massed: bool = bool((lines[key] as Array)[1])
+		var text := _under_words(guns, is_massed)
+		var dim := _words_size(text)
+		var x: float = clampf(around.get_center().x - dim.x / 2.0, _sheet_rect.position.x + 2.0,
+				maxf(_sheet_rect.end.x - dim.x - 2.0, _sheet_rect.position.x + 2.0))
+		# BESIDE the line first, level with it — there they are that line's and no
+		# other's (seen at 5120x1440: before the line, between the armies, "Under 4
+		# guns" stood as near his line as ours). Then close behind it; then before
+		# it (over our colours, under his guns' mouths), and a step further — tied
+		# to its band by a short stroke (`Bands._draw`).
+		var ours: bool = side == _low
+		var behind: float = (around.end.y + 2.0) if ours else (around.position.y - 2.0 - dim.y)
+		var y: float = (around.position.y - block_h * POLE - 2.0 - dim.y) if ours \
+				else (around.end.y + block_h * 0.62 + 2.0)
+		var step: float = (-1.0 if ours else 1.0) * (dim.y + 2.0)
+		var level: float = around.get_center().y - dim.y / 2.0
+		var places: Array = [Vector2(around.end.x + 6.0, level), Vector2(around.position.x - 6.0 - dim.x, level),
+				Vector2(x, behind), Vector2(x, y), Vector2(x, y + step)]
+		var row := {"ids": ids, "massed": is_massed, "guns": guns, "text": text,
+				"rect": Rect2(Vector2(x, y), dim), "shown": false}
+		for p in places:
+			var r := Rect2(p as Vector2, dim)
+			if room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, taken, 2.0) \
+					and _clear_of(r, placed, 2.0):
+				row["rect"] = r
+				row["shown"] = true
+				placed.append(r)
+				break
+		out[str(key)] = row
+	return out
+
+
+func _hush_guns() -> void:
+	"""No line of fire, and no mark of what the guns are on (the pursuit; the
+	card; the day's end)."""
+	if _aims != null:
+		_aims.set_rows({})
+	if _bands != null:
+		_bands.set_rows([])
+	for key in _under:
+		(_under[key] as Label).visible = false
 
 
 func _set_clock() -> void:
@@ -2452,6 +3950,7 @@ func _begin_hour(i: int) -> void:
 	if _panel != null and (_hand == "round" or _hand == "last"):
 		_panel.set_status(_status_rows(i))
 	var spots := _spots(i)
+	var took = _guns_told(i).get("took")
 	for id in _blocks:
 		if not spots.has(id):
 			continue
@@ -2465,6 +3964,11 @@ func _begin_hour(i: int) -> void:
 		# from the edge its road comes in by, a trail behind it
 		var came: bool = before.has(id) and now.has(id) and str((before[id] as Array)[2]) == OFF \
 				and str((now[id] as Array)[2]) != OFF and str(_corps_row(id).get("road", "")) != ""
+		# FUN-B5: a battery that limbers up this hour fired from its old post: it
+		# moves behind its new one in the hour's last third
+		var gun: bool = bool(s.get("gun", false))
+		var shifts: bool = gun and not came and float(s["alpha"]) > 0.9 and b.modulate.a > 0.5 \
+				and str(s.get("post", "")) != "" and _post_before(i, id) != str(s.get("post", ""))
 		if came:
 			b.modulate.a = maxf(b.modulate.a, 0.9)
 			_trail(b.position, to, b.color, hs, true)      # the road it came by, drawn to stay the hour
@@ -2472,15 +3976,42 @@ func _begin_hour(i: int) -> void:
 			_trail(b.position, to, b.color, hs)
 		var tw := _child_tween()
 		tw.set_parallel(true)
-		tw.tween_property(b, "position", to, hs * (0.7 if came else (0.42 if marched else 0.6))) \
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if shifts:
+			tw.tween_property(b, "position", to, hs * (GUNS_MOVE_TO - GUNS_MOVE_FROM)) \
+					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(hs * GUNS_MOVE_FROM)
+			tw.tween_callback(_trail.bind(b.position, to, b.color, hs)).set_delay(hs * GUNS_MOVE_FROM)
+		else:
+			tw.tween_property(b, "position", to, hs * (0.7 if came else (0.42 if marched else 0.6))) \
+					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw.tween_property(b, "size", s["size"], hs * 0.85)
 		tw.tween_property(b, "rotation", float(s["rot"]), hs * 0.5)
 		tw.tween_property(b, "modulate:a", float(s["alpha"]), hs * 0.5)
 		if int(s["mood"]) != b.mood:
 			tw.tween_callback(b.set_mood.bind(int(s["mood"]))).set_delay(hs * 0.55)
+		if gun:
+			# ... and what becomes of it is seen when it happens: ridden down as the
+			# horse reaches it, silenced as the duel is lost, limbered as it moves
+			var state := int(s["state"])
+			var hurt := int(s["hurt"])
+			var at_share := 0.60
+			if state == GUN_RIDDEN and b.gun_state != GUN_RIDDEN:
+				at_share = 0.80
+			elif state == GUN_LIMBERED and b.gun_state != GUN_LIMBERED:
+				at_share = GUNS_MOVE_FROM
+			elif state == GUN_FIRES and b.gun_state != GUN_FIRES:
+				at_share = 0.0                                # back in action as the hour opens
+			if at_share <= 0.0:
+				b.set_gun(state, hurt)
+			elif state != b.gun_state or hurt != b.gun_hurt:
+				tw.tween_callback(b.set_gun.bind(state, hurt)).set_delay(hs * at_share)
+		else:
+			# ... and the heart the guns take from a block of the line, as they take it
+			var heart: float = float(int((took as Dictionary).get(id, 0))) / 100.0 if took is Dictionary else 0.0
+			if not is_equal_approx(heart, b.heart_lost):
+				tw.tween_method(b.set_heart, b.heart_lost, heart, hs * 0.85)
 	_place_tags(spots, hs * 0.6)
 	_fire(before, hs, spots)
+	_guns_hour(i, before, now, spots, hs)     # FUN-B5: the guns' fire, seen
 	_charge(entry, spots, hs)        # FUN-B3: the horse's charge, seen
 	_tell_events(entry, hs)
 	var count := _child_tween()
@@ -2539,6 +4070,7 @@ func _begin_after(k: int) -> void:
 	_said.text = str(entry["text"])
 	_said.modulate.a = 0.0
 	_child_tween().tween_property(_said, "modulate:a", 1.0, 0.25)
+	_hush_guns()             # FUN-B5: the guns' fire is over: the day is a pursuit now
 	_cue("cavalry")
 	_ride(str(entry["side"]), s)
 	var count := _child_tween()
@@ -2602,6 +4134,11 @@ func _charge(entry: Dictionary, spots: Dictionary, hs: float) -> void:
 	var u: float = _sheet_rect.size.y / 440.0
 	if not _fx_hour.has("charges"):
 		_fx_hour = {"volleys": {}, "rides": {}, "charges": []}
+	# FUN-B5: the horse that rides a battery down goes on OVER it — the ride that
+	# takes it there, in place of the one to his line
+	var over := _rides_over(entry, snap, spots)
+	var riders: Array = []        # [block id, how far it rides and which way]
+	var rides := {}               # ... each block once
 	for e in entry.get("events", []):
 		if not (e is Dictionary) or not (str(e.get("t", "")) in ["charge", "check"]):
 			continue
@@ -2612,20 +4149,106 @@ func _charge(entry: Dictionary, spots: Dictionary, hs: float) -> void:
 			if not (row is Dictionary) or str((row as Dictionary).get("side", "")) != side \
 					or str((row as Dictionary).get("arm", "")) != "cavalry" or not snap.has(id) \
 					or not spots.has(id) or str((snap[id] as Array)[2]) != part \
-					or int((snap[id] as Array)[1]) == BROKEN:
+					or int((snap[id] as Array)[1]) == BROKEN or rides.has(id):
 				continue
 			var reach := _ride_reach(id, side, part, spots)
+			if over.has(id):
+				reach = over[id]
 			if reach.length() < 4.0:
 				continue
-			var b: FieldBlock = _blocks[id]
-			(_fx_hour["charges"] as Array).append(id)
-			var tw := _child_tween()
-			tw.tween_interval(hs * CHARGE_FROM)
-			tw.tween_callback(b.ride_out.bind(reach, 1, true))
-			tw.tween_method(b.ride_at, 0.0, 1.0, hs * (CHARGE_TO - CHARGE_FROM))
-			tw.tween_callback(b.rest)
-			_dust((spots[id] as Dictionary)["pos"], (spots[id] as Dictionary)["size"], reach, 1, true,
-					CHARGE_FROM, CHARGE_TO, hs, u)
+			rides[id] = true
+			riders.append([id, reach])
+	for id in over:
+		if not rides.has(id):
+			rides[id] = true
+			riders.append([id, over[id]])
+	for pair in riders:
+		var id = pair[0]
+		var reach: Vector2 = pair[1]
+		var b: FieldBlock = _blocks[id]
+		(_fx_hour["charges"] as Array).append(id)
+		var tw := _child_tween()
+		tw.tween_interval(hs * CHARGE_FROM)
+		tw.tween_callback(b.ride_out.bind(reach, 1, true))
+		tw.tween_method(b.ride_at, 0.0, 1.0, hs * (CHARGE_TO - CHARGE_FROM))
+		tw.tween_callback(b.rest)
+		_dust((spots[id] as Dictionary)["pos"], (spots[id] as Dictionary)["size"], reach, 1, true,
+				CHARGE_FROM, CHARGE_TO, hs, u)
+	_guns_taken_on_foot(entry, snap, spots, hs)
+
+
+func _rides_over(entry: Dictionary, snap: Dictionary, spots: Dictionary) -> Dictionary:
+	"""FUN-B5: the blocks of horse that ride a battery down this hour, and the
+	ride that takes each over it — the game's own event ("ridden", by horse):
+	the horse of the side that took the guns, standing in that part, rides on to
+	where the battery stands (no further than `RIDE_OVER_MAX` of the field)."""
+	var out := {}
+	for e in entry.get("events", []):
+		if not (e is Dictionary) or str(e.get("t", "")) != "ridden" or int(e.get("horse", 0)) != 1:
+			continue
+		var side := str(e.get("side", ""))
+		var part := str(e.get("part", ""))
+		var guns := _battery_at(_other(side), str(e.get("guns", "")), spots)
+		if guns.is_empty():
+			continue
+		for id in _blocks:
+			var row = _info.get(id)
+			if not (row is Dictionary) or str((row as Dictionary).get("side", "")) != side \
+					or str((row as Dictionary).get("arm", "")) != "cavalry" or not snap.has(id) \
+					or not spots.has(id) or str((snap[id] as Array)[2]) != part \
+					or int((snap[id] as Array)[1]) == BROKEN:
+				continue
+			var to: Vector2 = (guns[0] as Vector2) - ((spots[id] as Dictionary)["pos"] as Vector2)
+			var far: float = minf(to.length(), _sheet_rect.size.y * RIDE_OVER_MAX)
+			if far >= 4.0:
+				out[id] = to.normalized() * far
+	return out
+
+
+func _battery_at(side: String, marshal: String, spots: Dictionary) -> Array:
+	"""FUN-B5: [where a gun corps' battery stands on the sheet] — [] when none of
+	its blocks is on the field."""
+	var sum := Vector2.ZERO
+	var n := 0
+	for corps in _corps_of(side):
+		if str(corps.get("name", "")) != marshal:
+			continue
+		for id in corps.get("blocks", []):
+			if spots.has(id) and bool((spots[id] as Dictionary).get("gun", false)) \
+					and float((spots[id] as Dictionary)["alpha"]) > 0.01:
+				sum += (spots[id] as Dictionary)["pos"] as Vector2
+				n += 1
+	return [sum / float(n)] if n > 0 else []
+
+
+func _guns_taken_on_foot(entry: Dictionary, snap: Dictionary, spots: Dictionary, hs: float) -> void:
+	"""FUN-B5: a battery taken with no horse near (its line gone, and nowhere left
+	to pull back to): the largest body of his that stands in that part is seen
+	going on to it — an arrow, in the hour's last third."""
+	for e in entry.get("events", []):
+		if not (e is Dictionary) or str(e.get("t", "")) != "ridden" or int(e.get("horse", 0)) == 1:
+			continue
+		var side := str(e.get("side", ""))
+		var part := str(e.get("part", ""))
+		var guns := _battery_at(_other(side), str(e.get("guns", "")), spots)
+		if guns.is_empty():
+			continue
+		var best = null
+		var most := 0
+		for id in _order:
+			if not snap.has(id) or not spots.has(id) or not _blocks.has(id) \
+					or str((_info[id] as Dictionary).get("side", "")) != side:
+				continue
+			var st: Array = snap[id]
+			if str(st[2]) == part and int(st[1]) != BROKEN and int(st[0]) > most:
+				most = int(st[0])
+				best = id
+		if best == null:
+			continue
+		var tw := _child_tween()
+		tw.tween_interval(hs * CHARGE_FROM)
+		tw.tween_callback(_trail.bind((spots[best] as Dictionary)["pos"], guns[0],
+				(_blocks[best] as FieldBlock).color, hs))
 
 
 func _charges_here(side: String, part: String) -> bool:
@@ -2749,8 +4372,83 @@ func fx_now() -> Dictionary:
 		var n: int = b.out_now()
 		if n > 0:
 			out[id] = n
+	# FUN-B5: ... and the guns — each gun corps' shots as drawn ([shooter, part,
+	# 0 his line | 1 his guns, guns, salvos]), the lines of fire they fly along,
+	# each block whose own guns fire (and the block they fire at), and whether
+	# the cannon is heard
 	return {"volleys": _fx_hour.get("volleys", {}), "rides": _fx_hour.get("rides", {}),
-			"charges": _fx_hour.get("charges", []), "out": out, "of": whole}
+			"charges": _fx_hour.get("charges", []), "out": out, "of": whole,
+			"shots": _fx_hour.get("shots", []), "lines": _fx_hour.get("lines", []),
+			"own": _fx_hour.get("own", {}), "cannon": bool(_fx_hour.get("cannon", false))}
+
+
+func guns_now() -> Dictionary:
+	"""FUN-B5, for a walk: the guns as they are drawn NOW — each battery (where
+	it lies, its state, how far the duel has gone against it), its name; each
+	gun corps at an edge and its name; each line of fire with both its ends;
+	the lines marked as under the guns and the words by them; the words where a
+	coming battery will stand; the heart shown taken from each block (of 100);
+	and how many of its own guns each block is drawn with."""
+	var batteries := {}
+	var hearts := {}
+	var own := {}
+	for id in _blocks:
+		var b: FieldBlock = _blocks[id]
+		if b.battery:
+			batteries[str(id)] = {"rect": _plain(b.lies()), "state": b.gun_state, "hurt": b.gun_hurt,
+					"pieces": b.pieces, "shown": b.modulate.a > 0.01,
+					"side": str((_info[id] as Dictionary).get("side", "")),
+					"corps": str((_info[id] as Dictionary).get("corps", ""))}
+			continue
+		if b.heart_lost > 0.004 and b.mood != BROKEN:
+			hearts[str(id)] = int(round(b.heart_lost * 100.0))
+		if b.own_shown() > 0 and b.modulate.a > 0.01:
+			own[str(id)] = b.own_shown()
+	var names := {}
+	for key in _tags:
+		var tag: Dictionary = _tags[key]
+		if bool(tag.get("gun", false)):
+			var box: Control = tag["box"]
+			names[str(key)] = {"words": str((tag["label"] as Label).text), "shown": box.visible,
+					"rect": _plain(Rect2(box.position, box.size))}
+	var edge := {}
+	for id in _edge_guns:
+		var unit: Dictionary = _edge_guns[id]
+		var gun: FieldBlock = unit["block"]
+		var l: Label = unit["label"]
+		edge[str(id)] = {"rect": _plain(gun.lies()), "shown": gun.modulate.a > 0.01,
+				"words": str(l.text) if l.visible else "",
+				"name": _plain(Rect2(l.position, l.size)) if l.visible else []}
+	var lines := {}
+	if _aims != null:
+		for key in _aims.rows:
+			var ends: Array = _aims.ends_of(str(key))
+			if ends.is_empty():
+				continue
+			var row: Dictionary = _aims.rows[key]
+			lines[str(key)] = {"from": [snappedf((ends[0] as Vector2).x, 0.1), snappedf((ends[0] as Vector2).y, 0.1)],
+					"to": [snappedf((ends[1] as Vector2).x, 0.1), snappedf((ends[1] as Vector2).y, 0.1)],
+					"drawn": not bool(row.get("hidden", false)), "duel": bool(row.get("duel", false))}
+	var bands: Array = []
+	if _bands != null:
+		for row in _bands.rows:
+			var r: Rect2 = _bands.rect_of(row)
+			if r.size.x > 0.0:
+				bands.append({"key": str((row as Dictionary).get("key", "")), "rect": _plain(r),
+						"massed": bool((row as Dictionary).get("massed", false))})
+	var under := {}
+	for key in _under:
+		var words: Label = _under[key]
+		if words.visible:
+			under[str(key)] = {"words": str(words.text), "rect": _plain(Rect2(words.position, words.size))}
+	var posts := {}
+	for key in _posts:
+		var post: Label = _posts[key]
+		if post.visible:
+			posts[str(key)] = {"words": str(post.text), "rect": _plain(Rect2(post.position, post.size))}
+	return {"batteries": batteries, "names": names, "edge": edge, "lines": lines, "bands": bands,
+			"under": under, "posts": posts, "hearts": hearts, "own": own,
+			"sheet": _plain(_sheet_rect)}
 
 
 func _fire(before: Dictionary, hs: float, spots: Dictionary = {}) -> void:
@@ -2790,7 +4488,8 @@ func _fire(before: Dictionary, hs: float, spots: Dictionary = {}) -> void:
 					_fx.add_child(puff)
 					puff.go(_rng.randf_range(0.0, hs * 0.75) / _speed(), 1.5 / _speed())
 	if any:
-		_cue("cannon" if hour_shown() <= 1 else "musket_volley")
+		# (FUN-B5: in an hour the guns fire, the cannon heard is theirs — `_guns_hour`)
+		_cue("cannon" if (hour_shown() <= 1 and not _guns_fired(_hour_now)) else "musket_volley")
 
 
 func _tell_events(entry: Dictionary, _hs: float) -> void:
@@ -2815,6 +4514,10 @@ func _tell_events(entry: Dictionary, _hs: float) -> void:
 				cue = "bugle_retreat"
 			"pursue":
 				cue = "cavalry" if int(e.get("horse", 0)) == 1 else ""
+			"ridden":
+				cue = "cavalry" if int(e.get("horse", 0)) == 1 else "march_step"   # FUN-B5: the guns ridden down, or taken
+			"limber":
+				cue = "march_step"       # ... or limbered up and moved
 		if cue != "" and not heard.has(cue):
 			heard[cue] = true
 			_cue(cue)
@@ -2823,6 +4526,365 @@ func _tell_events(entry: Dictionary, _hs: float) -> void:
 func _cue(cue: String) -> void:
 	if _host != null:
 		_host._cue(cue)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FUN-B5 — the guns: their fire, played
+# ─────────────────────────────────────────────────────────────────────────────
+
+func _guns_fired(i: int) -> bool:
+	"""Did any gun fire in hour index `i` — a gun corps', or a corps' own?"""
+	var told := _guns_told(i)
+	var shots = told.get("shots")
+	if shots is Array and not (shots as Array).is_empty():
+		return true
+	var line = told.get("line")
+	if line is Dictionary:
+		for part in line:
+			var pair = (line as Dictionary)[part]
+			if pair is Array and (pair as Array).size() >= 2 \
+					and (int((pair as Array)[0]) > 0 or int((pair as Array)[1]) > 0):
+				return true
+	return false
+
+
+func _gun_node(shooter: String) -> FieldBlock:
+	"""What fires a shot of the record: a battery's block, or a gun corps at the
+	sheet's edge (null: neither is on screen)."""
+	if _blocks.has(shooter):
+		return _blocks[shooter]
+	if _edge_guns.has(shooter):
+		return (_edge_guns[shooter] as Dictionary)["block"]
+	return null
+
+
+func _gun_side(shooter: String) -> String:
+	"""... and the side it fires for."""
+	if _info.has(shooter):
+		return str((_info[shooter] as Dictionary).get("side", ""))
+	for row in _edge_rows():
+		if str((row as Dictionary).get("id", "")) == shooter:
+			return str((row as Dictionary).get("side", ""))
+	return ""
+
+
+func _post_before(i: int, id) -> String:
+	"""The part a battery stood behind as hour index `i` opened."""
+	var post := str(_gun_at(i - 1, id)[0])
+	return post if post in PARTS else "centre"
+
+
+func _reaches(post: String, part: String) -> bool:
+	"""Can a battery behind `post` fire into `part`? The part in front and the
+	parts beside it: a wing's battery cannot reach the far wing (law 14)."""
+	return post == part or post == "centre" or part == "centre"
+
+
+func _in_action(i: int, shooter: String) -> bool:
+	"""Is this gun corps firing as hour index `i` ends? A battery on the field
+	that is not silenced, ridden down, limbered up or gone; a gun corps next
+	door always is."""
+	if not _info.has(shooter):
+		return _edge_guns.has(shooter)
+	var snap := _snapshot(i)
+	return snap.has(shooter) and str((snap[shooter] as Array)[2]) == GUNS \
+			and int((snap[shooter] as Array)[1]) != BROKEN and int(_gun_at(i, shooter)[1]) == GUN_FIRES
+
+
+func _fire_from(i: int, shooter: String, before: Dictionary) -> float:
+	"""When in hour index `i` a gun corps opens fire, as a share of the hour: at
+	once — or, a battery that comes onto the field this hour, when it has come."""
+	if _info.has(shooter) and before.has(shooter) and str((before[shooter] as Array)[2]) == OFF:
+		return 0.74
+	return 0.0
+
+
+func _fire_until(i: int, shooter: String) -> float:
+	"""... and when its fire ends (2: it fires the hour through): as its army
+	gives way, as it is silenced, as it limbers up, as it is ridden down."""
+	if not _info.has(shooter):
+		return 2.0
+	var was := int(_gun_at(i - 1, shooter)[1])
+	var state := int(_gun_at(i, shooter)[1])
+	if state == was:
+		return 2.0
+	match state:
+		GUN_GONE:
+			return 0.56
+		GUN_SILENT:
+			return 0.60
+		GUN_LIMBERED:
+			return GUNS_MOVE_FROM
+		GUN_RIDDEN:
+			return 0.78
+	return 2.0
+
+
+func _aim_at(before: Dictionary, now: Dictionary, whose: String, part: String, kind: int, i: int) -> Dictionary:
+	"""What a shot lands on in hour index `i`: `whose` line in a part (kind 0), or
+	his batteries behind it (kind 1) — {"found", "to": the blocks, "at": where
+	they stand, "wide": how wide}. A line is the blocks that still stand there
+	as the hour ends; where it broke in this hour the shot is laid on the ground
+	it held ("to" is empty, "at" is that ground)."""
+	var stays: Array = []
+	var stood: Array = []
+	for id in _order:
+		if not _blocks.has(id) or str((_info[id] as Dictionary).get("side", "")) != whose:
+			continue
+		var is_gun: bool = (_info[id] as Dictionary).has("guns")
+		if kind == 1:
+			# a battery is fired on where it stood this hour, whatever became of it
+			if is_gun and now.has(id) and str((now[id] as Array)[2]) == GUNS and _post_before(i, id) == part \
+					and (_blocks[id] as FieldBlock).modulate.a > 0.01:
+				stays.append(id)
+			continue
+		if is_gun:
+			continue
+		if before.has(id) and str((before[id] as Array)[2]) == part and int((before[id] as Array)[1]) != BROKEN:
+			stood.append(id)
+		if now.has(id) and str((now[id] as Array)[2]) == part and int((now[id] as Array)[1]) != BROKEN:
+			stays.append(id)
+	var ids: Array = stays if not stays.is_empty() else stood
+	# ("was": the blocks that stood there as the hour opened — where the line is
+	# carried in this hour, each corps' own guns fire once before it goes)
+	var out := {"found": not ids.is_empty(), "to": [], "ids": [], "at": Vector2.ZERO, "wide": 0.0,
+			"was": [], "was_ids": stood}
+	for id in stood:
+		(out["was"] as Array).append(_blocks[id])
+	var sum := Vector2.ZERO
+	var wide := 0.0
+	for id in ids:
+		var b: FieldBlock = _blocks[id]
+		sum += b.position
+		wide += b.size.x
+		if not stays.is_empty():
+			(out["to"] as Array).append(b)
+			(out["ids"] as Array).append(id)
+	if not ids.is_empty():
+		out["at"] = sum / float(ids.size())
+	out["wide"] = wide
+	return out
+
+
+func _spot_x(spots: Dictionary, id, b: FieldBlock) -> float:
+	"""Where a block will stand across the sheet this hour (where it is now, if
+	the hour does not place it)."""
+	if spots.has(id):
+		return ((spots[id] as Dictionary)["pos"] as Vector2).x
+	return b.position.x
+
+
+func _guns_hour(i: int, before: Dictionary, now: Dictionary, spots: Dictionary, hs: float) -> void:
+	"""The hour's gun fire, played (law 14). A GUN CORPS' fire is a line from its
+	battery — or from the sheet's edge — to the line it is on, or to the enemy
+	battery it duels, with salvos flying along it through the hour (the more
+	guns it puts there, the more of them); each corps' OWN guns send one ball at
+	the line before them. A line of fire is read as its two ends stand, so it
+	follows the blocks as the hour moves them."""
+	if _aims == null:
+		return
+	var told := _guns_told(i)
+	var u: float = _sheet_rect.size.y / 440.0
+	var rows := {}
+	var drawn: Array = []         # for the walk: [shooter, part, kind, guns, salvos]
+	var keys: Array = []
+	var fired := false
+	var shots = told.get("shots")
+	if shots is Array:
+		for shot in shots:
+			if not (shot is Array) or (shot as Array).size() < 4:
+				continue
+			var shooter := str((shot as Array)[0])
+			var part := str((shot as Array)[1])
+			var kind := int((shot as Array)[2])
+			var guns := int((shot as Array)[3])
+			var gun := _gun_node(shooter)
+			if gun == null:
+				continue
+			var aim := _aim_at(before, now, _other(_gun_side(shooter)), part, kind, i)
+			if not bool(aim["found"]):
+				continue
+			var key: String = shooter + "|" + part + "|" + str(kind)
+			var from: float = _fire_from(i, shooter, before)
+			var until: float = _fire_until(i, shooter)
+			# a line that gives way in this hour is fired on while it still stands,
+			# on the ground it holds, and the fire ends as it begins to give way
+			# (seen at 5120x1440, the eighth hour: Marmont's line was drawn the hour
+			# through to the ground Mack's left had held — by the hour's end Lannes's
+			# men stood there, and the guns read as firing on their own side; a line
+			# that followed the men as they fell back crossed into the next part of
+			# the field, where the broken lie). A battery that comes up only as the
+			# line gives way fires once.
+			var breaking: bool = kind == 0 and (aim["to"] as Array).is_empty()
+			if breaking:
+				until = minf(until, maxf(FIRE_ON_BREAKING, from + SALVO_FLIGHT + 0.06))
+			rows[key] = {"gun": gun, "to": aim["to"], "at": aim["at"], "color": gun.color.lightened(0.35),
+					"w": clampf((1.2 + float(maxi(guns, 6)) / 14.0) * u, 1.5, 6.0), "duel": kind == 1,
+					"hidden": from > 0.0}
+			if from > 0.0:
+				var opens := _child_tween()
+				opens.tween_interval(hs * from)
+				opens.tween_callback(_aims.hide_row.bind(key, false))
+			if until < 1.0:
+				var ends := _child_tween()
+				ends.tween_interval(hs * until)
+				ends.tween_callback(_aims.hide_row.bind(key, true))
+			# its salvos: one for each eight guns (an unseen corps', two), none after its fire ends
+			var count: int = clampi(int(round(float(guns) / 8.0)), 1, 5) if guns > 0 else 2
+			if _brief():
+				count = maxi(int(ceil(float(count) / 2.0)), 1)
+			var times: Array = []
+			var pattern: Array = SALVOS_EARLY if breaking else SALVOS
+			for k in mini(count, pattern.size()):
+				var t: float = float(pattern[k])
+				if t >= from and t <= until - SALVO_FLIGHT - 0.02:
+					times.append(t)
+			if times.is_empty():
+				times = [clampf(until - SALVO_FLIGHT - 0.04, from + 0.02, 0.86)]
+			for t in times:
+				var salvo := Shot.new()
+				salvo.aims = _aims
+				salvo.key = key
+				salvo.gun = gun
+				salvo.balls = clampi(int(round(float(maxi(guns, 10)) / 10.0)), 1, 3)
+				salvo.r = clampf(2.4 * u, 2.0, 5.0)
+				salvo.across = _rng.randf_range(-0.3, 0.3) * float(aim["wide"])
+				_fx.add_child(salvo)
+				salvo.go(float(t) * hs / _speed(), SALVO_FLIGHT * hs / _speed(), 0.45 / _speed())
+			drawn.append([shooter, part, kind, guns, times.size()])
+			keys.append(key)
+			fired = true
+	# every corps' own guns: where both lines stand, each block's guns send a ball
+	# at the nearest of his blocks before it — no line is drawn for them
+	var own := {}                 # for the walk: block id -> the block its guns fire at
+	var line = told.get("line")
+	if line is Dictionary:
+		var turn := 0
+		for part in PARTS:
+			var pair = (line as Dictionary).get(part)
+			if not (pair is Array) or (pair as Array).size() < 2:
+				continue
+			for k in 2:
+				if int((pair as Array)[k]) <= 0:
+					continue
+				var side: String = "attacker" if k == 0 else "defender"
+				var his := _aim_at(before, now, _other(side), str(part), 0, i)
+				var mine := _aim_at(before, now, side, str(part), 0, i)
+				# a line that is carried in this hour: its guns, and the guns before it,
+				# fire once as the hour opens — from the blocks that stood there then,
+				# at the ground the other held (found by the walk: in the hour a wing
+				# was taken the record's guns fired and none was drawn)
+				var his_stays: bool = not (his["to"] as Array).is_empty()
+				var mine_stays: bool = not (mine["to"] as Array).is_empty()
+				var his_blocks: Array = his["to"] if his_stays else his["was"]
+				var his_ids: Array = his["ids"] if his_stays else his["was_ids"]
+				var my_blocks: Array = mine["to"] if mine_stays else mine["was"]
+				var my_ids: Array = mine["ids"] if mine_stays else mine["was_ids"]
+				if his_blocks.is_empty():
+					continue
+				var early: bool = not (his_stays and mine_stays)
+				for n in my_blocks.size():
+					var shooter: FieldBlock = my_blocks[n]
+					if shooter.own_pieces <= 0:
+						continue
+					# (where each will stand this hour: the blocks are still on their way —
+					# a block that goes this hour is read where it stands now)
+					var from_x: float = _spot_x(spots, my_ids[n], shooter) if mine_stays else shooter.position.x
+					var best := 0
+					var best_d := INF
+					for m in his_blocks.size():
+						var his_b: FieldBlock = his_blocks[m]
+						var d: float = absf((_spot_x(spots, his_ids[m], his_b) if his_stays else his_b.position.x) - from_x)
+						if d < best_d:
+							best_d = d
+							best = m
+					var mark: FieldBlock = his_blocks[best]
+					var key: String = "L|" + str(my_ids[n])
+					rows[key] = {"gun": shooter, "to": [mark] if his_stays else [], "at": mark.position, "hidden": true}
+					var ball := Shot.new()
+					ball.aims = _aims
+					ball.key = key
+					ball.gun = shooter
+					ball.balls = 1
+					ball.r = clampf(1.6 * u, 1.5, 3.5)
+					ball.across = _rng.randf_range(-0.3, 0.3) * mark.size.x
+					_fx.add_child(ball)
+					var when: float = float(LINE_SALVOS_EARLY[turn % LINE_SALVOS_EARLY.size()]) if early \
+							else float(LINE_SALVOS[turn % LINE_SALVOS.size()])
+					ball.go(when * hs / _speed(), SALVO_FLIGHT * 0.8 * hs / _speed(), 0.35 / _speed())
+					own[str(my_ids[n])] = str(his_ids[best])
+					turn += 1
+					fired = true
+	_fx_hour["shots"] = drawn
+	_fx_hour["lines"] = keys
+	_fx_hour["own"] = own
+	_fx_hour["cannon"] = fired
+	_aims.set_rows(rows)
+	if fired:
+		_cue("cannon")
+
+
+func _guns_still(i: int) -> void:
+	"""With nothing playing. At a stop: the last hour's lines of fire, still — no
+	salvo flies; a battery no longer in action has none; and a side that has
+	massed its guns AT THIS STOP shows every gun it can turn laid on that one
+	line (what the word will do, before the hour is fought). Anywhere else: no
+	line at all."""
+	if _aims == null:
+		return
+	if not _guns_live(i):
+		_aims.set_rows({})
+		return
+	var told := _guns_told(i)
+	var now := _snapshot(i)
+	var u: float = _sheet_rect.size.y / 440.0
+	var rows := {}
+	var turned := {}              # side -> the part its guns are massed on by a word given here
+	var given = told.get("massed")
+	if given is Dictionary:
+		for side in given:
+			if str((given as Dictionary)[side]) in PARTS:
+				turned[str(side)] = str((given as Dictionary)[side])
+	var shots = told.get("shots")
+	if shots is Array:
+		for shot in shots:
+			if not (shot is Array) or (shot as Array).size() < 4:
+				continue
+			var shooter := str((shot as Array)[0])
+			var whose := _gun_side(shooter)
+			var gun := _gun_node(shooter)
+			if gun == null or turned.has(whose) or not _in_action(i, shooter):
+				continue
+			var part := str((shot as Array)[1])
+			var kind := int((shot as Array)[2])
+			var aim := _aim_at(now, now, _other(whose), part, kind, i + 1)
+			if not bool(aim["found"]) or (aim["to"] as Array).is_empty():
+				continue
+			rows[shooter + "|" + part + "|" + str(kind)] = {"gun": gun, "to": aim["to"], "at": aim["at"],
+					"color": gun.color.lightened(0.35), "duel": kind == 1, "hidden": false,
+					"w": clampf((1.2 + float(maxi(int((shot as Array)[3]), 6)) / 14.0) * u, 1.5, 6.0)}
+	for side in turned:
+		var part: String = turned[side]
+		var aim := _aim_at(now, now, _other(str(side)), part, 0, i + 1)
+		if not bool(aim["found"]) or (aim["to"] as Array).is_empty():
+			continue
+		var shooters: Array = []      # [id, its guns]
+		for id in _order:
+			var row: Dictionary = _info[id]
+			if row.has("guns") and str(row.get("side", "")) == str(side) and _in_action(i, str(id)) \
+					and _reaches(str(_gun_at(i, id)[0]), part):
+				shooters.append([str(id), int(row.get("guns", 0))])
+		for row in _edge_rows():
+			if str((row as Dictionary).get("side", "")) == str(side):
+				shooters.append([str((row as Dictionary).get("id", "")), int((row as Dictionary).get("guns", 0))])
+		for pair in shooters:
+			var gun := _gun_node(str(pair[0]))
+			if gun == null:
+				continue
+			rows[str(pair[0]) + "|" + part + "|0"] = {"gun": gun, "to": aim["to"], "at": aim["at"],
+					"color": gun.color.lightened(0.35), "duel": false, "hidden": false,
+					"w": clampf((1.2 + float(maxi(int(pair[1]), 6)) / 14.0) * u, 1.5, 6.0)}
+	_aims.set_rows(rows)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -2899,6 +4961,14 @@ func _end_words() -> String:
 	var why := str(_rec.get("why", ""))
 	if why != "":
 		parts.append(why)
+	# FUN-B5: ... what became of the guns (the game's own lines: a battery
+	# silenced, ridden down, taken)
+	var guns = _rec.get("guns")
+	var told = (guns as Dictionary).get("told") if guns is Dictionary else null
+	if told is Array:
+		for line in told:
+			if str(line) != "":
+				parts.append(str(line))
 	for e in _after:
 		if str((e as Dictionary).get("text", "")) != "":
 			parts.append(str((e as Dictionary)["text"]))

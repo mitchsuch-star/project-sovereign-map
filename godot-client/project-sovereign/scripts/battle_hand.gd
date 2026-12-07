@@ -29,16 +29,27 @@ const NAME_W := 240.0
 const NARROW_W := 900.0       # under this width the rows narrow: shorter names, no line beside the places
 const NAME_W_NARROW := 150.0
 const PLACE_W := 76.0         # a place's button on a panel that is not narrow
+# FUN-B5: what the few guns each corps brings do (the gun corps' rows say their own)
+const OWN_GUNS_SAY := "they fire at the enemy in front of them and shake him."
+# FUN-B5: a card too full for its room stands CLOSE — this much room above and
+# below the words of each of its rows' buttons (the faces' own is three times it)
+const CLOSE_PAD := 2.0
+const WARNING_GAP := 28       # ... and its warnings stand two to a line, this far apart
 
 var _block: Dictionary = {}
 var _state := ""              # "card", "stop", "wing" (a word asks which wing) or "round"
 var _busy := false
 var _seats: Dictionary = {}   # corps -> place: the card as the player has it now
+var _guns: Dictionary = {}    # FUN-B5: gun corps -> place (a part, or "edge": next door), where the card asks
 var _weight := ""
 var _mode := ""
 var _kind: Dictionary = {}    # the word whose wing is being asked
 var _narrow := false          # the panel is narrow: its rows are laid for it
 var _tight := false           # the room is short: the help takes one line
+var _close := false           # FUN-B5: the card is too full for its room even so: its rows stand close
+var _close_for := ""          # ... the card, the width and the room that was decided for
+var _card_no := 0             # ... (a count of the cards the game has sent)
+var _low_faces: Dictionary = {}   # ... a button's face -> the same face with less room above and below
 var _fit_w := 0.0             # the width the rows were last laid for
 var _status_line := ""
 var _status_rows: Array = []
@@ -173,6 +184,9 @@ func _choose(b: Button, on: bool) -> void:
 	face.border_color = Utils.UI_GOLD_BRIGHT
 	face.set_border_width_all(1)
 	face.set_content_margin_all(4)
+	if _close and _state == "card":
+		face.content_margin_top = CLOSE_PAD
+		face.content_margin_bottom = CLOSE_PAD
 	for state in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(state, face)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -206,10 +220,18 @@ func show_card(block: Dictionary) -> void:
 	_block = block
 	_state = "card"
 	_busy = false
+	_card_no += 1                # FUN-B5: a card the game sent is laid open, and `fit` decides if it must stand close
+	_close = false
 	_seats.clear()
 	for corps in block.get("corps", []):
 		if corps is Dictionary:
 			_seats[str(corps.get("name", ""))] = str(corps.get("seat", ""))
+	# FUN-B5: the place of each gun corps the card asks about (one with a choice)
+	_guns.clear()
+	for gun in block.get("guns", []):
+		if gun is Dictionary and gun.get("choices", []) is Array \
+				and not (gun.get("choices", []) as Array).is_empty():
+			_guns[str(gun.get("name", ""))] = str(gun.get("place", ""))
 	var plan = block.get("plan", {})
 	_weight = str((plan as Dictionary).get("weight", "")) if plan is Dictionary else ""
 	_mode = str((plan as Dictionary).get("mode", "")) if plan is Dictionary else ""
@@ -220,6 +242,7 @@ func show_stop(block: Dictionary) -> void:
 	_block = block
 	_state = "stop"
 	_busy = false
+	_close = false
 	_kind = {}
 	_lay_stop()
 
@@ -230,6 +253,7 @@ func show_status(line: String, rows: Array) -> void:
 	line that says how far the battle goes before it stops again."""
 	_state = "round"
 	_busy = false
+	_close = false
 	_kind = {}
 	_clear(_foot)
 	_numbered.clear()
@@ -350,6 +374,30 @@ func fit(width: float, room: float) -> void:
 	# buttons where it fits and under them where it does not)
 	var resized: bool = absf(width - _fit_w) > 0.5
 	_fit_w = width
+	# FUN-B5 — a card too full for its room stands CLOSE. Seen at 1600x900: the
+	# day of seven corps (six, and the gun corps) with two warnings asked 531 px
+	# of the 476 it had, and its warnings were under the fold. Such a card sets
+	# the buttons of its rows lower and its warnings two to a line: every word
+	# stays, and nothing scrolls. Decided ONCE for a card, a width and a room, on
+	# the card laid open for them — never off the rows as they happen to stand
+	# (a card that changed its rows for its room and was measured again would
+	# change them back).
+	var laid := false
+	if _state == "card" and not _busy:
+		var asked := "%s|%.1f|%.1f|%d" % [str(narrow), width, room, _card_no]
+		if asked != _close_for:
+			_close_for = asked
+			if _close or narrow != _narrow or resized:
+				_narrow = narrow
+				_close = false
+				_show_speed()
+				_lay_card()
+			_tight = true                # (the help gives way first: measured with it on one line)
+			_help.visible = true
+			if wanted_height(width) > room + 0.5:
+				_close = true
+				_lay_card()
+			laid = true
 	_tight = false
 	_help.visible = true
 	var tight: bool = wanted_height(width) > room + 0.5
@@ -360,7 +408,7 @@ func fit(width: float, room: float) -> void:
 		bare = room - fixed < BUTTON_H + 4.0
 	_help.visible = not bare
 	_help.max_lines_visible = 1 if tight else 2
-	if narrow == _narrow and tight == was_tight and not (resized and _state == "card"):
+	if laid or (narrow == _narrow and tight == was_tight and not (resized and _state == "card")):
 		return
 	_narrow = narrow
 	_show_speed()
@@ -418,9 +466,43 @@ func _rows_height(inner: float) -> float:
 		if child is HFlowContainer:
 			body += _flow_height(child, inner)
 		else:
-			body += (child as Control).get_combined_minimum_size().y
+			body += _row_height(child as Control, inner)
 		rows += 1
 	return body + 3.0 * float(maxi(rows - 1, 0))
+
+
+func _row_height(row: Control, inner: float) -> float:
+	"""A row's height. FUN-B5 — a line that WRAPS is counted here, for the width
+	it will have, until it has that width: the engine knows a wrapping line's
+	height only once its row has been laid out, and a card is measured the
+	moment it is made. (Seen at 5120x1440: a road's line just set under its
+	buttons was one pixel wide and asked a line for every letter — 1,941 px —
+	so the card took the whole column, and would have taken itself for too
+	full.)"""
+	var tall := -1.0
+	for line in [row] + row.get_children():
+		if not (line is Label) or not (line as Label).has_meta("wraps"):
+			continue
+		var room: float = inner - float((line as Label).get_meta("wraps"))
+		if absf((line as Label).size.x - room) <= 1.0:
+			continue                 # it has its width: its height is the engine's own
+		tall = maxf(tall, _wrapped_height(line as Label, room))
+		for other in row.get_children():
+			if other != line and other is Control:
+				tall = maxf(tall, (other as Control).get_combined_minimum_size().y)
+	return tall if tall >= 0.0 else row.get_combined_minimum_size().y
+
+
+func _wrapped_height(line: Label, width: float) -> float:
+	"""The height a wrapping line takes at this width: its lines of type, and the room between them."""
+	var face: Font = line.get_theme_font("font")
+	if face == null or width < 8.0 or line.text == "":
+		return 0.0
+	var px: int = line.get_theme_font_size("font_size")
+	var one: float = maxf(face.get_height(px), 1.0)
+	var block: Vector2 = face.get_multiline_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, width, px)
+	var lines: int = maxi(int(round(block.y / one)), 1)
+	return ceilf(float(lines) * one + float(lines - 1) * float(line.get_theme_constant("line_spacing")))
 
 
 func _flow_height(flow: Control, width: float) -> float:
@@ -495,7 +577,7 @@ func read() -> Dictionary:
 		buttons.append({"text": btn.text, "can": not btn.disabled, "says": str(btn.get_meta("says", "")),
 				"on": bool(btn.get_meta("on", false)), "seat": str(btn.get_meta("seat", "")),
 				"plan": str(btn.get_meta("plan", "")), "answer": str(btn.get_meta("answer", "")),
-				"kind": str(btn.get_meta("kind", "")),
+				"kind": str(btn.get_meta("kind", "")), "guns": str(btn.get_meta("guns", "")),
 				"rect": [btn.global_position.x, btn.global_position.y, btn.size.x, btn.size.y]})
 	var lines: Array = []
 	var clipped: Array = []            # a line of the rows whose words do not fit the room it was given
@@ -517,6 +599,7 @@ func read() -> Dictionary:
 			"help_shown": _help != null and _help.visible,
 			"help_lines": _help.max_lines_visible if _help != null else 0,
 			"seats": _seats.duplicate(), "weight": _weight, "mode": _mode, "buttons": buttons,
+			"guns": _guns.duplicate(), "close": _close,
 			"lines": lines, "clipped": clipped, "under": under,
 			"busy": _busy, "speed": _speed.text if _speed != null else "",
 			"hint": _hint.text if _hint != null else "",
@@ -559,7 +642,10 @@ func _all_labels(node: Node) -> Array:
 # ─────────────────────────────────────────────────────────────────────────────
 
 func _card() -> Dictionary:
-	return {"seats": _seats.duplicate(), "weight": _weight, "mode": _mode}
+	var card := {"seats": _seats.duplicate(), "weight": _weight, "mode": _mode}
+	if not _guns.is_empty():
+		card["guns"] = _guns.duplicate()         # FUN-B5: where each gun corps goes
+	return card
 
 
 func _points_words() -> String:
@@ -587,6 +673,8 @@ func _lay_card() -> void:
 	for corps in _block.get("corps", []):
 		if not (corps is Dictionary):
 			continue
+		if bool(corps.get("battery", false)):
+			continue                 # FUN-B5: a gun corps holds no place in the line — its row is the guns' (below)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		_rows.add_child(row)
@@ -680,6 +768,8 @@ func _lay_card() -> void:
 				# gift make it long, and none of it may be cut off at the panel's edge
 				said.clip_text = false
 				said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				said.set_meta("wraps", 0.0 if _narrow else _name_w() + 6.0)     # (the room its row's indent takes)
+	_lay_guns()                  # FUN-B5: the gun corps' places, and the guns each corps brings
 	# the plan: where the weight goes, and attack or receive
 	var plan_row := HBoxContainer.new()
 	plan_row.add_theme_constant_override("separation", 6)
@@ -705,11 +795,35 @@ func _lay_card() -> void:
 				_on_plan.bind(_weight, str(mode)), false, can, "Choose where the weight goes first.")
 		_choose(b, can and _mode == str(mode))
 		b.set_meta("plan", _weight + "|" + str(mode))
-	for line in _block.get("warnings", []):
+	# the staff's warnings: a line each — on a card that stands close, side by
+	# side where two fit whole (FUN-B5; one too long for the row keeps its own
+	# line, cut at the edge with its whole words on its hover, as it always was)
+	var warnings: Array = []
+	if _block.get("warnings", []) is Array:
+		warnings = _block.get("warnings", [])
+	var shared: HFlowContainer = null
+	for line in warnings:
 		var warned := _label(_rows, "! " + str(line), &"Caption", Utils.UI_WARNING)
 		warned.clip_text = true
 		warned.tooltip_text = str(line)
 		warned.mouse_filter = Control.MOUSE_FILTER_PASS
+		if not _close or warnings.size() < 2 or _fit_w <= 0.0:
+			continue
+		var w_face: Font = warned.get_theme_font("font")
+		if w_face == null or w_face.get_string_size(warned.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+				warned.get_theme_font_size("font_size")).x > _fit_w - 16.0 - _bar_w() - 2.0:
+			continue
+		_rows.remove_child(warned)
+		if shared == null:
+			shared = HFlowContainer.new()
+			shared.add_theme_constant_override("h_separation", WARNING_GAP)
+			shared.add_theme_constant_override("v_separation", 3)
+			_rows.add_child(shared)
+		shared.add_child(warned)
+		warned.clip_text = false
+	if _close:
+		for b in _all_buttons(_rows):
+			_set_low(b as Button)    # FUN-B5: a card too full for its room — its rows' buttons stand lower
 	if bool(_block.get("can_cancel", false)):
 		_button(_foot, "Call it off", "The attack is not made. Nothing has happened yet, and nothing is spent.",
 				_on_act.bind({"action": "cancel"})).set_meta("answer", "cancel")
@@ -722,6 +836,137 @@ func _lay_card() -> void:
 	_primary.set_meta("answer", "fight")
 	_primary.custom_minimum_size = Vector2(110.0, BUTTON_H)
 	_focus_main.call_deferred()
+
+
+func _set_low(b: Button) -> void:
+	"""FUN-B5 — a button of a card that stands close: the same face in every
+	state, with less room above and below its words (a button is as high as its
+	words and the face it wears NOW, so every state's face is set)."""
+	for face_name in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		var face: StyleBox = b.get_theme_stylebox(face_name)
+		if face == null or (is_equal_approx(face.content_margin_top, CLOSE_PAD)
+				and is_equal_approx(face.content_margin_bottom, CLOSE_PAD)):
+			continue                 # (the chosen place's own face is made low where it is made)
+		if not _low_faces.has(face):
+			var low: StyleBox = face.duplicate()
+			low.content_margin_top = CLOSE_PAD
+			low.content_margin_bottom = CLOSE_PAD
+			_low_faces[face] = low
+		b.add_theme_stylebox_override(face_name, _low_faces[face])
+
+
+func _lay_guns() -> void:
+	"""FUN-B5 — the guns on the card. A row for each gun corps of his: the guns
+	it brings, the places it may take (each button says what the guns will do
+	there before it is pressed), and where it stands as the card is filled in.
+	Then one line for the few guns every corps brings with it (the user's word,
+	December 5: "give all units some guns just make the main gun units do
+	more")."""
+	for gun in _block.get("guns", []):
+		if not (gun is Dictionary):
+			continue
+		var gun_name := str(gun.get("name", ""))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_rows.add_child(row)
+		var shown := str(gun.get("shown", gun_name))
+		var figure: String = Utils.plural(int(gun.get("guns", 0)), "gun")
+		var says := str(gun.get("says", ""))
+		var who := _label(row, shown + " · " + figure, &"Caption", Utils.UI_GOLD_BRIGHT)
+		who.custom_minimum_size = Vector2(_name_w(), 0.0)
+		who.tooltip_text = shown + " · " + figure + (("\n" + says) if says != "" else "")
+		who.mouse_filter = Control.MOUSE_FILTER_PASS
+		who.set_meta("gun_row", gun_name)
+		# (a name too long for its cell stands over its guns: nothing is cut off)
+		var cell_face: Font = who.get_theme_font("font")
+		if cell_face != null and cell_face.get_string_size(who.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+				who.get_theme_font_size("font_size")).x > _name_w():
+			who.text = shown + "\n" + figure
+		var choices: Array = []
+		if gun.get("choices", []) is Array:
+			choices = gun.get("choices", [])
+		var used: float = _name_w() + 6.0
+		var asked := 0
+		for choice in choices:
+			if not (choice is Dictionary):
+				continue
+			var spot := str(choice.get("place", ""))
+			var b := _button(row, _gun_place_words(spot, str(choice.get("label", ""))),
+					str(choice.get("does", "")), _on_gun.bind(gun_name, spot))
+			_choose(b, str(_guns.get(gun_name, "")) == spot)
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b.set_meta("guns", gun_name + "|" + spot)
+			used += b.get_combined_minimum_size().x + 6.0
+			asked += 1
+		if says == "":
+			continue
+		var said := _label(row, says, &"Caption", Utils.UI_GOLD)
+		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size = Vector2(60.0, 0.0)
+		said.set_meta("guns_says", gun_name)
+		# beside its buttons where it fits on one line; under them where it does not
+		var face: Font = said.get_theme_font("font")
+		var beside: float = _fit_w - 16.0 - _bar_w() - used - 12.0
+		if asked > 0 and (_narrow or (face != null and _fit_w > 0.0 and face.get_string_size(
+				says, HORIZONTAL_ALIGNMENT_LEFT, -1.0, said.get_theme_font_size("font_size")).x > beside)):
+			row.remove_child(said)
+			var below := HBoxContainer.new()
+			below.add_theme_constant_override("separation", 6)
+			_rows.add_child(below)
+			if not _narrow:
+				var indent := Control.new()
+				indent.custom_minimum_size = Vector2(_name_w(), 0.0)
+				indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				below.add_child(indent)
+			below.add_child(said)
+			said.set_meta("wraps", 0.0 if _narrow else _name_w() + 6.0)
+		else:
+			# (the review, R3-4) beside its buttons — or beside the name, in a row
+			# with none — it is measured for the room it has there, as the line
+			# under them is: unlaid, the engine read this wrapping line at its
+			# least width, a word a line, and took the card for too full
+			said.set_meta("wraps", used)
+	# ... and the guns each corps brings: no choice to make, so one line says it
+	var brought: PackedStringArray = []
+	for corps in _block.get("corps", []):
+		if corps is Dictionary and int(corps.get("own_guns", 0)) > 0:
+			brought.append(str(corps.get("shown", corps.get("name", ""))) + " "
+					+ str(int(corps.get("own_guns", 0))))
+	if brought.is_empty():
+		return
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	_rows.add_child(line)
+	var head := _label(line, "Each corps' own guns", &"Caption", Utils.UI_GOLD_BRIGHT)
+	head.custom_minimum_size = Vector2(_name_w(), 0.0)
+	var told := _label(line, " · ".join(brought) + " — " + OWN_GUNS_SAY, &"Caption", Utils.UI_GOLD)
+	told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	told.custom_minimum_size = Vector2(60.0, 0.0)
+	told.set_meta("own_guns", true)
+	told.set_meta("wraps", maxf(head.get_combined_minimum_size().x, _name_w()) + 6.0)
+
+
+func _gun_place_words(spot: String, label: String) -> String:
+	"""The words on a gun corps' place: the game's own ("From next door",
+	"Behind the left" — his own left) on a panel with room, short ones on a
+	narrow panel. The button says the whole of it either way."""
+	if not _narrow and label != "":
+		return label
+	if spot in ["left", "centre", "right"]:
+		return "Behind " + _own(spot)
+	return "Next door"
+
+
+func _on_gun(gun_name: String, spot: String) -> void:
+	"""FUN-B5: a gun corps is given its place — next door, or behind a part of
+	his line. The game looks ahead again, and the card comes back as it stands."""
+	if str(_guns.get(gun_name, "")) == spot:
+		_lay_card()
+		return
+	_guns[gun_name] = spot
+	_on_act({"action": "look", "card": _card()})
 
 
 func _defends() -> bool:
@@ -967,6 +1212,7 @@ func _lay_stop() -> void:
 		road.tooltip_text = coming
 		road.mouse_filter = Control.MOUSE_FILTER_PASS
 		road.set_meta("coming", true)
+		road.set_meta("wraps", 0.0)          # (it has the row's whole width)
 	# the words already given at this stop: it waits until he goes on
 	var given = _block.get("given", [])
 	if given is Array and not (given as Array).is_empty():

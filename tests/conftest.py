@@ -83,6 +83,22 @@ os.environ["LLM_MODE"] = "mock"
 os.environ["INK_IRON_FIELD"] = "0"
 
 # ═══════════════════════════════════════════════════════════════════════
+# NO GUN CORPS AT THE START (row FUN, Session FUN-B5, December 5, 2026)
+# ═══════════════════════════════════════════════════════════════════════
+# A campaign of 1805 now begins with a gun corps on the map for each great
+# power (`europe_1805.json`'s `gun_corps_start`; `world_state.
+# stand_the_gun_corps`): five more marshals, five fewer men on the benches.
+# Every served 1805 board in this suite was recorded on the start before it —
+# the rosters, the benches, the order of the Marshalate, the forty-turn
+# children, the staged battles — so the suite pins the start as it was, the
+# way it pins the field down: through the ENVIRONMENT, because that reaches a
+# child process and a sandboxed backend. The seam's own tests raise it
+# (`monkeypatch.delenv("INK_IRON_GUN_CORPS")`): tests/test_funb5_the_guns.py.
+# Two layers, as above: the assignment here and the autouse fixture
+# `_no_gun_corps_at_the_start`.
+os.environ["INK_IRON_GUN_CORPS"] = "0"
+
+# ═══════════════════════════════════════════════════════════════════════
 # THE SAVE FLOOR (IQ-7 review round, September 18, 2026)
 # ═══════════════════════════════════════════════════════════════════════
 # `_isolate_save_dir` below is FUNCTION-scoped, and pytest builds module- and
@@ -225,6 +241,12 @@ ENGINE_LANES = {
         # conversations with the game, nine shots, headless, one engine start
         # (tools/funb2_hand_probe.gd)
         "test_funb2_the_hand_on_screen",
+        # Row FUN, FUN-B5: the battle window driven through five battles with guns
+        # in them — a gun corps next door, one brought up, a battery in the
+        # province of a defence, guns ridden down — thirteen shots, headless, one
+        # engine start (tools/funb5_guns_walk.py, FUN-B2's probe). Here, beside
+        # FUN-B2's, so the other lane's three battle walks are not four.
+        "test_funb5_the_guns_on_screen",
         # four 40-turn driver children at once and no engine: it rode the one
         # lane, and it stays in one so its load never lands on all three
         "test_sf_page_the_front_page_of_the_peace",
@@ -453,6 +475,15 @@ def _the_field_is_down(monkeypatch):
     a battle of a served 1805 board is the one throw unless the test raises
     the field itself (its own setenv runs after this one)."""
     monkeypatch.setenv("INK_IRON_FIELD", "0")
+
+
+@pytest.fixture(autouse=True)
+def _no_gun_corps_at_the_start(monkeypatch):
+    """Pin INK_IRON_GUN_CORPS=0 for every test (row FUN, FUN-B5 — the block
+    above): a served 1805 board begins as it did before the session, with every
+    gun corps on its court's bench, unless the test raises the start itself
+    (its own `delenv` runs after this one)."""
+    monkeypatch.setenv("INK_IRON_GUN_CORPS", "0")
 
 
 @pytest.fixture(autouse=True)

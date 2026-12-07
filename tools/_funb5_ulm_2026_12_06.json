@@ -1,0 +1,7654 @@
+{
+ "_note": "Row FUN, Session FUN-B5 - a win made on the map (December 6, 2026): the marks are in tools/_funb5_austerlitz.py's docstring, written before the data.",
+ "marks": {
+  "a": false,
+  "b": true,
+  "c": true
+ },
+ "plays": [
+  {
+   "seed": "historical",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Munich",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "Bavaria"
+    },
+    "france": 168894,
+    "austria": 55064
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 35054,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2895,
+      "morale": 44,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,537; expect about 153,192 with the corps likely to arrive) vs Mack (35,054 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 35054,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2131,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 2 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 7,
+   "trace": null,
+   "france_lost": 23106,
+   "austria_lost": 73936
+  },
+  {
+   "seed": "historical",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": "France"
+    },
+    "france": 168977,
+    "austria": 57470
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 35054,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2895,
+      "morale": 44,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,537; expect about 153,192 with the corps likely to arrive) vs Mack (35,054 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Swabia",
+      "men": 35054,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2142,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 7,
+   "trace": null,
+   "france_lost": 23023,
+   "austria_lost": 71530
+  },
+  {
+   "seed": "historical",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "gone": true
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2293,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 180643,
+    "austria": 61895
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 38300,
+      "morale": 53,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2902,
+      "morale": 63,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,361; expect about 137,412 with the corps likely to arrive, up to 138,693 if all march; certain 113,076) vs Mack (38,300 men) at Swabia ? the balance o",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 38300,
+      "morale": 53,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 8494,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2293,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,147) vs Mack (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 8494,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "gone": true
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2293,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 11357,
+   "austria_lost": 67105
+  },
+  {
+   "seed": "historical",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franconia",
+     "men": 48032,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Franconia",
+     "men": 2970,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 203158,
+    "austria": 125002
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Franconia",
+      "men": 48565,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Berlin",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Bohemia",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Dresden",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Frankfurt",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Frankfurt ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Swabia",
+       "by": "Lannes",
+       "ok": false,
+       "says": "Cannot move into Swabia - enemy forces present! Use ATTACK to engage Smola.",
+       "ap": 4
+      },
+      {
+       "road": "Tyrol",
+       "by": "Teulie",
+       "ok": false,
+       "says": "Cannot move into Tyrol - enemy forces present! Use ATTACK to engage Archduke John.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 48565,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franconia",
+      "men": 48565,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 48032,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [],
+   "battles": 2,
+   "trace": null,
+   "france_lost": -11158,
+   "austria_lost": 3998
+  },
+  {
+   "seed": "austerlitz",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 14,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "gone": true
+    },
+    "france": 181164,
+    "austria": 66967
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2895,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 3,
+   "trace": null,
+   "france_lost": 10836,
+   "austria_lost": 62033
+  },
+  {
+   "seed": "austerlitz",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "france": 184086,
+    "austria": 67482
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 33313,
+      "morale": 26,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2885,
+      "morale": 36,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,498; expect about 153,080 with the corps likely to arrive) vs Mack (33,313 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Swabia",
+      "men": 33313,
+      "morale": 26,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 3,
+   "trace": null,
+   "france_lost": 7914,
+   "austria_lost": 61518
+  },
+  {
+   "seed": "austerlitz",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2396,
+     "morale": 10,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": ""
+    },
+    "france": 189507,
+    "austria": 70307
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 37656,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2915,
+      "morale": 57,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,438; expect about 137,750 with the corps likely to arrive) vs Mack (37,656 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 37656,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2396,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 2 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 3,
+   "trace": null,
+   "france_lost": 2493,
+   "austria_lost": 58693
+  },
+  {
+   "seed": "austerlitz",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franconia",
+     "men": 46902,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Franconia",
+     "men": 2970,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 203158,
+    "austria": 123872
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Franconia",
+      "men": 48046,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Berlin",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Bohemia",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Dresden",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Frankfurt",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Frankfurt ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Swabia",
+       "by": "Lannes",
+       "ok": false,
+       "says": "Cannot move into Swabia - enemy forces present! Use ATTACK to engage Smola.",
+       "ap": 4
+      },
+      {
+       "road": "Tyrol",
+       "by": "Teulie",
+       "ok": false,
+       "says": "Cannot move into Tyrol - enemy forces present! Use ATTACK to engage Archduke John.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 48046,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franconia",
+      "men": 48046,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 46902,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [],
+   "battles": 2,
+   "trace": null,
+   "france_lost": -11158,
+   "austria_lost": 5128
+  },
+  {
+   "seed": "marengo",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 24,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Tyrol",
+     "men": 123,
+     "morale": 5,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": ""
+    },
+    "france": 164264,
+    "austria": 63466
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2888,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 5,
+   "trace": null,
+   "france_lost": 27736,
+   "austria_lost": 65534
+  },
+  {
+   "seed": "marengo",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 24,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": "France"
+    },
+    "france": 182188,
+    "austria": 63342
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2888,
+      "morale": 34,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 2 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 5,
+   "trace": null,
+   "france_lost": 9812,
+   "austria_lost": 65658
+  },
+  {
+   "seed": "marengo",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "gone": true
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2248,
+     "morale": 10,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192167,
+    "austria": 70343
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 36375,
+      "morale": 40,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2903,
+      "morale": 50,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,485; expect about 137,722 with the corps likely to arrive) vs Mack (36,375 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 36375,
+      "morale": 40,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 6425,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2248,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,317) vs Mack (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 6425,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "gone": true
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2248,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 4,
+   "trace": null,
+   "france_lost": -167,
+   "austria_lost": 58657
+  },
+  {
+   "seed": "marengo",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franche-Comte",
+     "men": 34709,
+     "morale": 75,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Carniola",
+     "men": 1190,
+     "morale": 10,
+     "broken": false,
+     "recovering": 2,
+     "prisoner": ""
+    },
+    "france": 177653,
+    "austria": 109341
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Swabia": [
+       "Deroy"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nivernais": [],
+      "Bern": []
+     },
+     "target": {
+      "at": "Franche-Comte",
+      "men": 45348,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Bern",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Nivernais",
+       "by": "Soult",
+       "ok": true,
+       "says": "Soult moves from Lorraine to Nivernais",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Swabia": [
+       "Deroy"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nivernais": [
+       "Soult"
+      ],
+      "Bern": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Murat",
+     "ok": true,
+     "says": "MUSTER ? Murat (20,181; expect about 41,402 with the corps likely to arrive, up to 42,294 if all march; certain 27,602) vs Archduke Charles (45,348 men) at Franche-Comte ",
+     "ap": 2,
+     "before": {
+      "at": "Franche-Comte",
+      "men": 45348,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franche-Comte",
+      "men": 40942,
+      "morale": 75,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Franconia",
+      "men": 1202,
+      "morale": 0,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Lannes",
+     "ok": true,
+     "says": "MUSTER ? Lannes (12,208; expect about 18,799 with the corps likely to arrive) vs Archduke Charles (40,942 men) at Franche-Comte ? the balance of force looks unfavorable.",
+     "ap": 1,
+     "before": {
+      "at": "Franche-Comte",
+      "men": 40942,
+      "morale": 75,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franche-Comte",
+      "men": 38765,
+      "morale": 70,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Franconia",
+      "men": 1202,
+      "morale": 0,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Napoleon",
+     "ok": true,
+     "says": "MUSTER ? Napoleon (9,183) vs Archduke Charles (38,765 men) at Franche-Comte ? the balance of force looks unfavorable.",
+     "ap": 0,
+     "before": {
+      "at": "Franche-Comte",
+      "men": 38765,
+      "morale": 70,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franche-Comte",
+      "men": 37786,
+      "morale": 65,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Franconia",
+      "men": 1202,
+      "morale": 0,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franche-Comte",
+      "men": 45348,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [
+      {
+       "action": "attack",
+       "on": "Swabia",
+       "ok": true,
+       "says": "ArchdukeCharles takes Swabia where he stands! Captured: Bavaria ? Austria"
+      },
+      {
+       "action": "attack",
+       "on": "Lannes",
+       "ok": true,
+       "says": "[Shield] Lannes's combined arms coordination! (+5% defense)"
+      }
+     ],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franche-Comte",
+      "men": 37786,
+      "morale": 65,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franche-Comte",
+      "men": 34709,
+      "morale": 75,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [
+      {
+       "action": "attack",
+       "on": "Franche-Comte",
+       "ok": true,
+       "says": "ArchdukeCharles takes Franche-Comte where he stands! Captured: France ? Austria"
+      },
+      {
+       "action": "attack",
+       "on": "Deroy",
+       "ok": true,
+       "says": "Archduke Charles delivers an effective strike. Brutal stalemate between Archduke Charles and Deroy. Heavy casualties on "
+      }
+     ],
+     "says": "Turn 2 ended. Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte",
+    "Soult"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "muster_confirm -> attack_anyway",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 7,
+   "trace": null,
+   "france_lost": 14347,
+   "austria_lost": 19659
+  },
+  {
+   "seed": "ulm",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Tyrol",
+     "men": 1327,
+     "morale": 0,
+     "broken": false,
+     "recovering": 2,
+     "prisoner": ""
+    },
+    "france": 167133,
+    "austria": 59988
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Munich",
+      "men": 24352,
+      "morale": 10,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2827,
+      "morale": 20,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Massena",
+     "ok": true,
+     "says": "MUSTER ? Massena (42,000) vs Mack (substantial force) at Munich ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Munich",
+      "men": 24352,
+      "morale": 10,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2827,
+      "morale": 20,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 2 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 24867,
+   "austria_lost": 69012
+  },
+  {
+   "seed": "ulm",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "france": 190104,
+    "austria": 67138
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 26435,
+      "morale": 10,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2821,
+      "morale": 20,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,381) vs Mack (substantial force) at Rhineland ? the balance of force looks even ? a hard fight that may well decide nothing.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 26435,
+      "morale": 10,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2821,
+      "morale": 20,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 5,
+   "trace": null,
+   "france_lost": 1896,
+   "austria_lost": 61862
+  },
+  {
+   "seed": "ulm",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2325,
+     "morale": 10,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 191376,
+    "austria": 69788
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 37264,
+      "morale": 50,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2917,
+      "morale": 60,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,384; expect about 144,264 with the corps likely to arrive) vs Mack (37,264 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 37264,
+      "morale": 50,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 8769,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2325,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,143) vs Mack (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 8769,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2325,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 4,
+   "trace": null,
+   "france_lost": 624,
+   "austria_lost": 59212
+  },
+  {
+   "seed": "ulm",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franconia",
+     "men": 47040,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Franconia",
+     "men": 2970,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 203158,
+    "austria": 124010
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Franconia",
+      "men": 48129,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Berlin",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Bohemia",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Dresden",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Frankfurt",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Frankfurt ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Swabia",
+       "by": "Lannes",
+       "ok": false,
+       "says": "Cannot move into Swabia - enemy forces present! Use ATTACK to engage Smola.",
+       "ap": 4
+      },
+      {
+       "road": "Tyrol",
+       "by": "Teulie",
+       "ok": false,
+       "says": "Cannot move into Tyrol - enemy forces present! Use ATTACK to engage Archduke John.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 48129,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franconia",
+      "men": 48129,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 47040,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [],
+   "battles": 2,
+   "trace": null,
+   "france_lost": -11158,
+   "austria_lost": 4990
+  },
+  {
+   "seed": "jena",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Tyrol",
+     "men": 2826,
+     "morale": 39,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": ""
+    },
+    "france": 176327,
+    "austria": 72410
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Munich",
+      "men": 26814,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2883,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Massena",
+     "ok": true,
+     "says": "MUSTER ? Massena (42,000) vs Mack (substantial force) at Munich ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Munich",
+      "men": 26814,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2883,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 2 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 3,
+   "trace": null,
+   "france_lost": 15673,
+   "austria_lost": 56590
+  },
+  {
+   "seed": "jena",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2883,
+     "morale": 29,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 171145,
+    "austria": 61076
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 27401,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2883,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,541) vs Mack (substantial force) at Rhineland ? the balance of force looks even ? a hard fight that may well decide nothing.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 27401,
+      "morale": 14,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2883,
+      "morale": 24,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 20855,
+   "austria_lost": 67924
+  },
+  {
+   "seed": "jena",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "gone": true
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2257,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 182168,
+    "austria": 61836
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 35789,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2897,
+      "morale": 38,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,448; expect about 138,234 with the corps likely to arrive) vs Mack (35,789 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 35789,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 6607,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2257,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,399) vs Mack (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 6607,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "gone": true
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2257,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 9832,
+   "austria_lost": 67164
+  },
+  {
+   "seed": "jena",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franconia",
+     "men": 46219,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Franconia",
+     "men": 2970,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 203958,
+    "austria": 123189
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Franconia",
+      "men": 47263,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Berlin",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Bohemia",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Dresden",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Frankfurt",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Frankfurt ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Swabia",
+       "by": "Lannes",
+       "ok": false,
+       "says": "Cannot move into Swabia - enemy forces present! Use ATTACK to engage Smola.",
+       "ap": 4
+      },
+      {
+       "road": "Tyrol",
+       "by": "Teulie",
+       "ok": false,
+       "says": "Cannot move into Tyrol - enemy forces present! Use ATTACK to engage Archduke John.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 47263,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franconia",
+      "men": 47263,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 46219,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [],
+   "battles": 2,
+   "trace": null,
+   "france_lost": -11958,
+   "austria_lost": 5811
+  },
+  {
+   "seed": "wagram",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Bohemia",
+     "men": 642,
+     "morale": 0,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Bohemia",
+     "men": 2431,
+     "morale": 10,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": ""
+    },
+    "france": 161417,
+    "austria": 63616
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Bohemia": [],
+      "Franconia": [],
+      "Carniola": [],
+      "Munich": [
+       "Deroy",
+       "Massena"
+      ],
+      "Milan": [
+       "Teulie"
+      ]
+     },
+     "target": {
+      "at": "Tyrol",
+      "men": 1388,
+      "morale": 5,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Bohemia": [],
+      "Franconia": [],
+      "Carniola": [],
+      "Munich": [
+       "Deroy",
+       "Massena"
+      ],
+      "Milan": [
+       "Teulie"
+      ]
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Munich",
+      "men": 27097,
+      "morale": 18,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2888,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Massena",
+     "ok": true,
+     "says": "MUSTER ? Massena (42,000) vs Mack (substantial force) at Munich ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Munich",
+      "men": 27097,
+      "morale": 18,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Tyrol",
+      "men": 1416,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Tyrol",
+      "men": 2888,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Bernadotte",
+     "ok": true,
+     "says": "MUSTER ? Bernadotte (17,000; expect about 52,541 with the corps likely to arrive, up to 52,857 if all march; certain 17,000) vs Archduke John (substantial force), coverin",
+     "ap": 1,
+     "before": {
+      "at": "Tyrol",
+      "men": 1416,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Tyrol",
+      "men": 1416,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Tyrol",
+      "men": 2888,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Massena",
+     "ok": true,
+     "says": "MUSTER ? Massena (35,981; expect about 43,267 with the corps likely to arrive, up to 43,443 if all march; certain 35,981) vs Mack (1,388 men) at Tyrol ? the balance of fo",
+     "ap": 3,
+     "before": {
+      "at": "Tyrol",
+      "men": 1388,
+      "morale": 5,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Bohemia",
+      "men": 642,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Tyrol",
+      "men": 2431,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Teulie",
+     "ok": false,
+     "says": "Cannot attack elsewhere while engaged with enemy forces! Archduke John, Smola must be dealt with first.",
+     "ap": 3,
+     "before": {
+      "at": "Bohemia",
+      "men": 642,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Bohemia",
+      "men": 642,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Tyrol",
+      "men": 2431,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Tyrol",
+      "men": 1416,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Tyrol",
+      "men": 1388,
+      "morale": 5,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     },
+     "did": [
+      {
+       "action": "stance_change",
+       "on": "defensive",
+       "ok": true,
+       "says": "Mack shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+      }
+     ],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Bohemia",
+      "men": 642,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Bohemia",
+      "men": 642,
+      "morale": 0,
+      "broken": false,
+      "recovering": 1,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 3 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "muster_confirm -> attack_anyway",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 30583,
+   "austria_lost": 65384
+  },
+  {
+   "seed": "wagram",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2888,
+     "morale": 33,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 174113,
+    "austria": 59471
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 27710,
+      "morale": 18,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2888,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,437) vs Mack (substantial force) at Rhineland ? the balance of force looks even ? a hard fight that may well decide nothing.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 27710,
+      "morale": 18,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2888,
+      "morale": 28,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 6,
+   "trace": null,
+   "france_lost": 17887,
+   "austria_lost": 69529
+  },
+  {
+   "seed": "wagram",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 23,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Munich",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "Bavaria"
+    },
+    "france": 182150,
+    "austria": 61486
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 23,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2895,
+      "morale": 33,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 23,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 23,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 3 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 4,
+   "trace": null,
+   "france_lost": 9850,
+   "austria_lost": 67514
+  },
+  {
+   "seed": "wagram",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2432,
+     "morale": 10,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 188573,
+    "austria": 74877
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 48621,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 136,384 with the corps likely to arrive, up to 140,424 if all march; certain 66,803; a bad day (1 in 10) 120,584) vs Archduke Charles",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 48621,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 34932,
+      "morale": 37,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2898,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,630; expect about 138,257 with the corps likely to arrive) vs Archduke Charles (34,932 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 34932,
+      "morale": 37,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 11704,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2432,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,457) vs Archduke Charles (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 11704,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2432,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 48621,
+      "morale": 90,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [
+      {
+       "action": "attack",
+       "on": "Lannes",
+       "ok": true,
+       "says": "[Shield] Lannes's combined arms coordination! (+5% defense)"
+      }
+     ],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 5,
+   "trace": null,
+   "france_lost": 3427,
+   "austria_lost": 54123
+  },
+  {
+   "seed": "lodi",
+   "play": "straight",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "gone": true
+    },
+    "guns": {
+     "at": "Tyrol",
+     "men": 895,
+     "morale": 0,
+     "broken": false,
+     "recovering": 2,
+     "prisoner": ""
+    },
+    "france": 167414,
+    "austria": 58967
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [],
+     "roads_after": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "gone": true
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 34819,
+      "morale": 30,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2898,
+      "morale": 30,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,508; expect about 170,545 with the corps likely to arrive, up to 171,846 if all march; certain 145,815) vs Mack (34,819 men) at Swabia ? the balance o",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 34819,
+      "morale": 30,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Munich",
+      "men": 2147,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2117,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Massena",
+     "ok": true,
+     "says": "MUSTER ? Massena (42,000) vs Mack (screening force) at Munich ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Munich",
+      "men": 2147,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "gone": true
+     },
+     "guns": {
+      "at": "Munich",
+      "men": 2117,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 7,
+   "trace": null,
+   "france_lost": 24586,
+   "austria_lost": 70033
+  },
+  {
+   "seed": "lodi",
+   "play": "round",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": true,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": "France"
+    },
+    "guns": {
+     "at": "Paris",
+     "men": 0,
+     "morale": 0,
+     "broken": false,
+     "recovering": 1,
+     "prisoner": "France"
+    },
+    "france": 188426,
+    "austria": 67334
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {},
+     "target": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "marches": [],
+     "roads_after": {}
+    }
+   ],
+   "orders": [
+    {
+     "turn": 1,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (30,000; expect about 145,866 with the corps likely to arrive, up to 150,285 if all march; certain 69,806; a bad day (1 in 10) 128,883) vs Mack (large forc",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 36603,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2892,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 1,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,468; expect about 152,256 with the corps likely to arrive, up to 153,479 if all march; certain 129,024) vs Mack (36,603 men) at Swabia ? the balance o",
+     "ap": 1,
+     "before": {
+      "at": "Swabia",
+      "men": 36603,
+      "morale": 47,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2098,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 1 action unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "after": {
+      "at": "Paris",
+      "men": 0,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": "France"
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 4,
+   "trace": null,
+   "france_lost": 3574,
+   "austria_lost": 61666
+  },
+  {
+   "seed": "lodi",
+   "play": "ahead",
+   "target": "Mack",
+   "error": null,
+   "caught": true,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "gone": true
+    },
+    "guns": {
+     "at": "Rhineland",
+     "men": 2223,
+     "morale": 10,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192811,
+    "austria": 69826
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [
+    {
+     "turn": 2,
+     "by": "Soult",
+     "ok": true,
+     "says": "MUSTER ? Soult (29,400; expect about 145,001 with the corps likely to arrive, up to 149,402 if all march; certain 69,206; a bad day (1 in 10) 128,229) vs Mack (large forc",
+     "ap": 3,
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 36076,
+      "morale": 32,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Swabia",
+      "men": 2905,
+      "morale": 42,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Davout",
+     "ok": true,
+     "says": "MUSTER ? Davout (25,460; expect about 145,120 with the corps likely to arrive) vs Mack (36,076 men) at Swabia ? the balance of force looks favorable.",
+     "ap": 2,
+     "before": {
+      "at": "Swabia",
+      "men": 36076,
+      "morale": 32,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Rhineland",
+      "men": 5559,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2223,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    },
+    {
+     "turn": 2,
+     "by": "Ney",
+     "ok": true,
+     "says": "MUSTER ? Ney (23,385) vs Mack (small force) at Rhineland ? the balance of force looks favorable.",
+     "ap": 1,
+     "before": {
+      "at": "Rhineland",
+      "men": 5559,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "gone": true
+     },
+     "guns": {
+      "at": "Rhineland",
+      "men": 2223,
+      "morale": 0,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     }
+    }
+   ],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "gone": true
+     },
+     "after": {
+      "gone": true
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 1 action unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [
+    "battle card -> left to the marshal",
+    "battle card -> left to the marshal"
+   ],
+   "battles": 4,
+   "trace": null,
+   "france_lost": -811,
+   "austria_lost": 59174
+  },
+  {
+   "seed": "lodi",
+   "play": "ahead",
+   "target": "ArchdukeCharles",
+   "error": null,
+   "caught": false,
+   "caught_turn1": false,
+   "start": {
+    "target": {
+     "at": "Swabia",
+     "men": 52000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Swabia",
+     "men": 3000,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 192000,
+    "austria": 129000
+   },
+   "end": {
+    "turn": 3,
+    "target": {
+     "at": "Franconia",
+     "men": 47854,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "guns": {
+     "at": "Franconia",
+     "men": 2970,
+     "morale": 100,
+     "broken": false,
+     "recovering": 0,
+     "prisoner": ""
+    },
+    "france": 203158,
+    "austria": 124824
+   },
+   "turns": [
+    {
+     "turn": 1,
+     "ap": 4,
+     "roads": {
+      "Franconia": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Munich",
+       "by": "Bernadotte",
+       "ok": true,
+       "says": "Bernadotte moves from Franconia to Munich (340 lost to march)",
+       "ap": 3
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 3
+      }
+     ],
+     "roads_after": {
+      "Franconia": [
+       "Deroy"
+      ],
+      "Rhineland": [
+       "Davout",
+       "Ney"
+      ],
+      "Lorraine": [
+       "Marmont",
+       "Napoleon",
+       "Soult"
+      ],
+      "Franche-Comte": [
+       "Lannes",
+       "Murat"
+      ],
+      "Munich": [
+       "Bernadotte"
+      ],
+      "Nassau": []
+     }
+    },
+    {
+     "turn": 2,
+     "ap": 4,
+     "roads": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     },
+     "target": {
+      "at": "Franconia",
+      "men": 48501,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "marches": [
+      {
+       "road": "Berlin",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Bohemia",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Dresden",
+       "by": "",
+       "ok": false,
+       "says": "no corps can reach it"
+      },
+      {
+       "road": "Frankfurt",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Frankfurt ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Nassau",
+       "by": "Ney",
+       "ok": false,
+       "says": "Cannot enter Nassau ? it belongs to Hesse, whose border is closed to our armies while we are at peace. Ask Hesse for open borders in Diplomacy, or declare war to pass.",
+       "ap": 4
+      },
+      {
+       "road": "Swabia",
+       "by": "Lannes",
+       "ok": false,
+       "says": "Cannot move into Swabia - enemy forces present! Use ATTACK to engage Smola.",
+       "ap": 4
+      },
+      {
+       "road": "Tyrol",
+       "by": "Teulie",
+       "ok": false,
+       "says": "Cannot move into Tyrol - enemy forces present! Use ATTACK to engage Archduke John.",
+       "ap": 4
+      }
+     ],
+     "roads_after": {
+      "Dresden": [],
+      "Bohemia": [],
+      "Berlin": [],
+      "Swabia": [],
+      "Tyrol": [],
+      "Munich": [
+       "Bernadotte",
+       "Deroy"
+      ],
+      "Frankfurt": [],
+      "Nassau": []
+     }
+    }
+   ],
+   "orders": [],
+   "enemy_turn": [
+    {
+     "before": {
+      "at": "Swabia",
+      "men": 52000,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 48501,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 1 ended. (Warning: 3 actions unused) Turn 2 begins!"
+    },
+    {
+     "before": {
+      "at": "Franconia",
+      "men": 48501,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "after": {
+      "at": "Franconia",
+      "men": 47854,
+      "morale": 100,
+      "broken": false,
+      "recovering": 0,
+      "prisoner": ""
+     },
+     "did": [],
+     "says": "Turn 2 ended. (Warning: 4 actions unused) Turn 3 begins!"
+    }
+   ],
+   "closers": [
+    "Bernadotte"
+   ],
+   "log": [],
+   "battles": 2,
+   "trace": null,
+   "france_lost": -11158,
+   "austria_lost": 4176
+  }
+ ]
+}

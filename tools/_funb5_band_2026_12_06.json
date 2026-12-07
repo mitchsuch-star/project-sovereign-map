@@ -1,0 +1,159 @@
+{
+ "_note": "Row FUN, Session FUN-B5 - rule 5, the France band on the commanded arms (the deploy gate's difficulty guard, 23-28): score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row; the driver leaves every card to its marshal. OLD = today's start with every FUN-B5 switch down (must read 28 / 28 / 28); START = the gun corps on the map, every other switch down; ALL = the tree as shipped. Written by tools/_funb5_band.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "OLD": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "OLD": {
+   "seams": [
+    "backend.game_logic.battle_field:the_guns_stand_back=False",
+    "backend.game_logic.battle_field:the_guns_fire_from_next_door=False",
+    "backend.game_logic.battle_field:the_guns_place_is_chosen=False",
+    "backend.game_logic.battle_field:the_guns_mass=False",
+    "backend.game_logic.battle_field:the_guns_duel=False",
+    "backend.game_logic.battle_field:the_horse_takes_the_guns=False",
+    "backend.game_logic.battle_field:the_guns_break_the_square=False",
+    "backend.game_logic.battle_field:commanders_mass_their_guns=False",
+    "backend.game_logic.battle_field:every_corps_brings_guns=False",
+    "backend.models.world_state:the_gun_corps_stand=False"
+   ],
+   "CMD-H": 28,
+   "guns": {
+    "CMD-H": {
+     "_turn": "40",
+     "Marmont": "gone",
+     "Smola": "gone",
+     "Kutaisov": "gone",
+     "Holtzendorff": "gone",
+     "Shrapnel": "gone"
+    },
+    "CMD-A": {
+     "_turn": "40",
+     "Marmont": "gone",
+     "Smola": "gone",
+     "Kutaisov": "gone",
+     "Holtzendorff": "gone",
+     "Shrapnel": "gone"
+    },
+    "CMD-M": {
+     "_turn": "40",
+     "Marmont": "gone",
+     "Smola": "gone",
+     "Kutaisov": "gone",
+     "Holtzendorff": "gone",
+     "Shrapnel": "gone"
+    }
+   },
+   "battles": {
+    "CMD-H": 27,
+    "CMD-A": 23,
+    "CMD-M": 16
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "START": {
+   "seams": [
+    "backend.game_logic.battle_field:the_guns_stand_back=False",
+    "backend.game_logic.battle_field:the_guns_fire_from_next_door=False",
+    "backend.game_logic.battle_field:the_guns_place_is_chosen=False",
+    "backend.game_logic.battle_field:the_guns_mass=False",
+    "backend.game_logic.battle_field:the_guns_duel=False",
+    "backend.game_logic.battle_field:the_horse_takes_the_guns=False",
+    "backend.game_logic.battle_field:the_guns_break_the_square=False",
+    "backend.game_logic.battle_field:commanders_mass_their_guns=False",
+    "backend.game_logic.battle_field:every_corps_brings_guns=False",
+    "backend.models.world_state:the_line_covers_its_guns=False",
+    "backend.models.world_state:the_guns_go_with_their_line=False",
+    "backend.models.world_state:guns_next_door_keep_their_ground=False",
+    "backend.models.world_state:a_gun_corps_is_no_remnant=False",
+    "backend.models.world_state:a_gun_park_has_a_ceiling=False",
+    "backend.models.world_state:the_courts_keep_their_guns_with_the_line=False",
+    "backend.models.world_state:a_lone_gun_corps_closes_no_road=False"
+   ],
+   "CMD-H": 25,
+   "guns": {
+    "CMD-H": {
+     "_turn": "40",
+     "Marmont": "Swabia 832",
+     "Smola": "Munich 5599",
+     "Kutaisov": "Ukraine 3000",
+     "Holtzendorff": "taken by Bavaria",
+     "Shrapnel": "Cornwall 22581"
+    },
+    "CMD-A": {
+     "_turn": "40",
+     "Marmont": "Lorraine 2424",
+     "Smola": "Vienna 17291",
+     "Kutaisov": "Ukraine 3000",
+     "Holtzendorff": "Berlin 5942",
+     "Shrapnel": "London 18491"
+    },
+    "CMD-M": {
+     "_turn": "40",
+     "Marmont": "Paris 5000",
+     "Smola": "gone",
+     "Kutaisov": "Podolia 3000",
+     "Holtzendorff": "Berlin 5868",
+     "Shrapnel": "London 16602"
+    }
+   },
+   "battles": {
+    "CMD-H": 23,
+    "CMD-A": 12,
+    "CMD-M": 15
+   },
+   "CMD-A": 29,
+   "CMD-M": 26,
+   "_holds": false
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 28,
+   "guns": {
+    "CMD-H": {
+     "_turn": "40",
+     "Marmont": "Lorraine 2995",
+     "Smola": "Bohemia 5909",
+     "Kutaisov": "Moravia 2970",
+     "Holtzendorff": "Hanover 5305",
+     "Shrapnel": "London 3791"
+    },
+    "CMD-A": {
+     "_turn": "40",
+     "Marmont": "Lorraine 2997",
+     "Smola": "Munich 3730",
+     "Kutaisov": "Moravia 2853",
+     "Holtzendorff": "Hanover 5956",
+     "Shrapnel": "London 3625"
+    },
+    "CMD-M": {
+     "_turn": "40",
+     "Marmont": "Lorraine 2981",
+     "Smola": "Vienna 3513",
+     "Kutaisov": "Moravia 1539",
+     "Holtzendorff": "Hanover 5956",
+     "Shrapnel": "London 3547"
+    }
+   },
+   "battles": {
+    "CMD-H": 19,
+    "CMD-A": 15,
+    "CMD-M": 15
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true
+  }
+ }
+}

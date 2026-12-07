@@ -1020,3 +1020,24 @@ for r in results:
 - **The idle count** of a planned man is held at 0, so he does not lurch when his plan ends.
 - **The favoured province** — `_plan_favour_set`: extra credit in `_agenda_biased_distance` for one of the court's own aims; `aim_pull_set` is untouched.
 - **Arms, both down:** `each_man_has_his_own_mood` (the mood from the seed, the turn and his name; the nation's stream is still drawn and set aside), `the_enemy_hunts_a_lone_corps` (`_hunt_credit` in `_consider_strategic_move`).
+
+## The courts' gun corps (row FUN, Session FUN-B5 — the guns, December 5–6, 2026)
+
+Rule KEEP (`world_state.the_courts_keep_their_guns_with_the_line`, falling with the start's seam
+`the_gun_corps_stand`) — the courts' side alone; the player commands his own guns (`SYSTEMS_REFERENCE.md` §247.3):
+
+- **A gun corps never leads an attack while its line stands beside it** (`EnemyAI._engaged_guns_wait_on_their_line`)
+  — the hunt of December 5 found a court's 1,813-man gun corps attacking a 12,177-man corps alone (FUNB5-1).
+- **No court ships its gun corps** on a descent (the naval rung passes it over).
+- **A gun corps alone beside an enemy army steps back** to its nearest foot.
+- **The march** (December 6): a gun corps with no army of its line beside it takes the road to the nearest one
+  within six provinces, by land (`_guns_march_to_their_army`; `GUNS_MARCH_REACH` 6, `GUNS_MARCH_ROADS` 3); one that
+  stands with its line is not walked off alone by the court's other rungs (`_guns_would_leave_their_line`); one
+  driven back with its army rallies WITH it (`_guns_rally_with_their_army`); and no corps of the line marches off
+  leaving its guns alone (`_line_would_leave_its_guns`). Britain's guns stay in England: they are never shipped.
+- **On the field** a court's commander places, masses and duels with his guns by his nature, by the same law as the
+  player's marshal left to himself (`battle_field._gun_post`, `_nature_mass`); the card's choice is the player's alone.
+- **Levies**: every levy selector passes a full park over (rule PARK, `gun_park_is_full`).
+- Measured (`tools/_funb5_measure.py`, `tools/_funb5_depth.py`): the best hand in a court's place is worth ×1.006 its
+  commander's own play (A1); a court's guns placed by its commander ×1.046 its guns left plain (A2); an able and a poor
+  commander play the field alike (×1.039 and ×1.003 left on the table — D3, missed, said).

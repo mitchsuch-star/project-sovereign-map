@@ -76,6 +76,15 @@ class Talk:
         self.seats = {c["name"]: c["seat"] for c in self.block.get("corps", [])}
         self.weight = self.mode = ""
         self.last = reply
+        self.gun_places = {}
+        self._read_guns()
+
+    def _read_guns(self) -> None:
+        """FUN-B5: the place of each gun corps the card asks about — read off every
+        card the game sends, as the panel reads it (`battle_hand.gd` `show_card`)."""
+        if self.block.get("state") == "card":
+            self.gun_places = {g["name"]: g["place"] for g in self.block.get("guns") or []
+                               if g.get("choices")}
 
     def _post(self, path, body):
         with _quiet():
@@ -92,7 +101,10 @@ class Talk:
         return str(self.block.get("state", "")) if self.waits() else ""
 
     def card(self) -> dict:
-        return {"seats": dict(self.seats), "weight": self.weight, "mode": self.mode}
+        card = {"seats": dict(self.seats), "weight": self.weight, "mode": self.mode}
+        if self.gun_places:
+            card["guns"] = dict(self.gun_places)      # FUN-B5: as the panel sends it (`_card`)
+        return card
 
     def _say(self, press, body) -> dict:
         if self.block.get("battle_id"):
@@ -103,8 +115,19 @@ class Talk:
                            "answer": {k: reply[k] for k in KEPT if k in reply}})
         if reply.get("battle_hand"):
             self.block = reply["battle_hand"]
+            self._read_guns()
+            if self.block.get("state") == "card":
+                # (FUN-B5: a gun corps brought up or sent back changes the roll of
+                # corps — the card's seats are read again, as the panel reads them)
+                self.seats = {c["name"]: c["seat"] for c in self.block.get("corps", [])}
         self.last = reply
         return reply
+
+    def guns(self, corps, place):
+        """FUN-B5: a gun corps is given its place on the card — "edge" (kept next
+        door) or a part of the line it stands behind."""
+        self.gun_places[corps] = place
+        return self._say([["guns", corps, place]], {"action": "look", "card": self.card()})
 
     def seat(self, corps, place):
         """The panel's own rule: the card exchanges places — the corps that
@@ -283,7 +306,7 @@ WANTED = {
 
 
 def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted=None,
-          prepare=None, order=None, seeds=None) -> dict:
+          prepare=None, order=None, seeds=None, gun_corps: bool = False) -> dict:
     """The conversations, had with the real `/command` and `/battle_hand`.
     Row FUN, FUN-B3: this walk is FUN-B2's — its conversations are staged with
     FUN-B3's rules held DOWN (`funb1_field_walk.before_the_roads`) unless
@@ -292,7 +315,11 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
     (`prepare[name](M)` sets the board before the order; it returns what to
     undo it with, or None). Row FUN, FUN-B4: `order` is the line that opens the
     conversation ("end turn" for a battle that comes in the turn), `seeds` the
-    boards tried in turn."""
+    boards tried in turn. Row FUN, FUN-B5: the walks of record from before the
+    guns are staged on the board they were written for — no gun corps on the
+    map at the start (`INK_IRON_GUN_CORPS=0`, the suite's own pin) — unless
+    `gun_corps` is passed (`tools/funb5_guns_walk.py`: the start as it ships).
+    Every corps' own guns are in every walk's battles, as shipped."""
     scenes = SCENES if scenes is None else scenes
     wanted = WANTED if wanted is None else wanted
     prepare = prepare or {}
@@ -300,6 +327,7 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
         sys.path.insert(0, str(ROOT / "tools"))
     from funb1_field_walk import before_the_roads
     os.environ["INK_IRON_FIELD"] = "1"
+    os.environ["INK_IRON_GUN_CORPS"] = "1" if gun_corps else "0"
     os.environ["LLM_MODE"] = "mock"
     os.environ["INK_IRON_SAVE_DIR"] = tempfile.mkdtemp(prefix="funb2_walk_")
     for key in ("SOVEREIGN_SCENARIO", "SOVEREIGN_MAP", "SOVEREIGN_SMOKE_START", "SOVEREIGN_SEED"):
@@ -818,9 +846,12 @@ def _road_claims(rest, block, out) -> None:
                 out.append(f"{c['name']} comes up behind our line and can be held back")
     # where and when each corps comes is said on the card itself — on a narrow
     # panel too (found by pressing the real game at the small window)
+    # (FUN-B5: a gun corps holds no place in the line and has no row among the
+    # corps — its own row says when it comes and where it will stand, and
+    # `funb5_guns_walk.py` reads that row)
     lines = " ".join(panel.get("lines") or [])
     for c in corps:
-        if c.get("road_says") and c["road_says"] not in lines:
+        if c.get("road_says") and not c.get("battery") and c["road_says"] not in lines:
             out.append(f"the card does not say {c['name']}'s road: {c['road_says']!r}")
     marks = rest.get("marks") or {}
     words = " ".join(str(m[0]) for m in marks.values())

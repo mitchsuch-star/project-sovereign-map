@@ -412,7 +412,7 @@ Adopted by your "Yes, start FUN-B1" and built the same day (`SYSTEMS_REFERENCE.m
 | "An army breaks when its centre goes or two parts go." (§3.2) | **Not built, and it must not be.** That rule was mine, not the game's: with it, the field showed an army running in 31 battles of 100 while the game found it standing and went on with the day. An army gives way on the field only when the game's own morale rule sends it from the field. A centre driven in is losses and an open flank — not a verdict. |
 | The tuning rule: "over 2,000 seeded battles … within five points … within a tenth" (§3.5) | Met on 4,990 seeded fights of 499 battles from fourteen fresh campaigns, in all six bands of odds (worst miss 0.60 of the bar). A second rule was added the same day and met: in every battle, the army the field shows giving way is the army the game sends off. |
 | "a feature helps whoever holds it" (§3.2) | The ground moves the DEFENDER's terrain bonus between the parts where he stands, and adds nothing to it. "Whoever holds it" would have been a bonus the game does not give — and, unscaled, it was: a small defender standing only where the heights were got a fifth more than the game's terrain bonus. |
-| "blocks fire, close, charge … a charge that breaks on a square, a battery tearing the square open" (§3.2) | Fire, wavering, breaking, flanks, the reserve going in, the horse's charge at a shaken wing, the pursuit. The square and the guns' own act are not drawn yet: the rules by which horse, square and guns beat one another still reach the field through the two strengths the game works out, as before. They belong with the hand (FUN-B2: "mass the guns", "loose the horse"). FUN-B2 built the words only; the guns' own act and the square are homed in FUN-B5, the guns (December 4, 2026). |
+| "blocks fire, close, charge … a charge that breaks on a square, a battery tearing the square open" (§3.2) | Fire, wavering, breaking, flanks, the reserve going in, the horse's charge at a shaken wing, the pursuit. The square and the guns' own act are not drawn yet: the rules by which horse, square and guns beat one another still reach the field through the two strengths the game works out, as before. They belong with the hand (FUN-B2: "mass the guns", "loose the horse"). FUN-B2 built the words only; the guns' own act and the square are homed in FUN-B5, the guns (December 4, 2026). Built in FUN-B5 (December 5–6, 2026; §12): batteries behind the line and guns next door, their lines of fire, the massed guns, the duel, the horse riding a battery down; men in square lose heart faster under the guns (the square itself is drawn as any block). |
 | "The direction you come from is the flank you hit." (§3.2) | FUN-B3, as planned. For now a corps that came late enters at hour six where its side is hardest pressed, and brings the weight the game already counts for it. |
 | "Every standing record of a campaign … re-recorded once, with its old reading kept by name." (§3.5) | The France band is re-recorded with both readings kept: 28 / 28 / 25 with the field off (the old reading, exactly), 26 / 27 / 28 with it on. The forty-turn series did not move (that world is not a played campaign). The test suite's own recorded boards are HELD on the old battle by one switch instead of being re-recorded — thousands of pins — so what proves the field is its own tests and the measure. |
 | "It replaces the five-act script, the three seats and the day's menu." (§3.5) | For a field battle, the field replaces the acts and the seats. The day's menu stays on the old table until FUN-B2, shown after the field. Sieges, cannonades, the cavalry charge and battles at sea keep the table. |
@@ -536,6 +536,83 @@ FUNB4-17).
 
 Where it stands against the plan of §6: FUN-B1 to FUN-B4 are built — the battle stands on a field, you order it,
 the roads bring the corps onto it, and your hand reaches the battles the turn brings. FUN-B5 (the guns — your word of December 4, 2026: cannons that work better in big battles, firing from
-where they stand) is next, then FUN-4 (the turn diet). France's forty-turn result reads 28 / 28 / 28, as before this session.
+where they stand) came next (§12), then FUN-4 (the turn diet). France's forty-turn result reads 28 / 28 / 28, as before this session.
 
 **Your play — one question, asked at the hand-over: "When the enemy fell on you, was the battle yours to fight?"**
+
+## 12. FUN-B5's landing record — the guns (December 5–6, 2026)
+
+The rules are `docs/SYSTEMS_REFERENCE.md` §247; the ledger `docs/BUG_FIXES.md` §"Row FUN, Session FUN-B5".
+
+| Your words and §8 said | What was built |
+|---|---|
+| "make cannons work better in big battles — remember they don't need to be in the same space" (December 4), and §8: "the guns' own act and the square are homed in FUN-B5" | Built. A gun corps brought up stands behind one part of your line, where muskets cannot reach it, and fires over your men into the part in front and the part beside it. A gun corps in the province next door fires in from your edge of the field: it only frightens, and less, but nothing can reach it and it keeps its province. Men in square lose heart faster under the guns (the square is still drawn as any block). |
+| "A gun corps per power" (December 5) | Five on the 1805 map — Marmont (France), Smola (Austria), Kutaisov (Russia), Holtzendorff (Prussia), Shrapnel (Britain) — 3,000 men and 30 guns each. A park holds 60 guns at most. |
+| "Frighten, not kill" | Guns take heart, not men: the day's losses are still the game's one throw; the guns move where the lines break. |
+| "I choose on the card" | The card has a row for each gun corps: kept next door, or behind the left, the centre or the right — each button says what the guns will do there. At a stop, "Mass the guns" turns them all on one part of his line until the next stop. |
+| "actually give all units some gund just make the main 'gun units' do more and able to bombard etc" (December 5) | Every corps brings a few guns of its own, in its line, that shake the enemy in front a little; a gun corps does six times as much, gun for gun, and bombards by the game's own order. |
+| (your question) "does the ai effectivley fight these battles are there cheese methods or faults" | The enemy places, masses and duels with its guns by the same rules, by its commander's nature. Fourteen fresh campaigns found six faults on the map, each now a rule: an attack on a gun corps falls on the army standing with it; the guns go with their beaten army; guns next door keep their province; a whole gun corps is no remnant; a park has a ceiling; the courts never ship their guns or let them stand alone by an enemy army, and march them to their army. And one worse: a court's gun corps led an attack by itself — no more. |
+
+What the measure found (every mark written before its data; misses said as misses): the guns change where
+battles break without changing who wins them — win rates in every odds band stay inside the old marks, and the
+army shown giving way is the game's in 430 of 430. Your best hand is worth at most ×1.042 your marshal's own,
+massing on the right part ×1.039 against the wrong one, and bringing the guns up beats keeping them next door in
+6 battles of 10 (next door keeps the gunners alive). Missed: a battery's fire reaches the part beside it in 83 of
+110 battles (the mark was 9 in 10 — the rest had no enemy standing there); commanders mass their guns in 41 of 154
+sides (the mark 1 in 3 — careful men now mass only on a sure thing, because massing where they were hardest
+pressed cost them); three picture readers answered 73 of 81 questions (they missed the enemy's massed fire and the
+duel; those captions are plainer now); and a second gun corps next door adds more than the first (×1.04 against
+×1.01) — still under the bound, and the same for the enemy. France's forty-turn result reads 28 / 28 / 28, as
+before.
+
+**Your question of December 6 — depth, cheap tricks, the enemy's play, an Austerlitz.** Measured, not guessed:
+
+- **No cheap trick inside a battle.** No fixed recipe — always weight the centre, always send the Guard first,
+  always mass the guns, always bring them up — beats your marshal's own play by more than ×1.05 or turns more
+  than 2 battles in 10. One cheap trick on the map was found and closed: 3,000 guns marched alone onto a beaten
+  army's last road took the whole army. Now a lone gun corps closes no road. By the mark as written the cork
+  still pays — the beaten army falls back INTO the guns' province and the next attack, fought with those guns,
+  finishes it — and no enemy general ever falls on a lone gun corps.
+- **The enemy plays well — too evenly.** The best hand for the enemy's side is worth only ×1.020 its
+  commander's own play. But an able commander and a poor one play the field equally well (×1.039 and ×1.003
+  left on the table): a general's quality shows only in the price of his battles and in his nature on the map
+  (Mack sits on his war plan; the Archduke Charles breaks out). No court's army commander is bold.
+- **Depth: the hand is a way to lose, not to win.** "Leave it to the marshal" is the best card in 19 battles of
+  24; the best hand beats the worst by ×1.15 or more in only 6 of 24; a real trade exists in 1 of 24. A bad
+  hand throws away 40 per cent; the best adds a few.
+- **No Austerlitz.** Laid in the real game at history's sizes (73,000 against 85,000), the best of about 1,100
+  hands gives an exchange of 1.60 when the Allies attack and 1.43 when you do, and the Allies give way in 0
+  fights of 20 (history: 3 to 1, the Allied army broken). The reason is law 3: the day's losses are fixed by the
+  one throw, and an army gives way only on far more loss than a day deals.
+- **Strategic wins come from numbers and roads.** Going round Mack takes his army 7 times in 7 at under half the
+  French loss — but going straight at him takes it 6 times in 7, so the game's own Ulm is handed over.
+
+A panel of five readers (written first; three kinds of player, two who read the code) read the evidence. All
+three players: no Austerlitz today, the hand is not a decision worth making in most battles, and the map alone is
+not a whole game. On the proposal below, two of three said yes with conditions; all named the same dangers — a new
+fixed recipe ("always mass the Guard and guns on the centre"), the enemy using the decisive blow as precisely as
+you, and R3 moving the opening without a measure — so it does not pass as written. Both code readers: it can be
+built, inside the field's laws, with named changes.
+
+**The proposal — put to you, nothing built:**
+R1 "The decisive blow" — a broken centre, or two of three parts, makes an army give way (by the Guard's road in
+law 10, mirrored in the game's own morale rule), local superiority shakes the men it falls on (heart, not the
+day's losses), and an army that gives way before fresh horse or the Guard loses men in the pursuit; with its own
+marks (the Allies give way in 12 of 20 at Austerlitz under the best plan, the best plan ×1.25 the marshal's own,
+no recipe above ×1.10, the same rules for the enemy). R2 "The general is the man" — a commander left to himself
+plays the field as well as he is: an able one near the best, a poor one making named mistakes you can see and
+punish (the reserve an hour early, guns massed where they tell least). R3 "Earn Ulm" — Austria holds Munich at
+the start, so Mack has a road home until you close it. Smaller: a smaller share for each further gun corps at one
+edge; one bold enemy army commander; any small corps beside a big target takes a share of the shells.
+
+What the session's own review found (three readers on a frozen copy, each finding tried against the code): the
+"Mass the guns" offer read the enemy's hidden morale; a bombardment skipped the rule that the line covers its
+guns; a 200-man marshal could shield 3,000 guns; guns that followed their army kept their fortify and drill —
+each fixed with a test (rows FUNB5-23 to FUNB5-37). Pressed in the real game: Berthier praised a corps whose day
+ended before it came, and "that part of the field is lost" was said of a part you had won — both fixed.
+
+Where it stands against the plan of §6: FUN-B1 to FUN-B5 are built — the battle stands on a field, you order it,
+the roads bring the corps onto it, your hand reaches the battles the turn brings, and the guns fire from where they
+stand. FUN-4 (the turn diet) is next.
+
+**Your play — one question, asked at the hand-over: "Did your cannons matter in the big battle — from where they stood?"**

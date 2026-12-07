@@ -704,13 +704,31 @@ def _arm_men(world, nation: str, arm: str) -> Tuple[List, List]:
     'march him within reach, or give him the order yourself' — and the named
     order then ran into `contingent.lord_fill_refusal`."""
     from backend.game_logic.contingent import levy_passes_over
+    from backend.models.world_state import gun_park_is_full
     own, client = [], []
     for m in world.marshals.values():
         if (m.nation == nation and m.strength > 0
                 and not getattr(m, "captured_by", "")
                 and recruit_arm_of(m) == arm):
+            if gun_park_is_full(m):
+                continue                # FUN-B5 PARK: a full gun park is no road to the guns (`_full_parks`)
             (client if levy_passes_over(world, m) else own).append(m)
     return own, client
+
+
+def _full_parks(world, nation: str, arm: str) -> str:
+    """FUN-B5 PARK: "Marmont's gun park is full (60 guns)" for each gun corps
+    of `nation` that takes no levy — the reason the two remedy sentences do
+    not send the player to him ('' for another arm, or where none is full)."""
+    if arm != "artillery":
+        return ""
+    from backend.game_logic.battle_field import MEN_A_GUN
+    from backend.models.world_state import gun_park_is_full
+    full = sorted((m for m in world.marshals.values()
+                   if m.nation == nation and m.strength > 0
+                   and not getattr(m, "captured_by", "") and gun_park_is_full(m)),
+                  key=lambda m: m.name)
+    return "; ".join(f"{m.name}'s gun park is full ({int(m.strength) // MEN_A_GUN} guns)" for m in full)
 
 
 def _in_levy_reach(world, marshal, region_name: Optional[str]) -> bool:
@@ -782,6 +800,9 @@ def recruit_arm_remedy(world, nation: str, arm: str,
                                     own_corps=bool(serving))
     lead = f"{blocked} " if blocked else ""
     of_ours = " of our own" if blocked and not serving else ""
+    _parks = _full_parks(world, nation, arm)
+    if _parks:
+        lead = f"{_parks}. " + lead                 # FUN-B5 PARK: why he is not the road
     if serving:
         def _near(m):
             try:
@@ -823,9 +844,14 @@ def recruit_arm_remedy(world, nation: str, arm: str,
         bench.sort(key=lambda c: (int(c.get("cost", 0) or 0),
                                   str(c.get("name"))))
         cand = bench[0]
+        if _parks:
+            return lead + (f"Commission {cand['name']} ({int(cand.get('cost', 0) or 0)}g) "
+                           f"and he raises another corps of {noun}.")
         return lead + (f"No commander of {noun}{of_ours} serves us — commission "
                        f"{cand['name']} ({int(cand.get('cost', 0) or 0)}g) and he "
                        f"raises a corps of {noun}.")
+    if _parks:
+        return lead + f"No other commander of {noun} serves us, and none waits on the bench."
     return lead + (f"No commander of {noun}{of_ours} serves us, and none "
                    f"waits on the bench.")
 
@@ -914,6 +940,9 @@ def named_arm_refusal(world, marshal, arm: str) -> str:
         road = (f"commission {bench[0]['name']} "
                 f"({int(bench[0].get('cost', 0) or 0):,}g)" if bench else
                 "none serves us, and none waits on the bench")
+        _parks = _full_parks(world, marshal.nation, arm)
+        if _parks:                                  # FUN-B5 PARK: why he is not the road
+            road = _parks + " — " + (road if bench else "no other serves us, and none waits on the bench")
         if client:
             # S14G-18: say why the man who commands the arm is not the road.
             lent = min(client, key=lambda m: m.name)
@@ -1828,6 +1857,12 @@ class EconomyExecutor:
 
         # --- Determine recruit type from marshal ---
         recruit_marshal = world.get_marshal(recipient)
+        # FUN-B5 PARK: a gun park has a ceiling — refused before anything is
+        # spent or changed (the square unbroken, the gold and the action kept).
+        from backend.models.world_state import gun_park_refusal
+        _park_full = gun_park_refusal(recruit_marshal) if recruit_marshal else ""
+        if _park_full:
+            return {"success": False, "message": _park_full, "variable_action_cost": 0}
         # Auto-break square formation (Session 67)
         if recruit_marshal:
             self._executor._auto_break_square(recruit_marshal, "recruit")
