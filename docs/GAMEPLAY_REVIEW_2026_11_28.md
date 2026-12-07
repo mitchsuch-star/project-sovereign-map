@@ -616,3 +616,55 @@ the roads bring the corps onto it, your hand reaches the battles the turn brings
 stand. FUN-4 (the turn diet) is next.
 
 **Your play — one question, asked at the hand-over: "Did your cannons matter in the big battle — from where they stood?"**
+
+## 13. FUN-B6's landing record — the decisive blow, the general, and Ulm (December 6–7, 2026)
+
+The rules are `docs/SYSTEMS_REFERENCE.md` §248; the ledger `docs/BUG_FIXES.md` §"Row FUN, Session FUN-B6".
+
+| §12's proposal | What was built, and what came of it |
+|---|---|
+| R1 "The decisive blow", for your question of December 6: "is the system fun do you feel like you can have an austerlitz or good strategic win" | Built behind its own switch and measured: men massed where the enemy's line is thin shook the men they fell on, a broken centre or a second part shook the whole army, and horse or the Guard held back chased a beaten army harder. **Missed:** under the best plan the Allies gave way in 0 fights of 20 at Austerlitz (the mark 12), and the best plan was worth ×1.23 the marshal's own (the mark ×1.25). Made stronger, it met the mark on one board — and broke France as surely: where France's line broke, the best order at a stop saved it in 38 of 154 (the mark half). Taken out, code and switch. |
+| R2 "The general is the man" | Built and measured: a commander left to himself read the field one hour late at skill 5, two at 4 or less. **Missed:** a poor commander left no more on the table than an able one (×0.998; the mark ×1.10). Taken out. |
+| R3 "Earn Ulm" | Built two ways and measured. A road home (an enemy province with no enemy corps, bordering his own soil): the straight attack still took Mack in 4 campaigns of 7 (the mark at most 1). Austria in Munich at the start: 6 of 7, and the Archduke Charles was caught a turn ahead in 7 of 7 (the mark at most 2). **Missed both ways.** Taken out; the straight attack keeps taking Mack. |
+| "A smaller share for each further gun corps at one edge" | Built and kept: each further gun corps at one edge counts a quarter of the one before it, and each card button says its own share. Met for both sides: France ×1.012 for the first, ×1.005 for the second; the courts ×1.021 and ×1.010 (in FUN-B5 the second added more than the first). |
+| "One bold enemy army commander" | Not built: each man keeps his own character (your rule), and changing a court's commander moves the opening. Not promised. |
+| "Any small corps beside a big target takes a share of the shells" | Not built: the read-back before every bombardment would have to name every corps it hits, and nothing measured asks for it. Not promised. |
+
+Found on the way and kept, each behind its own switch: only a corps of the line covers a beaten man's retreat
+(Smola's 3,000 guns had "stepped forward" for Mack's beaten army and fought as a line of foot); the battle names
+the horse that rides down a beaten army (it said "Davout's horse" of Murat's cavalry); and a day whose loser the
+morale rule drove off says "Mack's army gives way." where it said "Both armies remain in the field." just above
+his capture — found pressing the real game. With them, the words: the card says first who an attack really falls
+on, and why ("Smola's guns stand behind Mack's line: the attack falls on Mack."), and so do the read-back and the
+Trust screen. Three fresh readers answered 6 of 6 each.
+
+**Your question of December 6, as it ships.** Still no Austerlitz: the best plan gives 1.6 to 1 when the Allies
+attack and 1.43 to 1 when you do, and the Allies give way in 0 fights of 20. Still "leave it to the marshal" the
+best card in 19 battles of 24. Still an able and a poor commander playing the field alike. Ulm still falls to the
+straight attack 6 times in 7.
+
+**Why each rule missed — one reason.** Law 3 stands: one throw of the dice fixes the day's losses; the field
+decides only where and when the lines break. The blow strong enough to rout the Allies routed France as surely,
+and a word at a stop could not answer it, because the throw had already set what each side would lose. A
+general's late reading changed little, because a general's own choices on the field move little. A road home did
+not save Mack's army: where he got away, he got away with 600 to 2,000 men of his 52,000. The plan kept law 3
+on purpose; changing it would change every battle in the game.
+
+**What would change the answer, and whose call it is.** Only a change to law 3 — letting the field decide how
+many fall, at least in the great battles — could give an Austerlitz. Nothing of R1, R2 or R3 is promised. A
+change to law 3 is not planned: it would need its own plan, measured against FUN-B1's two rules again, and
+whether to try it is yours. The recommended order is unchanged: your play of FUN-B5 and FUN-B6 first, then
+FUN-4 (the turn diet) with FUNB6-26 at its head.
+
+What the session's own reviews found (readers on a frozen copy, each finding tried against the code): on the
+tree as built, nine rows — closed with the rules taken out, refuted with the reason, or fixed (who stands, said
+on every surface; a dead retreat finder removed); on the tree as it ships,
+the courts' own copy of the old cover rule (FUNB6-24) — fixed with a test, with the lesser findings. One row is
+open: with two of your gun corps firing in from one side, that side's road mark finds no room on the field at
+the small window (FUNB6-26); the card's rows still say where and when every corps comes up. It heads FUN-4.
+
+Where it stands against the plan of §6: FUN-B1 to FUN-B6 are built — the battle stands on a field, you order it,
+the roads bring the corps onto it, your hand reaches the battles the turn brings, the guns fire from where they
+stand, and the decisive blow was tried and measured out. FUN-4 (the turn diet) is next.
+
+**Your play — one question, asked at the hand-over: “Order ‘Ney, attack Smola’ on the first turn: did the card tell you plainly who you would really be fighting?”**

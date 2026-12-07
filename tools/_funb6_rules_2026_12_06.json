@@ -1,0 +1,168 @@
+{
+ "_note": "Row FUN, Session FUN-B6 - FUN-B1's two rules on the KEPT battles (ALL): the marks are in tools/_funb6_measure.py's docstring, written before the data.",
+ "battles": 415,
+ "fights": 5,
+ "rule1": {
+  "worst": 1.0213,
+  "met": false,
+  "lines": [
+   "  under 0.67 battles   34  attacker wins   2.9 ->   2.9 ( +0.0)  defender wins  73.5 ->  74.1 ( +0.6)  losses att -0.004 def -0.001  routs att 32.4->37.1 def  5.9-> 5.9  ",
+   "  0.67-0.9   battles   47  attacker wins   0.0 ->   0.0 ( +0.0)  defender wins  42.6 ->  37.4 ( -5.1)  losses att +0.001 def +0.017  routs att  6.4-> 6.4 def  0.0-> 3.4    MISS",
+   "  0.9-1.1    battles   22  attacker wins  22.7 ->  21.8 ( -0.9)  defender wins  31.8 ->  36.4 ( +4.5)  losses att -0.016 def -0.010  routs att  9.1->18.2 def 13.6->13.6  (not judged: under thirty)",
+   "  1.1-1.5    battles   52  attacker wins  51.9 ->  55.4 ( +3.5)  defender wins   1.9 ->   2.3 ( +0.4)  losses att -0.031 def -0.018  routs att  0.0-> 0.4 def  7.7-> 7.7  ",
+   "  1.5-2.5    battles   79  attacker wins  84.8 ->  89.9 ( +5.1)  defender wins   0.0 ->   0.0 ( +0.0)  losses att -0.035 def +0.010  routs att  0.0-> 0.0 def 39.2->40.5    MISS",
+   "  over 2.5   battles  181  attacker wins 100.0 -> 100.0 ( +0.0)  defender wins   0.0 ->   0.0 ( +0.0)  losses att +0.008 def -0.007  routs att  0.0-> 0.0 def 95.6->96.2  "
+  ],
+  "table": {
+   "under 0.67": {
+    "n": 170,
+    "battles": 34,
+    "throw": {
+     "A": 5,
+     "D": 125,
+     "a": 712340,
+     "d": 251270,
+     "ra": 55,
+     "rd": 10
+    },
+    "field": {
+     "A": 5,
+     "D": 126,
+     "a": 709561,
+     "d": 250939,
+     "ra": 63,
+     "rd": 10,
+     "gave": 84
+    }
+   },
+   "0.67-0.9": {
+    "n": 235,
+    "battles": 47,
+    "throw": {
+     "A": 0,
+     "D": 100,
+     "a": 821055,
+     "d": 551165,
+     "ra": 15,
+     "rd": 0
+    },
+    "field": {
+     "A": 0,
+     "D": 88,
+     "a": 821503,
+     "d": 560481,
+     "ra": 15,
+     "rd": 8,
+     "gave": 38
+    }
+   },
+   "0.9-1.1": {
+    "n": 110,
+    "battles": 22,
+    "throw": {
+     "A": 25,
+     "D": 35,
+     "a": 454040,
+     "d": 460060,
+     "ra": 10,
+     "rd": 15
+    },
+    "field": {
+     "A": 24,
+     "D": 40,
+     "a": 446942,
+     "d": 455514,
+     "ra": 20,
+     "rd": 15,
+     "gave": 35
+    }
+   },
+   "1.1-1.5": {
+    "n": 260,
+    "battles": 52,
+    "throw": {
+     "A": 135,
+     "D": 5,
+     "a": 825225,
+     "d": 1499720,
+     "ra": 0,
+     "rd": 20
+    },
+    "field": {
+     "A": 144,
+     "D": 6,
+     "a": 799255,
+     "d": 1473007,
+     "ra": 1,
+     "rd": 20,
+     "gave": 52
+    }
+   },
+   "1.5-2.5": {
+    "n": 395,
+    "battles": 79,
+    "throw": {
+     "A": 335,
+     "D": 0,
+     "a": 722215,
+     "d": 1811735,
+     "ra": 0,
+     "rd": 155
+    },
+    "field": {
+     "A": 355,
+     "D": 0,
+     "a": 697000,
+     "d": 1830639,
+     "ra": 0,
+     "rd": 160,
+     "gave": 221
+    }
+   },
+   "over 2.5": {
+    "n": 905,
+    "battles": 181,
+    "throw": {
+     "A": 905,
+     "D": 0,
+     "a": 616700,
+     "d": 4766265,
+     "ra": 0,
+     "rd": 865
+    },
+    "field": {
+     "A": 905,
+     "D": 0,
+     "a": 621657,
+     "d": 4731471,
+     "ra": 0,
+     "rd": 871,
+     "gave": 875
+    }
+   }
+  }
+ },
+ "chase": {
+  "fights": 16,
+  "attacker": 26521,
+  "defender": 12952
+ },
+ "rule2": {
+  "agree": 414,
+  "battles": 415,
+  "met": false,
+  "disagree": [
+   {
+    "battle": "ambient_jena#20",
+    "outcome": "stalemate",
+    "field_says": [
+     "defender",
+     ""
+    ],
+    "misses": [
+     "defender: the game found him standing, the field showed him giving way"
+    ]
+   }
+  ]
+ }
+}

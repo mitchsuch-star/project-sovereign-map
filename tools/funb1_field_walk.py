@@ -193,6 +193,32 @@ def before_the_roads(down: bool = True):
             setattr(battle_field, name, value)
 
 
+@contextlib.contextmanager
+def before_the_share(down: bool = True):
+    """Row FUN, FUN-B6 (December 7, 2026): the walks of record from before
+    FUN-B6 stage their battles as their sessions fought them — FUN-B6's
+    battlefield rule (a further gun corps at one edge tells less,
+    `tests/_funb6_seams.py`) held DOWN while a scene is fought, and put back
+    after (the plan the user approved: "FUN-B1's to FUN-B5's tests run with the
+    new switches down and still prove those sessions")."""
+    if not down:
+        yield
+        return
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from backend.game_logic import battle_field
+    from tests._funb6_seams import FUNB6_SEAM_FUNCTIONS
+    kept = {name: getattr(battle_field, name) for _row, module, name in FUNB6_SEAM_FUNCTIONS
+            if module == battle_field.__name__}
+    for name in kept:
+        setattr(battle_field, name, lambda: False)
+    try:
+        yield
+    finally:
+        for name, value in kept.items():
+            setattr(battle_field, name, value)
+
+
 def fight(name: str, dice: int, roads: bool = False):
     """One scene on one throw of the ambient dice: (payload, why it is kept).
     `roads`: FUN-B3's rules up (default: held down — `before_the_roads`)."""
@@ -218,7 +244,7 @@ def fight(name: str, dice: int, roads: bool = False):
         # that hangs opens the old table's day
         battle_field.a_field_battle_opens_no_day = lambda: False
     try:
-        with _quiet(), before_the_roads(not roads):
+        with _quiet(), before_the_roads(not roads), before_the_share():
             result = executor._execute_attack(world.marshals[attacker], target, world,
                                               {"world": world, "executor": executor})
     finally:

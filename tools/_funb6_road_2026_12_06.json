@@ -1,0 +1,208 @@
+{
+ "commit": "87faa043",
+ "head": {
+  "CMD-H": {
+   "boards": {
+    "1": "537a0406e87c6c772a114db31f12a0115389c297",
+    "2": "15244a7859b5de0de988a4ff2572aeb062ffff1a",
+    "3": "e402065fcebd71a7a8c4cf5a1b88074f3255ee41",
+    "4": "9524f59f1799806246c5dd7f0e68a5132d2b74b7",
+    "5": "4ebd060f06ab56fe6cdc90e74d456feb86db0146",
+    "6": "d3f611e0c5b9a5fddc1b3c46f51e1f2ebfaeaaeb",
+    "7": "f5baabb4a6850585adf602982a0749b4f14a7cd8",
+    "8": "d02fc697569bbf5276f43ca1d644ae23de96ea76",
+    "9": "0066d004838a10716ef701f9944e52d6d96b7c1c",
+    "10": "0780a041f912a539c0e2a3ea077bf08b44b0602c",
+    "11": "9252e07981e43599b6d575c617ca833c3116bee6",
+    "12": "2e7052d3e3b92ba7eab2176a22e5a494d38ec5a8",
+    "13": "d19872cfab4d1b8a8bf9534a5603e4337b2c5355",
+    "14": "e05da068919ccab9fdbb9271e2817d43f9a171a5",
+    "15": "0e03c37de29c5e0712b73e21271fe5fda6b10e5d",
+    "16": "6e2035b643f7bff1d571f99cfa1656fc5fb28809",
+    "17": "6a9a510a4aa55712c2176268b55453231b5b4bb7",
+    "18": "4d808457a74e723306e0bd9338a659d56d59177c",
+    "19": "98925784b9e5a6e3434f6f5ed746e71aabb0d63f",
+    "20": "6ed419e3f216ef2452e6ac66ad86aff7a4238e82",
+    "21": "dbaa857c26f3f78dad794f5c335ae383466c8c5b",
+    "22": "42f1ed23c346ce3e3befa4c6229ae13726a1e61d",
+    "23": "fdcb76fe15b1d54cbf3e83fb33a0b5720e7a01b4",
+    "24": "7812de3b51f97eb6f5c6111bb2c4fb31a8c4e884",
+    "25": "d3cc47132b4cae9a38e348ffa1f8027ab6721c11",
+    "26": "1e3127e36bb882d545747c7736ae56bb69d8442b",
+    "27": "3b9c05c1e0911c9c8cf88183d4ce95b3a3453008",
+    "28": "2e1db911791d155037ba2131d49df5166bec9bb0",
+    "29": "5e3758faf67569e044ff4af3bb45db28b790e17a",
+    "30": "edd482565ddb62baa7b0e9658d843beb0891f4af",
+    "31": "0f6df9244fe2978a27669a5cfd8268114a37735a",
+    "32": "a3d3adb7d4521298e0183142e94f7766b5bb70a1",
+    "33": "1195ef0b0bc08d303787d88c58bc66a9315462f7",
+    "34": "652f457159b9b0346d9bb7132b3cb8983355ccfc",
+    "35": "6cea812468b9c8f5585b61e76771cc9f856c5f73",
+    "36": "2c4bac0558810efbd357b15584b087de5f30e293",
+    "37": "c95859b8740b011c4b9a29ce91324e07f14f63fc",
+    "38": "deb59ad2c3deb68c1e8b42cf358ddef1fb69aed3",
+    "39": "b9e95a049bd3076f0b2b6182a7cfd9984a0d105d",
+    "40": "fb5f35d580418564188de6cd5b3827c445eefdfc"
+   },
+   "provinces_at_40": 28
+  },
+  "CMD-A": {
+   "boards": {
+    "1": "7e1359e7e218701946f9b21e4698a7f4f4ead79a",
+    "2": "319c9d77eff9d23fc62e359856c8923b55068961",
+    "3": "aa2679b6aebff61c1f751886a94b6cbe121b68d3",
+    "4": "db45e1292e6a66131faf37d33f962b5dd2775bc2",
+    "5": "bb479b0d8395778aea319caea7e0eb3219d43b52",
+    "6": "9473db80620b1daf224f75ee86c30c3acbec805d",
+    "7": "8c08bbd326b3dc9ef63ba6320c9871bb82738d2c",
+    "8": "50c42c66c8db104e30425e5814e74de33276fd74",
+    "9": "5fc962a14d92a5777d98029a93fc903c01b681b1",
+    "10": "f6963657c1f8b260daaf2447e282231cc36fd94f",
+    "11": "03a5bce337afbd4e258527869fd502744fa19ad1",
+    "12": "761472c9d9a5cac700a152c35f5f89c9899b64bb",
+    "13": "84097c03095b958b9a992e7138d64e6158347cd1",
+    "14": "d535fae7385da6ca8b931cd1a54123c45eba15b6",
+    "15": "775ca74573f2cd5923e1bf95c6612f1d54514874",
+    "16": "03c8af543716743ac7cba120125e0f0f668aba12",
+    "17": "90afe31e9cd319ffdc8b3a60b40c6b3ef7995cba",
+    "18": "ae7b13dce0961259da7d240b6b70cf06f95a1391",
+    "19": "3680b55605075d81d5deb08afd1b4bc256165e80",
+    "20": "53e81c1373ded6685a14a699102843f98e70b18a",
+    "21": "d8ead663258de433897029db843adddce12bfcbf",
+    "22": "5bb63dccab03235e0a6e0bc9093497cc7c858e44",
+    "23": "2039497881219a8e5c096e5ad93a6b815b9cfb3f",
+    "24": "10f7114bc78d8b392a2854e5ce8088189e45511c",
+    "25": "52dee500cf63d02897e716c0e4d4df6fa82d3e8b",
+    "26": "d5769eb1dfb802e35c8d9a2ad90f1f37ff5daad0",
+    "27": "09945bec0c67f351f08dd1db7eed2e144b1ad141",
+    "28": "f3cf87827bc9a82d230ca500c994d6c013b6b549",
+    "29": "8d69ad348965799476c409b17b6a5f8bebe0370f",
+    "30": "829e8a59b21d9da72aa41ca54705b2e312884226",
+    "31": "0edfb95b63ecbb6abe514ea7e43a574751eb6f1c",
+    "32": "2f169536896781687ed33edebd398d297ecb4726",
+    "33": "f256d00ae532971d75a3c99cdcbe1528fe0f0b65",
+    "34": "b95ef4b38eb132237b74e032165a4f8e18306e7e",
+    "35": "f56692f3d0e65f5a415ee1c9a288767f4ae536c8",
+    "36": "9bb51e4b584f87f1f6d6c09ee072232169df36ae",
+    "37": "3fb4e44cb3bbf4670d6f879dfe97fb3ae7b11cc0",
+    "38": "6517ad608866c5515fde65f953f9e16940db9ef1",
+    "39": "2475998cf0ec2fbf0e2970f1c470229eb7d3e201",
+    "40": "5a2d1f7e258249191c6728e8acd97f3ecae9a3f0"
+   },
+   "provinces_at_40": 28
+  },
+  "CMD-M": {
+   "boards": {
+    "1": "263d3c61f651555b190fbb39e36d5175bd856ea1",
+    "2": "40d6218c537f7f8965130b8ff2eb6ee99c58b65f",
+    "3": "d4e3aa608f641f1d2aa775637419c430e69be2ff",
+    "4": "9b1990d0d2d33b1c9e54f6274c59888622f7c0ec",
+    "5": "ec89ae7f684d658b9ec9ddc3a6a571fb0a19b1a3",
+    "6": "97766aa7fcdf6965ec33279627c84ee2150f4348",
+    "7": "90a05d304bc6acb2a3197e50167e6d92ab9b8b97",
+    "8": "773e8d40d8810180085203be24e3a95c9f49a5f5",
+    "9": "f239b0d1cdbc077ae8cd11eec1340cab96e083ae",
+    "10": "fdf3599637a92e63455ae38d4538f6bb8851085c",
+    "11": "150293636d59f487945cb987fdf22ac590a12527",
+    "12": "727c1698b07fdb1a4802e642e25915162cae4c6b",
+    "13": "1d258e16dacd602530a6c0e70118c7f1aa4b0085",
+    "14": "f999e0a688d3116c2aa555c490724643138fbdf7",
+    "15": "5822c607cb2eb3bc6fe5f788b9a4c5433045abc6",
+    "16": "a60e7c0081e6be5c485e659c93326834d2d9f593",
+    "17": "be059cbe59e5b4c2749c899d5300dc4a1497f7bc",
+    "18": "ca3594fa4affdbaee16ff71e1374b5b337356a81",
+    "19": "2a400bb34731da93b63fd7b7f016a12dbb478135",
+    "20": "637d4fd339a8de86a32433ed98bec2de1332a163",
+    "21": "66163043d13624c688318e685bc7830c09677942",
+    "22": "1567c862752763a33d493c77d4d0336665661e5d",
+    "23": "6c1ba390d975d9677d0159e4b1242ca1a45d0e00",
+    "24": "6fb87ae6a7f028064f30e1b232f47ca2836e70ed",
+    "25": "3dac40f51b1a46ac3d38c91f7e95e042cb029c6a",
+    "26": "1bcb78b508edbb00bf5f06f8521b41d617ba216a",
+    "27": "26c0655c098b9d055cff1b8b99ee9ec4cc7e4300",
+    "28": "b8cd69baf9a84621b970013ce92500b1d3fb62aa",
+    "29": "d49fb082b4c55f87790a02db4e0a2c3e1a0b8fcb",
+    "30": "032e37ea46e8438de2317e4dad8cbe85fe5a0b13",
+    "31": "5f418ea7a635593fa38b4db2232aa5e607913ff8",
+    "32": "6420aedcb6cfd67698b0d18327d3a3cd35b0d460",
+    "33": "304ef414b364553641487a62486dbe465f8a4e9b",
+    "34": "49ff3e00c9c6e127dd55c0e6fc1b692b2acd68cd",
+    "35": "e6d06e38b1e0f08be89f5165dcfabf9384d73694",
+    "36": "23d1011ad69f657fb485ee19acb670295531f10a",
+    "37": "d9709baa63d271e967bca54d1a12b1fb79e5f9f6",
+    "38": "a58ed17677e6c8f57546c288e17859f86c324ea5",
+    "39": "04af83c45de92d3f3486eda60e082b3b07b40543",
+    "40": "0b94f042beddfb063dab4c82b4fd5ed7d6d709a9"
+   },
+   "provinces_at_40": 28
+  }
+ },
+ "_note": "Row FUN, Session FUN-B6 - the road proved first (the rule in tools/_funb6_road.py's docstring, written before any FUN-B6 code). head: the three commanded campaigns on FUN-B5's tree as committed (87faa043), a sha1 of every turn's board. check: the working tree with every FUN-B6 seam down, compared turn by turn.",
+ "check": {
+  "seams_down": [
+   "backend.game_logic.battle_field:a_further_gun_corps_tells_less=False",
+   "backend.models.world_state:only_a_corps_covers_a_retreat=False"
+  ],
+  "runs": {
+   "CMD-H": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   },
+   "CMD-A": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   },
+   "CMD-M": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   }
+  },
+  "met": true
+ },
+ "check_built": {
+  "seams_down": [
+   "backend.game_logic.battle_field:a_general_reads_the_field_as_he_is=False",
+   "backend.game_logic.battle_field:weight_tells=False",
+   "backend.game_logic.battle_field:a_broken_line_gives_way=False",
+   "backend.game_logic.battle_field:the_chase_hauls=False",
+   "backend.game_logic.battle_field:a_further_gun_corps_tells_less=False",
+   "backend.models.world_state:a_beaten_army_has_a_road_home=False",
+   "backend.models.world_state:the_read_back_says_his_road=False",
+   "backend.models.world_state:only_a_corps_covers_a_retreat=False"
+  ],
+  "runs": {
+   "CMD-H": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   },
+   "CMD-A": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   },
+   "CMD-M": {
+    "same": 40,
+    "of": 40,
+    "differ": [],
+    "absent": [],
+    "provinces_at_40": 28
+   }
+  },
+  "met": true,
+  "_tree": "the tree as built, every FUN-B6 rule present and held down"
+ }
+}

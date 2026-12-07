@@ -306,7 +306,7 @@ WANTED = {
 
 
 def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted=None,
-          prepare=None, order=None, seeds=None, gun_corps: bool = False) -> dict:
+          prepare=None, order=None, seeds=None, gun_corps: bool = False, share: bool = False) -> dict:
     """The conversations, had with the real `/command` and `/battle_hand`.
     Row FUN, FUN-B3: this walk is FUN-B2's — its conversations are staged with
     FUN-B3's rules held DOWN (`funb1_field_walk.before_the_roads`) unless
@@ -319,13 +319,16 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
     guns are staged on the board they were written for — no gun corps on the
     map at the start (`INK_IRON_GUN_CORPS=0`, the suite's own pin) — unless
     `gun_corps` is passed (`tools/funb5_guns_walk.py`: the start as it ships).
-    Every corps' own guns are in every walk's battles, as shipped."""
+    Every corps' own guns are in every walk's battles, as shipped. Row FUN,
+    FUN-B6: the walks of record from before FUN-B6 stage with its battlefield
+    rule held DOWN (`funb1_field_walk.before_the_share`) unless `share` is
+    passed (`tools/funb6_card_walk.py`: the game as it ships)."""
     scenes = SCENES if scenes is None else scenes
     wanted = WANTED if wanted is None else wanted
     prepare = prepare or {}
     if str(ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(ROOT / "tools"))
-    from funb1_field_walk import before_the_roads
+    from funb1_field_walk import before_the_roads, before_the_share
     os.environ["INK_IRON_FIELD"] = "1"
     os.environ["INK_IRON_GUN_CORPS"] = "1" if gun_corps else "0"
     os.environ["LLM_MODE"] = "mock"
@@ -340,7 +343,7 @@ def stage(out_dir: pathlib.Path, names, roads: bool = False, scenes=None, wanted
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = {}
     snaps = {}
-    with TestClient(M.app) as client, before_the_roads(not roads):
+    with TestClient(M.app) as client, before_the_roads(not roads), before_the_share(not share):
         for name in names:
             kept = None
             for seed in (seeds or SEEDS):
@@ -539,11 +542,23 @@ def _panel_claims(rest, view, out) -> None:
         # scroll inside the panel — its answers stay in view, and a row with them
         small = view[1] < SMALL_WINDOW_H
         foot = panel.get("foot") or [0, 0, 0, 0]
-        if not small:
+        # FUNB6-27 (row FUN, FUN-B6, December 7): a card that stands close and is
+        # too full for its room even so scrolls on a window that is not small too
+        # — the biggest army (six corps and two gun corps) with text at 130 %
+        # asked 574 px of the 472 a 900-high window leaves it beside the field's
+        # fair third (to fit, the field would shrink to a fifth of the window).
+        # Its staff's warnings then stand first, where the card opens (below).
+        overfull = bool(panel.get("close")) and bool(panel.get("first"))
+        if not small and not overfull:
             out.append(f"the panel's words do not fit the room it was given {_when(rest)}")
         elif not _inside(foot, view) or not _hit(foot, panel["rect"]) or panel.get("rows_room", 0) < 28.0:
             out.append(f"on a small window the panel's answers are out of view, or no row shows ({_when(rest)}): "
                        f"foot {foot}, rows' room {panel.get('rows_room')}")
+    if panel.get("first"):
+        # FUNB6-27: a card whose rows scroll has the staff's warnings first in them
+        warned = [n for n, line in enumerate(panel.get("lines") or []) if str(line).startswith("! ")]
+        if warned != list(range(len(warned))):
+            out.append(f"the card's rows scroll and its warnings do not stand first ({_when(rest)})")
     said = rest["rects"]["said"]
     if _hit(said, plate):
         out.append(f"the hour's line runs into the panel {_when(rest)}")

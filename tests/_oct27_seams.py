@@ -308,6 +308,18 @@ OCT27_SEAMS_DOWN += [spec for row in FUNB5_SEAMS_BY_ROW for spec in FUNB5_SEAMS_
 # park, keep, road — each falls with the start's seam too).
 OCT27_SEAMS_DOWN += FUNB5_MAP_SEAMS_DOWN
 
+# Row FUN, Session FUN-B6 "the decisive blow, the general, and Ulm" (December
+# 6-7, 2026): the two rules the measure kept — a further gun corps at one edge
+# tells less, and only a corps of the line covers a beaten corps' retreat. A
+# board recorded before the session is replayed with both down (where no battle
+# is fought on a field the share never bites; the cover is also held down
+# through the environment). The session's other rules missed their marks and
+# were taken out with their switches. The seams' own rows:
+# `tests/_funb6_seams.py`.
+from tests._funb6_seams import FUNB6_SEAMS_BY_ROW  # noqa: E402
+
+OCT27_SEAMS_DOWN += [spec for row in FUNB6_SEAMS_BY_ROW for spec in FUNB6_SEAMS_BY_ROW[row]]
+
 
 def parse(spec: str):
     target, expr = str(spec).split("=", 1)

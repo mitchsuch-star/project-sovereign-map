@@ -1,0 +1,60 @@
+{
+ "arms": {
+  "ALL": {
+   "down": [],
+   "CMD-H": 28,
+   "bavaria": {
+    "CMD-H": {
+     "turn": 10,
+     "austria": "PEACE",
+     "france": "ALLIANCE",
+     "munich": "Bavaria"
+    },
+    "CMD-A": {
+     "turn": 10,
+     "austria": "PEACE",
+     "france": "ALLIANCE",
+     "munich": "Austria"
+    },
+    "CMD-M": {
+     "turn": 10,
+     "austria": "PEACE",
+     "france": "ALLIANCE",
+     "munich": "Austria"
+    }
+   },
+   "battles": {
+    "CMD-H": 19,
+    "CMD-A": 15,
+    "CMD-M": 15
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_bavaria_as_written": false,
+   "_bavaria_as_funb5": true
+  }
+ },
+ "_note": "Row FUN, Session FUN-B6 - the France band (23-28) on the commanded arms and Bavaria's standings at turn 10, per arm (the driver's own --seam holds an arm's rows down): the marks are in tools/_funb6_measure.py's docstring, written before the data.",
+ "funb5_bavaria": {
+  "CMD-H": {
+   "turn": 10,
+   "austria": "PEACE",
+   "france": "ALLIANCE",
+   "munich": "Bavaria"
+  },
+  "CMD-A": {
+   "turn": 10,
+   "austria": "PEACE",
+   "france": "ALLIANCE",
+   "munich": "Austria"
+  },
+  "CMD-M": {
+   "turn": 10,
+   "austria": "PEACE",
+   "france": "ALLIANCE",
+   "munich": "Austria"
+  }
+ },
+ "_tree": "the tree as it ships: SHARE and SCREEN up on ALL (R1, R2 and R3 taken out, December 7)"
+}

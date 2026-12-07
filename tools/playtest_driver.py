@@ -222,9 +222,13 @@ NO_HEADLINE = "(no headline)"
 # began before December 5, 2026, every gun corps on its court's bench; unset
 # or anything else, each great power's gun corps stands on the map at the
 # start. A run made before that day has no such key and began without them.)
+# (Row FUN, FUN-B6: `INK_IRON_RETREAT_COVER` — "0" lets any man of a beaten
+# corps' nation beside him cover his retreat, as before December 7, 2026;
+# unset or anything else, only a corps of the line does (no gun corps, no
+# remnant). A run made before that day has no such key and let any man cover.)
 BOARD_ENV_KEYS = ("SOVEREIGN_SCENARIO", "SOVEREIGN_SMOKE_START", "SOVEREIGN_MAP",
                   "SOVEREIGN_SEED", "LLM_MODE", "DEBUG_MODE", "INK_IRON_FIELD",
-                  "INK_IRON_GUN_CORPS")
+                  "INK_IRON_GUN_CORPS", "INK_IRON_RETREAT_COVER")
 # What THE_DRIVER_SETS_THE_BOARD_ENV sets. Each is the engine's own no-op:
 # `_resolve_scenario_path` / `_build_new_world` `.strip()` the scenario and the
 # smoke preset and read "" as unset; `europe` is `_resolve_sovereign_map`'s

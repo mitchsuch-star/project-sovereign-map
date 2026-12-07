@@ -3642,17 +3642,28 @@ class EnemyAI:
 
         # EXPOSED RETREATING TARGET: Just retreated and no ally to cover (+30%)
         if getattr(target, 'retreated_this_turn', False) and world:
-            # Check if there's a covering ally in the same region
-            covering_candidates = [
-                m
-                for m in world.get_friendly_marshals_in_region_indexed(
-                    target.location,
-                    target.nation,
-                    exclude_name=target.name,
-                )
-                if m.strength > 0
-                and not getattr(m, 'retreated_this_turn', False)
-            ]
+            # FUNB6-24 (row FUN, FUN-B6, the review, December 7, 2026): with SCREEN
+            # up the court reckons the cover as the battle fights it — the ONE
+            # rule (`combat_executor.covering_ally`): only a corps of the line
+            # covers a retreat. This list was a copy of the old rule: a gun corps
+            # or a remnant beside a beaten man left him covered here while the
+            # battle found him exposed. Down: the old list, as before.
+            from backend.models.world_state import only_a_corps_covers_a_retreat
+            if only_a_corps_covers_a_retreat():
+                from backend.commands.combat_executor import covering_ally
+                covering_candidates = [c for c in (covering_ally(world, target),) if c is not None]
+            else:
+                # Check if there's a covering ally in the same region
+                covering_candidates = [
+                    m
+                    for m in world.get_friendly_marshals_in_region_indexed(
+                        target.location,
+                        target.nation,
+                        exclude_name=target.name,
+                    )
+                    if m.strength > 0
+                    and not getattr(m, 'retreated_this_turn', False)
+                ]
             if not covering_candidates:
                 # EXPOSED - no ally to cover!
                 effective_ratio *= 1.30  # +30% bonus for vulnerable target

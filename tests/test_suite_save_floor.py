@@ -69,3 +69,28 @@ def test_the_pin_is_sensitive_to_a_missing_floor():
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, out.stderr[-500:]
     assert _is_repo_saves(out.stdout.strip().splitlines()[-1])
+
+
+def test_no_test_takes_the_floor_away():
+    """FUNB6-36 (December 7, 2026, found by the commit's gate): the battle-window
+    walks' fixtures (FUN-B2 to FUN-B6) put the suite's pins back after their stage
+    and took the save floor away with them, so the tests their worker ran after,
+    and every child process those tests started, had none: a child resolved the
+    repo's own ``saves/``, and the two pins above failed. A test may change the
+    floor and put it back, never take it away. Only these files remove the
+    variable, each inside a block that restores it or in a child's own
+    environment."""
+    allowed = {
+        "test_prebuild_fixes_2026_08_14.py",           # inside patch.dict, restored on exit
+        "test_serialization_played_world_census.py",   # put back as it was (absent before)
+        "test_suite_save_floor.py",                    # a child process's own environment
+    }
+    takers = set()
+    for path in (REPO_ROOT / "tests").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        if any(form in text for form in ('os.environ.pop("INK_IRON_SAVE_DIR"',
+                                         "os.environ.pop('INK_IRON_SAVE_DIR'",
+                                         'delenv("INK_IRON_SAVE_DIR"',
+                                         'del os.environ["INK_IRON_SAVE_DIR"]')):
+            takers.add(path.name)
+    assert takers <= allowed, sorted(takers - allowed)

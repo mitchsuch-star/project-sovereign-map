@@ -1,19 +1,44 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet (read the first block); then FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet, FUNB6-26 and FUNB6-37 at its head (read the first block); then FUN-5, S16, row TU, Session H
 
-## ▶ Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026; brought up to date December 6, 2026, after FUN-B5)
+## ▶ Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026; brought up to date December 7, 2026, after FUN-B6)
 
 > **▶ NEXT: row FUN, Session FUN-4 — the turn diet.** Its brief is kept below as it was decided ("(kept) NEXT
 > SESSION PROMPT — Row FUN, Session FUN-4: the turn diet", with §5.1 of the November 28 review, the strip of what
 > is coming) — read it; this block says only what changed since it was written. Open in Plan Mode (the user's
 > standing preference).
 >
-> **Before it:** FUN-B5's commit and push (his word; his game CLOSED first — the commit's gate runs the whole
-> suite, which opens game windows of its own), and his play of FUN-B5 — one question, **"Did your cannons matter in
-> the big battle — from where they stood?"** (the hand-over is the last paragraph of this block) — and his play of
-> FUN-B4, still owed: **"When the enemy fell on you, was the battle yours to fight?"** A "no" becomes a row fixed
-> before FUN-4. FUN-B5 also put a proposal to him (`docs/GAMEPLAY_REVIEW_2026_11_28.md` §12: R1 the decisive blow, R2
-> the general is the man, R3 earn Ulm — not built, a panel's three blocking flaws written beside it): if he takes it
-> up, his word homes it as a session of its own, before or after FUN-4 — his call.
+> **Before it:** FUN-B6's commit and push (his word; his game CLOSED first — the commit's gate runs the whole
+> suite, which opens game windows of its own), and his plays, one question each (the hand-overs are the last
+> paragraphs of this block): FUN-B6, **"Order 'Ney, attack Smola' on the first turn: did the card tell you plainly
+> who you would really be fighting?"**; FUN-B5, **"Did your cannons matter in the big battle — from where they
+> stood?"**; and FUN-B4, still owed: **"When the enemy fell on you, was the battle yours to fight?"** A "no" becomes a
+> row fixed before FUN-4. FUN-B5's proposal (`docs/GAMEPLAY_REVIEW_2026_11_28.md` §12: R1 the decisive blow, R2 the
+> general is the man, R3 earn Ulm) was built and measured in FUN-B6: all three missed their marks and were taken out
+> (§13). What would change the answer to his December 6 question is law 3 — one throw fixes the day's losses. A
+> change to it is NOT planned: if he asks for it, his word homes it as a session of its own with its own plan,
+> before or after FUN-4 — his call.
+>
+> **At FUN-4's head — FUNB6-26 (`BUG_FIXES.md`, the first of the two open rows FUN-B6 left):** with two of the player's gun
+> corps firing in from one edge, that edge's road mark finds no row on the battle window — the two batteries and
+> their names fill the rows behind his line, and the ground's words and the colours fill the room before it (the
+> full window, the third face: "Lannes, Murat's horse and the Guard come up here" not drawn; with text at 130 %, the
+> first face's back mark and the third face's near mark). The card's rows still say where and when every corps
+> comes up. Done when, on the two-gun day at 1600 × 900 (the full window and text at 130 %), every corps on the road
+> is named by a mark at the field's edge; the strict xfail `tests/test_funb6_the_card_on_screen.py::TestFunB6sCardOnScreen::test_every_corps_on_the_road_is_marked_beside_two_gun_corps` turns red the day it is fixed — promote it then.
+> Tried and not enough: the mark before our line, the second battery stacked beside the first (breaks FUN-B5's edge
+> claim, and Ney's name still blocks), a mark on two lines, the two batteries' markers merged. The walk:
+> `tools/funb6_card_walk.py` (FUN-B2's probe) — never beside another window test, the suite or a measure.
+>
+> **And FUNB6-37 (the second, found by FUN-B6's commit gate):** in the real-game walk of an army's task
+> (`tests/test_dd_b_the_client_hands.py`, row IC Session 3b), after "Stand down Ney (free) and list again" the
+> list came back with the actions in hand at 4 and nobody ticked, so Give stayed shut. The server ticks all three
+> rows at 4 (`directive._quote_locked`); no press in the walk unticks them; the step passed with its file run alone
+> on the same tree. Find the cause first: the step's assertion now prints the card it read — rows with no ticks
+> point at the list's builder or the card; no rows and a note point at the list's request failing
+> (`main.gd::_on_directive_quote` draws that card with the actions in hand). Ruled out: the stand-down and the
+> list's read share the state lock (`_LOCKED_READS`), and the client asks for the list inside the stand-down's
+> reply, so the harness cannot read the screen between them. Fix it with a test; done is the step passing in the
+> commit's gate.
 >
 > **What changed for FUN-4 since its brief:** the battle now stands on a field (FUN-B1 … FUN-B4), and an End Turn
 > of a played campaign may now stop at a battle's card before the turn goes on (FUN-B4, `SYSTEMS_REFERENCE.md`
@@ -28,6 +53,53 @@
 > (`EnemyAI._guns_march_to_their_army`): the enemy's list carries those marches, so count them in the measure's
 > turn lines. Every pitched battle's window now draws the guns (`SYSTEMS_REFERENCE.md` §247).
 >
+> FUN-B6 (December 6–7) changed no road of the turn: what stays is a battle's inner share and words, and SCREEN
+> (only a corps of the line covers a beaten man's retreat) changes who stands in a beaten man's place — the swap,
+> the quotes, the courts' odds. France reads 28 / 28 / 28 and the fourteen kept campaigns are FUN-B5's battle for
+> battle (430). Its switches are in `tests/_funb6_seams.py`; SCREEN is held down suite-wide
+> (`INK_IRON_RETREAT_COVER=0` in `tests/conftest.py`) and up in the game.
+>
+> **Where things stand — Row FUN, Session FUN-B6 ✅ BUILT AND MEASURED December 6–7, 2026** (`SYSTEMS_REFERENCE.md`
+> §248; `BUG_FIXES.md` §"Row FUN, Session FUN-B6", FUNB6-1 … FUNB6-37, two open — FUNB6-26 and FUNB6-37, at this session's head;
+> `GAMEPLAY_REVIEW_2026_11_28.md` §13): FUN-B5's proposal built by the plan he approved, each rule behind its own
+> switch and measured against marks written first — R1 the decisive blow (0 of 20 at Austerlitz, the mark 12; made
+> stronger it broke France as surely, the answer guard 38 of 154), R2 the general is the man (poor over able ×0.998,
+> the mark ×1.10), R3 earn Ulm (the straight attack still took Mack 4 of 7 with a road home, 6 of 7 with Austria in
+> Munich) — all three taken out, code and switch, by the plan's own rule (`FUNB6_TAKEN_OUT`). Four small rules stay,
+> each behind its own switch: SHARE (a further gun corps at one edge a quarter of the one before; met for both
+> sides), SCREEN (only a corps of the line covers a retreat), RIDERS (the chase names the horse that rides) and
+> GAVEWAY (a day whose loser the morale rule drove off says "Mack's army gives way."); with them the card's, the
+> read-back's and the Trust screen's words on who really stands and why (6 of 6 each, three fresh readers). The
+> guards on what ships: France 28 / 28 / 28, Bavaria at turn 10 as before, FUN-B1's two rules (×0.875; 430 of 430);
+> every switch down = FUN-B5 board for board (the fingerprint 150 of 150 and four kept sets; the road 40 of 40 × 3).
+> The answer to his question as it ships: no Austerlitz, the hand a way to lose, generals alike, Ulm handed over —
+> law 3. Pressed in the real game at his setup. The whole suite (`-n 10 --dist loadgroup`, December 7, 41 min
+> 46 s): 44,886 passed, none failed. Not committed — the commit and the push are the user's word.
+>
+> **What FUN-B6 learned, for this session:**
+> - A RULE CANNOT MOVE WHAT THE ONE THROW HAS ALREADY FIXED: R1, R2 and R3 each missed for law 3 — the throw sets
+>   a day's losses, the field only where and when. Before building on a battle, ask what the throw has decided.
+> - A PLAN THAT SAYS HOW A MISS ENDS SAVES THE ARGUMENT: "taken out, code and switch, and said" was written before
+>   the data, and all three went in one sitting; their names are listed (`FUNB6_TAKEN_OUT`) and the tests pin that
+>   none is left behind.
+> - THE SIBLING SWEEP AND THE PRESS FIND WHAT A MEASURE CANNOT: SCREEN (Smola's guns stepping forward for Mack) and
+>   RIDERS ("Davout's horse" of Murat's cavalry) came from sweeping the siblings of rules being built; GAVEWAY ("Both
+>   armies remain in the field." above a capture) from pressing the real game. A line that says what did not happen
+>   is a defect.
+> - ONE REGISTRY OF SWITCHES, READ BY EVERY HOLDER: FUN-B1's – FUN-B5's tests, the walks, the fingerprint and the road
+>   read `tests/_funb6_seams.py`, so the fourth switch joined all of them in one line; a switch on another module
+>   (GAVEWAY on `combat`) also needs its own hold in the measure's arm hook (`tools/_funb6_arm/sitecustomize.py`).
+> - A BATTLE WITH TWO CORPS ON ONE SIDE TAKES THE COORDINATED ROAD: `combat_executor` rebuilds the resolver's
+>   description there, in display names; a change to a battle's words must reach both roads (GAVEWAY's `shown`).
+> - A CHILD PROCESS'S ENVIRONMENT IS READ BEFORE IT IS CLEARED: the measure's arms started with no PATH or
+>   SYSTEMROOT and died on `import _overlapped` (FUNB6-22).
+> - THE BATTLE WINDOW AT 1600 × 900 IS FULL: two gun corps next door leave no row for a road mark (FUNB6-26), and a
+>   day of six corps with text at 130 % overflows the card even close (FUNB6-27 — it scrolls now, the staff's
+>   warnings first). Walk any new card line at 1600 × 900 and at 130 % before calling it done.
+> - A FIXTURE THAT PUTS THE SUITE'S PINS BACK PUTS BACK WHAT WAS THERE: the battle-window walks popped the save
+>   floor after their stage (FUNB6-36, found by the commit's gate), so a later test's child process saw the repo's
+>   own `saves/`. Keep the prior value and restore it; `test_no_test_takes_the_floor_away` refuses a pop.
+>
 > **Where things stand — Row FUN, Session FUN-B5 ✅ BUILT December 5–6, 2026** (`SYSTEMS_REFERENCE.md` §247;
 > `BUG_FIXES.md` §"Row FUN, Session FUN-B5", FUNB5-1 … FUNB5-47, none open; `GAMEPLAY_REVIEW_2026_11_28.md` §12):
 > a gun corps per power stands behind its line and fires over it into its own part and the next, or fires in from
@@ -39,7 +111,8 @@
 > ×1.05, France 28 / 28 / 28; missed and said — rule 2 (83 of 110), rule 4 (73 of 81), rule 6's massing (41 of
 > 154), C3 (a second gun corps next door adds more than the first). The trials on his December 6 question: no
 > Austerlitz (the one throw fixes the day's losses), the enemy plays the field as well whoever commands, the hand is
-> a way to lose, Ulm falls to the plain attack. Not committed — the commit and the push are the user's word.
+> a way to lose, Ulm falls to the plain attack. Committed as 87faa043 and pushed December 6, 2026, at his word
+> ("commit / push then do the work"; the commit's gate: 44,833 passed in 44 min 53 s).
 >
 > **What FUN-B5 learned, for this session:**
 > - A MARK THAT NEVER ASKS WHAT A THING ADDS SETTLES NOTHING: D6's mark said "a cheap trick" with the rule in and
@@ -115,6 +188,15 @@
 > Commit and push only at the user's word; his game must be CLOSED before the commit (the commit's gate runs the
 > whole suite, which opens game windows of its own).
 >
+> **The hand-over for his play of FUN-B6:** start the game for him (the server in its own console window, the
+> client with `--path`; never click in his game), then: "A new campaign. Type **Ney, attack Smola** — Smola's guns
+> stand with Mack's army at Swabia. The read-back says whom Ney will meet (the line in front of Smola's guns); give
+> the order, and the battle's card says first who the attack really falls on, and why. Press **Fight** and watch it
+> to the end. Then, if you like, **Davout, attack Mack**, and watch who gives way and whose horse rides them down.
+> One question: **did the card tell you plainly who you would really be fighting?**" Pressed so at his setup on
+> December 7 (`tools/dd_b_play.py`): the card's first warning "Smola's guns stand behind Mack's line: the attack
+> falls on Mack."
+>
 > **The hand-over for his play of FUN-B5:** start the game for him (the server in its own console window, the
 > client with `--path`; never click in his game), then: "A new campaign. Order **Soult, attack Mack** — Soult
 > stands at Lorraine beside Mack at Swabia, and Marmont's guns stand at Lorraine too; Smola's guns stand with Mack.
@@ -132,6 +214,39 @@
 > on and the morning report comes. One question: **when the enemy fell on you, was the battle yours to fight?**"
 > Probed through the real `/new_game` on thirty rolled campaigns, twice (the second time on the finished code): the
 > first End Turn brought a card every time (Milan eighteen and fifteen times, Franconia twelve and fifteen).
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-B6: the decisive blow, the general, and Ulm — ✅ BUILT AND MEASURED December 6–7, 2026, its three rules taken out (the plan as it was approved, kept)
+
+> **(✅ BUILT AND MEASURED December 6–7, 2026 — `SYSTEMS_REFERENCE.md` §248; `GAMEPLAY_REVIEW_2026_11_28.md` §13.)**
+> The brief came from the session that built FUN-B5: "Done when the user has approved a plan in Plan Mode. Build
+> only after that. Then measure, review, run the whole suite and write the records, as FUN-B5 did. Commit and push
+> only at his word." The user's word first: "commit / push then do the work" (FUN-B5 committed as 87faa043 and
+> pushed).
+>
+> **The plan he approved** (Plan Mode, December 6): FUN-B5's proposal — R1 "the decisive blow" (weight where his
+> line is thin shakes it; a broken centre or two of three parts shakes his whole army, by the Guard's road; horse or
+> the Guard held back chases a beaten army past the day's ceiling), R2 "the general is the man" (a commander left to
+> himself reads the field one hour late at skill 5, two at 4 or less), R3 "earn Ulm" (arm F: an enemy province with
+> no enemy corps, bordering his own soil, is a road home; arm A, only if F missed: Austria in Munich at the start),
+> and the smaller share for a further gun corps at one edge — each behind its own switch, answering the panel's
+> three dangers (a new recipe; the enemy using the blow as precisely; R3 moving the opening). Its one call, built as
+> recommended: the Emperor's hand is bigger than a general's (a general left to himself has no plan and one word a
+> stop). Not built, and not promised: one bold enemy army commander; a small corps sharing a big target's shells.
+>
+> **The marks, written before any data:** R1 — under the best hand the Allies give way in at least 12 fights of 20
+> on board A or B, and the best hand is worth ×1.25 the marshal's own; guards: no fixed recipe above ×1.10 or
+> turning more than 2 in 10, the blow answerable (the best hand keeps France on the field in at least half the fights
+> a broken line would lose it), no swing above ×1.25 on the kept battles. R2 — a poor lead leaves at least ×1.10
+> what an able one leaves; an able lead within ×1.075 of a general's best. R3 — Mack caught in at least 4 of 7 going
+> round and at most 1 of 7 straight at him; guards: the price at most ×1.10, the Archduke Charles caught a turn ahead
+> in at most 2 of 7, Bavaria at war with Austria at turn 10. Every rule: France 23–28 on three runs; every switch down
+> = FUN-B5 board for board; FUN-B1's two rules; the new words 5 of 6 each. **The rule for a miss:** "A rule that
+> misses its point or breaks a guard after tuning on dice 0–11 is taken out, code and switch, and said."
+>
+> **What came of it:** all three missed and were taken out; the share met and stays; three more small rules found on
+> the way stay (SCREEN, RIDERS, GAVEWAY) — the first block, §248, §13.
 
 ---
 

@@ -43,6 +43,52 @@ def _field_names(text: str, *marshals) -> str:
     return text
 
 
+# The closing sentence of a tactical day (`_generate_description`): both
+# armies were still standing when the day's outcome was read.
+_BOTH_REMAIN = "Both armies remain in the field."
+
+
+def the_day_says_who_gave_way() -> bool:
+    """FUN-B6's seam GAVEWAY (December 7, 2026 — found pressing the real game,
+    in the sibling sweep of RIDERS: a battle's words that say what did not
+    happen; a defect older than the field). A tactical day's sentence ends
+    "Both armies remain in the field.", written before the morale rule reads
+    the loser; when that rule then drives him off — the field has just shown
+    "Mack's army gives way." — the lines under it sent him fleeing or took him
+    prisoner ("Davout gains the advantage over Mack. ... Both armies remain in
+    the field." and then "MARSHAL CAPTURED — Mack is taken"). Up, the sentence
+    says who gave way: "Mack's army gives way." (`say_who_gave_way`, on both
+    roads: `resolve_battle` and its coordinated copy in `combat_executor`).
+    Words only: no figure, flag or event moves. Down: the old sentence, as
+    FUN-B5 had it."""
+    return True
+
+
+def say_who_gave_way(description: str, outcome: str, attacker, defender,
+                     attacker_forced: bool, defender_forced: bool, *,
+                     shown: bool = False) -> str:
+    """FUN-B6 GAVEWAY: a tactical day whose loser the morale rule drove off
+    names him in place of "Both armies remain in the field." (the victor is
+    never driven off by the day he won — W6-11). `shown`: the description
+    already speaks display names (`_field_names` ran — the coordinated road),
+    so the name is shown the same way. Any other day, or the seam down, is
+    left exactly as it was."""
+    if not description or not the_day_says_who_gave_way():
+        return description
+    if outcome == "attacker_tactical_victory" and defender_forced:
+        loser = defender
+    elif outcome == "defender_tactical_victory" and attacker_forced:
+        loser = attacker
+    else:
+        return description
+    if description.count(_BOTH_REMAIN) != 1:
+        return description
+    said = f"{getattr(loser, 'name', '')}'s army gives way."
+    if shown:
+        said = _field_names(said, attacker, defender)
+    return description.replace(_BOTH_REMAIN, said)
+
+
 def _build_tactical_prefix(
     attacker, defender,
     attacker_stance_message="", attacker_personality_message="",
@@ -1092,6 +1138,11 @@ class CombatResolver:
             defender.morale <= defender.get_rout_threshold(FORCED_RETREAT_THRESHOLD) and
             not _def_is_victor
         )
+        # FUN-B6 GAVEWAY: a tactical day whose loser the morale rule drives
+        # off says so (words only; the seam down = the old sentence).
+        base_description = say_who_gave_way(
+            base_description, outcome, attacker, defender,
+            attacker_forced_retreat, defender_forced_retreat)
 
         # Add forced retreat message to description if applicable
         retreat_message = ""
@@ -1599,13 +1650,13 @@ class CombatResolver:
                 f"{narrative} "
                 f"{attacker.name} gains the advantage over {defender.name}. "
                 f"Casualties: {attacker.name} {atk_casualties:,}, {defender.name} {def_casualties:,}. "
-                f"Both armies remain in the field."
+                f"{_BOTH_REMAIN}"
             ),
             "defender_tactical_victory": (
                 f"{narrative} "
                 f"{defender.name} holds the line. "
                 f"Casualties: {attacker.name} {atk_casualties:,}, {defender.name} {def_casualties:,}. "
-                f"Both armies remain in the field."
+                f"{_BOTH_REMAIN}"
             ),
             "stalemate": (
                 f"{narrative} "

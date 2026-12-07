@@ -66,6 +66,7 @@ def driven(tmp_path_factory):
     import backend.main as M
     from backend.commands import parse_preview
     prior = (M.world, M.game_state.get("world"), M.parser)
+    floor = os.environ.get("INK_IRON_SAVE_DIR")      # the suite's save floor (conftest); the stage sets its own
     stage_dir = tmp_path_factory.mktemp("funb5_talks")
     try:
         manifest = WALK.stage(stage_dir)             # raises the field and the gun corps' start for itself
@@ -78,9 +79,10 @@ def driven(tmp_path_factory):
         os.environ["INK_IRON_GUN_CORPS"] = "0"
         os.environ["SOVEREIGN_SCENARIO"] = "none"
         os.environ["SOVEREIGN_SEED"] = "historical"
-        os.environ.pop("INK_IRON_SAVE_DIR", None)
+        if floor is not None:                        # the save floor put back, never taken away (FUNB6-36)
+            os.environ["INK_IRON_SAVE_DIR"] = floor
     done = WALK.walk(stage_dir, tmp_path_factory.mktemp("funb5_walk"), time_scale=8.0)
-    return {"manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
+    return {"floor": floor, "manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
             "records": done["got"]["results"], "errors": done["got"]["script_errors"],
             "exit": done["got"]["exit"], "failed": done["failed"],
             "stances": done["record"]["stances_compared"], "seen": done["record"]["guns_seen"]}
@@ -128,6 +130,7 @@ class TestTheGunsOnScreen:
 
     def test_the_stage_leaves_the_suites_pins_as_they_were(self, driven):
         import os
+        assert driven["floor"] and os.environ.get("INK_IRON_SAVE_DIR") == driven["floor"]   # the save floor (FUNB6-36)
         assert os.environ.get("INK_IRON_FIELD") == "0"
         assert os.environ.get("INK_IRON_GUN_CORPS") == "0"
         assert os.environ.get("SOVEREIGN_SCENARIO") == "none"

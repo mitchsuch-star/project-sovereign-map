@@ -54,10 +54,16 @@ def _fun_b3s_own_turn(monkeypatch):
     `tests/test_funb4_the_hand_on_the_defence.py`. FUN-B5's seams (December 5,
     2026 — the guns) are held down here too: this file pins a gun corps coming
     by its road AS FUN-B3 BUILT IT, into the line behind its own men; the
-    battery, its range and its place are read in `tests/test_funb5_the_guns.py`."""
+    battery, its range and its place are read in `tests/test_funb5_the_guns.py`.
+    FUN-B6's seams (December 6-7, 2026 — of the decisive blow, the general
+    and Ulm only the gun corps' share and the cover of a retreat stayed; the
+    rest was measured, missed its marks and was taken out) are held down here
+    too: their own promises are read in `tests/test_funb6_a_further_gun_corps.py`
+    and `tests/test_funb6_the_cover_of_a_retreat.py`."""
     from tests._funb4_seams import FUNB4_SEAMS_DOWN
     from tests._funb5_seams import FUNB5_SEAMS_DOWN
-    hold_down(monkeypatch, FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN)
+    from tests._funb6_seams import FUNB6_SEAMS_DOWN
+    hold_down(monkeypatch, FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN + FUNB6_SEAMS_DOWN)
 
 
 @contextlib.contextmanager

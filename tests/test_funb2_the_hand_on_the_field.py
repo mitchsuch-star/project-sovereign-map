@@ -70,12 +70,18 @@ def _fun_b2s_own_battle(monkeypatch):
     And FUN-B5's (December 5, 2026 — the guns: a gun corps as a battery behind
     its line, "Mass the guns" turning the fire and moving nothing, its price):
     this file pins "Mass the guns" AS FUN-B2 BUILT IT, the guns walking to the
-    part named; the guns' own promises are read in `tests/test_funb5_the_guns.py`."""
+    part named; the guns' own promises are read in `tests/test_funb5_the_guns.py`.
+    FUN-B6's seams (December 6-7, 2026 — of the decisive blow, the general
+    and Ulm only the gun corps' share and the cover of a retreat stayed; the
+    rest was measured, missed its marks and was taken out) are held down here
+    too: their own promises are read in `tests/test_funb6_a_further_gun_corps.py`
+    and `tests/test_funb6_the_cover_of_a_retreat.py`."""
     from tests._funb3_seams import FUNB3_SEAMS_DOWN
     from tests._funb4_seams import FUNB4_SEAMS_DOWN
     from tests._funb5_seams import FUNB5_SEAMS_DOWN
+    from tests._funb6_seams import FUNB6_SEAMS_DOWN
     from tests._oct27_seams import hold_down
-    hold_down(monkeypatch, FUNB3_SEAMS_DOWN + FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN)
+    hold_down(monkeypatch, FUNB3_SEAMS_DOWN + FUNB4_SEAMS_DOWN + FUNB5_SEAMS_DOWN + FUNB6_SEAMS_DOWN)
 
 
 @contextlib.contextmanager

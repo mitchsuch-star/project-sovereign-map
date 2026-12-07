@@ -92,43 +92,23 @@ class TestIsEnemyNearby:
 
 
 # ═══════════════════════════════════════════════════════
-# 5A-18: _find_retreat_destination()
+# 5A-18: _find_retreat_destination() — RETIRED (row FUN, FUN-B6, December 7,
+# 2026; the review's M5): `WorldState.check_and_execute_retreats` and the
+# `WorldState._find_retreat_destination` only it called were dead (no caller;
+# the `Marshal.should_retreat` it asked does not exist) and are removed. The
+# live finders are `WorldState.get_safe_retreat_destination` (the player's and
+# the fate's) and `EnemyAI._find_retreat_destination` (the courts'), each with
+# tests of its own (`tests/test_w6_retreat_doctrine.py`, `tests/test_retreat_
+# system.py` and `tests/test_pc15_d_rulings_2026_08_15.py` among them).
 # ═══════════════════════════════════════════════════════
 
-class TestFindRetreatDestination:
-    """Allied marshal shouldn't block retreat destination."""
+class TestTheDeadFinderIsGone:
 
-    def test_allied_marshal_doesnt_block_retreat(self):
-        w = make_world()
-        ney = make_marshal(name="Ney", location="Belgium", strength=5000)
-        # Austrian in Paris (adjacent to Belgium) — at peace, shouldn't block
-        austrian = make_enemy(name="Schwarzenberg", location="Paris",
-                              strength=20000, nation="Austria")
-        place_marshals(w, ney, austrian)
-        # Paris is French-controlled, Austrian is at peace
-        paris = w.get_region("Paris")
-        paris.controller = "France"
-        result = w._find_retreat_destination(ney)
-        # Paris should be a valid retreat destination since Austria is at peace
-        assert result is not None
-
-    def test_war_enemy_blocks_retreat(self):
-        w = make_world()
-        ney = make_marshal(name="Ney", location="Belgium", strength=5000)
-        wellington = make_enemy(name="Wellington", location="Paris",
-                                strength=20000, nation="Britain")
-        place_marshals(w, ney, wellington)
-        paris = w.get_region("Paris")
-        paris.controller = "France"
-        # Set all other French-adjacent regions to non-French to isolate the test
-        belgium = w.get_region("Belgium")
-        for adj_name in belgium.adjacent_regions:
-            adj = w.get_region(adj_name)
-            if adj and adj_name != "Paris":
-                adj.controller = "Britain"
-        # Paris blocked by Wellington (at war), no other French regions
-        result = w._find_retreat_destination(ney)
-        assert result is None  # All retreat destinations blocked
+    def test_only_the_live_finders_remain(self):
+        from backend.models.world_state import WorldState
+        assert not hasattr(WorldState, "check_and_execute_retreats")
+        assert not hasattr(WorldState, "_find_retreat_destination")
+        assert callable(WorldState.get_safe_retreat_destination)
 
 
 # ═══════════════════════════════════════════════════════

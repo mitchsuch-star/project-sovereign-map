@@ -2758,6 +2758,13 @@ func _mark_rects(spots: Dictionary, taken: Array) -> Dictionary:
 		for n in range(1, 13):
 			places.append(Vector2(mid_x - slide * float(n), y))
 			places.append(Vector2(mid_x + slide * float(n), y))
+		# FUNB6-28 (row FUN, FUN-B6, December 7) — then hard against either side
+		# of the sheet. The slides step a twelfth of the mark's width, and where
+		# the room left is narrower than a step they stepped over it: seen at
+		# 1600x900 with text at 130 %, "Davout and Senarmont's guns come up here"
+		# had 452 px beside the right's mark, needed 445, and was not drawn.
+		places.append(Vector2(_sheet_rect.position.x + 2.0, y))
+		places.append(Vector2(_sheet_rect.end.x - 2.0 - dim.x, y))
 		for at in places:
 			var r := Rect2(at as Vector2, dim)
 			# A mark says "here": it stands at its own edge, on its own side of the

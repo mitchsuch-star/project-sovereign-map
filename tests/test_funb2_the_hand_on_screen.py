@@ -58,7 +58,9 @@ def driven(tmp_path_factory):
         pytest.skip("the Godot engine is not on this machine")
     import backend.main as M
     from backend.commands import parse_preview
+    import os
     prior = (M.world, M.game_state.get("world"), M.parser)
+    floor = os.environ.get("INK_IRON_SAVE_DIR")      # the suite's save floor (conftest); the stage sets its own
     stage_dir = tmp_path_factory.mktemp("funb2_talks")
     try:
         manifest = WALK.stage(stage_dir, list(WALK.SCENES))      # raises the field for itself
@@ -69,15 +71,15 @@ def driven(tmp_path_factory):
         # the suite's pins, put back — and LEFT so (FUNB3-47: a monkeypatch set to "0" here and
         # then undone put back the "1" the stage had set; the next module of this lane staged its
         # board with the field up before any test's own pin)
-        import os
         os.environ["INK_IRON_FIELD"] = "0"
         os.environ["SOVEREIGN_SCENARIO"] = "none"
         os.environ["SOVEREIGN_SEED"] = "historical"
-        os.environ.pop("INK_IRON_SAVE_DIR", None)
+        if floor is not None:                        # the save floor put back, never taken away (FUNB6-36)
+            os.environ["INK_IRON_SAVE_DIR"] = floor
     done = WALK.walk(stage_dir, tmp_path_factory.mktemp("funb2_walk"), time_scale=8.0)
     talks = {name: json.loads((stage_dir / f"{name}.json").read_text(encoding="utf-8"))
              for name in WALK.SCENES if (stage_dir / f"{name}.json").exists()}
-    return {"manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
+    return {"floor": floor, "manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
             "records": done["got"]["results"], "errors": done["got"]["script_errors"],
             "engine": done["got"]["engine_errors"], "exit": done["got"]["exit"],
             "failed": done["failed"], "talks": talks}
@@ -96,6 +98,7 @@ class TestTheHandOnScreen:
 
     def test_the_stage_leaves_the_suites_pins_as_they_were(self, driven):
         import os
+        assert driven["floor"] and os.environ.get("INK_IRON_SAVE_DIR") == driven["floor"]   # the save floor (FUNB6-36)
         assert os.environ.get("INK_IRON_FIELD") == "0"
         assert os.environ.get("SOVEREIGN_SCENARIO") == "none"
         assert os.environ.get("SOVEREIGN_SEED") == "historical"

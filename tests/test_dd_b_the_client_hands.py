@@ -2635,7 +2635,9 @@ class TestRowIC12AnArmysTask:
         again = walk["offer"]
         assert "Ney stands down and awaits your orders." in _ic_log(again), _ic_log(again)
         card = _ic_card(again)
-        assert card["visible"] is True and card["give_disabled"] is False and card["offer_text"] == ""
+        # (FUNB6-37, OPEN: once, under the commit's gate, this card came back with nobody ticked — the card
+        # it read is printed, so the next failure is on the record)
+        assert card["visible"] is True and card["give_disabled"] is False and card["offer_text"] == "", card
         assert "Davout" in card["members"]
         # the list drawn again stands where the first stood (the first play's "bobbing"):
         # the same x, and the same top — or, where the new list is the taller (three men

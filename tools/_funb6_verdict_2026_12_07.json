@@ -1,0 +1,497 @@
+{
+ "_note": "Row FUN, Session FUN-B6 - every mark read together (tools/_funb6_measure.py): R1, R2 and R3 on the tree as built, SHARE and the guards on the tree as it ships",
+ "R1": {
+  "readings": {
+   "as built": {
+    "read_on": [
+     "ALL",
+     "ALL"
+    ],
+    "point": {
+     "boards": {
+      "A": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.2301,
+       "met": false
+      },
+      "B": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.0784,
+       "met": false
+      }
+     },
+     "met": false
+    },
+    "recipe": true,
+    "swing": true,
+    "answered": {
+     "broke": 35,
+     "kept_on": 0,
+     "met": false
+    },
+    "met": false
+   },
+   "LINE_SHOCK=40": {
+    "read_on": [
+     "ALL [LINE_SHOCK=40]",
+     "(not read: the point missed)"
+    ],
+    "point": {
+     "boards": {
+      "A": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.2301,
+       "met": false
+      },
+      "B": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.0784,
+       "met": false
+      }
+     },
+     "met": false
+    },
+    "recipe": null,
+    "swing": null,
+    "answered": {
+     "broke": 0,
+     "kept_on": 0,
+     "met": null
+    },
+    "met": false
+   },
+   "LINE_SHOCK=60": {
+    "read_on": [
+     "ALL [LINE_SHOCK=60]",
+     "(not read: the point missed)"
+    ],
+    "point": {
+     "boards": {
+      "A": {
+       "gave_of_20": 5.8,
+       "best_x_own": 1.2449,
+       "met": false
+      },
+      "B": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.0784,
+       "met": false
+      }
+     },
+     "met": false
+    },
+    "recipe": null,
+    "swing": null,
+    "answered": {
+     "broke": 0,
+     "kept_on": 0,
+     "met": null
+    },
+    "met": false
+   },
+   "LINE_SHOCK=80": {
+    "read_on": [
+     "ALL [LINE_SHOCK=80]",
+     "R1 [LINE_SHOCK=80]"
+    ],
+    "point": {
+     "boards": {
+      "A": {
+       "gave_of_20": 20.0,
+       "best_x_own": 1.5561,
+       "met": true
+      },
+      "B": {
+       "gave_of_20": 0.0,
+       "best_x_own": 1.0815,
+       "met": false
+      }
+     },
+     "met": true
+    },
+    "recipe": true,
+    "swing": true,
+    "answered": {
+     "broke": 154,
+     "kept_on": 38,
+     "met": false
+    },
+    "met": false
+   }
+  },
+  "board_A_best_over_own_by_arm": {
+   "B5": 1.1794,
+   "R1-W": 1.1794,
+   "R1-L": 1.2301,
+   "R1-C": 1.2301,
+   "R1": 1.2301
+  },
+  "taken_out": true
+ },
+ "R2": {
+  "readings": {
+   "as built": {
+    "left": {
+     "middling": 1.0479,
+     "able": 1.0283,
+     "poor": 1.0265
+    },
+    "poor_over_able": 0.9982,
+    "a": false,
+    "b": true,
+    "late": {
+     "middling": [
+      3,
+      132
+     ],
+     "able": [
+      0,
+      264
+     ],
+     "poor": [
+      23,
+      180
+     ]
+    },
+    "met": false
+   },
+   "R2": {
+    "left": {
+     "middling": 1.0391,
+     "able": 1.0285,
+     "poor": 1.0249
+    },
+    "poor_over_able": 0.9965,
+    "a": false,
+    "b": true,
+    "late": {
+     "middling": [
+      3,
+      132
+     ],
+     "able": [
+      0,
+      264
+     ],
+     "poor": [
+      34,
+      180
+     ]
+    },
+    "met": false
+   },
+   "R2 [EYE_LATE=4]": {
+    "left": {
+     "middling": 1.0391,
+     "able": 1.0285,
+     "poor": 1.0249
+    },
+    "poor_over_able": 0.9965,
+    "a": false,
+    "b": true,
+    "late": {
+     "middling": [
+      3,
+      132
+     ],
+     "able": [
+      0,
+      264
+     ],
+     "poor": [
+      34,
+      180
+     ]
+    },
+    "met": false
+   }
+  },
+  "taken_out": true
+ },
+ "R3": {
+  "readings": {
+   "F (ALL)": {
+    "round": 7,
+    "straight": 4,
+    "ahead_charles": 1,
+    "ahead_mack": 7,
+    "price_x": 0.3404,
+    "point": false,
+    "price": true,
+    "able": true,
+    "met": false
+   },
+   "F alone (R3)": {
+    "round": 7,
+    "straight": 5,
+    "ahead_charles": 1,
+    "ahead_mack": 7,
+    "price_x": 0.4471,
+    "point": false,
+    "price": true,
+    "able": true,
+    "met": false
+   },
+   "A (captures answered)": {
+    "round": 7,
+    "straight": 6,
+    "ahead_charles": 7,
+    "ahead_mack": 7,
+    "price_x": 0.6193,
+    "point": false,
+    "price": true,
+    "able": false,
+    "met": false
+   }
+  },
+  "bavaria_as_funb5_as_built": true,
+  "taken_out": true,
+  "ulm_as_it_ships": {
+   "ALL": {
+    "round": 7,
+    "straight": 6,
+    "ahead_charles": 1,
+    "ahead_mack": 7,
+    "price_x": 0.4631,
+    "point": false,
+    "price": true,
+    "able": true,
+    "met": false
+   },
+   "B5": {
+    "round": 7,
+    "straight": 6,
+    "ahead_charles": 1,
+    "ahead_mack": 7,
+    "price_x": 0.4631,
+    "point": false,
+    "price": true,
+    "able": true,
+    "met": false
+   }
+  }
+ },
+ "SHARE": {
+  "tuning_as_built": {
+   "SHARE": {
+    "met": false,
+    "met_scored": null,
+    "sides": {
+     "france": {
+      "one_x_none": 1.0071,
+      "two_x_one": 1.0134,
+      "battles": 24,
+      "met": false
+     },
+     "courts": {
+      "one_x_none": 1.0311,
+      "two_x_one": 1.0214,
+      "battles": 24,
+      "met": true
+     }
+    }
+   },
+   "SHARE [SHARE_STEP=0.35]": {
+    "met": false,
+    "met_scored": false,
+    "sides": {
+     "france": {
+      "one_x_none": 1.0071,
+      "two_x_one": 1.009,
+      "battles": 24,
+      "met": false,
+      "chosen": {
+       "one_x_none": 1.0079,
+       "two_x_one": 1.0083,
+       "met": false
+      },
+      "scored": {
+       "one_x_none": 1.0066,
+       "two_x_one": 1.0093,
+       "met": false
+      }
+     },
+     "courts": {
+      "one_x_none": 1.0311,
+      "two_x_one": 1.0119,
+      "battles": 24,
+      "met": true,
+      "chosen": {
+       "one_x_none": 1.0312,
+       "two_x_one": 1.0121,
+       "met": true
+      },
+      "scored": {
+       "one_x_none": 1.0306,
+       "two_x_one": 1.0125,
+       "met": true
+      }
+     }
+    }
+   },
+   "SHARE [SHARE_STEP=0.25]": {
+    "met": true,
+    "met_scored": true,
+    "sides": {
+     "france": {
+      "one_x_none": 1.0071,
+      "two_x_one": 1.003,
+      "battles": 24,
+      "met": true,
+      "chosen": {
+       "one_x_none": 1.0079,
+       "two_x_one": 1.0023,
+       "met": true
+      },
+      "scored": {
+       "one_x_none": 1.0066,
+       "two_x_one": 1.0032,
+       "met": true
+      }
+     },
+     "courts": {
+      "one_x_none": 1.0311,
+      "two_x_one": 1.0093,
+      "battles": 24,
+      "met": true,
+      "chosen": {
+       "one_x_none": 1.0312,
+       "two_x_one": 1.0091,
+       "met": true
+      },
+      "scored": {
+       "one_x_none": 1.0306,
+       "two_x_one": 1.0095,
+       "met": true
+      }
+     }
+    }
+   },
+   "SHARE [SHARE_STEP=0.15]": {
+    "met": true,
+    "met_scored": true,
+    "sides": {
+     "france": {
+      "one_x_none": 1.0071,
+      "two_x_one": 1.0026,
+      "battles": 24,
+      "met": true,
+      "chosen": {
+       "one_x_none": 1.0079,
+       "two_x_one": 1.002,
+       "met": true
+      },
+      "scored": {
+       "one_x_none": 1.0066,
+       "two_x_one": 1.003,
+       "met": true
+      }
+     },
+     "courts": {
+      "one_x_none": 1.0311,
+      "two_x_one": 1.0038,
+      "battles": 24,
+      "met": true,
+      "chosen": {
+       "one_x_none": 1.0312,
+       "two_x_one": 1.0046,
+       "met": true
+      },
+      "scored": {
+       "one_x_none": 1.0306,
+       "two_x_one": 1.0037,
+       "met": true
+      }
+     }
+    }
+   }
+  },
+  "as_it_ships": {
+   "met": true,
+   "met_scored": true,
+   "sides": {
+    "france": {
+     "one_x_none": 1.0121,
+     "two_x_one": 1.0046,
+     "battles": 24,
+     "met": true,
+     "chosen": {
+      "one_x_none": 1.0124,
+      "two_x_one": 1.0045,
+      "met": true
+     },
+     "scored": {
+      "one_x_none": 1.0122,
+      "two_x_one": 1.0043,
+      "met": true
+     }
+    },
+    "courts": {
+     "one_x_none": 1.0211,
+     "two_x_one": 1.0097,
+     "battles": 24,
+     "met": true,
+     "chosen": {
+      "one_x_none": 1.0218,
+      "two_x_one": 1.0098,
+      "met": true
+     },
+     "scored": {
+      "one_x_none": 1.0202,
+      "two_x_one": 1.0098,
+      "met": true
+     }
+    }
+   }
+  },
+  "kept": true
+ },
+ "every_as_it_ships": {
+  "band": true,
+  "band_reading": [
+   28,
+   28,
+   28
+  ],
+  "bavaria_as_funb5": true,
+  "rule1": true,
+  "rule1_worst": 0.875,
+  "rule2": true,
+  "rule2_reading": [
+   430,
+   430
+  ]
+ },
+ "every_as_built": {
+  "band": true,
+  "band_reading": [
+   28,
+   28,
+   27
+  ],
+  "bavaria_as_funb5": true,
+  "rule1": false,
+  "rule1_worst": 1.0213,
+  "rule2": false,
+  "rule2_reading": [
+   414,
+   415
+  ]
+ },
+ "austerlitz_as_it_ships": {
+  "A": {
+   "own_gave_of_20": 0.0,
+   "best_gave_of_20": 0.0,
+   "best_exchange": 1.597,
+   "best_x_own": 1.1794
+  },
+  "B": {
+   "own_gave_of_20": 0.0,
+   "best_gave_of_20": 0.0,
+   "best_exchange": 1.433,
+   "best_x_own": 1.0772
+  }
+ },
+ "switches": "every switch down is FUN-B5 board for board: tools/_funb6_fingerprint.py --check and tools/_funb6_road.py --check (their own records), not this tool",
+ "_tree": "the tree as it ships: SHARE and SCREEN up on ALL (R1, R2 and R3 taken out, December 7)"
+}

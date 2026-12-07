@@ -220,6 +220,19 @@ ROW FUN, SESSION FUN-B5 — "the guns" (December 5, 2026;
     (`GUN_FEAR` against `CORPS_GUN_FEAR`), the reach, the fire from next door,
     the massing, the duel, and men killed. With that seam down (`every_corps_brings_guns`) only a gun corps
     has guns, and a battle with none shows no cannon.
+
+ROW FUN, SESSION FUN-B6 — "the decisive blow, the general, and Ulm" (December
+6-7, 2026; `docs/SYSTEMS_REFERENCE.md` §248). Law 14 is AMENDED: A FURTHER GUN
+CORPS TELLS LESS (`a_further_gun_corps_tells_less`) — of a side's gun corps
+firing in from next door at one edge, the largest frightens at `EDGE_SHARE` of
+a gun on the field and each after it at `SHARE_STEP` of the one before (FUN-B5
+measured a second gun corps next door adding more than the first). With its
+seam down each counts `EDGE_SHARE`, as FUN-B5 had it. And law 7 (c)'s chase is
+told of the horse that rides (`the_chase_names_its_horse`, words only): "Murat's
+horse rides down the beaten army", where FUN-B1's line put the army's lead's
+name on another man's horse. The session's other field rules — the general's
+eye, weight, the broken line, the chase's haul — were built, measured against
+marks written before the data, missed them, and were taken out (§248).
 """
 from __future__ import annotations
 
@@ -322,6 +335,10 @@ MASS_SURE = 10           # a careful commander masses where his massed guns can 
 NO_GUN_CORPS = "You have no gun corps in this battle. Each corps' own guns stay with it."
 # what a battery is doing, in the record: firing · silenced · ridden down · limbered up · gone with its army
 GUNS_FIRE, GUNS_SILENT, GUNS_RIDDEN, GUNS_LIMBER, GUNS_GONE = 0, 1, 2, 3, 4
+# Row FUN, FUN-B6 — a further gun corps tells less (law 14, amended). Tuned on the
+# measure's dice 0-11 (0.5 as built and 0.35: a second gun corps still added more
+# than the first; 0.25: less) and judged on dice 20-39 (tools/_funb6_measure.py).
+SHARE_STEP = 0.25        # of the gun corps next door at one edge, what each after the largest counts of the one before
 
 # kind -> (the feature of one part, the word for the other two, the defender's
 # edge there, his edge elsewhere). The three edges average one: the ground
@@ -570,6 +587,28 @@ def a_corps_the_day_ended_before_never_came() -> bool:
     read the field. Down: nothing is marked, as FUN-B4 had it - a rescue it
     wrote moves a marshal's bond, so the road (`tools/_funb5_road.py`) reads
     FUN-B4's board only with this seam down too."""
+    return True
+
+
+def a_further_gun_corps_tells_less() -> bool:
+    """FUN-B6's seam for the proposal's smaller item (`docs/GAMEPLAY_REVIEW_
+    2026_11_28.md` §12, §13; FUN-B5's C3, missed: a second gun corps next door
+    added more than the first). Up: of a side's gun corps firing in from next
+    door at one edge, the largest counts `EDGE_SHARE` of a gun on the field and
+    each after it `SHARE_STEP` of the one before it (law 14). Down: each counts
+    `EDGE_SHARE`, as FUN-B5 had it."""
+    return True
+
+
+def the_chase_names_its_horse() -> bool:
+    """FUN-B6's seam RIDERS (December 7, 2026 — the sibling sweep of the
+    session's chase line, found by the blind reading's battle and kept when the
+    chase's haul was taken out; a defect of FUN-B1's): up, the chase's hour line
+    names the horse that rides the beaten army down as every line names a corps
+    (`_riders`: "Murat's horse rides down the beaten army."). FUN-B1's line put
+    the army's lead's name on whatever horse rode ("Ney's horse rides down the
+    beaten army" of Murat's cavalry). Words only: no figure, no event, no block
+    moves. Down: the lead's name, as FUN-B1 to FUN-B5 had it."""
     return True
 
 
@@ -1314,7 +1353,16 @@ class _Field:
                 gun["guns"] = _int_or(raw.get("guns"), 0)
                 gun["edge"] = gun.get("edge") if gun.get("edge") in EDGES else "own"
                 gun["aim"] = ""
+                gun["share"] = EDGE_SHARE
                 out[side].append(gun)
+            if a_further_gun_corps_tells_less():
+                # FUN-B6: of the gun corps at one edge, the largest counts in full
+                for edge in EDGES:
+                    at = sorted((gun for gun in out[side] if gun["edge"] == edge),
+                                key=lambda gun: (-gun["guns"], str(gun.get("name") or ""), gun["id"]))
+                    for rank, gun in enumerate(at):
+                        if rank:
+                            gun["share"] = EDGE_SHARE * SHARE_STEP ** rank
         return out
 
     @staticmethod
@@ -1511,7 +1559,7 @@ class _Field:
                 gun["aim"] = part
                 if not part:
                     continue
-                bear[side][part] += gun["guns"] * EDGE_SHARE
+                bear[side][part] += gun["guns"] * gun["share"]
                 seen = bool(gun.get("seen"))           # (the fog law: an unseen corps' guns are not counted out)
                 told[side][part] += gun["guns"] if seen else 0
                 self.shots.append([gun["id"], part, 0, int(gun["guns"]) if seen else 0])
@@ -1790,7 +1838,7 @@ class _Field:
                 total += b.guns * (self._aim(side, b).get(part) or 0.0)
         for gun in self.edge_guns[side]:
             if self._edge_aim(side, gun) == part:
-                total += gun["guns"] * EDGE_SHARE
+                total += gun["guns"] * gun["share"]
         return total
 
     def _massed_fear(self, side: int, part: str, hour: Optional[int] = None) -> float:
@@ -1802,9 +1850,10 @@ class _Field:
         foe = 1 - side
         duel = the_guns_duel() and any(self._fires(e) for e in self._guns_behind(foe, part))
         guns = 0.0
+        shares = {str(gun["name"]): gun["share"] for gun in self.edge_guns[side]}
         for _name, count, stands in self._guns_that_bear(side, part, hour=hour):
             if stands == NEXT_DOOR:
-                guns += count * EDGE_SHARE
+                guns += count * shares.get(str(_name), EDGE_SHARE)
             else:
                 guns += count * ((1.0 - DUEL_SHARE) if duel else 1.0)
         return min(GUN_FEAR_CAP * MASS_FEAR, GUN_FEAR * MASS_FEAR * guns / 10.0)
@@ -3182,8 +3231,12 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
             return f"{lead}'s army is destroyed: not a man of it is left on the field."
         return f"{lead}'s army gives way."
     if kind == "pursue":
-        return (f"{lead}'s horse rides down the beaten army." if event.get("horse")
-                else f"{lead}'s men press the beaten army off the field.")
+        if event.get("horse"):
+            riders = _riders(field, side) if the_chase_names_its_horse() else []   # FUN-B6 RIDERS
+            if riders:
+                return f"{_listed(riders)} {'ride' if len(riders) > 1 else 'rides'} down the beaten army."
+            return f"{lead}'s horse rides down the beaten army."
+        return f"{lead}'s men press the beaten army off the field."
     if kind == "carry":
         if event.get("open"):
             return f"{corps} finds no enemy before him on {his_lead}'s {_wing(foe, part)}."
@@ -3267,6 +3320,26 @@ def _line_for(field: "_Field", event: Dict[str, Any]) -> str:
             return f"{wing} gains ground{(' ' + where) if where else ''}."
         return f"{corps}'s men gain ground{(' ' + where) if where else ''}."
     return ""
+
+
+def _riders(field: "_Field", side: int) -> List[str]:
+    """FUN-B6 RIDERS: the horse that chases a beaten army in this hour — each
+    corps of `side` with horse on the field and not broken (the chase's own
+    test, `_rout`), most horse first, then by name; called as every line calls
+    a corps (`_called`: "Murat's horse", "Napoleon's Guard"), and a corps of
+    foot or the army's lead by his name ("Ney's horse")."""
+    horse: Dict[int, int] = {}
+    for b in field._of(side):
+        if b.arm == "cavalry" and b.mood != BROKEN and b.at != OFF and b.men > 0:
+            horse[b.corps] = horse.get(b.corps, 0) + b.men
+    rows = field.rows[side]
+    out: List[str] = []
+    for index in sorted(horse, key=lambda i: (-horse[i], str(rows[i].get("name") or ""))):
+        row = rows[index]
+        who = _name(row.get("name"))
+        called, _many = _called(row, who)
+        out.append(called if called.endswith(("'s horse", "'s Guard")) else f"{who}'s horse")
+    return out
 
 
 def _called(row: Optional[Dict[str, Any]], name: str = "") -> tuple:

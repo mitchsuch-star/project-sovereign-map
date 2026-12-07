@@ -33,12 +33,12 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 > its plans are `docs/CODE_HEALTH_PLAN.md` and `docs/UX_UI_REVIEW_PLAN.md`.
 > **`docs/STATUS.md` ▶ NEXT UP says what is next, what landed last and what the
 > user owes — read it first, every session.** S14b–S14k (§152–§160); RE ✅ Nov 2; AU ✅ Nov 3–6;
-> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–3, B1–5 ✅ Nov 25–Dec 6 (§239–§247); then FUN-4–5, S16, TU, H**.
+> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–3, B1–6 ✅ Nov 25–Dec 7 (§239–§248); then FUN-4–5, S16, TU, H**.
 
-**▶ LIVE STATE (Dec 6, 2026).** Last three rows:
+**▶ LIVE STATE (Dec 7, 2026).** Last three rows:
+- **Row FUN FUN-B6 (Dec 7) — the blow tried, out (§248)**.
 - **Row FUN FUN-B5 (Dec 6) — the guns (§247)**.
 - **Row FUN FUN-B4 (Nov 30) — the defence (§246)**.
-- **Row FUN FUN-B3 (Nov 29) — roads, the horse (§245)**.
 
 **Open with the user:** the certificate (a purchase).
 

@@ -848,6 +848,27 @@ def a_lone_gun_corps_closes_no_road() -> bool:
     return the_gun_corps_stand()
 
 
+def only_a_corps_covers_a_retreat() -> bool:
+    """SCREEN (row FUN, Session FUN-B6, December 7, 2026 — found in the sibling
+    sweep of the session's retreat rule, kept when that rule was taken out):
+    the old ALLY COVERS RETREAT rule (`combat_executor.covering_ally`) put in a
+    beaten corps' place any man of his nation who stood in his province and had
+    not fallen back too — a gun corps, a remnant of a few hundred men, a broken
+    corps. Smola's 3,000 guns "stepped forward" for Mack's beaten army and
+    fought as a line of foot, though an attack NAMED at the guns falls on
+    Mack's line (FUN-B5 COVER, `line_before_the_guns`): whichever man the
+    attacker named, the guns fought. Up: only a corps of the line covers a
+    retreat — no gun corps, no remnant, none broken or taken
+    (`line_beside_the_guns`, the line FUN-B5's own rule reads); with none, the
+    beaten corps stands exposed, as he does with no one beside him. The swap,
+    every quote of the battle, the card and the courts' odds read the one rule
+    (`answering_defender`). Down (and held down suite-wide through the
+    environment, `INK_IRON_RETREAT_COVER=0` in `tests/conftest.py`, as the
+    field and the gun corps' start are, so every board recorded before the
+    session reads as it was recorded): any man covers, as before."""
+    return os.environ.get("INK_IRON_RETREAT_COVER", "") != "0"
+
+
 def gun_park_is_full(marshal) -> bool:
     """PARK: True where `marshal` is a gun corps one more levy does not fit
     in (`ARTILLERY_RECRUIT_AMOUNT` over `GUN_CORPS_MAX_MEN`). ONE source: the
@@ -18616,74 +18637,6 @@ class WorldState:
             # key, never a replacement of the int `turn` (Godot int pin).
             "calendar_label": self.get_calendar_label(),
         }
-
-    def check_and_execute_retreats(self) -> List[Dict]:
-        """
-        Check all player marshals and execute retreats if needed.
-
-        Returns:
-            List of retreat events
-        """
-        retreat_events = []
-
-        for marshal in self.get_player_marshals():
-            if marshal.should_retreat():
-                # Find nearest friendly region
-                retreat_to = self._find_retreat_destination(marshal)
-
-                if retreat_to:
-                    old_location = marshal.location
-                    marshal.location = retreat_to
-                    # MC-1c: direct location assignment bypasses move_to —
-                    # a retreat (a move AND a rout) uncoils Iron Resolve.
-                    marshal.clear_iron_resolve()
-                    # Enter retreat recovery system (replaces legacy just_retreated flag)
-                    marshal.retreating = True
-                    marshal.retreat_recovery = 0
-
-                    retreat_events.append({
-                        "type": "retreat",
-                        "marshal": marshal.name,
-                        # CA8-5: a morale collapse is a rout, and the dispatch
-                        # needs the nation to know whose corps broke.
-                        "nation": getattr(marshal, "nation", ""),
-                        "from": old_location,
-                        "to": retreat_to,
-                        "reason": f"Morale: {marshal.morale}%, Strength: {marshal.strength:,}",
-                        "vulnerable": True,
-                        "forced": True,
-                    })
-
-                    debug_print(f"🏃 RETREAT: {marshal.name} flees {old_location} → {retreat_to}")
-
-        return retreat_events
-
-    def _find_retreat_destination(self, marshal: Marshal) -> Optional[str]:
-        """Find safest adjacent region to retreat to."""
-        current_region = self.get_region(marshal.location)
-
-        if not current_region:
-            return None
-
-        # Find adjacent friendly regions
-        safe_regions = []
-        for adj_name in current_region.adjacent_regions:
-            adj_region = self.get_region(adj_name)
-            if adj_region.controller == marshal.nation:
-                # Check if enemies present
-                enemies_there = [e for e in self.get_hostile_marshals(marshal.nation)
-                                 if e.location == adj_name and e.strength > 0]
-                if not enemies_there:
-                    safe_regions.append(adj_name)
-
-        if not safe_regions:
-            return None  # Surrounded! No retreat possible
-
-        # Retreat toward capital (world-scoped — 1805 pre-slice item 7 family)
-        capital = self.get_nation_capital(marshal.nation) or self.player_capital or "Paris"
-        closest_to_capital = min(safe_regions,
-                                 key=lambda r: self.get_distance(r, capital))
-        return closest_to_capital
 
     # ========================================
     # FLANKING SYSTEM (Phase 2.5)

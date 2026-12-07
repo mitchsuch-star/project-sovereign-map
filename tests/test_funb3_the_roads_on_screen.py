@@ -53,7 +53,9 @@ def driven(tmp_path_factory):
     import backend.main as M
     from backend.commands import parse_preview
     from backend.commands.combat_executor import CombatExecutor
+    import os
     prior = (M.world, M.game_state.get("world"), M.parser)
+    floor = os.environ.get("INK_IRON_SAVE_DIR")      # the suite's save floor (conftest); the stage sets its own
     rolls = (CombatExecutor._calculate_arrival_score, CombatExecutor._arrival_threshold)
     stage_dir = tmp_path_factory.mktemp("funb3_talks")
     try:
@@ -65,13 +67,13 @@ def driven(tmp_path_factory):
         # the suite's pins, put back — and LEFT so (FUNB3-47: a monkeypatch set to "0" here and
         # then undone put back the "1" the stage had set; the next module of this lane staged its
         # board with the field up before any test's own pin)
-        import os
         os.environ["INK_IRON_FIELD"] = "0"
         os.environ["SOVEREIGN_SCENARIO"] = "none"
         os.environ["SOVEREIGN_SEED"] = "historical"
-        os.environ.pop("INK_IRON_SAVE_DIR", None)
+        if floor is not None:                        # the save floor put back, never taken away (FUNB6-36)
+            os.environ["INK_IRON_SAVE_DIR"] = floor
     done = WALK.walk(stage_dir, tmp_path_factory.mktemp("funb3_walk"), time_scale=8.0)
-    return {"manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
+    return {"floor": floor, "manifest": manifest, "jobs": {job["id"]: job for job in done["jobs"]},
             "records": done["got"]["results"], "errors": done["got"]["script_errors"],
             "engine": done["got"]["engine_errors"], "exit": done["got"]["exit"],
             "failed": done["failed"], "rolls": rolls}
@@ -99,6 +101,7 @@ class TestTheRoadsOnScreen:
 
     def test_the_stage_leaves_the_suites_pins_and_the_games_rolls_as_they_were(self, driven):
         import os
+        assert driven["floor"] and os.environ.get("INK_IRON_SAVE_DIR") == driven["floor"]   # the save floor (FUNB6-36)
         from backend.commands.combat_executor import CombatExecutor
         from backend.game_logic import battle_field as bf
         assert os.environ.get("INK_IRON_FIELD") == "0"
@@ -563,6 +566,7 @@ class TestTheClientsSeams:
         while they stage (`funb1_field_walk.before_the_roads`)."""
         one = (REPO / "tools" / "funb1_field_walk.py").read_text(encoding="utf-8")
         two = (REPO / "tools" / "funb2_hand_walk.py").read_text(encoding="utf-8")
-        assert "with _quiet(), before_the_roads(not roads):" in one
-        assert "with TestClient(M.app) as client, before_the_roads(not roads):" in two
+        # (FUN-B6 holds its own field rule down on the same line: `before_the_share`)
+        assert "with _quiet(), before_the_roads(not roads)" in one
+        assert "with TestClient(M.app) as client, before_the_roads(not roads)" in two
         assert "roads=True, scenes=SCENES" in (REPO / "tools" / "funb3_roads_walk.py").read_text(encoding="utf-8")

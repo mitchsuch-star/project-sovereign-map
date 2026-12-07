@@ -49,6 +49,21 @@ SCENARIO = ROOT / "godot-client" / "project-sovereign" / "assets" / "maps" / "eu
 SCRIPTS = ROOT / "godot-client" / "project-sovereign" / "scripts"
 
 
+@pytest.fixture(autouse=True)
+def _fun_b1s_own_field(monkeypatch):
+    """Row FUN, FUN-B6 (December 6-7, 2026). This file pins the field AS
+    FUN-B1 BUILT IT, and its later sessions' rules have been read beside it
+    ever since without a hold. FUN-B6's seams change what a battle IS (a
+    further gun corps at one edge tells less; only a corps of the line covers
+    a retreat — the two rules the session's measure kept), so they are held
+    DOWN for every test here; their own promises are read in
+    `tests/test_funb6_a_further_gun_corps.py` and
+    `tests/test_funb6_the_cover_of_a_retreat.py`."""
+    from tests._funb6_seams import FUNB6_SEAMS_DOWN
+    from tests._oct27_seams import hold_down
+    hold_down(monkeypatch, FUNB6_SEAMS_DOWN)
+
+
 @contextlib.contextmanager
 def _quiet():
     with contextlib.redirect_stdout(io.StringIO()):

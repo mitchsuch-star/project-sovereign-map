@@ -47,6 +47,7 @@ var _kind: Dictionary = {}    # the word whose wing is being asked
 var _narrow := false          # the panel is narrow: its rows are laid for it
 var _tight := false           # the room is short: the help takes one line
 var _close := false           # FUN-B5: the card is too full for its room even so: its rows stand close
+var _first := false           # FUNB6-27: ... and too full even close: its rows scroll, the staff's warnings first
 var _close_for := ""          # ... the card, the width and the room that was decided for
 var _card_no := 0             # ... (a count of the cards the game has sent)
 var _low_faces: Dictionary = {}   # ... a button's face -> the same face with less room above and below
@@ -222,6 +223,7 @@ func show_card(block: Dictionary) -> void:
 	_busy = false
 	_card_no += 1                # FUN-B5: a card the game sent is laid open, and `fit` decides if it must stand close
 	_close = false
+	_first = false
 	_seats.clear()
 	for corps in block.get("corps", []):
 		if corps is Dictionary:
@@ -243,6 +245,7 @@ func show_stop(block: Dictionary) -> void:
 	_state = "stop"
 	_busy = false
 	_close = false
+	_first = false
 	_kind = {}
 	_lay_stop()
 
@@ -254,6 +257,7 @@ func show_status(line: String, rows: Array) -> void:
 	_state = "round"
 	_busy = false
 	_close = false
+	_first = false
 	_kind = {}
 	_clear(_foot)
 	_numbered.clear()
@@ -387,9 +391,10 @@ func fit(width: float, room: float) -> void:
 		var asked := "%s|%.1f|%.1f|%d" % [str(narrow), width, room, _card_no]
 		if asked != _close_for:
 			_close_for = asked
-			if _close or narrow != _narrow or resized:
+			if _close or _first or narrow != _narrow or resized:
 				_narrow = narrow
 				_close = false
+				_first = false
 				_show_speed()
 				_lay_card()
 			_tight = true                # (the help gives way first: measured with it on one line)
@@ -397,6 +402,16 @@ func fit(width: float, room: float) -> void:
 			if wanted_height(width) > room + 0.5:
 				_close = true
 				_lay_card()
+				# FUNB6-27 (row FUN, FUN-B6, December 7) — a card too full for its room
+				# even close. Seen at 1600x900 with text at 130 %: the day of six corps
+				# and two gun corps asked 574 px of the 472 the field's fair third
+				# leaves it, and its plan and both warnings lay under the fold. Its rows
+				# scroll (the window is too small for the card and the field's fair
+				# share: the field's own rule); the staff's warnings stand FIRST in
+				# them, where the card opens, so none is under the fold.
+				if wanted_height(width) > room + 0.5:
+					_first = true
+					_lay_card()
 			laid = true
 	_tight = false
 	_help.visible = true
@@ -451,6 +466,9 @@ func wanted_height(width: float) -> float:
 	if face != null:
 		lines = ceilf(face.get_height(_help.get_theme_font_size("font_size"))) * (1.0 if _tight else 2.0) + 4.0
 	_help.custom_minimum_size = Vector2(0.0, lines)
+	# FUNB6-17: the line cap this height is measured for, set before the measure
+	# (at the card's first face the label still held the cap of the face before)
+	_help.max_lines_visible = 1 if _tight else 2
 	var body: float = _rows_height(maxf(width - 16.0 - _bar_w(), 1.0))
 	_plate.custom_minimum_size = Vector2(width, 0.0)
 	return _plate.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y + body
@@ -599,7 +617,7 @@ func read() -> Dictionary:
 			"help_shown": _help != null and _help.visible,
 			"help_lines": _help.max_lines_visible if _help != null else 0,
 			"seats": _seats.duplicate(), "weight": _weight, "mode": _mode, "buttons": buttons,
-			"guns": _guns.duplicate(), "close": _close,
+			"guns": _guns.duplicate(), "close": _close, "first": _first,
 			"lines": lines, "clipped": clipped, "under": under,
 			"busy": _busy, "speed": _speed.text if _speed != null else "",
 			"hint": _hint.text if _hint != null else "",
@@ -802,16 +820,19 @@ func _lay_card() -> void:
 	if _block.get("warnings", []) is Array:
 		warnings = _block.get("warnings", [])
 	var shared: HFlowContainer = null
+	var told: Array = []             # FUNB6-27: the rows the warnings stand in, in their order
 	for line in warnings:
 		var warned := _label(_rows, "! " + str(line), &"Caption", Utils.UI_WARNING)
 		warned.clip_text = true
 		warned.tooltip_text = str(line)
 		warned.mouse_filter = Control.MOUSE_FILTER_PASS
 		if not _close or warnings.size() < 2 or _fit_w <= 0.0:
+			told.append(warned)
 			continue
 		var w_face: Font = warned.get_theme_font("font")
 		if w_face == null or w_face.get_string_size(warned.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
 				warned.get_theme_font_size("font_size")).x > _fit_w - 16.0 - _bar_w() - 2.0:
+			told.append(warned)
 			continue
 		_rows.remove_child(warned)
 		if shared == null:
@@ -819,8 +840,12 @@ func _lay_card() -> void:
 			shared.add_theme_constant_override("h_separation", WARNING_GAP)
 			shared.add_theme_constant_override("v_separation", 3)
 			_rows.add_child(shared)
+			told.append(shared)
 		shared.add_child(warned)
 		warned.clip_text = false
+	if _first:
+		for n in told.size():
+			_rows.move_child(told[n] as Node, n)     # FUNB6-27: where the rows must scroll, the warnings first
 	if _close:
 		for b in _all_buttons(_rows):
 			_set_low(b as Button)    # FUN-B5: a card too full for its room — its rows' buttons stand lower

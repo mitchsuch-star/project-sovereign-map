@@ -1,0 +1,157 @@
+{
+ "_note": "Row FUN, Session FUN-B6 - FUN-B1's two rules on the KEPT battles (ALL): the marks are in tools/_funb6_measure.py's docstring, written before the data.",
+ "battles": 430,
+ "fights": 5,
+ "rule1": {
+  "worst": 0.875,
+  "met": true,
+  "lines": [
+   "  under 0.67 battles   41  attacker wins   0.0 ->   0.0 ( +0.0)  defender wins  78.0 ->  78.0 ( +0.0)  losses att +0.002 def -0.011  routs att 41.5->43.9 def  2.4-> 2.4  ",
+   "  0.67-0.9   battles   41  attacker wins   0.0 ->   0.0 ( +0.0)  defender wins  41.5 ->  41.0 ( -0.5)  losses att -0.006 def +0.010  routs att  2.4-> 5.9 def  2.4-> 4.9  ",
+   "  0.9-1.1    battles   32  attacker wins  21.9 ->  17.5 ( -4.4)  defender wins  15.6 ->  15.0 ( -0.6)  losses att +0.004 def +0.009  routs att  6.2-> 6.2 def 12.5->13.1  ",
+   "  1.1-1.5    battles   63  attacker wins  54.0 ->  54.6 ( +0.6)  defender wins   1.6 ->   1.6 ( +0.0)  losses att -0.043 def +0.010  routs att  0.0-> 1.6 def 19.0->19.7  ",
+   "  1.5-2.5    battles   79  attacker wins  91.1 ->  91.6 ( +0.5)  defender wins   0.0 ->   0.0 ( +0.0)  losses att -0.043 def +0.014  routs att  0.0-> 0.0 def 40.5->48.6  ",
+   "  over 2.5   battles  174  attacker wins 100.0 -> 100.0 ( +0.0)  defender wins   0.0 ->   0.0 ( +0.0)  losses att +0.014 def -0.015  routs att  0.0-> 0.0 def 96.6->97.6  "
+  ],
+  "table": {
+   "under 0.67": {
+    "n": 205,
+    "battles": 41,
+    "throw": {
+     "A": 0,
+     "D": 160,
+     "a": 1050785,
+     "d": 312945,
+     "ra": 85,
+     "rd": 5
+    },
+    "field": {
+     "A": 0,
+     "D": 160,
+     "a": 1053246,
+     "d": 309418,
+     "ra": 90,
+     "rd": 5,
+     "gave": 95
+    }
+   },
+   "0.67-0.9": {
+    "n": 205,
+    "battles": 41,
+    "throw": {
+     "A": 0,
+     "D": 85,
+     "a": 697215,
+     "d": 456660,
+     "ra": 5,
+     "rd": 5
+    },
+    "field": {
+     "A": 0,
+     "D": 84,
+     "a": 692980,
+     "d": 461133,
+     "ra": 12,
+     "rd": 10,
+     "gave": 22
+    }
+   },
+   "0.9-1.1": {
+    "n": 160,
+    "battles": 32,
+    "throw": {
+     "A": 35,
+     "D": 25,
+     "a": 635025,
+     "d": 633390,
+     "ra": 10,
+     "rd": 20
+    },
+    "field": {
+     "A": 28,
+     "D": 24,
+     "a": 637505,
+     "d": 639102,
+     "ra": 10,
+     "rd": 21,
+     "gave": 31
+    }
+   },
+   "1.1-1.5": {
+    "n": 315,
+    "battles": 63,
+    "throw": {
+     "A": 170,
+     "D": 5,
+     "a": 950115,
+     "d": 1664180,
+     "ra": 0,
+     "rd": 60
+    },
+    "field": {
+     "A": 172,
+     "D": 5,
+     "a": 908959,
+     "d": 1680351,
+     "ra": 5,
+     "rd": 62,
+     "gave": 67
+    }
+   },
+   "1.5-2.5": {
+    "n": 395,
+    "battles": 79,
+    "throw": {
+     "A": 360,
+     "D": 0,
+     "a": 694355,
+     "d": 1927980,
+     "ra": 0,
+     "rd": 160
+    },
+    "field": {
+     "A": 362,
+     "D": 0,
+     "a": 664269,
+     "d": 1955891,
+     "ra": 0,
+     "rd": 192,
+     "gave": 192
+    }
+   },
+   "over 2.5": {
+    "n": 870,
+    "battles": 174,
+    "throw": {
+     "A": 870,
+     "D": 0,
+     "a": 590435,
+     "d": 4509160,
+     "ra": 0,
+     "rd": 840
+    },
+    "field": {
+     "A": 870,
+     "D": 0,
+     "a": 598626,
+     "d": 4441429,
+     "ra": 0,
+     "rd": 849,
+     "gave": 849
+    }
+   }
+  }
+ },
+ "chase": {
+  "fights": 0,
+  "attacker": 0,
+  "defender": 0
+ },
+ "rule2": {
+  "agree": 430,
+  "battles": 430,
+  "met": true,
+  "disagree": []
+ },
+ "_tree": "the tree as it ships: SHARE and SCREEN up on ALL (R1, R2 and R3 taken out, December 7)"
+}

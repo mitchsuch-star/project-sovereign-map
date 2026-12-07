@@ -1,0 +1,65 @@
+{
+ "_note": "Row FUN, Session FUN-B6 - every mark read together (tools/_funb6_measure.py)",
+ "R1": {
+  "point": {
+   "boards": {
+    "A": false,
+    "B": false
+   },
+   "met": false
+  },
+  "recipe": true,
+  "swing": true,
+  "answered": {
+   "broke": 35,
+   "kept_on": 0,
+   "met": false
+  },
+  "met": false
+ },
+ "R2": {
+  "a": false,
+  "b": true,
+  "left": {
+   "middling": 1.0479,
+   "able": 1.0283,
+   "poor": 1.0265
+  },
+  "met": false
+ },
+ "R3": {
+  "point": false,
+  "price": true,
+  "able": true,
+  "bavaria_as_funb5": true,
+  "bavaria_as_written": false,
+  "met": false
+ },
+ "SHARE": {
+  "met": false,
+  "sides": {
+   "france": {
+    "one_x_none": 1.0084,
+    "two_x_one": 1.0111,
+    "battles": 24,
+    "met": false
+   },
+   "courts": {
+    "one_x_none": 1.0208,
+    "two_x_one": 1.0253,
+    "battles": 24,
+    "met": false
+   }
+  }
+ },
+ "every": {
+  "band": true,
+  "band_reading": [
+   28,
+   28,
+   27
+  ],
+  "rule1": false,
+  "rule2": false
+ }
+}

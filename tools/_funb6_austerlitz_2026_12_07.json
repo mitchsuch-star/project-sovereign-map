@@ -1,0 +1,2416 @@
+{
+ "_note": "Row FUN, Session FUN-B6 - R1 on the AUSTERLITZ boards (FUN-B5's A and B, laid afresh on ALL), France's whole menu per arm: the marks are in tools/_funb6_measure.py's docstring, written before the data.",
+ "layings": [
+  [
+   "A",
+   "historical"
+  ],
+  [
+   "A",
+   "eylau"
+  ],
+  [
+   "A",
+   "rivoli"
+  ],
+  [
+   "A",
+   "eckmuhl"
+  ],
+  [
+   "A",
+   "smolensk"
+  ],
+  [
+   "B",
+   "historical"
+  ],
+  [
+   "B",
+   "austerlitz"
+  ],
+  [
+   "B",
+   "marengo"
+  ],
+  [
+   "B",
+   "jena"
+  ],
+  [
+   "B",
+   "lodi"
+  ]
+ ],
+ "arms": {
+  "ALL": {
+   "boards": {
+    "A": {
+     "layings": 5,
+     "own": {
+      "gave_of_20": 0.0,
+      "exchange": 1.356,
+      "france_lost": 5978,
+      "allies_lost": 8036
+     },
+     "best": {
+      "gave_of_20": 0.0,
+      "gave_of_20_chosen": 0.0,
+      "exchange": 1.597,
+      "france_lost": 5634,
+      "allies_lost": 8956
+     },
+     "best_x_own": 1.1794,
+     "best_x_own_chosen": 1.1808,
+     "said": [
+      "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead"
+     ],
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 100
+     }
+    },
+    "B": {
+     "layings": 5,
+     "own": {
+      "gave_of_20": 0.0,
+      "exchange": 1.328,
+      "france_lost": 8336,
+      "allies_lost": 11038
+     },
+     "best": {
+      "gave_of_20": 0.0,
+      "gave_of_20_chosen": 0.0,
+      "exchange": 1.433,
+      "france_lost": 8260,
+      "allies_lost": 11772
+     },
+     "best_x_own": 1.0772,
+     "best_x_own_chosen": 1.0795,
+     "said": [
+      "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead"
+     ],
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 100
+     }
+    }
+   },
+   "battles": [
+    {
+     "battle": "austerlitz_A_historical",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.895,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 984,
+     "cards": 420,
+     "own": {
+      "exchange": 1.1382,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6607,
+      "his": 7514
+     },
+     "own_chosen": {
+      "exchange": 1.135,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 6618,
+      "his": 7507
+     },
+     "best": {
+      "exchange": 1.408,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5358,
+      "his": 7536,
+      "said": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.4115,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5343,
+       "his": 7538
+      }
+     },
+     "worst": {
+      "exchange": 0.739,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6867,
+      "his": 5065,
+      "said": "[Soult reserve, Davout centre, Lannes reserve, Murat right, Bernadotte left; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.237,
+     "worst_x_own": 0.6493,
+     "best_x_worst": 1.9052,
+     "best_x_own_chosen": 1.2435,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0095,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20344,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 110.3
+    },
+    {
+     "battle": "austerlitz_A_eylau",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.829,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.3284,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6070,
+      "his": 8054
+     },
+     "own_chosen": {
+      "exchange": 1.3669,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5963,
+      "his": 8140
+     },
+     "best": {
+      "exchange": 1.548,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6053,
+      "his": 9360,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.5917,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5947,
+       "his": 9454
+      }
+     },
+     "worst": {
+      "exchange": 0.8776,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6243,
+      "his": 5473,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1653,
+     "worst_x_own": 0.6606,
+     "best_x_worst": 1.7639,
+     "best_x_own_chosen": 1.1645,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0024,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 108.0
+    },
+    {
+     "battle": "austerlitz_A_rivoli",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.842,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.2846,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6214,
+      "his": 7973
+     },
+     "own_chosen": {
+      "exchange": 1.2962,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 6177,
+      "his": 7996
+     },
+     "best": {
+      "exchange": 1.4938,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6197,
+      "his": 9246,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.5092,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 6160,
+       "his": 9285
+      }
+     },
+     "worst": {
+      "exchange": 0.8504,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6392,
+      "his": 5431,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1629,
+     "worst_x_own": 0.662,
+     "best_x_worst": 1.7565,
+     "best_x_own_chosen": 1.1643,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "horse centre, guns centre",
+     "card_rank": 0.0024,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 109.9
+    },
+    {
+     "battle": "austerlitz_A_eckmuhl",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.811,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.522,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5463,
+      "his": 8302
+     },
+     "own_chosen": {
+      "exchange": 1.5214,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5451,
+      "his": 8288
+     },
+     "best": {
+      "exchange": 1.7818,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5038,
+      "his": 8966,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7788,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5037,
+       "his": 8948
+      }
+     },
+     "worst": {
+      "exchange": 0.9999,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5619,
+      "his": 5610,
+      "said": "[Soult reserve, Davout centre, Lannes left, Murat right, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1707,
+     "worst_x_own": 0.657,
+     "best_x_worst": 1.7819,
+     "best_x_own_chosen": 1.1691,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "horse centre, guns centre",
+     "card_rank": 0.0048,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 109.3
+    },
+    {
+     "battle": "austerlitz_A_smolensk",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.802,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.5063,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5540,
+      "his": 8340
+     },
+     "own_chosen": {
+      "exchange": 1.5285,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5506,
+      "his": 8411
+     },
+     "best": {
+      "exchange": 1.7519,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5525,
+      "his": 9673,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7802,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5491,
+       "his": 9770
+      }
+     },
+     "worst": {
+      "exchange": 0.9943,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5698,
+      "his": 5663,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.163,
+     "worst_x_own": 0.6601,
+     "best_x_worst": 1.7619,
+     "best_x_own_chosen": 1.1647,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0048,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 109.1
+    },
+    {
+     "battle": "austerlitz_B_historical",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.891,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 436,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2555,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8508,
+      "his": 10678
+     },
+     "own_chosen": {
+      "exchange": 1.2646,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8449,
+      "his": 10675
+     },
+     "best": {
+      "exchange": 1.3317,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8508,
+      "his": 11326,
+      "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.3426,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8449,
+       "his": 11333
+      }
+     },
+     "worst": {
+      "exchange": 0.7655,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3207,
+      "his": 2451,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0607,
+     "worst_x_own": 0.6097,
+     "best_x_worst": 1.7397,
+     "best_x_own_chosen": 1.0617,
+     "turned": false,
+     "decides": false,
+     "best_plan": "right attack",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5508,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       204,
+       0
+      ]
+     },
+     "seconds": 38.3
+    },
+    {
+     "battle": "austerlitz_B_austerlitz",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.877,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 448,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2817,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8490,
+      "his": 10873
+     },
+     "own_chosen": {
+      "exchange": 1.2742,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8509,
+      "his": 10839
+     },
+     "best": {
+      "exchange": 1.3647,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8490,
+      "his": 11576,
+      "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.3518,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8509,
+       "his": 11499
+      }
+     },
+     "worst": {
+      "exchange": 0.7927,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3182,
+      "his": 2517,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0647,
+     "worst_x_own": 0.6185,
+     "best_x_worst": 1.7216,
+     "best_x_own_chosen": 1.0609,
+     "turned": false,
+     "decides": false,
+     "best_plan": "no plan",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5652,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       141,
+       0
+      ]
+     },
+     "seconds": 38.8
+    },
+    {
+     "battle": "austerlitz_B_marengo",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.897,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 466,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2106,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8320,
+      "his": 10067
+     },
+     "own_chosen": {
+      "exchange": 1.2092,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8318,
+      "his": 10048
+     },
+     "best": {
+      "exchange": 1.3017,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8320,
+      "his": 10825,
+      "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.2996,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8318,
+       "his": 10800
+      }
+     },
+     "worst": {
+      "exchange": 0.7483,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3124,
+      "his": 2334,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0753,
+     "worst_x_own": 0.6182,
+     "best_x_worst": 1.7395,
+     "best_x_own_chosen": 1.0748,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5868,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       70,
+       0
+      ]
+     },
+     "seconds": 40.2
+    },
+    {
+     "battle": "austerlitz_B_jena",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.876,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 448,
+     "cards": 7,
+     "own": {
+      "exchange": 1.3367,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8502,
+      "his": 11356
+     },
+     "own_chosen": {
+      "exchange": 1.3431,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8500,
+      "his": 11410
+     },
+     "best": {
+      "exchange": 1.4195,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8502,
+      "his": 12060,
+      "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.4314,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8500,
+       "his": 12161
+      }
+     },
+     "worst": {
+      "exchange": 0.8337,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3167,
+      "his": 2636,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0619,
+     "worst_x_own": 0.6237,
+     "best_x_worst": 1.7027,
+     "best_x_own_chosen": 1.0658,
+     "turned": false,
+     "decides": false,
+     "best_plan": "right attack",
+     "best_first": "guard right",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5652,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       250,
+       0
+      ]
+     },
+     "seconds": 39.6
+    },
+    {
+     "battle": "austerlitz_B_lodi",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.95,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 383,
+     "cards": 7,
+     "own": {
+      "exchange": 1.555,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 7863,
+      "his": 12219
+     },
+     "own_chosen": {
+      "exchange": 1.5223,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 7951,
+      "his": 12100
+     },
+     "best": {
+      "exchange": 1.7487,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 7484,
+      "his": 13075,
+      "said": "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7292,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 7579,
+       "his": 13088
+      }
+     },
+     "worst": {
+      "exchange": 0.9634,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 2949,
+      "his": 2838,
+      "said": "guns {'Marmont': 'left'}; stop 1: break off; then the lead",
+      "layer": "together"
+     },
+     "best_x_own": 1.1246,
+     "worst_x_own": 0.6196,
+     "best_x_worst": 1.815,
+     "best_x_own_chosen": 1.136,
+     "turned": false,
+     "decides": false,
+     "best_plan": "left attack",
+     "best_first": "guard right",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": true,
+      "SCREEN": true
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 4872,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       62,
+       0
+      ]
+     },
+     "seconds": 33.6
+    }
+   ],
+   "faults": {
+    "fights": 127976,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     727,
+     0
+    ]
+   },
+   "seconds": 111
+  },
+  "B5": {
+   "boards": {
+    "A": {
+     "layings": 5,
+     "own": {
+      "gave_of_20": 0.0,
+      "exchange": 1.356,
+      "france_lost": 5978,
+      "allies_lost": 8036
+     },
+     "best": {
+      "gave_of_20": 0.0,
+      "gave_of_20_chosen": 0.0,
+      "exchange": 1.597,
+      "france_lost": 5634,
+      "allies_lost": 8956
+     },
+     "best_x_own": 1.1794,
+     "best_x_own_chosen": 1.1808,
+     "said": [
+      "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead",
+      "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead"
+     ],
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 100
+     }
+    },
+    "B": {
+     "layings": 5,
+     "own": {
+      "gave_of_20": 0.0,
+      "exchange": 1.328,
+      "france_lost": 8336,
+      "allies_lost": 11038
+     },
+     "best": {
+      "gave_of_20": 0.0,
+      "gave_of_20_chosen": 0.0,
+      "exchange": 1.433,
+      "france_lost": 8260,
+      "allies_lost": 11772
+     },
+     "best_x_own": 1.0772,
+     "best_x_own_chosen": 1.0795,
+     "said": [
+      "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead"
+     ],
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 100
+     }
+    }
+   },
+   "battles": [
+    {
+     "battle": "austerlitz_A_historical",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.895,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 984,
+     "cards": 420,
+     "own": {
+      "exchange": 1.1382,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6607,
+      "his": 7514
+     },
+     "own_chosen": {
+      "exchange": 1.135,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 6618,
+      "his": 7507
+     },
+     "best": {
+      "exchange": 1.408,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5358,
+      "his": 7536,
+      "said": "[Soult left, Davout right, Lannes reserve, Murat reserve, Bernadotte centre; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, back centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.4115,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5343,
+       "his": 7538
+      }
+     },
+     "worst": {
+      "exchange": 0.739,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6867,
+      "his": 5065,
+      "said": "[Soult reserve, Davout centre, Lannes reserve, Murat right, Bernadotte left; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.237,
+     "worst_x_own": 0.6493,
+     "best_x_worst": 1.9052,
+     "best_x_own_chosen": 1.2435,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0095,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20344,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 107.1
+    },
+    {
+     "battle": "austerlitz_A_eylau",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.829,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.3284,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6070,
+      "his": 8054
+     },
+     "own_chosen": {
+      "exchange": 1.3669,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5963,
+      "his": 8140
+     },
+     "best": {
+      "exchange": 1.548,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6053,
+      "his": 9360,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.5917,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5947,
+       "his": 9454
+      }
+     },
+     "worst": {
+      "exchange": 0.8776,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6243,
+      "his": 5473,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1653,
+     "worst_x_own": 0.6606,
+     "best_x_worst": 1.7639,
+     "best_x_own_chosen": 1.1645,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0024,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 106.5
+    },
+    {
+     "battle": "austerlitz_A_rivoli",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.842,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.2846,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6214,
+      "his": 7973
+     },
+     "own_chosen": {
+      "exchange": 1.2962,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 6177,
+      "his": 7996
+     },
+     "best": {
+      "exchange": 1.4938,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6197,
+      "his": 9246,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.5092,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 6160,
+       "his": 9285
+      }
+     },
+     "worst": {
+      "exchange": 0.8504,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 6392,
+      "his": 5431,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1629,
+     "worst_x_own": 0.662,
+     "best_x_worst": 1.7565,
+     "best_x_own_chosen": 1.1643,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "horse centre, guns centre",
+     "card_rank": 0.0024,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 107.0
+    },
+    {
+     "battle": "austerlitz_A_eckmuhl",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.811,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.522,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5463,
+      "his": 8302
+     },
+     "own_chosen": {
+      "exchange": 1.5214,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5451,
+      "his": 8288
+     },
+     "best": {
+      "exchange": 1.7818,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5038,
+      "his": 8966,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guns centre, hold left; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7788,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5037,
+       "his": 8948
+      }
+     },
+     "worst": {
+      "exchange": 0.9999,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5619,
+      "his": 5610,
+      "said": "[Soult reserve, Davout centre, Lannes left, Murat right, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.1707,
+     "worst_x_own": 0.657,
+     "best_x_worst": 1.7819,
+     "best_x_own_chosen": 1.1691,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "horse centre, guns centre",
+     "card_rank": 0.0048,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 106.1
+    },
+    {
+     "battle": "austerlitz_A_smolensk",
+     "who": "A",
+     "field": "Moravia",
+     "side": "defender",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      85005,
+      74879
+     ],
+     "odds": 0.802,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 957,
+     "cards": 420,
+     "own": {
+      "exchange": 1.5063,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5540,
+      "his": 8340
+     },
+     "own_chosen": {
+      "exchange": 1.5285,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 5506,
+      "his": 8411
+     },
+     "best": {
+      "exchange": 1.7519,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5525,
+      "his": 9673,
+      "said": "[Soult centre, Davout reserve, Lannes left, Murat reserve, Bernadotte right; centre attack] guns {'Marmont': 'right'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7802,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 5491,
+       "his": 9770
+      }
+     },
+     "worst": {
+      "exchange": 0.9943,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 5698,
+      "his": 5663,
+      "said": "[Soult reserve, Davout right, Lannes left, Murat centre, Bernadotte reserve; left receive] left to the lead",
+      "layer": "card"
+     },
+     "best_x_own": 1.163,
+     "worst_x_own": 0.6601,
+     "best_x_worst": 1.7619,
+     "best_x_own_chosen": 1.1647,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.0048,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 20020,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       0,
+       0
+      ]
+     },
+     "seconds": 106.3
+    },
+    {
+     "battle": "austerlitz_B_historical",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.891,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 436,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2555,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8508,
+      "his": 10678
+     },
+     "own_chosen": {
+      "exchange": 1.2646,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8449,
+      "his": 10675
+     },
+     "best": {
+      "exchange": 1.3317,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8508,
+      "his": 11326,
+      "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.3426,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8449,
+       "his": 11333
+      }
+     },
+     "worst": {
+      "exchange": 0.7655,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3207,
+      "his": 2451,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0607,
+     "worst_x_own": 0.6097,
+     "best_x_worst": 1.7397,
+     "best_x_own_chosen": 1.0617,
+     "turned": false,
+     "decides": false,
+     "best_plan": "right attack",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5508,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       204,
+       0
+      ]
+     },
+     "seconds": 35.2
+    },
+    {
+     "battle": "austerlitz_B_austerlitz",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.877,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 448,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2817,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8490,
+      "his": 10873
+     },
+     "own_chosen": {
+      "exchange": 1.2742,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8509,
+      "his": 10839
+     },
+     "best": {
+      "exchange": 1.3647,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8490,
+      "his": 11576,
+      "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.3518,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8509,
+       "his": 11499
+      }
+     },
+     "worst": {
+      "exchange": 0.7927,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3182,
+      "his": 2517,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0647,
+     "worst_x_own": 0.6185,
+     "best_x_worst": 1.7216,
+     "best_x_own_chosen": 1.0609,
+     "turned": false,
+     "decides": false,
+     "best_plan": "no plan",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5652,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       141,
+       0
+      ]
+     },
+     "seconds": 37.2
+    },
+    {
+     "battle": "austerlitz_B_marengo",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.897,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 466,
+     "cards": 7,
+     "own": {
+      "exchange": 1.2106,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8320,
+      "his": 10067
+     },
+     "own_chosen": {
+      "exchange": 1.2092,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8318,
+      "his": 10048
+     },
+     "best": {
+      "exchange": 1.3017,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8320,
+      "his": 10825,
+      "said": "[Soult centre; centre attack] guns {'Marmont': 'centre'}; stop 1: guard centre; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.2996,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8318,
+       "his": 10800
+      }
+     },
+     "worst": {
+      "exchange": 0.7483,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3124,
+      "his": 2334,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0753,
+     "worst_x_own": 0.6182,
+     "best_x_worst": 1.7395,
+     "best_x_own_chosen": 1.0748,
+     "turned": false,
+     "decides": false,
+     "best_plan": "centre attack",
+     "best_first": "guard centre",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5868,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       70,
+       0
+      ]
+     },
+     "seconds": 37.6
+    },
+    {
+     "battle": "austerlitz_B_jena",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.876,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 448,
+     "cards": 7,
+     "own": {
+      "exchange": 1.3367,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8502,
+      "his": 11356
+     },
+     "own_chosen": {
+      "exchange": 1.3431,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 8500,
+      "his": 11410
+     },
+     "best": {
+      "exchange": 1.4195,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 8502,
+      "his": 12060,
+      "said": "[Soult centre; right attack] guns {'Marmont': 'centre'}; stop 1: guard right; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.4314,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 8500,
+       "his": 12161
+      }
+     },
+     "worst": {
+      "exchange": 0.8337,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 3167,
+      "his": 2636,
+      "said": "stop 1: break off; then the lead",
+      "layer": "words"
+     },
+     "best_x_own": 1.0619,
+     "worst_x_own": 0.6237,
+     "best_x_worst": 1.7027,
+     "best_x_own_chosen": 1.0658,
+     "turned": false,
+     "decides": false,
+     "best_plan": "right attack",
+     "best_first": "guard right",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 5652,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       250,
+       0
+      ]
+     },
+     "seconds": 37.0
+    },
+    {
+     "battle": "austerlitz_B_lodi",
+     "who": "B",
+     "field": "Moravia",
+     "side": "attacker",
+     "lead": "Soult",
+     "nation": "France",
+     "nature": "literal",
+     "skill": 9,
+     "enemy": "Kutuzov",
+     "men": [
+      74879,
+      86790
+     ],
+     "odds": 0.95,
+     "corps": 7,
+     "gun_corps": true,
+     "hands": 383,
+     "cards": 7,
+     "own": {
+      "exchange": 1.555,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 7863,
+      "his": 12219
+     },
+     "own_chosen": {
+      "exchange": 1.5223,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 12,
+      "ours": 7951,
+      "his": 12100
+     },
+     "best": {
+      "exchange": 1.7487,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 7484,
+      "his": 13075,
+      "said": "[Soult centre; left attack] guns {'Marmont': 'left'}; stop 1: guard left; then the lead",
+      "layer": "together",
+      "chosen": {
+       "exchange": 1.7292,
+       "gave": 0,
+       "own_gave": 0,
+       "of": 12,
+       "ours": 7579,
+       "his": 13088
+      }
+     },
+     "worst": {
+      "exchange": 0.9634,
+      "gave": 0,
+      "own_gave": 0,
+      "of": 20,
+      "ours": 2949,
+      "his": 2838,
+      "said": "guns {'Marmont': 'left'}; stop 1: break off; then the lead",
+      "layer": "together"
+     },
+     "best_x_own": 1.1246,
+     "worst_x_own": 0.6196,
+     "best_x_worst": 1.815,
+     "best_x_own_chosen": 1.136,
+     "turned": false,
+     "decides": false,
+     "best_plan": "left attack",
+     "best_first": "guard right",
+     "card_rank": 0.1429,
+     "blow": {
+      "broke": 0,
+      "kept_on": 0,
+      "own_foe_broken": 0,
+      "best_foe_broken": 0,
+      "own_foe_hauled": 0,
+      "best_foe_hauled": 0,
+      "of": 20
+     },
+     "first_stop": {
+      "reached": 12,
+      "sent": 0,
+      "said": {}
+     },
+     "late_fights": 0,
+     "late_of": 12,
+     "trade": false,
+     "layers": {},
+     "recipes": {},
+     "seams": {
+      "SHARE": false,
+      "SCREEN": false
+     },
+     "figures": {
+      "SHARE_STEP": 0.25,
+      "EDGE_SHARE": 0.5
+     },
+     "faults": {
+      "fights": 4872,
+      "count": {},
+      "shown": [],
+      "ridden": [
+       62,
+       0
+      ]
+     },
+     "seconds": 30.6
+    }
+   ],
+   "faults": {
+    "fights": 127976,
+    "count": {},
+    "shown": [],
+    "ridden": [
+     727,
+     0
+    ]
+   },
+   "seconds": 108
+  }
+ },
+ "_tree": "the tree as it ships: SHARE and SCREEN up on ALL (R1, R2 and R3 taken out, December 7)"
+}

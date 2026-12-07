@@ -138,6 +138,19 @@ def _a_gun_corps_alone(request, monkeypatch):
         hold_down(monkeypatch, FUNB5_CORPS_GUNS_DOWN)
 
 
+@pytest.fixture(autouse=True)
+def _fun_b5s_own_guns(monkeypatch):
+    """Row FUN, FUN-B6 (December 6-7, 2026). This file pins the guns AS FUN-B5
+    BUILT THEM.
+    FUN-B6's seams (December 6-7, 2026 — of the decisive blow, the general
+    and Ulm only the gun corps' share and the cover of a retreat stayed; the
+    rest was measured, missed its marks and was taken out) are held down here
+    too: their own promises are read in `tests/test_funb6_a_further_gun_corps.py`
+    and `tests/test_funb6_the_cover_of_a_retreat.py`."""
+    from tests._funb6_seams import FUNB6_SEAMS_DOWN
+    hold_down(monkeypatch, FUNB6_SEAMS_DOWN)
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 1. The seams, and the battle they leave alone
 # ═══════════════════════════════════════════════════════════════════════

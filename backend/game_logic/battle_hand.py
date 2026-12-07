@@ -80,7 +80,7 @@ from __future__ import annotations
 import copy
 import random
 from contextvars import ContextVar
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from backend.errors import report
 from backend.game_logic import battle_field as _field
@@ -664,6 +664,32 @@ def _gun_places(look: Optional[Dict[str, Any]], side: str) -> Dict[str, str]:
     return {name: str(row.get("place") or "") for name, row in _gun_rows((look or {}).get("field"), side).items()}
 
 
+def _part_said(share: float) -> str:
+    """A share of a gun on the field, in everyday words."""
+    return ("as much" if share >= 0.9 else "about three quarters as much" if share >= 0.63
+            else "about half as much" if share >= 0.42 else "about a third as much" if share >= 0.29
+            else "about a quarter as much" if share >= 0.19 else "about an eighth as much" if share >= 0.09
+            else "less than a tenth as much")
+
+
+def _next_door_rank(rows: Dict[str, Dict[str, Any]], name: str) -> Tuple[List[str], List[str]]:
+    """FUN-B6 SHARE (`battle_field.a_further_gun_corps_tells_less`): of a side's
+    gun corps firing in from one edge, the largest counts in full and each after
+    it `SHARE_STEP` of the one before, in the field's own order (`_edge_guns`:
+    most guns, then name). For one gun corps of the card, as the card stands:
+    the others next door at its edge that come before it, and those that come
+    after it — ([], []) with the seam down."""
+    if not _field.a_further_gun_corps_tells_less():
+        return [], []
+    row = rows.get(name) or {}
+    edge = str(row.get("edge") or "own")
+    key = (-int(row.get("guns") or 0), str(name))
+    at = sorted((-int(other.get("guns") or 0), str(other_name)) for other_name, other in rows.items()
+                if other_name != name and str(other.get("place") or "") == _field.NEXT_DOOR
+                and str(other.get("edge") or "own") == edge)
+    return [k[1] for k in at if k < key], [k[1] for k in at if k > key]
+
+
 def _guns_on_card(record: Dict[str, Any], mine: str, enemy: str) -> List[Dict[str, Any]]:
     """The card's guns (the user's answer: "I choose on the card"): each of
     the player's gun corps with the place it has as the card is filled in, the
@@ -673,12 +699,14 @@ def _guns_on_card(record: Dict[str, Any], mine: str, enemy: str) -> List[Dict[st
     stands in the battle's province chooses its part; one that did not answer
     fires from where it stands, and the card says so."""
     side = _field.SIDES.index(mine)
-    share = _field.EDGE_SHARE
-    as_much = ("as much" if share >= 0.9 else "about three quarters as much" if share >= 0.63
-               else "about half as much" if share >= 0.42 else "about a third as much" if share >= 0.29
-               else "about a quarter as much")
     out: List[Dict[str, Any]] = []
-    for name, row in _gun_rows(record, mine).items():
+    rows = _gun_rows(record, mine)
+    # FUNB6-25 (the walk of the two gun corps, December 7): the rows stand in ONE
+    # order at every face of the card — the field's own (most guns, then name:
+    # the first is the one that counts in full next door). In the look's order
+    # (batteries on the field first, then those next door) a row moved when its
+    # own button was pressed, from under the player's hand.
+    for name, row in sorted(rows.items(), key=lambda item: (-int(item[1].get("guns") or 0), str(item[0]))):
         who = f"{_shown(name)}'s"
         guns = int(row.get("guns") or 0)
         place = str(row.get("place") or "")
@@ -698,12 +726,24 @@ def _guns_on_card(record: Dict[str, Any], mine: str, enemy: str) -> List[Dict[st
         if answered or next_door:
             stay = (f"stay{s} in {province}" if province
                     else f"stay{s} in {'its' if one else 'their'} own province")
+            # FUN-B6 SHARE: a second gun corps of his firing in from the same side
+            # counts a quarter of the first, and the button says so — of its own
+            # guns, and of each gun corps of his that would fire in behind it there
+            # (nothing with the seam down, or with no other gun corps of his next
+            # door on that side)
+            before, after = _next_door_rank(rows, name)
+            as_much = _part_said(_field.EDGE_SHARE * _field.SHARE_STEP ** len(before))
+            since = f", since {_shown(before[0])}'s guns already fire in from that side" if before else ""
+            behind = "".join(
+                f" {_shown(other)}'s guns, firing in from the same side, frighten "
+                f"{_part_said(_field.EDGE_SHARE * _field.SHARE_STEP ** (len(before) + 1 + i))} "
+                f"as guns on the field." for i, other in enumerate(after))
             choices.append({
                 "place": _field.NEXT_DOOR, "label": "From next door",
                 "does": (f"{who} {n} {stay} and fire{s} in {edge} from the first hour. "
-                         f"{they} only frighten{s} {enemy}'s men — {as_much} as guns on the field — "
+                         f"{they} only frighten{s} {enemy}'s men — {as_much} as guns on the field{since} — "
                          f"and add{s} no weight to the battle. Nothing can reach {them}: "
-                         f"{they.lower()} lose{'s' if one else ''} no men.")})
+                         f"{they.lower()} lose{'s' if one else ''} no men.{behind}")})
         if answered or not next_door:
             comes = f"come{s} onto the field {when} and stand{s}" if hour else f"stand{s}"
             # (the game's own rule for guns that answer a call: they fire and go
@@ -924,6 +964,24 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
         named = world.get_marshal(named_name) if isinstance(named_name, str) else None
         if named is not None:
             foe_name, foe = str(named.name), named
+    # FUN-B6 (December 7 — the sibling sweep of SCREEN): an attack named at a gun
+    # corps falls on the line in front of it (FUN-B5 COVER), and one named at a
+    # man who fell back today on the corps that covers his retreat — the battle's
+    # own reading (`combat_executor.why_another_stands`). The card still names the
+    # order's enemy (FUNB2-31); it says first who will stand and why, in the
+    # battle's own words, and speaks of HIS line and men — where the player sees
+    # him (the one sighting rule, `intel_surfaces.in_sight`).
+    facing, cover_said = foe_name, ""
+    if at_card and mine == "attacker" and foe is not None:
+        from backend.commands.combat_executor import why_another_stands
+        from backend.game_logic.intel_surfaces import in_sight
+        stands, why = why_another_stands(world, foe)
+        if why and in_sight(world, str(getattr(world, "player_nation", "") or ""), stands):
+            facing = str(stands.name)
+            cover_said = (f"{_shown(foe_name)}'s guns stand behind {_shown(facing)}'s line: the attack "
+                          f"falls on {_shown(facing)}." if why == "guns" else
+                          f"{_shown(facing)} steps forward to cover {_shown(foe_name)}'s retreat: the "
+                          f"attack falls on {_shown(facing)}.")
     region = str(tableau.get("region") or look.get("region") or "")
     name = str(tableau.get("battle_name") or "") or f"The battle at {_shown(region)}"
     corps: List[Dict[str, Any]] = []
@@ -942,7 +1000,7 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             notes.append("Guns.")
         marching = any(other.get("road") for other in (sides.get(mine) or {}).get("corps") or [])
         road = str(row.get("road") or "")
-        closed = _closed_by_the_road(row, marching, _shown(foe_name))
+        closed = _closed_by_the_road(row, marching, _shown(facing))
         if row.get("late") and not road:
             notes.append(f"Comes up late: he goes in at the {_field._ordinal(int(row['late']))} hour.")
         gift = row.get("gift") if isinstance(row.get("gift"), dict) else {}
@@ -967,11 +1025,11 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
             # a part of it fights; why the card's other places are closed to him
             "road": road, "hour": int(row.get("hour") or 0), "from": str(row.get("from") or ""),
             "whole": int(row.get("whole") or 0), "closed": closed,
-            "road_says": _road_note(row, _shown(foe_name)) if road else "",
+            "road_says": _road_note(row, _shown(facing)) if road else "",
             "gift_says": (f"{gift.get('name')}: {gift.get('says')}" if gift.get("says") else ""),
             "title": str(row.get("title") or ""),
         })
-    warnings: List[str] = []
+    warnings: List[str] = [cover_said] if cover_said else []
     try:
         # one man a line, each the court's own sentence WHOLE (FUNB2-25, seen in the
         # real game: the joined line was cut at every ";" and a rival's sentence has
@@ -1047,7 +1105,7 @@ def _block(world, rec: Dict[str, Any], look: Dict[str, Any]) -> Dict[str, Any]:
     if at_card:
         out["plans"] = _plans(lead_shown, out["stops"], side_index)
         # FUN-B5 (law 14): his own gun corps, the place each has and may take
-        out["guns"] = _guns_on_card(record, mine, _shown(foe_name))
+        out["guns"] = _guns_on_card(record, mine, _shown(facing))
         # (FUN-B4: one line under the field, as FUN-B2's card says it — on a small
         # window a second line took the card's rows' room, and the panel then grew
         # at the first stop; that the card is filled in as the marshal would have

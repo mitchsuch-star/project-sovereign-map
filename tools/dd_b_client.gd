@@ -1129,7 +1129,12 @@ func _state() -> Dictionary:
 			surfaces[s["name"]] = {"name": s["name"], "layer": s["layer"], "lines": [], "buttons": []}
 			order.append(s["name"])
 		var row := {"text": t.left(MAX_TEXT), "rect": _r(vis), "layer": s["layer"], "surface": s["name"]}
-		if vis.size != ctrl.get_global_rect().size:
+		# (row FUN, FUN-B6, December 7, 2026) a cut is half a pixel or more: the
+		# rect is met with the screen's in float, and (p + s) - p is not always s
+		# — a whole line a ten-thousandth of a pixel short was marked cut (seen
+		# at 5120x1440 on the battle card's lines, each whole on the screen)
+		var whole: Vector2 = ctrl.get_global_rect().size
+		if absf(vis.size.x - whole.x) > 0.5 or absf(vis.size.y - whole.y) > 0.5:
 			row["clipped"] = true
 		texts.append(row)
 		surfaces[s["name"]]["lines"].append(row)

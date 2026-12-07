@@ -241,6 +241,16 @@ def _settle(client, reply, log: list):
                 "marshal_name": ask.get("marshal", ""), "response_type": ask.get("interrupt_type") or "",
                 "choice": choice}).json()
             continue
+        if os.environ.get("FUNB6_ANSWER_CAPTURES") and reply.get("pending_capture_choice"):
+            # (FUN-B6's arm A, December 7 - set by `tools/_funb6_measure.py --ulm
+            # --answer-captures` only): a captured province's question answered as
+            # a player would - secure it, respect its estate - where FUN-B5's plays
+            # left it standing and every order after it was refused
+            data = reply.get("capture_data") if isinstance(reply.get("capture_data"), dict) else {}
+            choice = "respect" if data.get("stage") == "estate" else "secure"
+            log.append(f"captured province -> {choice}")
+            reply = client.post("/capture_choice", json={"choice": choice}).json()
+            continue
         block = reply.get("battle_hand")
         if isinstance(block, dict) and block:
             log.append(f"battle {block.get('state')} -> left to the marshal")

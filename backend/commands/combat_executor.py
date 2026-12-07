@@ -19,7 +19,7 @@ from backend.models.world_state import (
 from backend.models import world_state as _ws_mod
 from backend.models.marshal import Marshal
 from backend.models.region import CHARGE_BLOCKED_TERRAIN, TERRAIN_DEFENSE_BONUS
-from backend.game_logic.combat import FORCED_RETREAT_THRESHOLD
+from backend.game_logic.combat import FORCED_RETREAT_THRESHOLD, say_who_gave_way
 from backend.game_logic.battle_scale import counts_as_a_corps  # WS-R7: a remnant is not a corps
 from backend.game_logic.formations import formed_display_name
 from backend.display_names import humanize_entity_name, plural  # LV-2 (row EP F2); S14E-5's sweep: the plural
@@ -1708,25 +1708,36 @@ def player_muster_gate_arms(marshal, odds_band: str) -> bool:
 
 def covering_ally(world, enemy):
     """The ALLY COVERS RETREAT rule (`_attack_cover_flank_charge`): a
-    target that retreated this turn is covered by the strongest man of his
-    nation in his province who did not retreat too — None when he stands
+    target that retreated this turn is covered by the strongest corps of his
+    line in his province that did not retreat too (FUN-B6 SCREEN, below; with
+    it down, by the strongest man of his nation there) — None when he stands
     exposed, or did not retreat. ONE source: the swap reads it, and so does
-    every quote of the battle (`answering_defender`).
+    every quote of the battle (`answering_defender`) and, with SCREEN up, the
+    courts' own reckoning of an exposed target
+    (`EnemyAI._evaluate_target_ratio`, FUNB6-24).
 
     FUN-B5 (the guns on the map): a gun corps is covered besides by the line
     it stands behind, retreat or none (`line_before_the_guns`) — read here,
     after the old rule, so the swap, the quotes and the courts' odds
-    (`enemy_ai.priced_defender`) all follow the one source."""
+    (`enemy_ai.priced_defender`) all follow the one source.
+
+    FUN-B6 SCREEN (`world_state.only_a_corps_covers_a_retreat`): only a corps
+    of the line covers a retreat — never a gun corps, a remnant, a broken or
+    taken corps (`line_beside_the_guns`). Down: any man of his nation."""
     cover = None
     if getattr(enemy, 'retreated_this_turn', False):
-        candidates = [
-            m for m in world.marshals.values()
-            if m.location == enemy.location
-            and m.nation == enemy.nation
-            and m.name != enemy.name
-            and m.strength > 0
-            and not getattr(m, 'retreated_this_turn', False)
-        ]
+        from backend.models.world_state import only_a_corps_covers_a_retreat
+        if only_a_corps_covers_a_retreat():
+            standing = line_beside_the_guns(world, enemy)
+        else:
+            standing = [
+                m for m in world.marshals.values()
+                if m.location == enemy.location
+                and m.nation == enemy.nation
+                and m.name != enemy.name
+                and m.strength > 0
+            ]
+        candidates = [m for m in standing if not getattr(m, 'retreated_this_turn', False)]
         cover = max(candidates, key=lambda m: m.strength) if candidates else None
     if cover is None:
         cover = line_before_the_guns(world, enemy)
@@ -1783,6 +1794,31 @@ def answering_defender(world, enemy):
     read the named target, the swap ran after them. The muster and the
     Trust arm's words read the man the swap will put in the field."""
     return covering_ally(world, enemy) or enemy
+
+
+def why_another_stands(world, enemy):
+    """Row FUN, Session FUN-B6 (December 7, 2026 — the sibling sweep of
+    SCREEN): the man who will stand in the battle in place of the one an order
+    named, and WHY, read as the battle's own stage 9 reads it
+    (`_attack_cover_flank_charge`): `(answering_defender, why)`, `why` one of
+      ""        the named man stands himself;
+      "guns"    the attack falls on the line in front of his guns (FUN-B5
+                COVER: he is a gun corps that did not fall back today, or
+                whose line fell back too);
+      "retreat" a corps steps forward to cover a man who fell back today (the
+                ALLY COVERS RETREAT rule).
+    ONE reading for every surface that names the man before the battle — the
+    read-back's muster, the Trust arm's words and the battle card. The muster
+    and the Trust arm read "covering Smola's retreat" for an attack named at
+    Smola's guns, which had fallen back from nothing; the card spoke of Smola's
+    line, and said nothing of who would stand."""
+    stands = answering_defender(world, enemy)
+    if stands is enemy:
+        return stands, ""
+    if (not getattr(enemy, 'retreated_this_turn', False)
+            or getattr(stands, 'retreated_this_turn', False)):
+        return stands, "guns"
+    return stands, "retreat"
 
 
 def holds_a_post(marshal) -> bool:
@@ -3759,6 +3795,10 @@ class CombatExecutor:
         }
         if enemy_marshal is not covered:
             preview["target"]["covering"] = humanize_entity_name(covered.name)
+            # FUN-B6 (the sibling sweep): an attack named at a gun corps falls on
+            # the line in front of it (FUN-B5 COVER) — no retreat is covered
+            if why_another_stands(world, covered)[1] == "guns":
+                preview["target"]["cover"] = "guns"
         if unscouted_note:
             preview["target"]["unscouted_note"] = unscouted_note
             # S14G-14 (Pre-Deploy S14h part 2, October 26, 2026) / S14G-D4:
@@ -5013,7 +5053,9 @@ class CombatExecutor:
             f"({attacker_display}) vs "
             f"{humanize_entity_name(preview['target']['name'])} "
             f"({preview['target']['strength_display']})"
-            + (f", covering {preview['target']['covering']}'s retreat,"
+            + ((f", the line in front of {preview['target']['covering']}'s guns,"
+                if preview['target'].get('cover') == "guns" else
+                f", covering {preview['target']['covering']}'s retreat,")
                if preview['target'].get('covering') else "")
             + f" at {preview['target']['location']} — the balance of force looks "
             f"{preview['odds_band']}"
@@ -12394,6 +12436,14 @@ class CombatExecutor:
                 and ctx.enemy_marshal.morale <= ctx.enemy_marshal.get_rout_threshold(FORCED_RETREAT_THRESHOLD)
                 and not _def_victor
             )
+            # FUN-B6 GAVEWAY (mirrors resolve_battle): a tactical day whose
+            # loser the morale rule drives off says so — words only; the
+            # description already speaks display names here.
+            ctx.battle_result["description"] = say_who_gave_way(
+                ctx.battle_result.get("description", ""), ctx.outcome,
+                ctx.marshal, ctx.enemy_marshal,
+                ctx.battle_result["attacker"]["forced_retreat"],
+                ctx.battle_result["defender"]["forced_retreat"], shown=True)
 
             # MC-1 legibility rider (mirrors resolve_battle): when Habsburg
             # Resolve is the ONLY reason a beaten primary has not routed,

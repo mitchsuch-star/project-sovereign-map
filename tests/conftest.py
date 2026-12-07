@@ -99,6 +99,20 @@ os.environ["INK_IRON_FIELD"] = "0"
 os.environ["INK_IRON_GUN_CORPS"] = "0"
 
 # ═══════════════════════════════════════════════════════════════════════
+# ANY MAN COVERS A RETREAT (row FUN, Session FUN-B6, December 7, 2026)
+# ═══════════════════════════════════════════════════════════════════════
+# Only a corps of the line covers a beaten corps' retreat — never a gun corps,
+# a remnant, a broken or taken corps (`world_state.only_a_corps_covers_a_
+# retreat`, found in the sibling sweep of the session's retreat rule, kept when
+# that rule was taken out). It moves who stands in a battle, and every served
+# board in this suite was recorded without it, so the suite pins it down
+# through the ENVIRONMENT, as the field and the gun corps' start are pinned.
+# The session's own tests raise it (`monkeypatch.delenv(...)`):
+# tests/test_funb6_the_cover_of_a_retreat.py. Two layers, as above: the
+# assignment here and the autouse fixture `_any_man_covers_a_retreat`.
+os.environ["INK_IRON_RETREAT_COVER"] = "0"
+
+# ═══════════════════════════════════════════════════════════════════════
 # THE SAVE FLOOR (IQ-7 review round, September 18, 2026)
 # ═══════════════════════════════════════════════════════════════════════
 # `_isolate_save_dir` below is FUNCTION-scoped, and pytest builds module- and
@@ -247,6 +261,12 @@ ENGINE_LANES = {
         # engine start (tools/funb5_guns_walk.py, FUN-B2's probe). Here, beside
         # FUN-B2's, so the other lane's three battle walks are not four.
         "test_funb5_the_guns_on_screen",
+        # Row FUN, FUN-B6: the battle window driven through two battles from a
+        # campaign of 1805 as it ships — the attack that falls on the line in
+        # front of the guns, two gun corps next door — eight shots, headless, one
+        # engine start (tools/funb6_card_walk.py, FUN-B2's probe). Here: three
+        # battle walks a lane.
+        "test_funb6_the_card_on_screen",
         # four 40-turn driver children at once and no engine: it rode the one
         # lane, and it stays in one so its load never lands on all three
         "test_sf_page_the_front_page_of_the_peace",
@@ -475,6 +495,15 @@ def _the_field_is_down(monkeypatch):
     a battle of a served 1805 board is the one throw unless the test raises
     the field itself (its own setenv runs after this one)."""
     monkeypatch.setenv("INK_IRON_FIELD", "0")
+
+
+@pytest.fixture(autouse=True)
+def _any_man_covers_a_retreat(monkeypatch):
+    """Pin INK_IRON_RETREAT_COVER=0 for every test (row FUN, FUN-B6 — the
+    block above): any man of his nation beside a beaten corps covers his
+    retreat, as before the session, unless the test raises the rule itself
+    (its own `delenv` runs after this one)."""
+    monkeypatch.setenv("INK_IRON_RETREAT_COVER", "0")
 
 
 @pytest.fixture(autouse=True)

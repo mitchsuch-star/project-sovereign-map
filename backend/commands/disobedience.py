@@ -1595,10 +1595,16 @@ class DisobedienceSystem:
                 shown = humanize_entity_name(enemy.name)
                 where = getattr(enemy, "location", "") or ""
                 if action == 'attack':
-                    # SFR-D6: the man the battle will put in his place.
-                    from backend.commands.combat_executor import answering_defender
-                    stands = answering_defender(world, enemy)
-                    if stands is not enemy:
+                    # SFR-D6: the man the battle will put in his place — and why
+                    # (FUN-B6, the sibling sweep: an attack named at a gun corps
+                    # falls on the line in front of it, FUN-B5 COVER; this read
+                    # "as he covers Smola's retreat" where Smola had not fallen back)
+                    from backend.commands.combat_executor import why_another_stands
+                    stands, why = why_another_stands(world, enemy)
+                    if why == "guns":
+                        return (f"attack {humanize_entity_name(stands.name)}'s line in front of "
+                                f"{shown}'s guns at {where}")
+                    if why:
                         return (f"attack {humanize_entity_name(stands.name)} at {where} "
                                 f"as he covers {shown}'s retreat")
                 verb = {"attack": "attack", "move": "march on", "advance": "advance on",

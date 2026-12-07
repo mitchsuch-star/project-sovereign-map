@@ -1,0 +1,1244 @@
+{
+ "_note": "Row FUN, Session FUN-B6: FUN-B5's battlefield as committed (87faa043), fought on FUN-B5's crafted battles and six more for the paths FUN-B6 touches (leads of every skill at the stops, a broken centre with horse and the Guard held back, a plan on the centre, two gun corps at one edge), and on the four kept sets of campaign battles (tools/_funb6_fingerprint.py). Each crafted row: the two losses, the hour the day ended, who gave way, the hour it waits at, and a sha1 over the WHOLE result. Each kept set: its count, the two sums of losses and one sha1 over every battle's. The session's tests hold today's module, every FUN-B6 seam down, to every crafted row.",
+ "commit": "87faa043",
+ "seeds": [
+  1,
+  2,
+  3,
+  5,
+  8,
+  13
+ ],
+ "fights": {
+  "guns in the line #1": {
+   "attacker": 5679,
+   "defender": 6964,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "bd428fd2a0e9e2d7c6363d9de94b756bfc146046"
+  },
+  "guns in the line #2": {
+   "attacker": 5585,
+   "defender": 7002,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "80d46aa028c74c72c00ac5b2c4d785004474f5f8"
+  },
+  "guns in the line #3": {
+   "attacker": 5548,
+   "defender": 7056,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "ec30548abd5943624f467af61c0419eaf8612307"
+  },
+  "guns in the line #5": {
+   "attacker": 5661,
+   "defender": 6939,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "b0d6c9c9c690170f9dce8e5a5a50cc73899ab1a4"
+  },
+  "guns in the line #8": {
+   "attacker": 5579,
+   "defender": 7134,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "870e84ed7591d723a4310a0dab0238f68393280b"
+  },
+  "guns in the line #13": {
+   "attacker": 5543,
+   "defender": 7111,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "7617b61e0f82d98264783e427a1408a100d2cf42"
+  },
+  "guns held back #1": {
+   "attacker": 8037,
+   "defender": 13368,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "10753beedd061e08a25e98be42ad2801c8a7cf9f"
+  },
+  "guns held back #2": {
+   "attacker": 7960,
+   "defender": 13470,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d28ef02d9a02d24d167d26e3c24034529c6b1f48"
+  },
+  "guns held back #3": {
+   "attacker": 7963,
+   "defender": 13474,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "9e13654fec0f696ed1162cfc8823d1a989cfa783"
+  },
+  "guns held back #5": {
+   "attacker": 8033,
+   "defender": 13419,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "b8b32ba5405c7d21d404efefc89b44cd812445e0"
+  },
+  "guns held back #8": {
+   "attacker": 7939,
+   "defender": 13531,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "02e58a0f1f1f78480e10697e922f82e96395ce34"
+  },
+  "guns held back #13": {
+   "attacker": 7942,
+   "defender": 13487,
+   "ended": 7,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d0929c1d83f4be9c818e3a0db1362cefea955905"
+  },
+  "guns on the road #1": {
+   "attacker": 6297,
+   "defender": 4801,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "be3cf20c3e6bd09824414d0481d3a0848f6dfff7"
+  },
+  "guns on the road #2": {
+   "attacker": 6041,
+   "defender": 4876,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "62957875a5625b9f165ebcdbd9f673e7961f11c3"
+  },
+  "guns on the road #3": {
+   "attacker": 6144,
+   "defender": 4835,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "3409f32a95bde9d9eee81485333c436d5f172342"
+  },
+  "guns on the road #5": {
+   "attacker": 6289,
+   "defender": 4787,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "3705d962e973cad8aaf39cf0b0efb8dbb41811b9"
+  },
+  "guns on the road #8": {
+   "attacker": 6706,
+   "defender": 6746,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "1b061043a7802877ae1cd8859df38d7c56fd95bc"
+  },
+  "guns on the road #13": {
+   "attacker": 6164,
+   "defender": 4781,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "2bbcb83d019783c6be3239c1d4252317966039a9"
+  },
+  "mass the guns, by word #1": {
+   "attacker": 6919,
+   "defender": 8245,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d9f0cda1a41d1e04fe298a3c193d2be3d091d76b"
+  },
+  "mass the guns, by word #2": {
+   "attacker": 6856,
+   "defender": 8256,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "f1e7f7dbfb167be6a4b653b45e9074aa8caf2334"
+  },
+  "mass the guns, by word #3": {
+   "attacker": 6763,
+   "defender": 8430,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d6ea8e8a1c89ee2dab904a870fd6efb702611016"
+  },
+  "mass the guns, by word #5": {
+   "attacker": 6847,
+   "defender": 8330,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "3fd1f7bd5ba85748ba8947669a4c08c1b5f3eebf"
+  },
+  "mass the guns, by word #8": {
+   "attacker": 6912,
+   "defender": 8248,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "16b81f5046d5f9aac8acfb4ff713948ffe2f6404"
+  },
+  "mass the guns, by word #13": {
+   "attacker": 6812,
+   "defender": 8252,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "4fb4914de337d57a95facd6d912e549a098dc951"
+  },
+  "the day waits, with guns #1": {
+   "attacker": 3862,
+   "defender": 2795,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "06791a99b335d82a15a86aa654c68dfe4ffa120e"
+  },
+  "the day waits, with guns #2": {
+   "attacker": 3729,
+   "defender": 2846,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "08fd44ab904b0e7bc8894f3cce0e68d962996ec2"
+  },
+  "the day waits, with guns #3": {
+   "attacker": 3753,
+   "defender": 2835,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "56a6f590888e479903ec819521df3694e98f2076"
+  },
+  "the day waits, with guns #5": {
+   "attacker": 3787,
+   "defender": 2833,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "cd7daf941589438a1f80158c6a82b300678c7825"
+  },
+  "the day waits, with guns #8": {
+   "attacker": 3848,
+   "defender": 2763,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "17034bbbf8df5b13cfa8f550b770e5faf0c97d1a"
+  },
+  "the day waits, with guns #13": {
+   "attacker": 3626,
+   "defender": 2963,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "28ed099b37248a4f62093c2a09d7b5b8b573bb87"
+  },
+  "the day waits, no guns #1": {
+   "attacker": 3807,
+   "defender": 2301,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "eb1ec54f1d407ad2cfede38746b55b8388cc110f"
+  },
+  "the day waits, no guns #2": {
+   "attacker": 3683,
+   "defender": 2356,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "42bb43a50774d8f0d969f6f70d283d0d14432351"
+  },
+  "the day waits, no guns #3": {
+   "attacker": 3708,
+   "defender": 2343,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "f0ae03940f1543df1c79d39b5886614605dde424"
+  },
+  "the day waits, no guns #5": {
+   "attacker": 3728,
+   "defender": 2335,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "2c70629fcb4916a7ddbfbf1b0678dd0fe0c52006"
+  },
+  "the day waits, no guns #8": {
+   "attacker": 3804,
+   "defender": 2287,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "36c048c2d331839908f60560a49c4089c7455423"
+  },
+  "the day waits, no guns #13": {
+   "attacker": 3581,
+   "defender": 2446,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 3,
+   "sha1": "824e7c1becd878a4157f6a74f5bf4556c82f442e"
+  },
+  "the second stop #1": {
+   "attacker": 7473,
+   "defender": 3973,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "40684a31be5873d4458eda87aa33acd695be8a43"
+  },
+  "the second stop #2": {
+   "attacker": 7352,
+   "defender": 4080,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "9ff38bf53cf0f35317ca33b0eb09861d815b386a"
+  },
+  "the second stop #3": {
+   "attacker": 7281,
+   "defender": 4105,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "77073e234efe54b1b631655cf9ebdba78b511c4d"
+  },
+  "the second stop #5": {
+   "attacker": 7469,
+   "defender": 4007,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "1b50d9550a4c46fbe90f73265abe7503e02f605b"
+  },
+  "the second stop #8": {
+   "attacker": 7292,
+   "defender": 4033,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "4197f85bd110d894661c7fa9a49defbee3e52dca"
+  },
+  "the second stop #13": {
+   "attacker": 7323,
+   "defender": 4115,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "6a365ffdee679716fc488465e7b4bad8c9044a32"
+  },
+  "the card waits #1": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the card waits #2": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the card waits #3": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the card waits #5": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the card waits #8": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the card waits #13": {
+   "attacker": 0,
+   "defender": 0,
+   "ended": 0,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2422457995720b451b6dbb6e757d9c66788a528"
+  },
+  "the defender asks #1": {
+   "attacker": 5927,
+   "defender": 8784,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "d1185141f79a312c232712f1ae4c2bbe3f808cfc"
+  },
+  "the defender asks #2": {
+   "attacker": 8255,
+   "defender": 11843,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "324c1b7291694546ca3ecfb273e0f77d29d00cde"
+  },
+  "the defender asks #3": {
+   "attacker": 8241,
+   "defender": 11877,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "5d28651381f0738eea8eb97b65b5887ffc19b164"
+  },
+  "the defender asks #5": {
+   "attacker": 5918,
+   "defender": 8091,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "adbf8dea5030bf0d4b08f9dc00ee9f9f9227e284"
+  },
+  "the defender asks #8": {
+   "attacker": 5927,
+   "defender": 8598,
+   "ended": 6,
+   "gave_way": "",
+   "halted": 6,
+   "sha1": "7347a8afdc1a1ef7ea9f1f59c2a8e7b745eb26d3"
+  },
+  "the defender asks #13": {
+   "attacker": 8215,
+   "defender": 11989,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "60c7ba94288c03e4d394ae4d6b368ffb1df91b8b"
+  },
+  "a gun corps alone #1": {
+   "attacker": 1122,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "7e28152eed5ea1c813a4f3f2e19b6125513bbf06"
+  },
+  "a gun corps alone #2": {
+   "attacker": 1112,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "3143530238533c353ca9e3ff746829725c81c068"
+  },
+  "a gun corps alone #3": {
+   "attacker": 1107,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "4106036dcb608283ed8e61b012d95f0b61179cce"
+  },
+  "a gun corps alone #5": {
+   "attacker": 1114,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "6a35d06aec1f6f96354e8b55132d4eb82c76efc3"
+  },
+  "a gun corps alone #8": {
+   "attacker": 1129,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "61796cbd6e2604afa5d95996b9c2b1bb03183da8"
+  },
+  "a gun corps alone #13": {
+   "attacker": 1101,
+   "defender": 4320,
+   "ended": 4,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "73050a970536995c03617e7dd4d1c1ef31f853b7"
+  },
+  "squares, horse and guns #1": {
+   "attacker": 4990,
+   "defender": 5472,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "60f2d8e46d04c2649fbf42dcb69cae01f726bfbf"
+  },
+  "squares, horse and guns #2": {
+   "attacker": 4502,
+   "defender": 6052,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "324e90148615b65b2670ea528914df31c8dbb2d3"
+  },
+  "squares, horse and guns #3": {
+   "attacker": 4487,
+   "defender": 6136,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "ebf29dfd6b947e5ca7bbc54cb69f3cb4de705c24"
+  },
+  "squares, horse and guns #5": {
+   "attacker": 4979,
+   "defender": 5462,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "f61f6853ccbec7ff5a8f929e47cc667c0687b842"
+  },
+  "squares, horse and guns #8": {
+   "attacker": 4515,
+   "defender": 6071,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "ab8d2f05d5f065cba526662315d13860437a0762"
+  },
+  "squares, horse and guns #13": {
+   "attacker": 4457,
+   "defender": 6114,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "493c04bb1c59ea6842b1c91590f9bcff2be73763"
+  },
+  "left to the lead at a stop #1": {
+   "attacker": 9077,
+   "defender": 4988,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "e80f56569bf86742d19c56f9991bc9d092218bcb"
+  },
+  "left to the lead at a stop #2": {
+   "attacker": 8765,
+   "defender": 5129,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "e0186b1e16e1e2a4906c87f6a5ef4d7b9de3cead"
+  },
+  "left to the lead at a stop #3": {
+   "attacker": 8841,
+   "defender": 5121,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "788fde1686483eda79af22582ed5fdf4eb1c7b67"
+  },
+  "left to the lead at a stop #5": {
+   "attacker": 6897,
+   "defender": 7867,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d256ee8417180d9525e25aa07d61675c632bd5d0"
+  },
+  "left to the lead at a stop #8": {
+   "attacker": 8836,
+   "defender": 5064,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "7da5a39817140450f1009604f101f5be47d63ab1"
+  },
+  "left to the lead at a stop #13": {
+   "attacker": 8795,
+   "defender": 5163,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "04f82e4febbc15b4597f0404185cf54287e462f1"
+  },
+  "broken off #1": {
+   "attacker": 5808,
+   "defender": 1840,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "af7c0605adab62dd4e27a43cc47b3638aef96246"
+  },
+  "broken off #2": {
+   "attacker": 5608,
+   "defender": 1873,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "9e70c93258c88f8748fb1c03975b809ebd96c8e1"
+  },
+  "broken off #3": {
+   "attacker": 5644,
+   "defender": 1866,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "bd2eeb09379fc500b145e4026ed44a86624dd6a4"
+  },
+  "broken off #5": {
+   "attacker": 5696,
+   "defender": 1865,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "9b0b1bff2cc202ab496009d58fbd3aa331fb378a"
+  },
+  "broken off #8": {
+   "attacker": 5787,
+   "defender": 1819,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "5610162fd17bfce60ff0dca931a1cd59283afe23"
+  },
+  "broken off #13": {
+   "attacker": 5454,
+   "defender": 1951,
+   "ended": 3,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "ba7989ac05dc9bf2ba341fa833aef4278d152e07"
+  },
+  "guns late in the day #1": {
+   "attacker": 7334,
+   "defender": 6063,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "8fd7c711f69a0cd07c7a67720c6f8f7a782079ab"
+  },
+  "guns late in the day #2": {
+   "attacker": 7208,
+   "defender": 5943,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "b08e2dc377e130488ec34bf632db674938c8e573"
+  },
+  "guns late in the day #3": {
+   "attacker": 7232,
+   "defender": 6009,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d2f57dd1def1ea4e5fc8f8680d3eee78a3774352"
+  },
+  "guns late in the day #5": {
+   "attacker": 7235,
+   "defender": 5665,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "5ee4ab1f1c3b9a22280ae7a0c1cd49ce25043dd1"
+  },
+  "guns late in the day #8": {
+   "attacker": 7315,
+   "defender": 5536,
+   "ended": 8,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "e8e1e9f56a2600eb1e7eb6be9e07a3760f5e2216"
+  },
+  "guns late in the day #13": {
+   "attacker": 7214,
+   "defender": 6114,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "0b0e82700da1a58d28db6406c28d3bfdf42008b5"
+  },
+  "guns in the line, to nightfall #1": {
+   "attacker": 4514,
+   "defender": 6363,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "0db96b8ae0f79b02ceaf7ef755b4c559e2bc0876"
+  },
+  "guns in the line, to nightfall #2": {
+   "attacker": 4386,
+   "defender": 6525,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "6dfc91248df66cc3e51cafc26c455b5fb074abf1"
+  },
+  "guns in the line, to nightfall #3": {
+   "attacker": 4383,
+   "defender": 6479,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "3a7c62c95e0bc507e1f09366c1d874d7a3b44368"
+  },
+  "guns in the line, to nightfall #5": {
+   "attacker": 4586,
+   "defender": 6359,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "952570a9db8ac22fa4d47a1b407529d62a77654c"
+  },
+  "guns in the line, to nightfall #8": {
+   "attacker": 4396,
+   "defender": 6586,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "67a8baf2d180379c5a1adba7c8ff27944a092688"
+  },
+  "guns in the line, to nightfall #13": {
+   "attacker": 4351,
+   "defender": 6598,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "f67d5d1e6a73cfb99a47e442bf25d3b991844522"
+  },
+  "guns held back, to nightfall #1": {
+   "attacker": 9193,
+   "defender": 10097,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "ca58742d4eea33d48c935ac120fca5111925dc9c"
+  },
+  "guns held back, to nightfall #2": {
+   "attacker": 9238,
+   "defender": 9781,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "bc9bf4509fd50d6130b552c7540ce80e10787641"
+  },
+  "guns held back, to nightfall #3": {
+   "attacker": 9198,
+   "defender": 9861,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "558c7c911672cb3a10c7ac8734a539a82e998adb"
+  },
+  "guns held back, to nightfall #5": {
+   "attacker": 9276,
+   "defender": 9881,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "f45f10be3c34c2049cba5dccbff0bbcff2bc55b0"
+  },
+  "guns held back, to nightfall #8": {
+   "attacker": 9463,
+   "defender": 9697,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "878c38663b64357f2ffde2a99904b5689c1a0846"
+  },
+  "guns held back, to nightfall #13": {
+   "attacker": 9182,
+   "defender": 10024,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "d9c83c6c92ac3b3e793d08cdd459920e70f0fdb5"
+  },
+  "mass the guns, to nightfall #1": {
+   "attacker": 7960,
+   "defender": 5613,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "dcf10884b76d98e98643415598748d8b525ee749"
+  },
+  "mass the guns, to nightfall #2": {
+   "attacker": 7741,
+   "defender": 5699,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "e7bfe1164da90741e10875b182888cf20d61e734"
+  },
+  "mass the guns, to nightfall #3": {
+   "attacker": 7675,
+   "defender": 5740,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "f92c7b9371581bd5d62c8ade69a50b0a21a7fceb"
+  },
+  "mass the guns, to nightfall #5": {
+   "attacker": 7861,
+   "defender": 5741,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "14104af65ea6374503e0ffab04802b27e3785113"
+  },
+  "mass the guns, to nightfall #8": {
+   "attacker": 7927,
+   "defender": 5595,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "609a18670e76aaee5f80b40770ff3740dd2aa45f"
+  },
+  "mass the guns, to nightfall #13": {
+   "attacker": 7788,
+   "defender": 5726,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "b6ff7609649c12cdac03d9d42dd10af21066c186"
+  },
+  "guns on the road, to nightfall #1": {
+   "attacker": 7433,
+   "defender": 3920,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "de16c29324031de31ae9dd79d372d9153cd36cdc"
+  },
+  "guns on the road, to nightfall #2": {
+   "attacker": 7182,
+   "defender": 4000,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "91d71b150200d6e5395b2f40b3f38032dbb2b5bf"
+  },
+  "guns on the road, to nightfall #3": {
+   "attacker": 7313,
+   "defender": 3948,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "9f78605f45449fb2c8fb45ef09e536ad59e24e87"
+  },
+  "guns on the road, to nightfall #5": {
+   "attacker": 7449,
+   "defender": 3904,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "c2a04461bb6c31ead48ef32d452a89519ef65577"
+  },
+  "guns on the road, to nightfall #8": {
+   "attacker": 7606,
+   "defender": 3855,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "b6137442a82792f44a12f30acb1fa600d0f878da"
+  },
+  "guns on the road, to nightfall #13": {
+   "attacker": 7342,
+   "defender": 3903,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "a32dee34c7e2ab4c8eba4c7fe7a4bb03541df8b6"
+  },
+  "the attacker outmatched #1": {
+   "attacker": 15921,
+   "defender": 4077,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "06f7d1d711d57e356ccc6646a90a6a5095a6b811"
+  },
+  "the attacker outmatched #2": {
+   "attacker": 15705,
+   "defender": 4110,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "661e5c8fd5f543791f5dd21fe330090750d151e8"
+  },
+  "the attacker outmatched #3": {
+   "attacker": 15668,
+   "defender": 4126,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "5968eac13803faf9b2a8825ade355cf93aeddcf2"
+  },
+  "the attacker outmatched #5": {
+   "attacker": 15762,
+   "defender": 4100,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "499a0da648ccef1a12f933c2c9382a392332abba"
+  },
+  "the attacker outmatched #8": {
+   "attacker": 15871,
+   "defender": 4059,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "4835e8dccc0273e3429776d1e3f2fbcec097dfdd"
+  },
+  "the attacker outmatched #13": {
+   "attacker": 15685,
+   "defender": 4152,
+   "ended": 6,
+   "gave_way": "attacker",
+   "halted": 0,
+   "sha1": "008e0a1a3e75aef09c5c3041d0f1cd88247ec39c"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #1": {
+   "attacker": 8559,
+   "defender": 11686,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "4c4fae789af78843a8362388e35b8781a4637e4d"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #2": {
+   "attacker": 8286,
+   "defender": 11883,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "624253d75d8746abf091caf6efa9cba55f1d4ab9"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #3": {
+   "attacker": 8334,
+   "defender": 11855,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "960328f755f35a97d5fa0cd7ff2ce1cc37fa1509"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #5": {
+   "attacker": 8454,
+   "defender": 11798,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "f24a7b00989772abf33b4d198216221645440bff"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #8": {
+   "attacker": 8389,
+   "defender": 11801,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "51e55e96476c1effd0be422f7b025dbd84157f43"
+  },
+  "FUN-B6: eyes: a poor lead and an able one, left to their nature at the stops #13": {
+   "attacker": 8321,
+   "defender": 11878,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "ccd79eecb12aba4b7185b2a414102be1025ee363"
+  },
+  "FUN-B6: eyes: to nightfall #1": {
+   "attacker": 9437,
+   "defender": 7752,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "a460ea1fe483c5f42f9531a5bad948c8626f2a96"
+  },
+  "FUN-B6: eyes: to nightfall #2": {
+   "attacker": 9560,
+   "defender": 7685,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "05619cc279bacd7e838c819624a0b8261702f0f3"
+  },
+  "FUN-B6: eyes: to nightfall #3": {
+   "attacker": 9457,
+   "defender": 7742,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "b37b10ee4a9950e7c601420501e4e24727794f09"
+  },
+  "FUN-B6: eyes: to nightfall #5": {
+   "attacker": 9453,
+   "defender": 7643,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "8ed7114cf825d82a073a2e7ed47b4b02f5ca6eff"
+  },
+  "FUN-B6: eyes: to nightfall #8": {
+   "attacker": 9725,
+   "defender": 7509,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "6b91f0e79de6ccce8b5650fb5f1b7498cbdf98da"
+  },
+  "FUN-B6: eyes: to nightfall #13": {
+   "attacker": 9375,
+   "defender": 7793,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "53290d007ed38ebc3b4184efec7b9aeab1136f40"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #1": {
+   "attacker": 2789,
+   "defender": 18973,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "098661b7ca00b18d7a18e2f8d440a0556e26b6cb"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #2": {
+   "attacker": 2744,
+   "defender": 18981,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "5ab6088eff6df97a954a2857d646ad842faa8357"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #3": {
+   "attacker": 2758,
+   "defender": 18951,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "c0329b00da1b1262e2e3399aa432a1d6397fe16d"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #5": {
+   "attacker": 2752,
+   "defender": 19092,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "4a359f779737b6ab206dc89ea0842eef2836b01c"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #8": {
+   "attacker": 2784,
+   "defender": 18797,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "9793853edd63f33b73cdeb18261f6f8de60ff5e8"
+  },
+  "FUN-B6: the centre broken, horse and the Guard held back #13": {
+   "attacker": 2724,
+   "defender": 19143,
+   "ended": 5,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "e4530075b4aa0fd530d8330a3d40f25e1e72338d"
+  },
+  "FUN-B6: a plan weighted on the centre #1": {
+   "attacker": 9355,
+   "defender": 12046,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "528d6fcd977e53cb42a46a5e85d6d293c63dca26"
+  },
+  "FUN-B6: a plan weighted on the centre #2": {
+   "attacker": 9450,
+   "defender": 10941,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d6a1c70562fe61fd276377c80a9d2168fdf98232"
+  },
+  "FUN-B6: a plan weighted on the centre #3": {
+   "attacker": 9342,
+   "defender": 10970,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "62413891fee5430fbfbfc96c333ef70b374cf4b6"
+  },
+  "FUN-B6: a plan weighted on the centre #5": {
+   "attacker": 9354,
+   "defender": 10988,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "b3dcd0fef85ebd569986498a049b86e322b0ce93"
+  },
+  "FUN-B6: a plan weighted on the centre #8": {
+   "attacker": 9535,
+   "defender": 11901,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "cff64af3694c52de5b0732c5b7fc3812b9457ce9"
+  },
+  "FUN-B6: a plan weighted on the centre #13": {
+   "attacker": 9272,
+   "defender": 11182,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "d23085baf966e7a5e7bf1edcbfe17219f7af7970"
+  },
+  "FUN-B6: two gun corps firing in from one edge #1": {
+   "attacker": 7321,
+   "defender": 10292,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "fcbf9a0ab1b6fcc50e9b51ca79d9f451fa6669e2"
+  },
+  "FUN-B6: two gun corps firing in from one edge #2": {
+   "attacker": 7208,
+   "defender": 10261,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "77ae6c186aca9c2f49084e56c963bc29de44afe1"
+  },
+  "FUN-B6: two gun corps firing in from one edge #3": {
+   "attacker": 7194,
+   "defender": 10296,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "6d02f40ff7ba33cf626e6aabb42f875a25525c29"
+  },
+  "FUN-B6: two gun corps firing in from one edge #5": {
+   "attacker": 7356,
+   "defender": 10116,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "7f9e68d27fa706dde9c0a17937b1d4a93ed311e1"
+  },
+  "FUN-B6: two gun corps firing in from one edge #8": {
+   "attacker": 7313,
+   "defender": 10092,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "a58c30e630df64fde24585c277ecff794da2017f"
+  },
+  "FUN-B6: two gun corps firing in from one edge #13": {
+   "attacker": 7167,
+   "defender": 10399,
+   "ended": 8,
+   "gave_way": "defender",
+   "halted": 0,
+   "sha1": "cf0bf941a5cdf93aa5a70328960ee8f5fffa394c"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #1": {
+   "attacker": 6997,
+   "defender": 7620,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "9ee8f6f0e85305a452bdabc0167fcad9637d880e"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #2": {
+   "attacker": 6966,
+   "defender": 7511,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "1d78e9421b07f22eebcab45e95bc2e3df701baa9"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #3": {
+   "attacker": 6929,
+   "defender": 7548,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "a529e60caea47a3efc70672c3badc7e248b8f1e2"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #5": {
+   "attacker": 7269,
+   "defender": 7354,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "3c7df9cc046ce16875e9ec9860b8d79ca4d08d0c"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #8": {
+   "attacker": 6657,
+   "defender": 7630,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "55ffd7b2d9570419b5e23e7fad70c65f15056ac2"
+  },
+  "FUN-B6: two gun corps next door, to nightfall #13": {
+   "attacker": 6971,
+   "defender": 7608,
+   "ended": 8,
+   "gave_way": "",
+   "halted": 0,
+   "sha1": "f43e003f9ec975b148650198cd4e39c170bd59e9"
+  }
+ },
+ "kept": {
+  "funb1_measure": {
+   "battles": 499,
+   "expected": 499,
+   "attacker_losses": 1021346,
+   "defender_losses": 2030809,
+   "sha1": "b5e3e4d4d31070b00c70e885fcb184e1cfd8160e"
+  },
+  "funb2_measure": {
+   "battles": 397,
+   "expected": 397,
+   "attacker_losses": 917132,
+   "defender_losses": 1893953,
+   "sha1": "fee8670cc9dc008b7aba2a8cb5a808348e2aa8ab"
+  },
+  "funb3_measure": {
+   "battles": 412,
+   "expected": 412,
+   "attacker_losses": 906972,
+   "defender_losses": 1802085,
+   "sha1": "9b5c6ca27e84a6a3af7f53326f13e06beafd2122"
+  },
+  "funb5_final": {
+   "battles": 430,
+   "expected": 430,
+   "attacker_losses": 907927,
+   "defender_losses": 1858451,
+   "sha1": "32dad221227473b0341bcf80d2130a5e06e47d9b"
+  }
+ }
+}

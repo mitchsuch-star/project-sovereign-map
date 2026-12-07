@@ -53,6 +53,19 @@ from backend.models.world_state import WorldState
 from tests._funb4_seams import FUNB4_SEAM_FUNCTIONS, FUNB4_SEAMS_BY_ROW, FUNB4_SEAMS_DOWN, FUNB4_SHIPPED_UP
 from tests._oct27_seams import OCT27_SEAMS_DOWN, hold_down
 
+
+@pytest.fixture(autouse=True)
+def _fun_b4s_own_defence(monkeypatch):
+    """Row FUN, FUN-B6 (December 6-7, 2026). This file pins the hand on the
+    defence AS FUN-B4 BUILT IT.
+    FUN-B6's seams (December 6-7, 2026 — of the decisive blow, the general
+    and Ulm only the gun corps' share and the cover of a retreat stayed; the
+    rest was measured, missed its marks and was taken out) are held down here
+    too: their own promises are read in `tests/test_funb6_a_further_gun_corps.py`
+    and `tests/test_funb6_the_cover_of_a_retreat.py`."""
+    from tests._funb6_seams import FUNB6_SEAMS_DOWN
+    hold_down(monkeypatch, FUNB6_SEAMS_DOWN)
+
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 
