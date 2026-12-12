@@ -27,14 +27,15 @@ The claims are FUN-B2's (`funb2_hand_walk.check`: the field never changes size
 while the battle is the player's, the panel keeps its place and size, every
 word fits its room — or, too full even close, its rows scroll with the staff's
 warnings first, FUNB6-27 — every hour the record's), FUN-B3's (each corps on
-the road named at the field's edge where the sheet has the room: OPEN on the
-two-gun day, FUNB6-26, pinned below as a strict known failure), FUN-B5's
+the road named on the field where the sheet has the room — on the two-gun day
+too since FUNB6-26 was fixed, December 8, 2026), FUN-B5's
 (`funb5_guns_walk.gun_claims`: every gun corps next door at its own side's edge
 with its name, every shot drawn, the room) and FUN-B6's own
 (`funb6_card_walk.card_claims`: the line on who the attack falls on, the share
 words, two gun corps apart, a card that asks the same room at every face —
-FUNB6-17). The walk found FUNB6-25 (the gun rows kept one order), FUNB6-26,
-FUNB6-27 and FUNB6-28 (a mark the slides stepped over).
+FUNB6-17). The walk found FUNB6-25 (the gun rows kept one order), FUNB6-26
+(a road mark with no row beside two gun corps), FUNB6-27 and FUNB6-28 (a mark
+the slides stepped over).
 """
 from __future__ import annotations
 
@@ -51,17 +52,15 @@ import funb6_card_walk as WALK  # noqa: E402
 
 SHOTS = [shot for shot, _scene, _change in WALK.WALK]
 
-# FUNB6-26 (OPEN — owner row FUN, landing the head of the next part): the
-# biggest army's road marks find no row on a 1600x900 window — with two gun
-# corps firing in from one edge, that edge's mark (the two batteries and their
-# names fill its rows behind our line; the ground's words and the colours fill
-# the room before it); with text at 130 %, the near edge's mark beside the
-# right's. The card's own rows say where and when every corps comes up.
-OPEN_FUNB6_26 = "is still on the road and no mark at the field's edge names him"
-
-
-def _open_row(shot: str, message: str) -> bool:
-    return shot.startswith("twoguns__") and OPEN_FUNB6_26 in message
+# FUNB6-26 (CLOSED, row FUN, FUN-4, December 8, 2026): the biggest army's road
+# marks found no row on a 1600x900 window — with two gun corps firing in from
+# one edge, that edge's mark (the two batteries and their names filled its rows
+# behind our line; the ground's words filled the room before it); with text at
+# 130 %, the near edge's mark beside the right's. A mark with no row now takes
+# its two-line form at its edge, or stands nearest that edge behind our line
+# and says its side; where one is still left out the side marks are laid again
+# hard under our line (`battle_field.gd` `_mark_rects`, THE_TIGHT_MARK_NAMES_ITS_SIDE).
+NOT_MARKED = "is still on the road and no mark at the field's edge names him"
 
 
 @pytest.fixture(scope="module")
@@ -135,29 +134,41 @@ class TestFunB6sCardOnScreen:
             ("Marmont", "Senarmont")}
 
     def test_every_shot_holds_every_claim(self, driven):
-        """Every claim of every shot holds — but the open row's (FUNB6-26, below)."""
+        """Every claim of every shot holds."""
         assert driven["exit"] == 0 and not driven["errors"], driven["errors"][:4]
         assert set(driven["jobs"]) == set(SHOTS)
-        left = {shot: [m for m in failed if not _open_row(shot, m)] for shot, failed in driven["failed"].items()}
-        assert not any(left.values()), left
+        assert not any(driven["failed"].values()), driven["failed"]
 
-    @pytest.mark.xfail(strict=True, reason="FUNB6-26 — owner row FUN, landing the head of the next part "
-                                           "(the biggest army's road marks find no row on a 1600x900 window)")
     def test_every_corps_on_the_road_is_marked_beside_two_gun_corps(self, driven):
-        marked = {shot: [m for m in failed if _open_row(shot, m)] for shot, failed in driven["failed"].items()}
-        assert not any(marked.values()), marked
+        """FUNB6-26 (closed): with two gun corps firing in from the right, every
+        corps on the road is named on the field at 1600x900 — at full size the
+        right's mark that found no row stands nearest the right behind our line
+        and says "on your right"; with text at 130 % the near edge's mark takes
+        its two lines (the side marks laid hard under our line, leaving its row
+        free), and the right's stands on two lines saying its side. A mark that
+        found its row at its edge still says "here", on one line."""
+        assert not any(NOT_MARKED in m for failed in driven["failed"].values() for m in failed), driven["failed"]
+        drawn = {shot: {rest.get("step"): {k: v[0] for k, v in (rest.get("marks") or {}).items()}
+                        for rest in _cards(driven, shot)}
+                 for shot in ("twoguns__full", "twoguns__text_130")}
+        full, big = drawn["twoguns__full"], drawn["twoguns__text_130"]
+        assert full[2]["right|2"] == "Lannes, Murat's horse and the Guard come up on your right in the second hour", full[2]
+        assert big[0]["back|2"] == "Davout, Marmont's guns and Senarmont's guns\ncome up here in the second hour", big[0]
+        assert big[2]["right|2"] == "Lannes, Murat's horse and the Guard\ncome up on your right in the second hour", big[2]
+        for marks in (full[0], full[1], big[1]):
+            for text in marks.values():
+                assert " up here in the " in text and "\n" not in text, marks
 
     def test_every_mark_the_sheet_has_room_for_is_drawn(self, driven):
-        """FUNB6-28: the road marks drawn today stay drawn — the open row's
-        filter above reads the message, not the hour, so it would hide one of
-        these coming back. With text at 130 %, the first stop's back mark
-        ("Davout and Senarmont's guns come up here") stands hard against the
-        sheet's side, where the slides had stepped over the room it had. (The
-        marks FUNB6-26 still misses are the strict known failure above.)"""
+        """FUNB6-28: the road marks drawn stay drawn. With text at 130 %, the
+        first stop's back mark ("Davout and Senarmont's guns come up here")
+        stands hard against the sheet's side, where the slides had stepped over
+        the room it had. Since FUNB6-26, every step of the two-gun day draws
+        every mark."""
         every = {"back|2", "left|2", "right|2"}
-        want = {"twoguns__full": {0: every, 1: every, 2: {"back|2", "left|2"}},
+        want = {"twoguns__full": {0: every, 1: every, 2: every},
                 "twoguns__his": {0: every, 1: every, 2: every},
-                "twoguns__text_130": {0: {"left|2", "right|2"}, 1: every, 2: {"back|2", "left|2"}}}
+                "twoguns__text_130": {0: every, 1: every, 2: every}}
         for shot, steps in want.items():
             drawn = {rest.get("step"): rest.get("marks") or {} for rest in _cards(driven, shot)}
             for step, sides in steps.items():
@@ -177,21 +188,21 @@ class TestFunB6sCardOnScreen:
             panel = rest["panel"]
             assert panel["close"] is True and panel["first"] is True and rest["panel_fits"] is False, \
                 rest["panel_wants"]
-            warned = [n for n, line in enumerate(panel["lines"]) if str(line).startswith("! ")]
+            warned = [n for n, line in enumerate(panel["lines"]) if str(line).startswith(WALK.WARNED)]
             assert warned and warned == list(range(len(warned))), panel["lines"][:4]
         for shot in ("cover__full", "cover__his", "cover__text_130", "twoguns__full", "twoguns__his"):
             for rest in _cards(driven, shot):
                 assert rest["panel"]["first"] is False and rest["panel_fits"] is True, (shot, rest["panel_wants"])
-                assert str(rest["panel"]["lines"][-1]).startswith("! "), shot
+                assert str(rest["panel"]["lines"][-1]).startswith(WALK.WARNED), shot
 
     def test_the_line_on_who_the_attack_falls_on_stands_first_and_whole(self, driven):
         for shot in ("cover__full", "cover__his", "cover__text_130"):
             cards = _cards(driven, shot)
             assert cards, shot
             for rest in cards:
-                warned = [line for line in rest["panel"]["lines"] if str(line).startswith("! ")]
-                assert warned and warned[0] == "! " + WALK.COVER_LINE, (shot, warned[:2])
-                assert "! " + WALK.COVER_LINE not in rest["panel"]["clipped"], shot
+                warned = [line for line in rest["panel"]["lines"] if str(line).startswith(WALK.WARNED)]
+                assert warned and warned[0] == WALK.WARNED + WALK.COVER_LINE, (shot, warned[:2])
+                assert WALK.WARNED + WALK.COVER_LINE not in rest["panel"]["clipped"], shot
 
     def test_two_gun_corps_next_door_are_drawn_in_every_hour(self, driven):
         """Both gun corps fire in from the same side and both are drawn there,

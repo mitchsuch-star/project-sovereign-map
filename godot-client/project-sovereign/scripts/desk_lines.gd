@@ -19,7 +19,7 @@ extends VBoxContainer
 # a Button, so the keyboard reaches it (Tab / the arrows, Enter or Space); the
 # small x beside it sets the row aside for the turn - on this client only (a
 # saved key would close Take back). Text first: a matter that bites when the
-# turn ends wears a mark as well as a colour.
+# turn ends wears a word as well as a colour ("Urgent:").
 # =============================================================================
 
 signal door_pressed(door: Dictionary, row_id: String)
@@ -27,14 +27,17 @@ signal resized_by_content()
 signal focus_released()   # the last row was set aside from the keyboard: the host takes the focus back
 
 const BITES := 1          # the backend's tier for "bites when the turn ends"
-const MARK_BITES := "!"   # a shape beside the colour (never colour alone)
+# A word beside the colour (never colour alone). Row FUN, FUN-4 (December 8,
+# 2026) — the user at play: "some items have ! in front of them". The blind
+# readers had said it first ("the ! in front of a matter is not explained"),
+# and a line under the rows that explained it (lever L2) did not do it: the
+# row says it in plain words itself, here, on the End Turn list
+# (`turn_end_list.gd` reads this one), and on the card's one line.
+const MARK_BITES := "Urgent:"
 const FOLD_FACE := "–"
 const UNFOLD_FACE := "+"
 const FOLD_TIP := "Put this card away (it stays one line)"
 const UNFOLD_TIP := "Open the card: the peace, the war, and what wants your word"
-# Lever L2 of the blind reading (all three readers: "the ! in front of a matter
-# is not explained"): one line under the rows says what the mark means.
-const LEGEND := "    ! can cost you when the turn ends"
 
 var _mode := "full"
 var _foldable := false
@@ -52,10 +55,10 @@ var _goal: Button = null       # row FUN, Session FUN-3: "NEXT GOAL — …" (th
 var _score: Button = null      # row FUN, Session FUN-3: "IF JUDGED TODAY — …" (the turn-44 board)
 var _war: Button = null
 var _own: Button = null        # row IC, Session 3: "ON THEIR OWN — 1 of 2 · …"
+var _envoys: Button = null     # row FUN, Session FUN-4: "ENVOYS (3) — Prussia … write. No answer is owed."
 var _head: Button = null
 var _rows_box: VBoxContainer = null
 var _more: Button = null
-var _legend: Label = null
 var _line_row: HBoxContainer = null
 var _line: Button = null
 var _unfold: Button = null
@@ -93,6 +96,13 @@ func _init() -> void:
 	_own.focus_mode = Control.FOCUS_NONE
 	_own.visible = false
 	add_child(_own)
+	# Row FUN, Session FUN-4 "the turn diet": the one Envoys line — the free
+	# letters that wait in the Envoys list (`desk.envoys`; absent when none
+	# waits). A letter that lapses with a price keeps its TO DECIDE row.
+	_envoys = _make_line("EnvoysLine")
+	_envoys.visible = false
+	_envoys.pressed.connect(_on_line_pressed.bind("envoys"))
+	add_child(_envoys)
 	_head = _make_line("DecideHead")
 	_head.focus_mode = Control.FOCUS_NONE
 	_head.pressed.connect(_on_more_pressed)
@@ -101,13 +111,6 @@ func _init() -> void:
 	_rows_box.name = "DecideRows"
 	_rows_box.add_theme_constant_override("separation", 0)
 	add_child(_rows_box)
-	_legend = Label.new()
-	_legend.name = "Legend"
-	_legend.text = LEGEND
-	_legend.theme_type_variation = &"Caption"
-	_legend.add_theme_color_override("font_color", Color(Color.html("#" + Utils.COLOR_WARNING), 0.85))
-	_legend.visible = false
-	add_child(_legend)
 	_more = _make_line("MoreRows")
 	_more.pressed.connect(_on_more_pressed)
 	add_child(_more)
@@ -211,9 +214,9 @@ func texts() -> Dictionary:
 			"goal": _goal.text if _goal.visible else "", "score": _score.text if _score.visible else "",
 			"head": _head.text if _head.visible else "", "rows": shown,
 			"more": _more.text if _more.visible else "", "line": _line.text if one else "",
-			"legend": _legend.text if _legend.visible else "",
 			"mode": _mode, "folded": _folded,
-			"own": _own.text if _own.visible else ""}
+			"own": _own.text if _own.visible else "",
+			"envoys": _envoys.text if _envoys.visible else ""}
 
 
 func first_row_button() -> Button:
@@ -313,11 +316,14 @@ func _rebuild() -> void:
 	var board := _score_part()
 	var goal_text := str(goal.get("line", ""))
 	var standing := rows()
-	if _desk.is_empty() or (peace_text == "" and war_text == "" and goal_text == "" and standing.is_empty()):
+	var envoys = _desk.get("envoys", {})
+	var envoys_text := str(envoys.get("text", "")) if envoys is Dictionary else ""
+	if _desk.is_empty() or (peace_text == "" and war_text == "" and goal_text == "" and standing.is_empty()
+			and envoys_text == ""):
 		visible = false
-		_legend.visible = false
 		_goal.visible = false
 		_score.visible = false
+		_envoys.visible = false
 		resized_by_content.emit()
 		return
 	visible = true
@@ -334,8 +340,8 @@ func _rebuild() -> void:
 	_unfold.visible = _foldable and _folded
 	if one_line:
 		_more.visible = false
-		_legend.visible = false
 		_own.visible = false    # the review, IC3-V: the one-line desk carries no own line
+		_envoys.visible = false   # FUN-4: the top bar's Envoys (n) says it on the one-line desk
 		_fill_one_line(peace_text, war_text, standing)
 		resized_by_content.emit()
 		return
@@ -358,17 +364,14 @@ func _rebuild() -> void:
 	_war.tooltip_text = str(war.get("hint", "")) if war is Dictionary else ""
 	_door_face(_war, _has_door(war))
 	_fill_own()
+	_fill_envoys()
 	var limit := int(_desk.get("shown", 3))
 	var show_n := standing.size() if _expanded else mini(limit, standing.size())
 	_head.text = "TO DECIDE — %s · press one to go to it" % Utils.plural(standing.size(), "matter")
 	_head.tooltip_text = "What wants your word now, the most pressing first. Press a row to go to it."
 	_head.add_theme_color_override("font_color", Utils.UI_GOLD)
-	var any_bites := false
 	for i in show_n:
 		_rows_box.add_child(_make_row(i, standing[i]))
-		if int((standing[i] as Dictionary).get("tier", 0)) == BITES:
-			any_bites = true
-	_legend.visible = any_bites
 	var hidden: int = standing.size() - show_n + int(_desk.get("more", 0))
 	_more.visible = hidden > 0 or (_expanded and standing.size() > limit)
 	if hidden > 0:
@@ -413,6 +416,31 @@ func _fill_own() -> void:
 	_own.visible = not _one_line()
 
 
+func _fill_envoys() -> void:
+	"""Row FUN, Session FUN-4: "ENVOYS (3) — Prussia, Austria and Portugal
+	write. No answer is owed." — pressed, the Envoys list opens; the hover says
+	what they ask and what leaving them costs."""
+	var part = _desk.get("envoys", {})
+	var text := str(part.get("text", "")) if part is Dictionary else ""
+	if text == "" or _one_line():
+		_envoys.visible = false
+		return
+	_envoys.text = "ENVOYS (%d) — %s" % [int(part.get("n", 0)), text]
+	var tip := str(part.get("more", ""))
+	if _has_door(part):
+		tip = (tip + "\n" if tip != "" else "") + press_words(part.get("door", {}))
+	_envoys.tooltip_text = tip
+	_door_face(_envoys, _has_door(part))
+	_envoys.visible = true
+
+
+static func urgent_word(row) -> String:
+	"""The word a matter that bites when the turn ends wears in front of its
+	line ("Urgent: "), or nothing (FUN-4 — on the card, its one line, and the
+	End Turn list: `turn_end_list.gd`)."""
+	return (MARK_BITES + " ") if row is Dictionary and int((row as Dictionary).get("tier", 0)) == BITES else ""
+
+
 func _make_row(index: int, row: Dictionary) -> Control:
 	var holder := HBoxContainer.new()
 	holder.name = "Row%d" % (index + 1)
@@ -426,7 +454,7 @@ func _make_row(index: int, row: Dictionary) -> Control:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bites := int(row.get("tier", 0)) == BITES
-	b.text = "%d. %s%s" % [index + 1, (MARK_BITES + " ") if bites else "", str(row.get("text", ""))]
+	b.text = "%d. %s%s" % [index + 1, urgent_word(row), str(row.get("text", ""))]
 	var more := str(row.get("more", ""))
 	# Row IC, Session 4 (IC-13): a letter-following man's own line rides the
 	# hover, after the row's own words (the row's one line stays as it was)
@@ -489,10 +517,12 @@ func _fill_one_line(peace_text: String, war_text: String, standing: Array) -> vo
 		_line.add_theme_color_override("font_color", Utils.toned(Utils.UI_TEXT_DIM))
 		return
 	var first: Dictionary = standing[0]
-	_line.text = "TO DECIDE (%d) — %s" % [standing.size(), str(first.get("text", ""))]
+	# FUN-4 (December 8, 2026): the one line says a matter is urgent in words, as
+	# the card's rows do — it was told by its colour alone
+	_line.text = "TO DECIDE (%d) — %s" % [standing.size(), urgent_word(first) + str(first.get("text", ""))]
 	var tip := PackedStringArray()
 	for i in standing.size():
-		tip.append("%d. %s" % [i + 1, str((standing[i] as Dictionary).get("text", ""))])
+		tip.append("%d. %s" % [i + 1, urgent_word(standing[i]) + str((standing[i] as Dictionary).get("text", ""))])
 		var said := VoiceLine.plain_text(str((standing[i] as Dictionary).get("speaker", "")),
 				str((standing[i] as Dictionary).get("says", "")))
 		if said != "":

@@ -98,13 +98,11 @@ def card(row: dict) -> str:
         lines.append(f"TO DECIDE — {n} matter{'s' if n != 1 else ''} · press one to go to it")
         shown = int(row.get("shown", 3) or 3)
         for i, text in enumerate(decide[:shown]):
-            mark = "! " if i < len(tiers) and tiers[i] == 1 else ""
+            mark = "Urgent: " if i < len(tiers) and tiers[i] == 1 else ""   # the card's word (FUN-4)
             lines.append(f"{i + 1}. {mark}{text}")
         hidden = n - shown + int(row.get("more", 0) or 0)
         if hidden > 0:
             lines.append(f"    + {hidden} more")
-        if any(t == 1 for t in tiers[:shown]):
-            lines.append("    ! can cost you when the turn ends")
     return "\n".join(lines)
 
 

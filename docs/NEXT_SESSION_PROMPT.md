@@ -1,15 +1,100 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet, FUNB6-26 and FUNB6-37 at its head (read the first block); then FUN-5, S16, row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-5: the sea made plain, FUN4-59 and FUN4-60 at its head (read the first block); then S16, row TU, Session H
 
-## ▶ Row FUN, Session FUN-4: the turn diet — what changed since its brief (written November 30, 2026; brought up to date December 7, 2026, after FUN-B6)
+## ▶ Row FUN, Session FUN-5: the sea made plain — FUN4-59 and FUN4-60 at its head (written December 8, 2026, after FUN-4)
+
+> **▶ NEXT: row FUN, Session FUN-5 — the sea made plain.** Its brief is the November 25 review's FUN-5 row
+> (`docs/GAMEPLAY_REVIEW_2026_11_25.md` §5, and §1's "The real fix, FUN-5"): straits like EU4's — a short strait
+> (the Bosphorus, the Dardanelles, Messina, the Sound) is a land link with a strait icon, closed only while an enemy
+> fleet commands that sea, crossed like a river; long sea routes stay landings; the Bosphorus moves to Constantinople
+> ↔ Anatolia; one sea map mode — who commands each sea, which crossings are open, and why; a blockade covers only the
+> straits of its own seas (FUN1-11, moved here from FUN-1). Done when a corps crosses the Bosphorus at war with no
+> enemy fleet in that sea, Britain's blockade no longer shuts it once France holds Rumelia, and every closed crossing
+> says why on hover; the behaviour test is `tests/test_fun5_the_sea_made_plain.py` (FUN1-11's strict pin
+> `TestFUN5TheSeaMadePlain::test_a_blockade_does_not_shut_a_strait_in_another_sea` turns red the day it is fixed —
+> promote it then). Open in Plan Mode (the user's standing preference).
+>
+> **Before it:** his play of FUN-4 is in (December 8): "Does the turn read fast?" — "YEP SOME ITEMS HAVE ! INFRONT
+> OF THEM THOUGH". A yes; the marks became words in FUN-4 itself before its commit (FUN4-65: "Urgent:" on a matter
+> that bites, "Warning:" on the card's warnings, "in danger" on the map's danger plate, no bare mark before a
+> name). FUN-4's commit and push wait for his word (check `git log` for "FUN-4"); its window tests ran with
+> his game closed (December 8 evening: 16,424 passed; two older pins of the old marks re-seated, rerun green).
+>
+> **At FUN-5's head — FUN4-59 (`BUG_FIXES.md` §"Row FUN, Session FUN-4"):** the command window's log shows its tail,
+> so the paragraph its top edge cuts begins mid-sentence. M2's third blind reading (December 8) failed on it: a
+> reader made "a marshal's refusal" of "as a refusal: loyalty −10 (82 → 72); bond 0 → -20 (-1 a turn). Nothing is
+> charged." — its subject, "Switzerland's petition for relief went unanswered and lapses", had scrolled off the
+> top. Done when no visible line of the log begins mid-sentence, at the user's setup (5120 × 1377, 1.8, text
+> 115 %) and at 1600 × 900; the behaviour test is `tests/test_fun5_the_log_never_starts_mid_sentence.py` — a
+> headless probe (long lines appended at both widths; the first visible character is a paragraph's start), red on
+> today's log and green after. Its siblings ride with it: the campaign log's petition entry ("…refused: loyalty 82
+> → 72, bond 0 → -20", `campaign_log.py`) and the two flag replies ("The flag is shown in Bavaria: loyalty …",
+> `diplomatic_executor.py`, `vassal.py`).
+>
+> **And FUN4-60 (the same window, found pressing the real game):** the log prints a battle's modifier lines with
+> the tags the server builds them with — "[Combat] Ney leads the charge! (Bold: +15% attack)", "[Combat] Ney's
+> combined arms coordination! (+10% attack)", "[Shield] Mack holds the position exactly as ordered! (Immovable:
+> +15% defense)"; no client code draws a tag as a picture. Done when no line the log prints carries a bracketed
+> machine tag (`[Combat]`, `[Shield]`, `[Cavalry]`) and each says in everyday words what helped or hurt and by how
+> much (golden rule 11), at both setups; the behaviour test is `tests/test_fun5_the_log_speaks_plainly.py` (a census
+> of every line the combat roads put in a battle's message — `combat.py`'s prefix pairs, the charge, the pursuit
+> and the reserve's chase in `combat.py` and `combat_executor.py`, the auto-charge in `world_state.py`); the pins
+> that read the tags today (`tests/test_bugfix_session6.py`, `tests/test_fa_slice8_the_instrument_2026_09_02.py`)
+> re-seated consciously.
+>
+> **Read before touching the sea:** CLAUDE.md's map facts — the registry `europe.json` is the single source;
+> `adjacent` = walkability including the 18 sea links, `sea_links` = the drawn dashed routes only; NEVER re-run
+> `build_region_key_from_psd.py --adjacency-only` (it clobbers the hand-authored sea-link folds and the DEF-7
+> cuts); restart the server after a registry edit (lru_cached). `docs/NAVAL_SPEC.md` §14 (the landing record) and
+> §18 (yards, coasts, port anchors); `naval.py` (`_fleet_covers_link`, the crossing gate at BOTH movement seams —
+> `movement_executor.py`, `combat_executor.py`, `enemy_ai.py`); run `tools/gen_port_anchors.py --audit` and
+> `--check` after any map-art, `is_coastal` or dockyard change. The enemy uses the same crossing rule (golden rule 5).
+>
+> **Traps FUN-4 learned (keep them):**
+> - PRESS THE REAL GAME AT BOTH SETUPS BEFORE THE MEASURE: the press found eight defects the tests had not
+>   (FUN4-51 – FUN4-58) — an empty line, a mark saying its line twice, the map drawn over the panels, a toast over the
+>   desk card, the strip under the notices. `tools/dd_b_play.py` (`start --road diplomacy`, `act`, `crop`, `stop`);
+>   never beside a window test or the suite.
+> - A BLIND READER READS EVERYTHING IN THE FRAME, the log behind the box included (FUN4-59); a chip's face must say
+>   what it counts (FUN4-34); "this turn" is read the morning after (FUN4-49). Write the key from the game's own
+>   payload before any frame is shown.
+> - A REAL-WINDOW WALK UNDER THE GATE'S LOAD CAN LOSE A READ (FUNB6-37): the client now reads a lost read once more by
+>   itself; a walk can lose one on purpose (`act --out R "fail_next /path 1"`).
+> - A TEST THAT FAILS NOW AND THEN: replay it many times in one process before blaming the workers. FUN4-43's flake
+>   was Talleyrand's own dice on the suite's `historical` seed (`campaign_variance.temper_rng` is None there and the
+>   module's `random` decides, as designed) — cool him in the fixture (`talleyrand_defiance_cooldown = 99`).
+> - THE FORTY-TURN SERIES IS PINNED UNDER THE SUITE'S SWITCH PINS (`tools/_fun4_series_arms.py`, FUN4-30); unpinned
+>   it has moved, unmeasured, since FUN-B2.
+> - `main.gd` is CRLF on disk and LF in git: edit it with the Edit tool, never a script that asserts its endings.
+> - A STORE ON THE WORLD IS WRITTEN THROUGH THE CLEANER ITS SAVE IS READ BACK THROUGH (FUN4-63: a mark held twelve
+>   lines in play and six after a load); A READ AT THE BOOT LEAVES THE PER-TURN CACHES COLD (FUN4-64: `wake.arm`
+>   filled the province cache and three economy pins priced stale provinces). The whole suite found both — run it
+>   before the records are called done.
+> - A SWEEP FOR A CLASS READS EVERY WAY IT REACHES THE SCREEN (FUN4-65: the first patterns for a bare "!" missed the
+>   log's `icon = "»"`, a lone mark set in code and joined to the name later; an old pin named it). And READ EVERY
+>   EDITED LINE BACK: a Bash heredoc ate a backslash and wrote a literal "\n" into a `.gd` line — write scripts
+>   with the Write tool.
+> Law 3 (one throw fixes a day's losses) is not FUN-5's unless he asks. Commit and push only at the user's word; his
+> game must be CLOSED before the commit (the commit's gate runs the whole suite, which opens game windows of its own).
+>
+> **The hand-over for his play of FUN-4:** start the game for him (the server in its own console window, the client
+> with `--path`; never click in his game), then: "A new campaign. Give an order or two, then press **End Turn** (if
+> it warns that your corps stand in peril, press it again; if a battle's card opens, fight it or leave it to the
+> marshal). When the turn has turned, the box opens on five lines — what changed for you; **+n more** opens the
+> rest. Close it: the marks on the map say where things happened — hover one for its line, click it to open it. The
+> strip near the top says what is coming and when; **Envoys (n)** in the top bar holds the letters that cost nothing
+> to leave. Play three turns. One question: **does the turn read fast?**"
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-4: the turn diet — ✅ BUILT December 8, 2026, FUNB6-26 and FUNB6-37 closed at its head (the block as it was written December 7, kept)
 
 > **▶ NEXT: row FUN, Session FUN-4 — the turn diet.** Its brief is kept below as it was decided ("(kept) NEXT
 > SESSION PROMPT — Row FUN, Session FUN-4: the turn diet", with §5.1 of the November 28 review, the strip of what
 > is coming) — read it; this block says only what changed since it was written. Open in Plan Mode (the user's
 > standing preference).
 >
-> **Before it:** FUN-B6's commit and push (his word; his game CLOSED first — the commit's gate runs the whole
-> suite, which opens game windows of its own), and his plays, one question each (the hand-overs are the last
-> paragraphs of this block): FUN-B6, **"Order 'Ney, attack Smola' on the first turn: did the card tell you plainly
+> **Before it:** his plays, one question each (FUN-B6 is committed as 76ab6b2b and pushed; the hand-overs are the
+> last paragraphs of this block): FUN-B6, **"Order 'Ney, attack Smola' on the first turn: did the card tell you plainly
 > who you would really be fighting?"**; FUN-B5, **"Did your cannons matter in the big battle — from where they
 > stood?"**; and FUN-B4, still owed: **"When the enemy fell on you, was the battle yours to fight?"** A "no" becomes a
 > row fixed before FUN-4. FUN-B5's proposal (`docs/GAMEPLAY_REVIEW_2026_11_28.md` §12: R1 the decisive blow, R2 the
@@ -74,7 +159,13 @@
 > every switch down = FUN-B5 board for board (the fingerprint 150 of 150 and four kept sets; the road 40 of 40 × 3).
 > The answer to his question as it ships: no Austerlitz, the hand a way to lose, generals alike, Ulm handed over —
 > law 3. Pressed in the real game at his setup. The whole suite (`-n 10 --dist loadgroup`, December 7, 41 min
-> 46 s): 44,886 passed, none failed. Not committed — the commit and the push are the user's word.
+> 46 s): 44,886 passed, none failed. Committed as 76ab6b2b and pushed December 7, 2026, at his word ("commit pusb
+> then give next prompt"; the commit's first gate refused it — 44,883 passed, 3 failed: FUNB6-36 fixed, FUNB6-37
+> filed at this session's head; the second: 44,888 passed in 42 min 08 s).
+>
+> **Written after that push and NOT yet committed — these lines ride in FUN-4's commit** (`git status` shows three
+> record files changed and nothing else): the "committed" lines in this block, `docs/STATUS.md` (row FUN and the
+> FUN-B6 entry) and `docs/PRE_DEPLOY_PLAN.md` row FUN.
 >
 > **What FUN-B6 learned, for this session:**
 > - A RULE CANNOT MOVE WHAT THE ONE THROW HAS ALREADY FIXED: R1, R2 and R3 each missed for law 3 — the throw sets

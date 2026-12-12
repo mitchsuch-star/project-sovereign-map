@@ -673,7 +673,12 @@ class TestEAE3TheBlockadeBorderIsCrimson:
     def test_the_chip_says_so_in_both_bars(self, record, scale):
         frame = _frame(record, "top_bar_admiralty", scale)
         chip = _button(frame, "\u2693")
-        assert ("BLOCKADED" in chip["text"]) if scale == 1.0 else chip["text"].endswith("!")
+        # FUN-4 (December 8, 2026): the narrow bar says it in its word after the count of sail,
+        # where it wore a bare "!" ("\u2693 45!" -> "\u2693 45 \u00b7 blockaded")
+        if scale == 1.0:
+            assert "BLOCKADED" in chip["text"], chip["text"]
+        else:
+            assert re.fullmatch(r"\u2693 \d+ \u00b7 blockaded", chip["text"]), chip["text"]
 
 
 class TestEAE7TheFiligreeStandsOffTheText:

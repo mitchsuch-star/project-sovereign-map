@@ -7,6 +7,9 @@ signal region_clicked(region_name)
 # both to the ledger's own book, never to a second naval surface.
 signal fleet_clicked(nation)
 signal sea_link_clicked(link_a, link_b)
+# Row FUN, FUN-4 (December 8, 2026): a mark of the turn pressed — the
+# backend's `turn_marks` row (main.gd opens what it names).
+signal turn_mark_clicked(mark: Dictionary)
 # UX pass July 16: dismiss affordances — right-click anywhere or left-click on
 # open water both read as "put the panel away" in every map game.
 signal map_dismiss_requested
@@ -425,6 +428,10 @@ var stack_pick_check: Callable = Callable()
 var order_group: Array = []
 var arrow_click_check: Callable = Callable()
 var order_layer = null
+# FUN4-56: the tooltips' z. The game draws the whole map 100 below the panels
+# set over it (`main.MAP_UNDER_THE_PANELS_Z`); at 200 the tooltips still stand
+# above every panel (100 over them), as they did at 100 before that shift.
+const MAP_TOOLTIP_Z := 200
 var reach_fill_layer: TextureRect = null
 # S14E-D10: the Descent camp's wash — a sibling between the owner fill and the
 # reach tint, lit on the camp provinces while the camp counts.
@@ -518,6 +525,10 @@ var sail_hitboxes: Array = []
 # in world coords so a hover over open water can name the crossing.
 var fleet_hitboxes: Array = []
 var hovered_fleet := {}
+# Row FUN, FUN-4: the turn told on the map — the backend's `turn_marks` rows as
+# handed in (`set_turn_marks`), and the one under the cursor.
+var _turn_marks: Array = []
+var hovered_turn_mark := {}
 var hovered_sea_link := {}
 var _fleet_pieces := {}        # nation -> WarTablePiece
 var _fleet_sail_labels := {}   # nation -> Label (the sail count)
@@ -1501,7 +1512,7 @@ func _create_scene_layers():
 	tooltip_layer.name = "TooltipLayer"
 	tooltip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tooltip_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tooltip_layer.z_index = 100
+	tooltip_layer.z_index = MAP_TOOLTIP_Z
 	add_child(tooltip_layer)
 
 
@@ -3470,6 +3481,8 @@ func _edge_scroll_direction() -> Vector2:
 
 
 func _tooltip_hover_key() -> String:
+	if hovered_turn_mark.size() > 0:
+		return "t:" + str(hovered_turn_mark.get("kind", "")) + ":" + str(hovered_turn_mark.get("region", ""))
 	if hovered_marshal.size() > 0:
 		return "m:" + str(hovered_marshal.get("name", ""))
 	if hovered_fogged_force.size() > 0:
@@ -3617,6 +3630,14 @@ func _input(event):
 			last_click_ctrl = event.ctrl_pressed
 			last_click_marshal = str(hovered_marshal.get("name", "")) if hovered_marshal.size() > 0 else ""
 			last_click_fogged = str(hovered_fogged_force.get("name", "")) if hovered_fogged_force.size() > 0 else ""
+			# Row FUN, FUN-4: a mark of the turn opens what it names (the
+			# hover never takes one while an order is engaged).
+			# A double click's second press opens nothing again (review, Dec
+			# 8: a battle's report printed twice in the log).
+			if hovered_turn_mark.size() > 0 and not event.shift_pressed and not event.ctrl_pressed:
+				if not event.double_click:
+					turn_mark_clicked.emit(hovered_turn_mark.duplicate(true))
+				return
 			# CC-5: a click on a standing order's arrow opens its card — the
 			# piece (or the fog chip) under the cursor wins: it is the more
 			# particular thing, and every arrow starts at a piece's feet.
@@ -3751,6 +3772,9 @@ func _clear_hover_state():
 	hovered_fogged_force = {}
 	hovered_fleet = {}
 	hovered_sea_link = {}
+	hovered_turn_mark = {}   # row FUN, FUN-4
+	if order_layer != null and order_layer.has_method("set_turn_mark_hover"):
+		order_layer.set_turn_mark_hover(-1)
 	_label_region_hit = ""   # S14G-19
 	_set_hovered_region("")
 	if order_layer != null:
@@ -3768,7 +3792,7 @@ func _pointer_is_blocked() -> bool:
 func _has_hover() -> bool:
 	return hovered_region != "" or hovered_marshal.size() > 0 \
 		or hovered_fogged_force.size() > 0 or hovered_fleet.size() > 0 \
-		or hovered_sea_link.size() > 0
+		or hovered_sea_link.size() > 0 or hovered_turn_mark.size() > 0
 
 
 func _should_handle_map_pointer_event(event) -> bool:
@@ -4041,6 +4065,9 @@ func _refresh_order_arrows() -> void:
 	# Row IC, directives: so are the war goals' gold rings.
 	if not _goal_regions.is_empty():
 		set_goal_regions(_goal_regions)
+	# Row FUN, FUN-4: and the turn's marks.
+	if not _turn_marks.is_empty():
+		set_turn_marks(_turn_marks)
 
 
 func order_arrow_label(info: Dictionary) -> String:
@@ -4291,6 +4318,110 @@ func set_danger_regions(names: Array) -> void:
 func danger_regions() -> Array:
 	"""The provinces marked as in danger now (read by the driven tests)."""
 	return _danger_regions.duplicate()
+
+
+# Row FUN, FUN-4 "the turn diet" (December 8, 2026): the turn told on the map.
+# The caller (`main.gd`) hands in the backend's `turn_marks` rows whole — each
+# {kind, region, line, tone, open, nation?, lines?, mailbox_id?}; the order
+# layer draws them (`map_order_layer.set_turn_marks`), this renderer reads the
+# hover and the press.
+const TURN_MARK_GLYPHS := {"battle": "war", "lost": "europe", "gained": "europe",
+		"allies": "europe", "turned": "threat", "envoy": "envoy"}
+const TURN_MARK_DOORS := {
+	"report": "Click — the province, and the battle's report in the log",
+	"province": "Click — the province",
+	"court": "Click — this court in the Cabinet",
+	"letter": "Click — the Envoys list",
+}
+const TURN_MARK_WRAP := 52       # characters a hover line holds
+
+
+func set_turn_marks(rows: Array) -> void:
+	"""The turn's marks (the backend's `turn_marks`); [] clears them. A
+	province the sheet does not carry is skipped; a second mark of one province
+	stands beside the first."""
+	var kept: Array = []
+	for row in rows:
+		if row is Dictionary:
+			kept.append((row as Dictionary).duplicate(true))
+	_turn_marks = kept
+	hovered_turn_mark = {}
+	# the layer's thick rim goes with the hover (review, Dec 8: the layer's
+	# own setter keeps its index when the entries are equal — a rim with no
+	# tooltip until the mouse moved)
+	if order_layer != null and order_layer.has_method("set_turn_mark_hover"):
+		order_layer.set_turn_mark_hover(-1)
+	if order_layer == null or not order_layer.has_method("set_turn_marks"):
+		return
+	var positions = _get_active_region_positions()
+	var entries: Array = []
+	var slots := {}
+	for i in range(_turn_marks.size()):
+		var row: Dictionary = _turn_marks[i]
+		var region := str(row.get("region", ""))
+		if not positions.has(region):
+			continue
+		var slot: int = int(slots.get(region, 0))
+		slots[region] = slot + 1
+		entries.append({"at": positions[region], "slot": slot, "index": i,
+			"glyph": str(TURN_MARK_GLYPHS.get(str(row.get("kind", "")), "turn")),
+			"tone": str(row.get("tone", "info"))})
+	order_layer.set_turn_marks(entries)
+	if map_label_layer != null and map_label_layer.has_method("set_mark_boxes") \
+			and order_layer.has_method("mark_boxes"):
+		map_label_layer.set_mark_boxes(order_layer.mark_boxes())
+
+
+func turn_marks() -> Array:
+	"""The marks handed in now (read by the driven tests)."""
+	return _turn_marks.duplicate(true)
+
+
+func turn_mark_point(index: int) -> Vector2:
+	"""Where mark `index` stands on the screen (the driven tests hover it), or
+	(-1, -1) when it is not drawn."""
+	if order_layer == null or index < 0 or index >= _turn_marks.size():
+		return Vector2(-1, -1)
+	var region := str((_turn_marks[index] as Dictionary).get("region", ""))
+	var slot := 0
+	for i in range(index):
+		if str((_turn_marks[i] as Dictionary).get("region", "")) == region:
+			slot += 1
+	var at := screen_point_of_region(region)
+	if at.x < 0 or not order_layer.has_method("turn_mark_slot_offset"):
+		return at
+	return at + order_layer.turn_mark_slot_offset(slot)
+
+
+func _turn_mark_index_under(screen_pos: Vector2) -> int:
+	if order_layer == null or not order_layer.has_method("turn_mark_at") or _turn_marks.is_empty():
+		return -1
+	var i: int = int(order_layer.turn_mark_at(screen_pos - order_layer.global_position))
+	return i if i >= 0 and i < _turn_marks.size() else -1
+
+
+func _draw_turn_mark_tooltip() -> void:
+	var m := hovered_turn_mark
+	var lines: Array = []
+	var tone := Color(0.85, 0.75, 0.55)
+	if order_layer != null and order_layer.has_method("turn_mark_tone"):
+		tone = order_layer.turn_mark_tone(str(m.get("tone", "info")))
+	var head := Utils.humanize_nation_keys_in_text(str(m.get("line", "")))
+	var first := true
+	for part in Utils.wrap_text(head, TURN_MARK_WRAP).split("\n"):
+		_push_tooltip_line(lines, part, Color.WHITE, 13 if first else 12)
+		first = false
+	var report = m.get("lines", [])
+	if report is Array and not (report as Array).is_empty():
+		_push_tooltip_spacer(lines, 6.0)
+		for row in report:
+			for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(str(row)), TURN_MARK_WRAP).split("\n"):
+				_push_tooltip_line(lines, part, Utils.MAP_TEXT_GREY)
+	var door := str(TURN_MARK_DOORS.get(str(m.get("open", "")), ""))
+	if door != "":
+		_push_tooltip_spacer(lines, 6.0)
+		_push_tooltip_line(lines, door, Color(0.85, 0.75, 0.55))
+	_draw_tooltip_lines(lines, 360.0, Color(0.08, 0.07, 0.06, 0.95), tone)
 
 
 # Row IC, directives (November 19, 2026): the war goals' gold rings. The
@@ -4624,7 +4755,9 @@ func _draw():
 		if tooltip_layer != null:
 			tooltip_layer.clear_tooltip()
 		return
-	if hovered_marshal.size() > 0:
+	if hovered_turn_mark.size() > 0:
+		_draw_turn_mark_tooltip()   # row FUN, FUN-4
+	elif hovered_marshal.size() > 0:
 		# Row PW: the selected corps' card already stands on the screen — a
 		# second box over him covers the ground the next click is meant for.
 		if order_selected != "" and str(hovered_marshal.get("name", "")) == order_selected:
@@ -4706,7 +4839,21 @@ func _refresh_hover_state():
 	hovered_fogged_force = {}
 	hovered_fleet = {}
 	hovered_sea_link = {}
+	hovered_turn_mark = {}
 	_label_region_hit = ""
+	# Row FUN, FUN-4: a mark of the turn is drawn over everything on the map,
+	# so the eye's pick is the mark — never while an order is being given
+	# (the click is the order's then) or a piece is pressed.
+	var mark_hit := -1
+	if not order_engaged() and _drag_pending.is_empty():
+		mark_hit = _turn_mark_index_under(mouse_position)
+	if order_layer != null and order_layer.has_method("set_turn_mark_hover"):
+		order_layer.set_turn_mark_hover(mark_hit)
+	if mark_hit >= 0:
+		hovered_turn_mark = _turn_marks[mark_hit]
+		_set_hovered_region("")
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		return
 
 	var map_mouse = _get_map_mouse_position()
 	var positions = _get_active_region_positions()

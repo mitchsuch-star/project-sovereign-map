@@ -141,12 +141,30 @@ class TestGRD5AnEnvoyNamesHisLetter:
         assert notes, [n.get("title") for n in world.notifications._pending]
         return notes[-1]
 
-    def test_the_rail_names_the_letter(self, world):
+    # Row FUN, Session FUN-4 ("envoys folded into one list"): a FREE letter —
+    # Denmark's open borders is one — writes no rail row while it waits in the
+    # Envoys list (`envoys.waits`); with that seam down it names itself on the
+    # rail as GRD-5 built it, which is what these two read.
+    def test_the_rail_names_the_letter(self, world, monkeypatch):
+        from backend.game_logic import envoys
+        monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
         note = self._the_rail_after_a_letter(world)
         assert note["title"].endswith(": Open Borders Agreement"), note["title"]
         assert note["message"].endswith("has arrived with a letter: Open Borders Agreement."), note["message"]
 
+    def test_a_free_letter_writes_no_rail_row_while_it_waits_in_envoys(self, world):
+        letter = {"source": "Denmark", "proposal_type": "open_borders", "priority": 4,
+                  "terms": {"type": "open_borders", "proposer_nation": "Denmark",
+                            "target_nation": "France", "sweeteners": [], "demands": [],
+                            "clauses": ["open_borders"]},
+                  "talleyrand_assessment": "Test", "turn_generated": 1}
+        assert AD.deliver_ai_proposal(letter, world), "the letter is delivered"
+        notes = [n for n in world.notifications._pending if "Envoy from Denmark" in str(n.get("title"))]
+        assert notes == [], [n.get("title") for n in notes]
+
     def test_seam_down_the_old_line(self, world, monkeypatch):
+        from backend.game_logic import envoys
+        monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
         monkeypatch.setattr(AD, "an_envoy_names_his_letter", lambda: False)
         note = self._the_rail_after_a_letter(world)
         assert note["message"].endswith("has arrived with a proposal."), note["message"]

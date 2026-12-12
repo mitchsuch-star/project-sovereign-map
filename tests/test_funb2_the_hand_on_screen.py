@@ -450,7 +450,7 @@ class TestThreeShapesOfWindow:
         assert wide["under"] == [note]                       # 967 px of panel: under its buttons
         assert full["under"] == []                           # 1,180 px: beside them
         for panel in (wide, full):
-            cut = [line for line in panel["clipped"] if " men" not in line and not line.startswith("! ")]
+            cut = [line for line in panel["clipped"] if " men" not in line and not line.startswith(WALK.WARNED)]
             assert cut == [], cut
         hand = _gd("battle_hand.gd")
         lay = hand.split("func _lay_card", 1)[1].split("\nfunc ", 1)[0]

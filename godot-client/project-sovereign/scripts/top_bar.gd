@@ -892,9 +892,63 @@ func update_diplomatic_fields(data: Dictionary):
 		update_authority_chip(data.get("authority"))
 
 	# Threat indicator
-	var threat = int(data.get("threat_level", 0))
-	var brewing = data.get("coalition_brewing", false)
+	_last_threat = int(data.get("threat_level", 0))
+	_last_brewing = bool(data.get("coalition_brewing", false))
+	_apply_threat(_last_threat, _last_brewing)
+
+	# Talleyrand status
+	var mission_summary = str(data.get("talleyrand_mission_summary", "Idle"))
+	# IQ-4: the backend says "None" when no mission is live (three pins hold
+	# that string), and the bar printed "Talleyrand: None" — read it as Idle.
+	if mission_summary == "" or mission_summary == "null" or mission_summary == "None":
+		mission_summary = "Idle"
+	_set_talleyrand_summary(mission_summary)
+
+	# S14G-6 (Pre-Deploy S14h part 1, October 26, 2026): the Cabinet's lock
+	# rides the same payload - the Envoys badge's tooltip says whose letter
+	# shuts it (`update_mailbox_count` reads it).
+	if data.has("cabinet_locked"):
+		_cabinet_locked = bool(data.get("cabinet_locked", false))
+		var locked_by = data.get("cabinet_locked_by", [])
+		_cabinet_locked_by = locked_by.duplicate() if locked_by is Array else []
+		_cabinet_locked_until = int(data.get("cabinet_locked_until", 0))
+
+	update_mailbox_count(int(data.get("pending_envoy_count", 0)))
+	_queue_fit_right()
+
+
+# Row FUN, FUN-4 (December 8, 2026): systems wake when they matter. A chip of
+# a system that has not yet touched France stays hidden (the reply's `wake`,
+# read by `main._fun4_apply_wake`): "admiralty" (the navy's anchor), "threat"
+# (the gauge of the courts' fear). [] hides nothing; a chip comes back with
+# the last figures it was given.
+var _sleeping_chips := {}
+var _last_threat := 0
+var _last_brewing := false
+
+
+func set_sleeping_chips(names: Array) -> void:
+	var wanted := {}
+	for n in names:
+		wanted[str(n)] = true
+	if wanted == _sleeping_chips:
+		return
+	_sleeping_chips = wanted
+	update_admiralty(_admiralty_summary)
+	_apply_threat(_last_threat, _last_brewing)
+
+
+func sleeping_chips() -> Array:
+	"""The chips hidden now (read by the driven tests)."""
+	return _sleeping_chips.keys()
+
+
+func _apply_threat(threat: int, brewing: bool) -> void:
 	_set_threat_gauge(threat)
+	if _sleeping_chips.has("threat"):
+		threat_label.visible = false
+		_stop_threat_pulse()
+		return
 	if threat < 30:
 		_show_figure("threat", threat, null)
 		threat_label.visible = false
@@ -917,26 +971,6 @@ func update_diplomatic_fields(data: Dictionary):
 			_start_threat_pulse()
 		else:
 			_stop_threat_pulse()
-
-	# Talleyrand status
-	var mission_summary = str(data.get("talleyrand_mission_summary", "Idle"))
-	# IQ-4: the backend says "None" when no mission is live (three pins hold
-	# that string), and the bar printed "Talleyrand: None" — read it as Idle.
-	if mission_summary == "" or mission_summary == "null" or mission_summary == "None":
-		mission_summary = "Idle"
-	_set_talleyrand_summary(mission_summary)
-
-	# S14G-6 (Pre-Deploy S14h part 1, October 26, 2026): the Cabinet's lock
-	# rides the same payload - the Envoys badge's tooltip says whose letter
-	# shuts it (`update_mailbox_count` reads it).
-	if data.has("cabinet_locked"):
-		_cabinet_locked = bool(data.get("cabinet_locked", false))
-		var locked_by = data.get("cabinet_locked_by", [])
-		_cabinet_locked_by = locked_by.duplicate() if locked_by is Array else []
-		_cabinet_locked_until = int(data.get("cabinet_locked_until", 0))
-
-	update_mailbox_count(int(data.get("pending_envoy_count", 0)))
-	_queue_fit_right()
 
 
 # ═══ Session UI-2 (November 11, 2026): the desk's groups ═══════════════════
@@ -1488,8 +1522,10 @@ func update_admiralty(summary: Dictionary):
 	if admiralty_btn == null:
 		return
 	_admiralty_summary = summary if summary is Dictionary else {}
-	if not bool(_admiralty_summary.get("active", false)):
+	# Row FUN, FUN-4: the anchor waits until a fleet first sails in France's affairs.
+	if not bool(_admiralty_summary.get("active", false)) or _sleeping_chips.has("admiralty"):
 		admiralty_btn.visible = false
+		_queue_fit_right()
 		return
 	admiralty_btn.visible = true
 	admiralty_btn.tooltip_text = Utils.humanize_nation_keys_in_text(
@@ -1536,7 +1572,10 @@ func _refresh_admiralty_text():
 		elif window:
 			text += " \u00b7 WINDOW"
 	elif blockaded:
-		text += "!"
+		# Row FUN, FUN-4 (December 8, 2026 — the user at play: "some items have !
+		# in front of them"): the narrow bar says the blockade in its word after the
+		# count of sail, where it wore a bare "!" ("\u2693 45 \u00b7 blockaded").
+		text += " \u00b7 blockaded"
 	admiralty_btn.text = text
 
 

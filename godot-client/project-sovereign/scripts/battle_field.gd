@@ -131,6 +131,9 @@ const LINE_SALVOS_EARLY := [0.05, 0.11, 0.17]
 # ground it holds, and none once it has begun to give way.
 const SALVOS_EARLY := [0.02, 0.07, 0.12]
 const FIRE_ON_BREAKING := 0.28
+# FUNB6-26 (row FUN, FUN-4): a side mark with no row at its edge stands nearest
+# it behind our line and says its side in words (false: it is left out, as before)
+const THE_TIGHT_MARK_NAMES_ITS_SIDE := true
 const GUNS_MOVE_FROM := 0.66            # a battery that limbers up moves in the hour's last third (it fired from its old post)
 const GUNS_MOVE_TO := 0.98
 const RIDE_OVER_MAX := 0.60             # how far the horse rides to take a battery (a share of the sheet's height)
@@ -2728,59 +2731,109 @@ func _mark_rects(spots: Dictionary, taken: Array) -> Dictionary:
 	# slides along it to what room is left (one with a gun corps' name in it is
 	# long). Found by the walk: with Marmont's guns in the mark, "Murat comes up
 	# here" found no row; with his guns at the edge, no mark of that edge did.
+	#
+	# FUNB6-26 (row FUN, FUN-4, December 8, 2026): a mark is never left out where
+	# the field has room for it. Seen at 1600x900: with two gun corps firing in
+	# from the right, the second and its name filled the right edge's rows behind
+	# our line, the room before our line lay past the field's middle, and
+	# "Lannes, Murat's horse and the Guard come up here" was not drawn; with text
+	# at 130 %, the near edge's mark beside it either. So a mark with no row
+	# takes its two-line form at its edge, or stands nearest that edge behind our
+	# line with its side in words ("... come up on your right in the second
+	# hour"); and where one is still left out, the side marks are laid again hard
+	# under our line, leaving the edges' rows free — that laying is kept only if
+	# it draws more marks. A field where every mark found its row is laid as it
+	# always was.
+	var laying := _lay_marks(order, texts, dims, solid, taken, line_y, down, false)
+	if THE_TIGHT_MARK_NAMES_ITS_SIDE and (laying["out"] as Dictionary).size() < order.size():
+		var close_first := _lay_marks(order, texts, dims, solid, taken, line_y, down, true)
+		if (close_first["out"] as Dictionary).size() > (laying["out"] as Dictionary).size():
+			laying = close_first
+	for r in laying["laid"]:
+		taken.append(r)
+	out = laying["out"]
+	return out
+
+
+func _lay_marks(order: Array, texts: Dictionary, dims: Dictionary, solid: Array, taken: Array,
+		line_y: float, down: float, close_first: bool) -> Dictionary:
+	"""One laying of the road marks (`_mark_rects`): the side edges' first, then
+	the near and the far edge's — {"out": slot -> {"rect", "text"}, "laid": the
+	rects}. `close_first`: the side marks go straight to the rows hard under our
+	line (FUNB6-26's second laying)."""
+	var out := {}
 	var laid: Array = []
 	for edge in ["left", "right"]:
 		var slots: Array = order.filter(func(s): return str(s).get_slice("|", 0) == str(edge))
 		if slots.is_empty():
 			continue
-		var got := _side_marks(str(edge), slots, dims, solid, taken, laid, line_y, down, false)
-		if got.size() < slots.size():
+		var got := _side_marks(str(edge), slots, dims, solid, taken, laid, line_y, down, close_first)
+		if got.size() < slots.size() and not close_first:
 			var close := _side_marks(str(edge), slots, dims, solid, taken, laid, line_y, down, true)
 			if close.size() > got.size():
 				got = close
 		for slot in got:
 			laid.append(got[slot])
 			out[str(slot)] = {"rect": got[slot], "text": texts[slot]}
+		if THE_TIGHT_MARK_NAMES_ITS_SIDE:
+			for slot in slots:
+				if got.has(slot):
+					continue
+				var tight := _tight_side_mark(str(edge), str(texts[slot]), solid, taken, laid, line_y, down)
+				if not tight.is_empty():
+					laid.append(tight["rect"])
+					out[str(slot)] = tight
 	var his_line_y: float = _depth_y(_other(_low), "line", 0)
 	for slot in order:
 		var edge: String = str(slot).get_slice("|", 0)
 		if edge == "left" or edge == "right":
 			continue
-		var dim: Vector2 = dims[slot]
-		var far: bool = edge == "front"
-		var y: float = ((_sheet_rect.position.y + 3.0) if down > 0.0 else (_sheet_rect.end.y - 3.0 - dim.y)) if far \
-				else ((_sheet_rect.end.y - 3.0 - dim.y) if down > 0.0 else (_sheet_rect.position.y + 3.0))
-		var mid_x: float = _sheet_rect.get_center().x - dim.x / 2.0
-		var places: Array = []
-		for dx in [0.0, -1.0, 1.0]:
-			places.append(Vector2(mid_x + float(dx) * (dim.x + 12.0), y))
-		var slide: float = maxf(dim.x / 12.0, 12.0)
-		for n in range(1, 13):
-			places.append(Vector2(mid_x - slide * float(n), y))
-			places.append(Vector2(mid_x + slide * float(n), y))
-		# FUNB6-28 (row FUN, FUN-B6, December 7) — then hard against either side
-		# of the sheet. The slides step a twelfth of the mark's width, and where
-		# the room left is narrower than a step they stepped over it: seen at
-		# 1600x900 with text at 130 %, "Davout and Senarmont's guns come up here"
-		# had 452 px beside the right's mark, needed 445, and was not drawn.
-		places.append(Vector2(_sheet_rect.position.x + 2.0, y))
-		places.append(Vector2(_sheet_rect.end.x - 2.0 - dim.x, y))
-		for at in places:
-			var r := Rect2(at as Vector2, dim)
-			# A mark says "here": it stands at its own edge, on its own side of the
-			# lines — or it is not drawn. (Seen at 1600x900 at 200 %: with no room
-			# under our line, "Davout comes up here" had climbed to the middle of
-			# the field. The card's row says where and when at every size.)
-			var its_side: bool = ((r.end.y <= his_line_y) if down > 0.0 else (r.position.y >= his_line_y)) if far \
-					else ((r.position.y >= line_y) if down > 0.0 else (r.end.y <= line_y))
-			if its_side and _sheet_rect.grow(-1.0).encloses(r) and _clear_of(r, solid, 1.0) \
-					and _clear_of(r, taken, 2.0) and _clear_of(r, laid, 2.0):
-				laid.append(r)
-				out[str(slot)] = {"rect": r, "text": texts[slot]}
-				break
-	for r in laid:
-		taken.append(r)
-	return out
+		var words: String = str(texts[slot])
+		var spot = _end_spot(edge, dims[slot], solid, taken, laid, line_y, his_line_y, down)
+		if not (spot is Rect2) and THE_TIGHT_MARK_NAMES_ITS_SIDE:
+			words = _two_lines(words)                # FUNB6-26: its two-line form, at its own edge
+			spot = _end_spot(edge, _mark_size(words), solid, taken, laid, line_y, his_line_y, down)
+		if spot is Rect2:
+			laid.append(spot)
+			out[str(slot)] = {"rect": spot, "text": words}
+	return {"out": out, "laid": laid}
+
+
+func _end_spot(edge: String, dim: Vector2, solid: Array, taken: Array, laid: Array,
+		line_y: float, his_line_y: float, down: float):
+	"""The first free place for a mark of the near (`back`) or the far (`front`)
+	edge: in the middle of it, then to either side, then sliding along it, then
+	hard against either side of the sheet — a Rect2, or null."""
+	var far: bool = edge == "front"
+	var y: float = ((_sheet_rect.position.y + 3.0) if down > 0.0 else (_sheet_rect.end.y - 3.0 - dim.y)) if far \
+			else ((_sheet_rect.end.y - 3.0 - dim.y) if down > 0.0 else (_sheet_rect.position.y + 3.0))
+	var mid_x: float = _sheet_rect.get_center().x - dim.x / 2.0
+	var places: Array = []
+	for dx in [0.0, -1.0, 1.0]:
+		places.append(Vector2(mid_x + float(dx) * (dim.x + 12.0), y))
+	var slide: float = maxf(dim.x / 12.0, 12.0)
+	for n in range(1, 13):
+		places.append(Vector2(mid_x - slide * float(n), y))
+		places.append(Vector2(mid_x + slide * float(n), y))
+	# FUNB6-28 (row FUN, FUN-B6, December 7) — then hard against either side
+	# of the sheet. The slides step a twelfth of the mark's width, and where
+	# the room left is narrower than a step they stepped over it: seen at
+	# 1600x900 with text at 130 %, "Davout and Senarmont's guns come up here"
+	# had 452 px beside the right's mark, needed 445, and was not drawn.
+	places.append(Vector2(_sheet_rect.position.x + 2.0, y))
+	places.append(Vector2(_sheet_rect.end.x - 2.0 - dim.x, y))
+	for at in places:
+		var r := Rect2(at as Vector2, dim)
+		# A mark says "here": it stands at its own edge, on its own side of the
+		# lines — or it is not drawn. (Seen at 1600x900 at 200 %: with no room
+		# under our line, "Davout comes up here" had climbed to the middle of
+		# the field. The card's row says where and when at every size.)
+		var its_side: bool = ((r.end.y <= his_line_y) if down > 0.0 else (r.position.y >= his_line_y)) if far \
+				else ((r.position.y >= line_y) if down > 0.0 else (r.end.y <= line_y))
+		if its_side and _sheet_rect.grow(-1.0).encloses(r) and _clear_of(r, solid, 1.0) \
+				and _clear_of(r, taken, 2.0) and _clear_of(r, laid, 2.0):
+			return r
+	return null
 
 
 func _side_marks(edge: String, slots: Array, dims: Dictionary, solid: Array, taken: Array, laid: Array,
@@ -2821,6 +2874,68 @@ func _side_marks(edge: String, slots: Array, dims: Dictionary, solid: Array, tak
 				got[slot] = r
 				break
 	return got
+
+
+func _tight_side_mark(edge: String, text: String, solid: Array, taken: Array, laid: Array,
+		line_y: float, down: float) -> Dictionary:
+	"""FUNB6-26: where a side mark that found no row at its edge goes — its two
+	lines at that edge (still "here"), else nearest that edge behind our line on
+	one line and then on two, its side said in words. {"rect", "text"}, or {}."""
+	var two := _two_lines(text)
+	var at_edge := _side_marks(edge, ["two"], {"two": _mark_size(two)}, solid, taken, laid, line_y, down, true)
+	if at_edge.has("two"):
+		return {"rect": at_edge["two"], "text": two}
+	var side := _side_words(text, edge)
+	for words in [side, _two_lines(side)]:
+		var spot = _inward_spot(edge, _mark_size(str(words)), solid, taken, laid, line_y, down)
+		if spot is Rect2:
+			return {"rect": spot, "text": str(words)}
+	return {}
+
+
+func _two_lines(text: String) -> String:
+	"""A mark on two lines: who comes, then what they do and when."""
+	for verb in [" come up ", " comes up "]:
+		var at := text.find(verb)
+		if at > 0:
+			return text.substr(0, at) + "\n" + text.substr(at + 1)
+	return text
+
+
+func _side_words(text: String, edge: String) -> String:
+	"""A side mark's words where it stands away from its edge: the side said
+	("Murat comes up on your right in the second hour") in place of "here"."""
+	return text.replace(" up here in the ", " up on your " + edge + " in the ")
+
+
+func _inward_spot(edge: String, dim: Vector2, solid: Array, taken: Array, laid: Array,
+		line_y: float, down: float):
+	"""FUNB6-26: the first free place for a side mark that found no row at its
+	edge — nearest that edge first (stepping in toward the middle), and at each
+	step every row from hard under our line to the sheet's edge. It stays on its
+	own side of the lines and on its own half of the field, over no standing
+	block, no name and no other mark; null when there is none."""
+	var room := _sheet_rect.grow(-1.0)
+	var between: float = (line_y + _depth_y(_other(_low), "line", 0)) / 2.0
+	var block_h: float = _block_size(1, 1, true, 1.0).y
+	var y0: float = line_y + down * (block_h / 2.0 + 3.0) - (0.0 if down > 0.0 else dim.y)
+	var mid: float = _sheet_rect.get_center().x
+	for k in 160:
+		var x: float = (_sheet_rect.end.x - 4.0 - dim.x - 8.0 * float(k)) if edge == "right" \
+				else (_sheet_rect.position.x + 4.0 + 8.0 * float(k))
+		var centre: float = x + dim.x / 2.0
+		if (edge == "right" and centre < mid) or (edge != "right" and centre > mid):
+			break
+		for n in 96:
+			var at_y: float = y0 + down * 4.0 * float(n)
+			if at_y < room.position.y or at_y + dim.y > room.end.y:
+				break
+			var r := Rect2(Vector2(x, at_y), dim)
+			var its_side: bool = (r.position.y >= between) if down > 0.0 else (r.end.y <= between)
+			if its_side and room.encloses(r) and _clear_of(r, solid, 1.0) and _clear_of(r, taken, 2.0) \
+					and _clear_of(r, laid, 2.0):
+				return r
+	return null
 
 
 func _mark_size(text: String) -> Vector2:

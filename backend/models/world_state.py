@@ -11008,6 +11008,13 @@ class WorldState:
         # or the scenario's top-level `battlefield` block; nothing elsewhere.
         from backend.game_logic import battle_field as _battle_field
         _battle_field.install(world, data)
+        # Row FUN, Session FUN-4: the turn's marks on the map — a save's
+        # `moments.turn_marks`, carried whole; nothing where the save holds none.
+        from backend.game_logic import turn_marks as _turn_marks
+        _turn_marks.install(world, data)
+        # ... and the systems that wake when they matter (`moments.wake`).
+        from backend.game_logic import wake as _wake
+        _wake.install(world, data)
         # S14d (docs/TABLE_LESSON_SPEC.md §3): the first-open store — ids are
         # validated by the reader; values coerced to int; a bad value dropped.
         _first_opens: Dict[str, int] = {}
@@ -12462,6 +12469,14 @@ class WorldState:
         # the founding incident of every authored pair (its authored cause).
         from backend.game_logic.precedence import seed_the_book
         seed_the_book(world, scenario_data)
+
+        # Row FUN, Session FUN-4: the systems that wake when they matter —
+        # armed on a campaign whose endings are authored (the 1805 campaign),
+        # with every system already touching France awake; nothing elsewhere
+        # (the lesson, the legacy map and the bare flag world show every system).
+        if world.campaign_end:
+            from backend.game_logic import wake as _wake
+            _wake.arm(world)
 
         # SR-7d RV-6: the last statement of from_scenario, as of from_dict.
         from backend.game_logic.doctrines import refresh_doctrine_terms

@@ -16,7 +16,10 @@ pressed; `digest(...)` when the turn has turned, from the difference:
   nobody was holding it", "Buxhowden beat Ney there", "the garrison was
   stormed", "the siege ended");
 * `friends_lost` / `friends_gained` — the same for a court allied to him;
-* `battles` — the fights his own corps were in, who won, the losses;
+* `battles` — the fights his own corps were in, who won, the losses: the
+  enemy phase's, and those his corps fought while the turn turned outside it
+  (`own_battles`: a marshal who went for glory before the courts moved, a
+  standing order's battle, a man on his own — FUN4-46);
 * `beside` — enemy corps we can see that moved and now stand on or beside
   his ground or his corps.
 
@@ -109,9 +112,72 @@ def attach(result: Dict[str, Any], world, before_the_turn: Dict[str, Any],
     reading; nothing is written to the world."""
     if not before_the_turn:
         return
-    told = digest(world, before_the_turn, enemy_phase, tactical_events)
+    told = digest(world, before_the_turn, enemy_phase, tactical_events,
+                  own=_own_events(result))
     if told:
         result["while_you_waited"] = told
+
+
+def own_battles(result: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    """FUN4-46 (the second M2 walk, December 8, 2026: Murat went at Mack for
+    glory, won, and the report said only that Mack had moved): the executor's
+    result of every battle the player's corps fought while the turn turned
+    OUTSIDE the enemy phase, read off End Turn's own reply —
+
+      "first": a marshal who attacked on his own for glory, before the courts
+               moved (`jealousy_attacks`, each the attack's whole result);
+      "after": a standing order's battle and a man on his own's, after them
+               (`strategic_reports`, the row's cleaned result `battle_details`
+               — `strategic._combat_carry` — else the row's own `events` /
+               `action_events`, which the interrupt routes carry).
+
+    Each is in the enemy phase's action shape (`battle_report`, `battle_name`,
+    `events`), so every reader of a phase's battles reads these the same way.
+    The digest read only the enemy phase, so these battles went untold — and a
+    turn whose only fight was one of them said "none of your corps fought"."""
+    out: Dict[str, List[Dict[str, Any]]] = {"first": [], "after": []}
+    if not isinstance(result, dict):
+        return out
+    for res in result.get("jealousy_attacks") or []:
+        if isinstance(res, dict) and any(isinstance(e, dict) and e.get("type") == "battle"
+                                         for e in res.get("events") or []):
+            out["first"].append(res)
+    for row in result.get("strategic_reports") or []:
+        if not isinstance(row, dict):
+            continue
+        details = row.get("battle_details") if isinstance(row.get("battle_details"), dict) else None
+        if details is None:
+            events = list(row.get("events") or []) + list(row.get("action_events") or [])
+            details = {"events": events, "battle_report": row.get("battle_report"),
+                       "battle_name": row.get("battle_name")}
+        if any(isinstance(e, dict) and e.get("type") == "battle" for e in details.get("events") or []):
+            out["after"].append(details)
+    return out
+
+
+def _own_events(result: Optional[Dict[str, Any]]):
+    """The events of `own_battles`, as (first, after) — each battle once (one
+    row may carry its battle under two keys)."""
+    seen = set()
+    sides = []
+    for side in ("first", "after"):
+        flat: List[Dict[str, Any]] = []
+        for res in own_battles(result)[side]:
+            for event in res.get("events") or []:
+                if not isinstance(event, dict):
+                    continue
+                a = event.get("attacker") if isinstance(event.get("attacker"), dict) else {}
+                d = event.get("defender") if isinstance(event.get("defender"), dict) else {}
+                key = (str(event.get("type") or ""), str(a.get("name") or ""), str(d.get("name") or ""),
+                       str(event.get("location") or event.get("region_name") or ""),
+                       str(event.get("outcome") or ""), int(a.get("casualties", 0) or 0),
+                       int(d.get("casualties", 0) or 0))
+                if key in seen:
+                    continue
+                seen.add(key)
+                flat.append(dict(event))
+        sides.append(flat)
+    return tuple(sides)
 
 
 def snapshot(world) -> Dict[str, Any]:
@@ -170,10 +236,14 @@ def _what_was_foreseen(world) -> Dict[str, Any]:
         return {}
 
 
-def _events(enemy_phase, tactical_events) -> List[Dict[str, Any]]:
-    """Every event of the turn, flat: the enemy phase's (each stamped with the
-    court that acted) and the turn's own (`get_last_tactical_events`)."""
-    out: List[Dict[str, Any]] = []
+def _events(enemy_phase, tactical_events, own=None) -> List[Dict[str, Any]]:
+    """Every event of the turn, flat, in the order the turn ran: a marshal's
+    attack for glory (`own_battles` "first" — before the courts move), the
+    enemy phase's (each stamped with the court that acted), the battles of
+    standing orders and of men on their own ("after"), and the turn's own
+    (`get_last_tactical_events`)."""
+    first, after = own if own else ((), ())
+    out: List[Dict[str, Any]] = [dict(e) for e in first if isinstance(e, dict)]
     for nation, data in ((enemy_phase or {}).get("nations") or {}).items():
         for action in (data or {}).get("actions") or []:
             if not isinstance(action, dict):
@@ -183,6 +253,7 @@ def _events(enemy_phase, tactical_events) -> List[Dict[str, Any]]:
                     row = dict(event)
                     row.setdefault("_court", nation)
                     out.append(row)
+    out.extend(dict(e) for e in after if isinstance(e, dict))
     for event in tactical_events or []:
         if isinstance(event, dict):
             out.append(dict(event))
@@ -520,7 +591,7 @@ def _plaques(lost, friends_lost, battles, gained, friends_gained) -> List[Dict[s
 
 
 def digest(world, before: Optional[Dict[str, Any]], enemy_phase=None,
-           tactical_events=None) -> Dict[str, Any]:
+           tactical_events=None, own=None) -> Dict[str, Any]:
     """What changed for the player between `before` (End Turn pressed) and
     now. {} when there is no snapshot or the seam is down; `quiet: True` when
     nothing of his changed (the report then says so in one line). (Row IC,
@@ -531,7 +602,7 @@ def digest(world, before: Optional[Dict[str, Any]], enemy_phase=None,
         return {}
     try:
         player = world.player_nation
-        events = _events(enemy_phase, tactical_events)
+        events = _events(enemy_phase, tactical_events, own)
         lost: List[Dict[str, Any]] = []
         gained: List[Dict[str, Any]] = []
         friends_lost: List[Dict[str, Any]] = []

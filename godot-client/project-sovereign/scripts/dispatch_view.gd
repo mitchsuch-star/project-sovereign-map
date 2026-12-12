@@ -472,36 +472,10 @@ func _on_dispatch_received(response):
 			var m_morale = int(m.get("morale", 100))
 			var m_morale_warning = m.get("morale_warning", false)
 
-			# Status icon
-			var icon = ""
-			match m_status:
-				"awaiting":
-					icon = "-"
-				"drilling":
-					icon = "*"
-				"fortified":
-					icon = "#"
-				"retreating":
-					icon = "<"
-				"broken":
-					icon = "!"
-				"en_route":
-					icon = ">"
-				"idle_restless":
-					icon = "-"
-				"artillery":
-					icon = "+"
-				"awaiting_decision":
-					# FA-N28: a man whose question the player has not answered.
-					icon = "?"
-				"counter_punch":
-					# AAR-25: a free strike, open this turn only.
-					icon = "»"
-				"on_his_own":
-					# Row IC, Session 3: a man you set on his own.
-					icon = "*"
-				_:
-					icon = "-"
+			# Row FUN, FUN-4 (December 8, 2026), the user at play: "some items have !
+			# in front of them". The one-character marks that stood before a name
+			# ("!" broken, "?" a question unanswered, "»" a free strike) are gone:
+			# the row's glyph leads it and its State cell says the same in words.
 
 			# Build the line. Separator-based, NOT space-padded columns: the UI
 			# font (EB Garamond) is proportional, so char-count padding rendered
@@ -551,14 +525,13 @@ func _on_dispatch_received(response):
 				var warn_tag := Utils.bb_tag("⚠", Utils.COLOR_WARNING)
 				warn_cell = Utils.bb_hint(warn_tag, m_danger) if Utils.explanations_folded() else warn_tag
 				m_dangers.append(m_danger)
-			var mark: String = (icon + " ") if icon in ["!", "?", "»"] else ""
 			# Session UI-4: the ⚠ tag stands in the State cell, after the state —
 			# its own column overran the window's edge at the readers' size (the
 			# three interim readers: "the Warn column is cut off")
 			var state_cell: String = " ".join(PackedStringArray(state_bits))
 			if warn_cell != "":
 				state_cell += " " + warn_cell
-			m_rows.append([Utils.bb_glyph(row_glyph, 16, row_hex) + " " + mark + m_name, m_loc.replace("\n", " "),
+			m_rows.append([Utils.bb_glyph(row_glyph, 16, row_hex) + " " + m_name, m_loc.replace("\n", " "),
 					_format_number(m_str), state_cell])
 		bbcode += Utils.bb_table(["Marshal", "Location", "Men", "State"], m_rows, [2], [3, 3, 2, 4]) + "\n"
 		if not Utils.explanations_folded():

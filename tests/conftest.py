@@ -267,6 +267,9 @@ ENGINE_LANES = {
         # engine start (tools/funb6_card_walk.py, FUN-B2's probe). Here: three
         # battle walks a lane.
         "test_funb6_the_card_on_screen",
+        # Row FUN, FUN-4: FUN4-51, the strip of what is coming fitted after every
+        # sort of its chips — two short headless runs (tools/fun4_strip_probe.gd)
+        "test_fun4_the_strip_settles",
         # four 40-turn driver children at once and no engine: it rode the one
         # lane, and it stays in one so its load never lands on all three
         "test_sf_page_the_front_page_of_the_peace",

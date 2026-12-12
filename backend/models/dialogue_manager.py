@@ -96,6 +96,16 @@ PARADOX_DIALOGUE_TYPES = frozenset({"commitment_paradox", "alliance_paradox"})
 THE_QUEUE_OVERFLOWS_INTO_THE_MAILBOX = True
 
 
+def _waits_in_the_envoys_list(item) -> bool:
+    """Row FUN, FUN-4: a free letter that waits in the Envoys list and never
+    opens itself (`envoys.waits` — False with that seam down). World-free, as
+    the queue is."""
+    if not isinstance(item, dict):
+        return False
+    from backend.game_logic.envoys import waits
+    return waits(item)
+
+
 class DialogueManager:
     """Manages the active dialogue slot and priority queue.
 
@@ -342,6 +352,18 @@ class DialogueManager:
             quiet = self._current
             self._current = dialogue
             self._queue.append(quiet)
+            return
+        # Row FUN, FUN-4 "the turn diet": the same for a FREE letter waiting in
+        # the Envoys list (`envoys.waits`) — it never opens itself, so a letter
+        # that does (a peace offer, an ultimatum, a counter-offer's answer)
+        # takes the head and the free letter returns to the queue. Else a court
+        # writing peace behind a gift of friendship got no popup at all.
+        if (_waits_in_the_envoys_list(self._current)
+                and not _waits_in_the_envoys_list(dialogue)
+                and not is_quiet_letter(dialogue)):
+            waiting = self._current
+            self._current = dialogue
+            self._queue.append(waiting)
             return
         if (THE_QUEUE_OVERFLOWS_INTO_THE_MAILBOX
                 or len(self._queue) < self.QUEUE_CAP):
@@ -1160,8 +1182,11 @@ class DialogueManager:
         """
         if not self._queue:
             return
+        # Row FUN, FUN-4: a free letter waiting in the Envoys list is promoted
+        # after every letter that opens itself (`push` states the reason).
         self._queue.sort(
             key=lambda d: (
+                1 if _waits_in_the_envoys_list(d) else 0,
                 d.get("mailbox_priority", self.DIALOGUE_PRIORITY.get(d.get("type", ""), 99)),
                 d.get("mailbox_order", 999999),
             )

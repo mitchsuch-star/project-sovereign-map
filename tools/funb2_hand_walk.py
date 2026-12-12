@@ -41,6 +41,9 @@ SEEDS = ("austerlitz", "marengo", "ulm", "jena", "wagram", "lodi", "historical")
 ORDER = "Ney, attack Mack"
 KNOWN_AT_QUIT = ("resources still in use at exit", "ObjectDB instances leaked at exit")
 KEPT = ("success", "message", "battle_hand", "battle_diorama", "battle_hand_done")   # FUN-B4: the turn's battle
+# The word in front of each of the staff's warnings on the card (`battle_hand.gd`
+# WARNING_WORD — row FUN, FUN-4, December 8, 2026: it was a bare "! ").
+WARNED = "Warning: "
 
 
 def godot() -> str:
@@ -556,7 +559,7 @@ def _panel_claims(rest, view, out) -> None:
                        f"foot {foot}, rows' room {panel.get('rows_room')}")
     if panel.get("first"):
         # FUNB6-27: a card whose rows scroll has the staff's warnings first in them
-        warned = [n for n, line in enumerate(panel.get("lines") or []) if str(line).startswith("! ")]
+        warned = [n for n, line in enumerate(panel.get("lines") or []) if str(line).startswith(WARNED)]
         if warned != list(range(len(warned))):
             out.append(f"the card's rows scroll and its warnings do not stand first ({_when(rest)})")
     said = rest["rects"]["said"]
@@ -652,7 +655,7 @@ def _card_claims(rest, block, view, out) -> None:
     if not _narrow(panel):
         names = {f"{c['shown']} · " for c in block["corps"]}
         cut = [line for line in panel.get("clipped") or [] if not any(line.startswith(n) for n in names)
-               and not line.startswith("! ")]
+               and not line.startswith(WARNED)]
         if cut:
             out.append(f"a line of the card is cut off at the panel's edge: {cut[0]!r}")
 

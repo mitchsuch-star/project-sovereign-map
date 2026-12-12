@@ -26,7 +26,9 @@ can: one action at a time on the REAL client (`tools/dd_b_client.gd`) at
         hover <x> <y> (the cursor at rest, nothing pressed) |
         whover <x> <y> | wclick <x> <y> | wrclick <x> <y> (row FUN, FUN-1: the same gestures by a
         REAL mouse's road — window pixels through `Input.parse_input_event`, divided back by the
-        Interface Scale; every other verb hands the viewport logical points)
+        Interface Scale; every other verb hands the viewport logical points) |
+        fail_next <endpoint> <n> (row FUN, FUN-4: the next n requests to that endpoint are answered
+        as timed out, unsent — a lost read met on purpose)
     .venv/Scripts/python.exe tools/dd_b_play.py crop --out <run> --n N --rect X Y W H
         A JPEG crop of frame N's full PNG (logical px), for reading small text.
     .venv/Scripts/python.exe tools/dd_b_play.py row --out <run> --n N --severity P1|P2|P3 \

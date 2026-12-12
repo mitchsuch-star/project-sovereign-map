@@ -66,6 +66,13 @@ def the_desk_is_shown() -> bool:
     return True
 
 
+def the_peace_line_defines_in_its_hover() -> bool:
+    """Row FUN, FUN-4 seam (one line to reverse). Down (False): THE PEACE's
+    line says what a titled province is on the line itself (lever L5 of row
+    IC's second blind reading), as it did."""
+    return True
+
+
 # ── small words ─────────────────────────────────────────────────────────────
 
 def _player(world) -> str:
@@ -226,6 +233,14 @@ def _peace_line(world, have: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     if held >= need:
         head = f"Win the peace: you hold {held} titled provinces ({need} needed) — summon the Congress of Paris"
         out["tone"] = "good"
+    elif the_peace_line_defines_in_its_hover():
+        # Row FUN, Session FUN-4 (the turn diet; the desk card back toward 60 %
+        # of the view): the definition moves into the line's hover — the hint
+        # opens on `titled_means` — and the line keeps the aim and the count.
+        # It reverses lever L5 below, so it is read blind again with the hover
+        # open (the FUN-4 measure, M4).
+        head = (f"Win the peace: hold {need} titled provinces, then summon the Congress of Paris. "
+                f"You hold {held}")
     else:
         # Lever L5 (the second blind reading — all three readers: "I cannot
         # tell what a 'titled province' is, or how to get the other ten"):
@@ -464,7 +479,11 @@ def _rows_lapses(world, have) -> List[Dict[str, Any]]:
                          _fit([f"{mom['title']} counts as declined if you do not answer it this turn.",
                                "A letter of state counts as declined if you do not answer it this turn."]),
                          {"kind": "envoys"}, more=str(mom.get("price_line") or "")))
-    rest = total - named
+    # Row FUN, FUN-4 ("envoys folded into one list"): a FREE letter (open
+    # borders, a pact, a gift, an alliance) bites nobody when it lapses — it
+    # waits on the desk's own Envoys line (`desk()["envoys"]`), not here.
+    from backend.game_logic import envoys as _envoys
+    rest = total - named - int(_envoys.lapsing_free_count(world))
     if rest > 0:
         # "envoys": the button that opens them says "Open Envoys", and the
         # gate's sentence counts "unanswered envoys".
@@ -1104,6 +1123,11 @@ def desk(world, wars: Optional[Dict[str, Any]] = None,
     line = _guarded("first_open", lambda: _first_open_line(world, rows), "")
     if line:
         out["first_open"] = {"screen": "desk", "line": line}
+    # Row FUN, FUN-4: the one Envoys line — the free letters that wait (no
+    # answer owed); the key rides only while one does.
+    envoys_line = _guarded("envoys", lambda: _envoys_line(world), None)
+    if envoys_line:
+        out["envoys"] = envoys_line
     # Row IC, directives: the wars' goals, for the map's gold ring and the war
     # popup — the key rides only when a goal is set (a board with none carries
     # the payload it always did).
@@ -1134,6 +1158,11 @@ def _own_block(world) -> Dict[str, Any]:
                 report(exc, "today._own_block: army_task.followers")
             break
     return out
+
+
+def _envoys_line(world) -> Optional[Dict[str, Any]]:
+    from backend.game_logic import envoys as _envoys
+    return _envoys.desk_line(world)
 
 
 def _goals(world, wars: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:

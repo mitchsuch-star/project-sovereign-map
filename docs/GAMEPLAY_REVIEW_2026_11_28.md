@@ -304,6 +304,9 @@ running and one of them ends soon. This game knows its clocks and prints them in
 places: a march's arrival ("Vienna · 2 turns"), an envoy's offer ending, a league gathering,
 land you took that will rise unless held, a truce running out, the judgement at turn 44. One
 strip of small icons with a number each, on the main screen. Small; it belongs in FUN-4.
+*(Landed in FUN-4, December 8, 2026 — `SYSTEMS_REFERENCE.md` §249, `coming.py`: every clock read from the
+rule that ends it, each chip saying in words what it counts — "History judges in 38 turns", "Ney reaches
+Vienna in 2 turns", "Austria's letter lapses when this turn ends"; every clock ended on the turn it said.)*
 
 ### 5.2 Never tell the end before the show
 Hold the goal toast, the war bar, the alarm and the log's lines until the battle has been
@@ -343,7 +346,7 @@ Row FUN, re-cut. Each session ends with a build you play for 20–30 minutes and
 | **FUN-B1 the field fights** | Every battle is fought on the field — three parts and a reserve, blocks, hours, nerve, rout — and played as moving blocks filling the screen. Watching only: no new choices yet. The result is no longer told before the show. | The tuning rule of §3.5 holds on 2,000 seeded battles; the standing records re-recorded; a small battle plays in about ten seconds; pressed in the real game at your setup. | "Is it a battle you want to watch?" |
 | **FUN-B2 the order of battle and the hand** | The card before a key battle (who commands where; the plan); the battle's points spent at the turning points; the enemy doing the same; each marshal fighting his wing by his nature. | In ten seeded key battles, changing who holds a wing changes what happens on that wing in a way a fresh reader can name from the screen alone (bar 8 of 10, the key written first). | "Did who you put where change what you saw?" |
 | **FUN-B3 the roads onto the field** | A corps marching to the guns arrives from its own side and in its own hour; a corps behind the enemy cuts his road; each marshal's gift and title shown on the field; the line that says why. | On the 1805 opening, the corps come onto Mack's field from the sides their provinces lie; a blind reader says from which side each came (bar 4 of 5). | "Did where your corps stood on the map matter in the battle?" |
-| **FUN-4 the turn diet** (as planned, plus §5.1) | The turn told on the map; a short report; envoys in one list; systems that wake when they matter; the strip of what is coming. | As `docs/NEXT_SESSION_PROMPT.md` has it, plus: every clock the strip shows ends on the turn it says. | "Does the turn read fast?" |
+| **FUN-4 the turn diet** (as planned, plus §5.1) ✅ BUILT December 8, 2026 (`SYSTEMS_REFERENCE.md` §249) | The turn told on the map; a short report; envoys in one list; systems that wake when they matter; the strip of what is coming. | As `docs/NEXT_SESSION_PROMPT.md` has it, plus: every clock the strip shows ends on the turn it says. | "Does the turn read fast?" |
 | **FUN-5 the sea made plain** (as planned) | Unchanged. | Unchanged. | Unchanged. |
 
 Then S16, row TU and Session H, as now.

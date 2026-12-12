@@ -22,6 +22,18 @@ const MAX_TOASTS := 3
 const TOP_MARGIN := 64.0
 
 static var _layer_node: ToastLayer = null
+# Row FUN, FUN-4 (FUN4-50, December 8, 2026): the strip of what is coming stands
+# under the top bar as well, and at the player's 5120 x 1377 / 1.8 the autosave
+# toast covered its first chip as the new turn showed. A rect registered here
+# (`keep_clear_of`, main's `_fun4_fit_strip`) is kept clear: a toast column that
+# would cross it stands just below it. Empty: the column keeps its place.
+static var _clear_of := Rect2()
+# FUN4-57 (the press of December 8, at 1600 x 900): and the desk's card. Where
+# the card stands under the top-centre (a window narrower than the player's),
+# a toast ("Goal met: Beat Mack") lay over its NEXT GOAL line. The column steps
+# right of the card where the right has its room, else below it; the strip's
+# rule above still holds. Empty: nothing to step around.
+static var _beside := Rect2()
 
 var _column: VBoxContainer
 
@@ -37,6 +49,20 @@ static func say(text: String, glyph_name: String = "") -> void:
 		inst._push(text, glyph_name)
 	else:
 		inst._push.call_deferred(text, glyph_name)
+
+
+static func keep_clear_of(rect: Rect2) -> void:
+	"""The rect toasts keep clear of (empty for none) — never installs the layer."""
+	_clear_of = rect
+	if _layer_node != null and is_instance_valid(_layer_node) and _layer_node.is_inside_tree():
+		_layer_node._recentre()
+
+
+static func keep_beside(rect: Rect2) -> void:
+	"""The card toasts step around (empty for none) — never installs the layer."""
+	_beside = rect
+	if _layer_node != null and is_instance_valid(_layer_node) and _layer_node.is_inside_tree():
+		_layer_node._recentre()
 
 
 static func clear() -> void:
@@ -144,4 +170,13 @@ func _recentre() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1600, 900)
 	_column.reset_size()
-	_column.position = Vector2((view.x - _column.size.x) * 0.5, TOP_MARGIN)
+	var at := Vector2((view.x - _column.size.x) * 0.5, TOP_MARGIN)
+	if _beside.has_area() and Rect2(at, _column.size).intersects(_beside):
+		var room := view.x - _beside.end.x
+		if room >= _column.size.x + 12.0:
+			at.x = _beside.end.x + (room - _column.size.x) * 0.5
+		else:
+			at.y = _beside.end.y + 6.0
+	if _clear_of.has_area() and Rect2(at, _column.size).intersects(_clear_of):
+		at.y = _clear_of.end.y + 6.0
+	_column.position = at

@@ -218,7 +218,18 @@ def build_envoy_digest(world) -> Optional[Dict]:
             "some seasons."
         ),
         "items": items,
+        # Row FUN, FUN-4 "the turn diet": every row here is a free letter
+        # (`envoys.FREE_LETTER_KINDS` holds the three routine families), so
+        # while the Envoys list holds them the letter-book waits to be opened —
+        # from the desk's Envoys line or the top bar — and never raises itself
+        # at the turn's start. Seam down: False, and it raises once a turn.
+        "waits": bool(_the_letters_wait()),
     }
+
+
+def _the_letters_wait() -> bool:
+    from backend.game_logic.envoys import the_letters_wait_in_one_list
+    return the_letters_wait_in_one_list()
 
 
 # ═══════════════════════════════════════════════════════════════════════════

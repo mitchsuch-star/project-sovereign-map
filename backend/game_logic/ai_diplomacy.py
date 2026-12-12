@@ -3872,6 +3872,17 @@ def _the_letters_name(proposal) -> str:
     terms_type = str(((proposal or {}).get("terms") or {}).get("type") or "")
     return str(PROPOSAL_TYPE_DISPLAY.get(ptype) or PROPOSAL_TYPE_DISPLAY.get(terms_type) or "")
 
+
+def _a_free_letter_waits(dialogue, world) -> bool:
+    """Row FUN, FUN-4: this letter waits in the Envoys list (`envoys.waits`)."""
+    try:
+        from backend.game_logic import envoys as _envoys
+        return bool(_envoys.waits(dialogue, world))
+    except Exception as exc:
+        report(exc, "ai_diplomacy._a_free_letter_waits: envoys.waits")
+        return False
+
+
 def deliver_ai_proposal(proposal: Dict, world) -> Dict:
     """Take a proposal dict and set up world.pending_diplomatic_dialogue.
 
@@ -4032,6 +4043,12 @@ def deliver_ai_proposal(proposal: Dict, world) -> Dict:
             f"({_dt.get('dictated_label') or 'Reichenbach'}): {_words}.",
             int(world.current_turn),
         ))
+    elif _a_free_letter_waits(dialogue, world):
+        # Row FUN, Session FUN-4 ("envoys folded into one list"): a FREE
+        # letter (open borders, a pact, a gift, an alliance — `envoys.waits`)
+        # writes no rail row; the Envoys count, the desk's Envoys line and the
+        # envoy's mark at his court's capital say it is there.
+        pass
     else:
         # GRD-5 (the user's ruling "name the letter"; built November 17, 2026,
         # session BA-6): every other letter names what it proposes on the
@@ -4063,9 +4080,12 @@ def deliver_ai_proposal(proposal: Dict, world) -> Dict:
     # And a routine small-court letter never claims the blocking-modal slot
     # at all — the letter-book owns it.
     if world.dialogue_manager.peek() is dialogue:
+        from backend.game_logic import envoys as _envoys
         from backend.game_logic.envoy_digest import is_routine_small_court
 
-        if is_routine_small_court(dialogue, world):
+        # Row FUN, FUN-4: nor does any court's FREE letter (open borders, a
+        # pact, a gift, an alliance) — it waits in the Envoys list.
+        if is_routine_small_court(dialogue, world) or _envoys.waits(dialogue, world):
             world.incoming_proposal_popup = None
         else:
             world.incoming_proposal_popup = copy.deepcopy(

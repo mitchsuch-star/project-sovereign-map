@@ -214,7 +214,7 @@ class TestTheRoadsOnScreen:
                     assert corps["road_says"] in lines, (shot, corps["name"])
             names = {f"{c['shown']} · " for c in block["corps"]}
             cut = [line for line in panel["clipped"] if not any(line.startswith(n) for n in names)
-                   and not line.startswith("! ")]
+                   and not line.startswith(CHECKS.WARNED)]
             assert cut == [], (shot, cut)
 
     def test_a_corps_is_not_seen_before_its_hour_and_stands_on_the_field_from_it(self, driven):

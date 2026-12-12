@@ -179,9 +179,10 @@ class TestTheContent:
         assert CR.legitimists(world) == ["Austria", "Russia", "Britain"]
         assert CR.recognition_condition(world) == "beaten"
         # Row FUN, Session FUN-3: the goal ladder is a fourth sibling store;
-        # Session FUN-B1: the battlefield's rules are a fifth.
+        # Session FUN-B1: the battlefield's rules are a fifth; Session FUN-4: the
+        # systems that wake when they matter are a sixth (armed at the boot).
         assert sorted(world.moments) == ["awakening", "battlefield", "block", "crowns", "goals", "questions",
-                                         "state"]
+                                         "state", "wake"]
 
     def test_the_shipped_scenario_validates_at_its_eleven_warnings(self):
         result = validate_scenario(_scenario())

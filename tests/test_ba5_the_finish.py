@@ -1727,7 +1727,9 @@ class TestAVerdictNamesWhatTold:
             assert words in entry, words
         names = [m for m in re.findall(r'^\t\["([^"]+)",', terms.split("const ORDER_GRAMMAR", 1)[0], flags=re.M)]
         # row PW (November 18, 2026): "White peace" files after it, A to Z
-        assert names[-3:] == ["War score", "What told", "White peace"], "the terms stay A to Z"
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): "What is coming"
+        # (the strip) files between "War score" and "What told".
+        assert names[-4:] == ["War score", "What is coming", "What told", "White peace"],             "the terms stay A to Z"
 
 
 class TestARoutWonOnPointsHasLeftTheField:

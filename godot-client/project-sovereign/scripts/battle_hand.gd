@@ -35,6 +35,10 @@ const OWN_GUNS_SAY := "they fire at the enemy in front of them and shake him."
 # below the words of each of its rows' buttons (the faces' own is three times it)
 const CLOSE_PAD := 2.0
 const WARNING_GAP := 28       # ... and its warnings stand two to a line, this far apart
+# The word in front of each of the staff's warnings — a word beside the colour
+# (never colour alone). Row FUN, FUN-4 (December 8, 2026), the user at play:
+# "some items have ! in front of them" — the mark was a bare "!".
+const WARNING_WORD := "Warning:"
 
 var _block: Dictionary = {}
 var _state := ""              # "card", "stop", "wing" (a word asks which wing) or "round"
@@ -822,7 +826,7 @@ func _lay_card() -> void:
 	var shared: HFlowContainer = null
 	var told: Array = []             # FUNB6-27: the rows the warnings stand in, in their order
 	for line in warnings:
-		var warned := _label(_rows, "! " + str(line), &"Caption", Utils.UI_WARNING)
+		var warned := _label(_rows, WARNING_WORD + " " + str(line), &"Caption", Utils.UI_WARNING)
 		warned.clip_text = true
 		warned.tooltip_text = str(line)
 		warned.mouse_filter = Control.MOUSE_FILTER_PASS

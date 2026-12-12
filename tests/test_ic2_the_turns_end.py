@@ -254,7 +254,7 @@ class TestTheListAndTheDoors:
         # "Still to decide": the card's own words — four readers in six asked whether the card and
         # the list were one list or two
         listing = _src(SCRIPTS / "turn_end_list.gd")
-        assert '"Still to decide before the turn ends — %s%s. Press one to go to it."' in listing
+        assert '"Still to decide before the turn ends — %s. Press one to go to it."' in listing
         assert "end_turn_button.focus_neighbor_top = end_turn_button.get_path_to(last)" in stand   # the keyboard reaches it
         assert today.TIER_BITES == 1 and today.TIER_WASTES == 2 and today.TIER_GROWS == 3
 
@@ -297,14 +297,18 @@ class TestTheListAndTheDoors:
         # in its middle, not at its foot ("a big empty gap at the top" — the third reading)
         assert "_box.alignment = BoxContainer.ALIGNMENT_CENTER" in listing
 
-    def test_the_mark_is_explained_where_it_is_worn(self):
-        """Lever L2 of the blind reading (all three readers: "the ! is not explained")."""
-        listing = _src(SCRIPTS / "turn_end_list.gd")
-        assert 'const LEGEND := " (! can cost you when the turn ends)"' in listing
-        assert "LEGEND if any_bites else" in listing
+    def test_the_mark_is_a_word_where_it_is_worn(self):
+        """Lever L2 of the blind reading (all three readers: "the ! is not explained") put a key
+        under the rows; row FUN, FUN-4 (December 8, 2026), the user at play: "some items have ! in
+        front of them". A matter that bites says so in plain words on its own row — the card's, its
+        one line, the End Turn list's — from ONE word, and no key is left to read."""
         card = _src(SCRIPTS / "desk_lines.gd")
-        assert 'const LEGEND := "    ! can cost you when the turn ends"' in card
-        assert "_legend.visible = any_bites" in card
+        assert 'const MARK_BITES := "Urgent:"' in card
+        assert "LEGEND" not in card and "_legend" not in card
+        assert card.count("urgent_word(") == 4          # the helper, the row, the one line, its hover
+        listing = _src(SCRIPTS / "turn_end_list.gd")
+        assert "DeskLinesScript.urgent_word(row)" in listing
+        assert "MARK_BITES" not in listing and "LEGEND" not in listing
 
     def test_neither_new_surface_is_a_row_of_the_command_window(self):
         """The window's own rows, heights and floors are as they were: both stand over it

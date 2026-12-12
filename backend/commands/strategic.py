@@ -2118,6 +2118,43 @@ def quarry_fate(world, order) -> Optional[str]:
     return "destroyed"
 
 
+def pursuit_over(quarry: str, fate: str) -> str:
+    """FUN4-54 (the press of December 8): the sentence a pursuit ends on when
+    its quarry is off the board — ONE wording for the pursuit's tick and the
+    order pass's early check. "Mack destroyed" alone, shown after the
+    pursuer's name and before his own quoted line, read "Ney: Mack destroyed
+    Ney: ..." — as if Mack had destroyed Ney. The Orders tab's own line
+    (`ledger`: "... — the pursuit ends at the turn's end") is its sibling."""
+    return f"{quarry} {fate} — the pursuit is over."
+
+
+_ORDER_DONE_TITLES = {
+    "MOVE_TO": "{name} arrived",
+    "PURSUE": "{name}'s pursuit is over",
+    "HOLD": "{name}'s hold is over",
+    "SUPPORT": "{name}'s support is over",
+}
+
+
+def _order_done_notice(marshal, cmd_type: str, reason: str):
+    """FUN4-54 (the press of December 8): the rail's notice for an order
+    carried out, in plain words for its kind (rule 11). It said "Ney has
+    completed their PURSUE order — arrived at Bavaria." of every order — the
+    raw key, and "arrived" of a pursuit, a hold and a support. The message is
+    the order's own closing sentence, and where he stands when it does not
+    name the place."""
+    name = str(getattr(marshal, "name", "") or "")
+    where = str(getattr(marshal, "location", "") or "")
+    title = _ORDER_DONE_TITLES.get(str(cmd_type or ""), "{name}'s order is carried out").format(name=name)
+    said = " ".join(str(reason or "").split())
+    if said and said[-1] not in ".!?":
+        said += "."
+    said = said[:1].upper() + said[1:]
+    if where and where not in said:
+        said = f"{said} {name} is at {where}.".strip()
+    return title, said
+
+
 def order_arrival_matches(order, arrival=None) -> bool:
     """CC-X20 (CC-4's sweep): a standing order is IDENTICAL to a new one only
     if what it does on arrival matches too — the attack on arrival and its
@@ -2605,7 +2642,7 @@ class StrategicOrderProcessor:
             _fate = quarry_fate(world, order)
             if _fate:
                 reports.append(self._complete_order(
-                    marshal, world, f"{_hum(order.target)} {_fate}"))
+                    marshal, world, pursuit_over(_hum(order.target), _fate)))
                 continue
             # CC-X19: the support's sibling — a friend off the board breaks
             # it now, on `_execute_support`'s own words.
@@ -4464,8 +4501,24 @@ class StrategicOrderProcessor:
             broken.update({"action": "attack_refused", "target": target.name,
                            **refusal_keys(result)})
             return broken
-        combat_msg = result.get("message", f"Engaged {_shown_name(target.name)}")
-        return self._complete_order(marshal, world, combat_msg)
+        # FUN4-47 (the sibling sweep of FUN4-46, December 8, 2026): the
+        # pursuit's battle rides its row as every other order's does (WO-33,
+        # R2-F7: `_combat_carry` — the report, the tableau, the events, the
+        # war-purpose triad), and the order's own words say what he did. The
+        # row carried the battle's combat text as its message and nothing
+        # else, so the turn's report found no battle of his and said "none of
+        # your corps fought", and a renderer printing `battle_message` beneath
+        # the message would have printed the combat text twice.
+        place = next((str(e.get("location") or e.get("region_name") or "")
+                      for e in (result.get("events") or [])
+                      if isinstance(e, dict) and e.get("type") == "battle"), "") or str(target.location or "")
+        row = self._complete_order(
+            marshal, world,
+            f"{marshal.name} catches up with {_shown_name(target.name)} at {place} and attacks!")
+        row.update({"target": target.name, **_combat_carry(result)})
+        if not row.get("battle_message"):
+            row["battle_message"] = f"Engaged {_shown_name(target.name)}."
+        return row
 
     def _execute_pursue(self, marshal, world, game_state) -> Dict:
         """
@@ -4540,7 +4593,7 @@ class StrategicOrderProcessor:
             _quarry = humanize_entity_name(
                 getattr(target, "name", None) or str(order.target))
             return self._complete_order(marshal, world,
-                                        f"{_quarry} {_fate}")
+                                        pursuit_over(_quarry, _fate))
 
         # ═══════════════════════════════════════════════════════════
         # FOG OF WAR: No intelligence on target -> reject PURSUE
@@ -6090,11 +6143,12 @@ class StrategicOrderProcessor:
             from backend.notifications import (
                 create_notification, NotificationPriority, STRATEGIC_ORDER_COMPLETE,
             )
+            title, message = _order_done_notice(marshal, cmd_type, reason)
             world.notifications.add(create_notification(
                 notification_type=STRATEGIC_ORDER_COMPLETE,
                 priority=NotificationPriority.HIGH,
-                title=f"{marshal.name} arrived",
-                message=f"{marshal.name} has completed their {cmd_type} order — arrived at {marshal.location}.",
+                title=title,
+                message=message,
                 turn_created=int(world.current_turn),
                 details={"marshal": marshal.name, "order_type": cmd_type, "target": target},
             ))

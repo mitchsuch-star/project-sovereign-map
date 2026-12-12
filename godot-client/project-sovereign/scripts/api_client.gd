@@ -27,6 +27,13 @@ var sent_counts: Dictionary = {}
 # errors are silent — the callback gets {} and the row keeps what it showed.
 var preview_request: HTTPRequest
 var _preview_cb: Callable = Callable()
+# Row FUN, FUN-4 (FUNB6-37, December 8, 2026): a request that got no answer says
+# so — its failure reply carries `lost` ("timeout": no answer in time; "down":
+# the war office unreachable; "error": a bad answer), so a READ-ONLY caller may
+# read once more. A WALK's seam (`tools/dd_b_client.gd` `fail_next`): endpoint
+# path -> how many of its next requests are answered as timed out, unsent —
+# by the same road a real timeout takes. Empty in every game.
+var fail_next: Dictionary = {}
 
 
 func _ready():
@@ -78,6 +85,15 @@ func _start_next_request():
 	_in_flight_is_post = method != HTTPClient.METHOD_GET
 	var error = OK
 
+	# FUNB6-37: the walk's seam — this request is answered as one that timed out
+	if not fail_next.is_empty() and int(fail_next.get(endpoint.get_slice("?", 0), 0)) > 0:
+		var path := endpoint.get_slice("?", 0)
+		fail_next[path] = int(fail_next[path]) - 1
+		_request_in_flight = true
+		get_tree().create_timer(0.1).timeout.connect(func():
+			_on_request_completed(HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray()))
+		return
+
 	if method == HTTPClient.METHOD_GET:
 		error = http_request.request(API_URL + endpoint)
 	else:
@@ -94,7 +110,7 @@ func _start_next_request():
 		var callback = pending_callback
 		pending_callback = Callable()
 		if callback:
-			callback.call({"success": false, "message": "Request failed to send"})
+			callback.call({"success": false, "message": "Request failed to send", "lost": "down"})
 		_start_next_request()
 		return
 
@@ -493,14 +509,14 @@ func _on_request_completed(result, response_code, _headers, body):
 	if result == HTTPRequest.RESULT_TIMEOUT:
 		push_error("HTTP request timed out")
 		if callback:
-			callback.call({"success": false, "message": "Server timeout - please try again"})
+			callback.call({"success": false, "message": "Server timeout - please try again", "lost": "timeout"})
 		_start_next_request()
 		return
 
 	if result != HTTPRequest.RESULT_SUCCESS:
 		push_error("HTTP request failed with result: " + str(result))
 		if callback:
-			callback.call({"success": false, "message": Utils.server_lost_hint()})
+			callback.call({"success": false, "message": Utils.server_lost_hint(), "lost": "down"})
 		_start_next_request()
 		return
 
@@ -521,11 +537,11 @@ func _on_request_completed(result, response_code, _headers, body):
 		else:
 			push_error("JSON parse failed")
 			if callback:
-				callback.call({"success": false, "message": "JSON parse error"})
+				callback.call({"success": false, "message": "JSON parse error", "lost": "error"})
 	else:
 		push_error("Bad response code: " + str(response_code))
 		if callback:
-			callback.call({"success": false, "message": Utils.server_error_hint(response_code)})
+			callback.call({"success": false, "message": Utils.server_error_hint(response_code), "lost": "error"})
 
 	_start_next_request()
 

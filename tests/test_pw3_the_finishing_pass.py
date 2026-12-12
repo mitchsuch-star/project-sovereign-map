@@ -558,7 +558,10 @@ class TestTrustAndAuthorityAreSaid:
         assert '["Take back", "A slipped order can be taken back: press Take back on the map\'s controls, press Ctrl+Z, or type undo.' in self.TERMS
         titles = re.findall(r'^\t\["([^"]+)", "', self.TERMS, re.M)
         at = titles.index("Take back")
-        assert titles[at - 1] == "Supply" and titles[at + 1] == "Taking a province", "the terms stay A to Z"
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): "Systems that
+        # wake" files between "Supply" and "Take back".
+        assert titles[at - 1] == "Systems that wake" and titles[at - 2] == "Supply", "the terms stay A to Z"
+        assert titles[at + 1] == "Taking a province", "the terms stay A to Z"
         assert titles[0] == "Actions" and "Action points (AP)" not in titles
         desk = (REPO / "backend" / "ai" / "state_desk.py").read_text(encoding="utf-8")
         assert '"authority": "Authority is your standing as Emperor, from 0 to 100, with every marshal and court.' in desk

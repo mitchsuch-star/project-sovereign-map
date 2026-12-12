@@ -131,12 +131,13 @@ class TestTheOneKey:
         assert peace["door"] == {"kind": "congress"} and peace["hint"]
         # Lever L5 of the second blind reading (all three readers: "I cannot tell what a 'titled
         # province' is, or how to get the other ten"): "titled" is the game's own word and stays
-        # (golden rule 11); the plain words ride beside it ON the line — a frame cannot hover.
+        # (golden rule 11). Row FUN, Session FUN-4 (the turn diet): the plain words moved from the
+        # line into its hover (the hint opens on them), re-read blind with the hover open (M4);
+        # with that seam down the line says them itself, as lever L5 had it.
         from backend.game_logic import game_end
         turns = int(game_end.cfg(world, "title_turns", game_end.TITLE_TURNS_DEFAULT))
         assert peace["text"] == (
-            f"Win the peace: hold {view['needed']} titled provinces — your homeland, lands a treaty gave "
-            f"you, and conquests kept {turns} turns — then summon the Congress of Paris. "
+            f"Win the peace: hold {view['needed']} titled provinces, then summon the Congress of Paris. "
             f"You hold {view['count']}.")
         assert peace["hint"].startswith(
             "A titled province is one held for good: your homeland, a province a treaty gave you, "

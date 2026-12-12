@@ -1754,7 +1754,10 @@ func _marshal_row_folded(m: Dictionary, enemy_names: Array) -> String:
 				var chip_alarm := _here_attack_muster(m_name, enemy, "alarm")   # what a win here adds to Europe's alarm
 				if chip_alarm != "":
 					tips.append(chip_alarm)
-				context.append(Utils.bb_button_chip("do:" + m_name + ", attack " + enemy_shown, "Attack " + enemy_shown, Utils.COLOR_ERROR_CHIP, _CHIP_BG, " · ".join(PackedStringArray(tips))))
+				# FUN4-55 (the press of December 8): the hover is the chip's
+				# tip, never its icon — passed fifth, it was read as a picture's
+				# path (an engine error, and no hover at all)
+				context.append(Utils.bb_button_chip("do:" + m_name + ", attack " + enemy_shown, "Attack " + enemy_shown, Utils.COLOR_ERROR_CHIP, _CHIP_BG, "", " · ".join(PackedStringArray(tips))))
 				attack_lit = true
 			else:
 				context.append(Utils.bb_chip_disabled("Attack " + enemy_shown, "", attack_why))

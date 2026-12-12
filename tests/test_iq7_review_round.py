@@ -136,6 +136,7 @@ with contextlib.redirect_stdout(io.StringIO()):
         matter_mismatch_refusal, petition_vocabulary_answer,
     )
     from backend.commands.parser import CommandParser
+    from backend.game_logic import envoys
     from backend.game_logic import settlement_offers as SO
     from backend.game_logic import vassal as V
     from backend.game_logic.ai_diplomacy import deliver_ai_proposal
@@ -1522,12 +1523,12 @@ MISROUTED_PHRASES = ("accept the petition", "yes, grant the petition", "decline 
 
 class TestR9TheMatterNounIsAnAddressee:
     def _letter_on_top(self, board):
-        w, client = board
-        offer = _pending(w)[0]
-        assert offer["type"] == "incoming_settlement_offer"
-        r = _respond(client, "reject_settlement_offer", offer["dialogue_id"])
-        assert r.get("success") is True, r.get("message")
-        top = w.dialogue_manager.peek()
+        """Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): the turn's
+        first routine letter is free and waits in Envoys, so the petition
+        would come up first; the measured scene is a LETTER the player has
+        open with the petition queued behind it — `_portugal_on_top` opens
+        Portugal's from Envoys, the player's own road."""
+        w, client, top = _portugal_on_top(board)
         assert top is not None and not V.is_client_petition(top)
         assert _petitions(w)
         return w, client, top
@@ -1621,6 +1622,10 @@ class TestR9TheMatterNounIsAnAddressee:
         _clear_slot(w)
         _lawful(w, "Prussia")
         letter = _deliver(w, _ordinary("Prussia", "non_aggression"))
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a pact is a
+        # FREE letter that yields the slot to a petition unless the player has
+        # it open — opened from Envoys, it holds the slot as before.
+        envoys.mark_opened(letter)
         petition = _deliver(w, _make_proposal(w, SWISS))
         assert w.dialogue_manager.peek() is letter and petition in list(w.dialogue_manager.iter_queue())
         refusal = matter_mismatch_refusal(w, letter, "accept the petition")
@@ -1638,6 +1643,7 @@ class TestR9TheMatterNounIsAnAddressee:
         _clear_slot(w2)
         _lawful(w2, "Prussia")
         letter2 = _deliver(w2, _ordinary("Prussia", "non_aggression"))
+        envoys.mark_opened(letter2)                                           # FUN-4: open, as above
         _set_rel(w2, KOI, PLAYER, -60)
         _deliver(w2, _make_proposal(w2, KOI))
         w2.dialogue_manager._queue.append({"type": "incoming_ultimatum", "target_nation": "Austria",
@@ -1884,12 +1890,21 @@ class TestX5TheDeadPopupIsReaped:
         assert not _echo(_cmd(client, "status"), dlg["dialogue_id"])
         assert w._popup_queue.get("incoming_proposal_popup") is None
 
-    def test_an_ordinary_letter_activated_and_rejected(self, monkeypatch):
+    # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a FREE letter
+    # (the pact here) waits in the Envoys list and caches no popup at
+    # delivery, so the X5 geometry — a popup cached for a letter, gone dead
+    # when it is answered — is the road a letter that RAISES itself takes:
+    # held on the seam-down arm exactly as measured, and the FUN-4 arm pins
+    # that nothing echoes on the free letter's own road either.
+    @pytest.mark.parametrize("letters_wait", [False, True], ids=["seam_down", "fun4"])
+    def test_an_ordinary_letter_activated_and_rejected(self, monkeypatch, letters_wait):
+        if not letters_wait:
+            monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
         w = _europe()
         _clear_slot(w)
         _lawful(w, "Prussia")
         dlg = _deliver(w, _ordinary("Prussia", "non_aggression"))
-        assert self._cached(w, dlg)
+        assert self._cached(w, dlg) is (not letters_wait)
         client = _swap(monkeypatch, w)
         _activate(client, dlg)
         r = _respond(client, "reject", dlg["dialogue_id"])
@@ -1906,14 +1921,30 @@ class TestX5TheDeadPopupIsReaped:
         r = _respond(client, "accept", dlg["dialogue_id"])
         assert not _echo(r, dlg["dialogue_id"]) and r["proposal_result"]["outcome"] == "ACCEPT"
 
-    def test_two_letters_the_queued_petition_activated_then_both_answered(self, monkeypatch):
+    # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): the measured
+    # geometry (the pact current and cached, the petition queued) is held on
+    # the seam-down arm. With the Envoys list on, the petition — which lapses
+    # with a price — takes the slot and caches ITS popup, the pact waits; the
+    # player opens the pact from Envoys first, then the petition, and both
+    # answers leave nothing to echo.
+    @pytest.mark.parametrize("letters_wait", [False, True], ids=["seam_down", "fun4"])
+    def test_two_letters_the_queued_petition_activated_then_both_answered(self, monkeypatch,
+                                                                        letters_wait):
+        if not letters_wait:
+            monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
         w = _europe()
         _clear_slot(w)
         _lawful(w, "Prussia")
         a = _deliver(w, _ordinary("Prussia", "non_aggression"))
         b = _deliver(w, _make_proposal(w, SWISS))
-        assert self._cached(w, a) and b in list(w.dialogue_manager.iter_queue())
         client = _swap(monkeypatch, w)
+        if letters_wait:
+            assert w.dialogue_manager.peek() is b and self._cached(w, b)
+            assert a in list(w.dialogue_manager.iter_queue())
+            r = _activate(client, a)
+            assert _echo(r, a["dialogue_id"]) and b in list(w.dialogue_manager.iter_queue())
+        else:
+            assert self._cached(w, a) and b in list(w.dialogue_manager.iter_queue())
         r = _activate(client, b)
         assert _echo(r, b["dialogue_id"])
         r = _respond(client, "accept", b["dialogue_id"])
@@ -2074,13 +2105,22 @@ def _petition_current(board):
 def _portugal_on_top(board):
     """The settlement offer rejected through its own endpoint: the turn's
     first routine letter (Portugal's) is current, Denmark's and the petition
-    wait behind it."""
+    wait behind it.
+
+    Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a free letter waits
+    in the Envoys list and no longer takes the head from a letter that lapses
+    with a price (the petition comes up first now), so Portugal's is opened
+    from Envoys — the real `/mailbox/activate`, the player's own road to it."""
     w, client = board
     offer = _pending(w)[0]
     assert offer["type"] == "incoming_settlement_offer"
     r = _respond(client, "reject_settlement_offer", offer["dialogue_id"])
     assert r.get("success") is True, r.get("message")
     top = w.dialogue_manager.peek()
+    if top is None or top.get("target_nation") != "Portugal":
+        portugal = next(d for d in _pending(w) if d.get("target_nation") == "Portugal")
+        _activate(client, portugal)
+        top = w.dialogue_manager.peek()
     assert top is not None and top.get("target_nation") == "Portugal"
     assert _petition_of(w) in list(w.dialogue_manager.iter_queue())
     return w, client, top

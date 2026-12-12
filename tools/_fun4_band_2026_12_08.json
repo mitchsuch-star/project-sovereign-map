@@ -1,0 +1,54 @@
+{
+ "_note": "Row FUN, Session FUN-4 - measure M5, the France band on the commanded arms (the deploy gate's difficulty guard, 23-28), reported and never gated: score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row. Arm B6 holds the session's six seams down (expected: FUN-B6's 28 / 28 / 28); arm ALL is the shipped tree (expected: arm B6 exactly). Written by tools/_fun4_band_measure.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "B6": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "B6": {
+   "seams": [
+    "backend.game_logic.envoys:the_letters_wait_in_one_list=False",
+    "backend.game_logic.turn_head:the_report_is_five_lines=False",
+    "backend.game_logic.turn_marks:the_turn_is_told_on_the_map=False",
+    "backend.game_logic.coming:the_strip_is_shown=False",
+    "backend.game_logic.wake:systems_wake_when_they_matter=False",
+    "backend.game_logic.today:the_peace_line_defines_in_its_hover=False"
+   ],
+   "CMD-H": 28,
+   "popups_answered": {
+    "CMD-H": 51,
+    "CMD-A": 59,
+    "CMD-M": 62
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 28,
+   "popups_answered": {
+    "CMD-H": 51,
+    "CMD-A": 59,
+    "CMD-M": 62
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_equals_B6": true,
+   "_first_parting": {
+    "CMD-H": "",
+    "CMD-A": "",
+    "CMD-M": ""
+   }
+  }
+ }
+}

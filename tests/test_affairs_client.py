@@ -291,10 +291,14 @@ class TestTheQuietArrival:
         dm = armed.dialogue_manager
         court = _court_letter(armed)
         dm.push(court)                                          # the head
-        _deliver_moment(armed, MATCH, 8)                        # queued behind the court
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): Sweden's open
+        # borders is a FREE letter that waits in the Envoys list, so the moment
+        # (a letter that opens itself) takes the head from it; the affair still
+        # ranks below the courts' mail, which is what this pin is for.
+        _deliver_moment(armed, MATCH, 8)
         rows = dm.get_mailbox_items()
         ids = [r["mailbox_id"] for r in rows]
-        assert ids == [court["mailbox_id"], _letter(armed, MATCH)["mailbox_id"],
+        assert ids == [_letter(armed, MATCH)["mailbox_id"], court["mailbox_id"],
                        _letter(armed, "the_host#1")["mailbox_id"]]
         assert [r.get("register") for r in rows] == [None, None, "affair"]
 

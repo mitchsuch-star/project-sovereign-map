@@ -573,6 +573,11 @@ class TestTheFoundRows:
         tb = _src("scripts/top_bar.gd")
         assert 'threat_label.text = "[THREAT' not in tb
         fields = _func(tb, "update_diplomatic_fields")
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): the alarm's road
+        # moved into `_apply_threat` (a sleeping gauge is re-drawn from it when
+        # the system wakes), which `update_diplomatic_fields` calls.
+        assert "_apply_threat(_last_threat, _last_brewing)" in fields
+        fields = _func(tb, "_apply_threat")
         # Session UI-5 (D5) re-rules the road, not the words: the figure counts
         # to its new value, every step written by `_threat_words` (the game's
         # words, never a bracketed tag), and the tooltip is THREAT_TOOLTIP with

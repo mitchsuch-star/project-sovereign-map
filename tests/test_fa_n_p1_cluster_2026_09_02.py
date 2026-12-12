@@ -644,11 +644,17 @@ def _client_world(monkeypatch):
 
 
 def _prussian_letter(world):
+    from backend.game_logic import envoys
     from backend.game_logic.ai_diplomacy import deliver_ai_proposal
     world.nation_relations[world._make_diplo_key("France", "Prussia")] = 60
     deliver_ai_proposal({"proposal_type": "non_aggression",
                          "source": "Prussia",
                          "terms": {"type": "non_aggression"}}, world)
+    # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a pact is a FREE
+    # letter that waits in the Envoys list and yields the slot to anything that
+    # opens itself; the measured scene is the player READING it — opened from
+    # Envoys (`envoys.mark_opened`), it holds the slot as every letter does.
+    envoys.mark_opened(world.dialogue_manager.peek())
 
 
 def _letter_then_rebellion(world):

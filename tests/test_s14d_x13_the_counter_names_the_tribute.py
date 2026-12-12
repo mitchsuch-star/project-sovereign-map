@@ -24,6 +24,7 @@ and `/pending_envoy`'s rebuild-from-the-dialogue fallback is the third reader.
 """
 from __future__ import annotations
 
+import contextlib
 import shutil
 import tempfile
 from pathlib import Path
@@ -71,13 +72,15 @@ def _choose(client, dialogue: dict, *, action: str) -> dict:
     raise AssertionError(f"no {action!r} option on {dialogue.get('type')!r}")
 
 
-@pytest.fixture(scope="module")
-def table_road():
-    """The road, played once: boot the Table, draft the vassalage, send it as
-    suggested, end the turn, read Bavaria's counter on every surface that
-    carries it, then accept it."""
-    if not TABLE_BOARD.exists():
-        pytest.skip("the Table board (tutorial_table_1805.json) is not on disk")
+def _queued(world) -> list:
+    return [d for d in [world.dialogue_manager.peek()] + list(world.dialogue_manager.iter_queue())
+            if isinstance(d, dict)]
+
+
+@contextlib.contextmanager
+def _the_table():
+    """The Table booted behind a TestClient on a throwaway save folder; the
+    default boot comes back afterwards."""
     save_dir = Path(tempfile.mkdtemp()) / "saves"
     try:
         with patch("backend.save_manager.SAVE_DIR", save_dir):
@@ -89,40 +92,78 @@ def table_road():
             main_module.parser = CommandParser(use_real_llm=False)
             try:
                 with TestClient(main_module.app) as client:
-                    world = main_module.game_state["world"]
-                    drafted = _post(client, "/command", {"command": "propose vassalage to Bavaria"})
-                    draft = drafted.get("diplomatic_dialogue") or {}
-                    send = next(o for o in draft["options"] if o.get("action") == "execute_proposal")
-                    sent_terms = send.get("terms")
-                    estimate = (draft.get("acceptance_estimate"), draft.get("acceptance_outcome"))
-                    _choose(client, draft, action="execute_proposal")
-                    ended = _post(client, "/command", {"command": "end turn"})
-
-                    counters = [d for d in [world.dialogue_manager.peek()] + list(world.dialogue_manager.iter_queue())
-                                if isinstance(d, dict) and d.get("type") == "counter_offer_response"]
-                    assert len(counters) == 1, [d.get("type") for d in counters]
-                    counter = counters[0]
-                    pending = client.get("/pending_envoy").json()
-                    events = [str(e.get("message") or "") for e in (ended.get("events") or [])
-                              if isinstance(e, dict) and e.get("outcome") == "COUNTER_OFFER"]
-
-                    # the same letter, rebuilt from the dialogue alone (the
-                    # fallback `/pending_envoy` takes when the payload is gone)
-                    rebuilt_from = dict(counter)
-                    rebuilt_from.pop("popup_payload", None)
-                    rebuilt = main_module._build_pending_envoy_popup_from_dialogue(world, rebuilt_from)
-
-                    accepted = _choose(client, counter, action="accept_counter_offer")
-                    yield SimpleNamespace(
-                        sent_terms=sent_terms, estimate=estimate, counter=counter, pending=pending,
-                        events=events, rebuilt=rebuilt, accepted=accepted,
-                        bavaria_state=world.diplomatic_states.get(world._make_diplo_key("France", "Bavaria")),
-                    )
+                    yield main_module, client, main_module.game_state["world"]
             finally:
                 main_module.parser = previous_parser
                 main_module._reset_world_state()
     finally:
         shutil.rmtree(save_dir.parent, ignore_errors=True)
+
+
+def test_a_stalled_envoy_answers_a_morning_late():
+    """FUN4-43 (row FUN, FUN-4, December 8, 2026) — the cause of this file's
+    one-run-in-ten miss ("no counter-offer" at the fixture's morning), made
+    to happen on purpose. On the suite's `historical` seed Talleyrand's
+    defiance roll at the send draws from the module's own dice, as designed
+    (`campaign_variance.temper_rng` is None there); when it fires on this
+    road's terms (middle harshness) his sabotage is a stall, the envoy is
+    stamped a turn late, and the morning after the send carries no answer.
+    Measured: 5 of 40 replays in one process. The road below cools his
+    defiance first, as the measured road had none."""
+    if not TABLE_BOARD.exists():
+        pytest.skip("the Table board (tutorial_table_1805.json) is not on disk")
+    with _the_table() as (_main, client, world), \
+            patch("backend.commands.diplomatic_defiance.calculate_diplomatic_defiance_chance",
+                  return_value=1.0):
+        assert int(getattr(world, "talleyrand_defiance_cooldown", 0) or 0) <= 0, "the boot rolls at the send"
+        draft = _post(client, "/command", {"command": "propose vassalage to Bavaria"}).get("diplomatic_dialogue") or {}
+        _choose(client, draft, action="execute_proposal")
+        assert (world.pending_talleyrand_sabotage or {}).get("defiance_type") == "stalled"
+        assert world.proposal_in_transit["turn_sent"] == world.current_turn + 1
+        _post(client, "/command", {"command": "end turn"})
+        assert not any(d.get("type") == "counter_offer_response" for d in _queued(world))
+        assert world.proposal_in_transit is not None, "the envoy is still on the road"
+
+
+@pytest.fixture(scope="module")
+def table_road():
+    """The road, played once: boot the Table, draft the vassalage, send it as
+    suggested, end the turn, read Bavaria's counter on every surface that
+    carries it, then accept it."""
+    if not TABLE_BOARD.exists():
+        pytest.skip("the Table board (tutorial_table_1805.json) is not on disk")
+    with _the_table() as (main_module, client, world):
+        # FUN4-43: the measured road has no sabotage — cool his defiance so
+        # the send is that road every time (the test above makes the stall
+        # happen on purpose)
+        world.talleyrand_defiance_cooldown = 99
+        drafted = _post(client, "/command", {"command": "propose vassalage to Bavaria"})
+        draft = drafted.get("diplomatic_dialogue") or {}
+        send = next(o for o in draft["options"] if o.get("action") == "execute_proposal")
+        sent_terms = send.get("terms")
+        estimate = (draft.get("acceptance_estimate"), draft.get("acceptance_outcome"))
+        _choose(client, draft, action="execute_proposal")
+        ended = _post(client, "/command", {"command": "end turn"})
+
+        counters = [d for d in _queued(world) if d.get("type") == "counter_offer_response"]
+        assert len(counters) == 1, [d.get("type") for d in _queued(world)]
+        counter = counters[0]
+        pending = client.get("/pending_envoy").json()
+        events = [str(e.get("message") or "") for e in (ended.get("events") or [])
+                  if isinstance(e, dict) and e.get("outcome") == "COUNTER_OFFER"]
+
+        # the same letter, rebuilt from the dialogue alone (the
+        # fallback `/pending_envoy` takes when the payload is gone)
+        rebuilt_from = dict(counter)
+        rebuilt_from.pop("popup_payload", None)
+        rebuilt = main_module._build_pending_envoy_popup_from_dialogue(world, rebuilt_from)
+
+        accepted = _choose(client, counter, action="accept_counter_offer")
+        yield SimpleNamespace(
+            sent_terms=sent_terms, estimate=estimate, counter=counter, pending=pending,
+            events=events, rebuilt=rebuilt, accepted=accepted,
+            bavaria_state=world.diplomatic_states.get(world._make_diplo_key("France", "Bavaria")),
+        )
 
 
 class TestTheTableCounterNamesTheTribute:

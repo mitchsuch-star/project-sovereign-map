@@ -400,7 +400,13 @@ class TestARefusedPursuitNeverCompletes:
             {"success": True, "message": "A battle!",
              "events": [{"type": "battle", "victor": "Ney"}]})
         assert row["order_status"] == "completed"
-        assert "A battle!" in row["message"]
+        # FUN4-47 (December 8, 2026): the battle rides the row (`battle_message`,
+        # `battle_details`, as every order's battle does) and the order's own
+        # words say what he did — the combat text is no longer the message.
+        assert row["battle_message"] == "A battle!"
+        assert row["battle_details"]["events"][0]["type"] == "battle"
+        assert row["message"].startswith("Ney catches up with Moore at ")
+        assert "A battle!" not in row["message"]
 
 
 # ═══════════════════════════════════════════════════════════════════════

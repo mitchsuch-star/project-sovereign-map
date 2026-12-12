@@ -200,6 +200,10 @@ var top_bar = null
 
 # Map reference
 @onready var map_area = $MapArea
+# FUN4-56: the map, every layer of it, draws below the panels set over it
+# (they stand at z 0 in this canvas; the map's highest own layer is 60, its
+# tooltips are lifted back above the panels in `map_renderer_base`).
+const MAP_UNDER_THE_PANELS_Z := -100
 var _pending_initial_map_data: Dictionary = {}
 # DEF-5 naval: the map overlay that rides the same boot stash (NAVAL_SPEC section 9)
 var _pending_initial_naval_overlay: Dictionary = {}
@@ -538,6 +542,8 @@ func _ready():
 		enemy_phase_dialog.view_field_requested.connect(_on_view_field_requested)
 		if enemy_phase_dialog.has_signal("focus_region_requested"):
 			enemy_phase_dialog.focus_region_requested.connect(_on_focus_region_requested)
+		if enemy_phase_dialog.has_signal("dispatch_requested"):
+			enemy_phase_dialog.dispatch_requested.connect(_on_report_dispatch_requested)
 
 	# BD: the Battle Diorama. Dismissal continues the control-return chain
 	# exactly like the Proclamation (stash → raise when control returns).
@@ -938,6 +944,16 @@ func _ready():
 		war_status_panel.panel_container.item_rect_changed.connect(_queue_fit_map_controls)
 		war_status_panel.visibility_changed.connect(_queue_fit_map_controls)
 
+	# FUN4-56 (the press of December 8, at 1600 x 900): the map draws BELOW
+	# every panel set over it. Its screen-space layers — the names (z 50), the
+	# corps' orders, the danger marks and the turn's marks (z 60) — sat above
+	# the panels in this canvas (all z 0), so arrows, "pursues Mack" and
+	# "Rhineland" drew across the desk card's lines (the names alone dodged:
+	# `_push_map_label_avoid_rects`). Shifted as one, the map keeps its own
+	# order; its tooltips stand above the panels (`map_renderer_base`:
+	# MAP_TOOLTIP_Z). Input is by the tree's order, as before.
+	if map_area != null:
+		map_area.z_index = MAP_UNDER_THE_PANELS_Z
 	# UI-6: map province click → Region Action Panel (the region_clicked
 	# signal existed since the cutover but nothing listened in the game path)
 	if map_area and map_area.has_signal("region_clicked"):
@@ -947,6 +963,9 @@ func _ready():
 			map_area.fleet_clicked.connect(_on_map_fleet_clicked)
 		if map_area.has_signal("sea_link_clicked"):
 			map_area.sea_link_clicked.connect(_on_map_sea_link_clicked)
+		# Row FUN, FUN-4: a mark of the turn opens what it names.
+		if map_area.has_signal("turn_mark_clicked"):
+			map_area.turn_mark_clicked.connect(_on_turn_mark_clicked)
 	# UX pass July 16: right-click / open-water click dismiss the panel.
 	if map_area and map_area.has_signal("map_dismiss_requested"):
 		map_area.map_dismiss_requested.connect(_on_map_dismiss_requested)
@@ -2927,6 +2946,9 @@ func _push_map_label_avoid_rects() -> void:
 	var desk_card := _ic_desk_card_rect()
 	if desk_card.size.x > 0.0:
 		rects.append(desk_card)
+	# Row FUN, FUN-4: and the strip of what is coming beside it.
+	if _coming_strip != null and is_instance_valid(_coming_strip) and _coming_strip.visible:
+		rects.append(_coming_strip.get_global_rect())
 	map_area.set_ui_avoid_rects(rects)
 
 func _on_grip_gui_input(event: InputEvent) -> void:
@@ -4766,6 +4788,7 @@ func _show_pending_ending() -> bool:
 		_endings_shown.append(cause)
 	if bool(payload.get("terminal", false)):
 		_campaign_over = true
+		_fun4_queue_fit_strip()   # Row FUN, FUN-4: the strip goes with the campaign
 		set_input_enabled(false)
 		# The scrollback keeps the record beneath the card (R4: the terminal
 		# text stays as the fallback surface).
@@ -4807,6 +4830,7 @@ func _on_campaign_over(response) -> void:
 	prints on its own."""
 	set_input_enabled(false)
 	_campaign_over = true
+	_fun4_queue_fit_strip()   # Row FUN, FUN-4: the strip goes with the campaign
 	# UXR-D4: the Fall unpins the Side Desk too (the card's road, or the
 	# terminal record's when no card can rise).
 	if top_bar and top_bar.has_method("close_everything"):
@@ -5552,7 +5576,16 @@ func _dismiss_day_notice(enemy: String) -> void:
 				return
 
 
-func _on_battle_day_fetched(enemy: String, response) -> void:
+func _on_battle_day_fetched(enemy: String, response, again: bool = false) -> void:
+	# FUNB6-37's sibling (row FUN, FUN-4): a day whose read was lost is read once
+	# more by itself; lost again, a line says so — the press did nothing at all.
+	var lost := _read_lost(response)
+	if lost != "":
+		if not again and api_client != null:
+			api_client.get_battle_day(func(answer): _on_battle_day_fetched(enemy, answer, true))
+		else:
+			ToastLayer.say("The day could not be read, Sire — the answer did not come. Press it again.", "command")
+		return
 	if not (response is Dictionary) or not bool(response.get("success", false)):
 		return
 	var days = response.get("days", [])
@@ -5724,6 +5757,10 @@ func _on_output_meta_clicked(meta) -> void:
 	# printed below, at the log's end (a log is appended to, never rewritten).
 	if meta_str == BOOT_HELP_META:
 		_print_boot_help(true)
+		return
+	# Row FUN, FUN-4: the report's door in the log — the Dispatch screen (R).
+	if meta_str == DISPATCH_DOOR_META:
+		_open_the_dispatch()
 		return
 	if meta_str == "diorama:last" and last_battle_diorama != null:
 		_diorama_standalone = false
@@ -6004,6 +6041,11 @@ func _stash_envoy_digest(response: Dictionary) -> void:
 		return
 	var digest = response.get("envoy_digest")
 	if typeof(digest) != TYPE_DICTIONARY or int(digest.get("count", 0)) <= 0:
+		return
+	if bool(digest.get("waits", false)):
+		# Row FUN, FUN-4 "the turn diet": a free letter waits in the Envoys
+		# list (the desk's Envoys line and the top bar open it) and never
+		# raises itself at the turn's start.
 		return
 	var digest_turn = int(digest.get("turn", -1))
 	if digest_turn == _envoy_digest_shown_turn:
@@ -6390,6 +6432,11 @@ func _on_command_result(response):
 						add_output("[color=#" + Utils.COLOR_INFO + "]" + msg + "[/color]")
 					_say_event_voice(event)
 
+		# Row FUN, FUN-4: the turn's report opens on its head (five lines at
+		# most); a system that woke with no head to carry it says so here.
+		var wyw_head := _turn_head_of(response)
+		_fun4_say_what_woke(wyw_head, response)
+
 		# Check for enemy phase (from end_turn)
 		# NOTE: No total_actions > 0 gate — a payload that arrives is shown,
 		# except (S14G-27) the `fog_only` phase with no war/truce court, which
@@ -6416,8 +6463,8 @@ func _on_command_result(response):
 		# and a window raised here stood over (or under) them.
 		var wyw := _pw_digest_of(response)
 		var wyw_news := _pw_digest_has_news(wyw)
-		if wyw_news and not response.has("enemy_phase"):
-			_pw_say_the_digest(wyw)
+		if (wyw_news or _head_has_lines(wyw_head)) and not response.has("enemy_phase"):
+			_pw_say_the_digest(wyw, wyw_head)
 		if response.has("enemy_phase"):
 			# S14G-27 (Pre-Deploy S14h part 2, October 26, 2026): a phase of
 			# fog alone that names no court at war with France or in a truce
@@ -6425,7 +6472,7 @@ func _on_command_result(response):
 			# clicked through every turn at peace. The dismissal flow runs
 			# at once (mild dispatches, game over, reports, the dispatch,
 			# the control-return tail), exactly as if Continue were pressed.
-			if not wyw_news and _enemy_phase_is_quiet_fog(response.enemy_phase):
+			if not wyw_news and not _head_has_news(wyw_head) and _enemy_phase_is_quiet_fog(response.enemy_phase):
 				_print_quiet_fog_lines(response.enemy_phase)
 				set_input_enabled(false)   # as the box does: the tail returns control
 				pending_enemy_phase_response = response
@@ -6696,6 +6743,9 @@ func _display_result(response):
 			# Morning Dispatch — stored for display after all dialogs (enemy phase, strategic reports)
 			if response.has("morning_dispatch"):
 				pending_dispatch_data = response.morning_dispatch
+				# Row FUN, FUN-4: a turn the report's head told is printed as
+				# its five lines and the door; the dispatch itself is on R.
+				_dispatch_told_by_the_head = _head_has_lines(_turn_head_of(response))
 		_:
 			add_output("[color=#" + Utils.COLOR_SUCCESS + "]" + message + "[/color]")
 			_show_action_cost(action_info)
@@ -7658,7 +7708,7 @@ func _display_morning_dispatch(data: Dictionary):
 					icon = _status_mark("question", m_status)
 				"counter_punch":
 					# AAR-25: a free strike, open this turn only.
-					icon = "»"
+					icon = _status_mark("shock", m_status, true)   # FUN-4: a glyph, never a bare mark
 				"on_his_own":
 					# Row IC, Session 3: a man you set on his own.
 					icon = _status_mark("march", m_status, true)
@@ -8023,7 +8073,13 @@ func _show_pending_dispatch():
 	re-enable the command line beneath it.
 	"""
 	if pending_dispatch_data != null:
-		_display_morning_dispatch(pending_dispatch_data)
+		if _dispatch_told_by_the_head:
+			# Row FUN, FUN-4 "the turn diet": the log printed the report's five
+			# lines and the door to the Dispatch screen; the camp still wakes.
+			AudioManager.play("reveille")
+		else:
+			_display_morning_dispatch(pending_dispatch_data)
+		_dispatch_told_by_the_head = false
 		pending_dispatch_data = null
 
 func _display_turn_advance(action_info: Dictionary):
@@ -8253,6 +8309,11 @@ func _update_diplomatic_top_bar(response: Dictionary):
 		# field and the client's READ, and neither could see the gap between.
 		diplo_data["pending_lapsing_count"] = response.get(
 			"pending_lapsing_count", 0)
+		# Row FUN, FUN-4: the FREE letters among them (open borders, a pact, a
+		# gift, an alliance — leaving one costs nothing): the warning leaves
+		# them out; they wait in the Envoys list.
+		diplo_data["pending_free_letter_count"] = response.get(
+			"pending_free_letter_count", 0)
 		# IQ-7 review R8(d): the same join, for the priced petitions.
 		diplo_data["pending_lapsing_petitions"] = response.get(
 			"pending_lapsing_petitions", [])
@@ -8268,6 +8329,10 @@ func _update_diplomatic_top_bar(response: Dictionary):
 	if not diplo_data.is_empty():
 		_set_pending_envoy_count(int(diplo_data.get("pending_envoy_count", 0)))
 		_current_lapsing_count = int(diplo_data.get("pending_lapsing_count", 0))
+		# Row FUN, FUN-4: a free letter lapses at no cost — the End Turn
+		# warning counts only the letters whose lapse has a price.
+		_current_lapsing_count = maxi(0, _current_lapsing_count
+				- int(diplo_data.get("pending_free_letter_count", 0)))
 		var lapsing_petitions = diplo_data.get("pending_lapsing_petitions", [])
 		_current_lapsing_petitions = lapsing_petitions if lapsing_petitions is Array else []
 		var lapsing_moments = diplo_data.get("pending_lapsing_moments", [])
@@ -8383,6 +8448,7 @@ func _sync_response_hud(response: Dictionary):
 			# row PW part 2: an end turn whose report will open is played on the map first
 			_update_map_from_game_state(response.game_state, _pw_replay_due(response))
 	_update_diplomatic_top_bar(response)
+	_fun4_read_wake(response)   # row FUN, FUN-4: the rail hides a sleeping system's notices
 	if notification_bar and response.has("notifications"):
 		notification_bar.update_notifications(response.notifications)
 	_ic_take_desk(response)   # row IC: THE PEACE, THE WAR, TO DECIDE ride every reply
@@ -9136,8 +9202,8 @@ func _show_enemy_phase_dialog(enemy_phase: Dictionary, turn: int, digest: Dictio
 		set_input_enabled(true)
 		return
 
-	# Show the dialog
-	enemy_phase_dialog.show_enemy_phase(enemy_phase, turn, digest)
+	# Show the dialog (Row FUN, FUN-4: opened on the report's head)
+	enemy_phase_dialog.show_enemy_phase(enemy_phase, turn, digest, _turn_head_of(pending_enemy_phase_response))
 
 
 func _show_mild_dispatches(response):
@@ -9434,6 +9500,332 @@ func _pw_digest_has_news(digest: Dictionary) -> bool:
 	return not digest.is_empty() and not bool(digest.get("quiet", true))
 
 
+# ═══ Row FUN, Session FUN-4 "the turn diet" (December 8, 2026) ═══════════════
+# The report's head (the end-turn response's `turn_head`): five lines at most,
+# the rest folded. The box opens on it; the log keeps the same lines and a door
+# to the whole report — never the whole morning dispatch printed again (its
+# every section is on the Dispatch screen). A reply with no head reads as before.
+const DISPATCH_DOOR_META := "dispatch:open"
+var _dispatch_told_by_the_head := false   # this turn's dispatch: the head printed its door
+
+
+func _turn_head_of(response) -> Dictionary:
+	if not (response is Dictionary):
+		return {}
+	var head = (response as Dictionary).get("turn_head", {})
+	return head if head is Dictionary else {}
+
+
+func _head_has_lines(head: Dictionary) -> bool:
+	var lines = head.get("lines", [])
+	return lines is Array and not (lines as Array).is_empty()
+
+
+func _head_has_news(head: Dictionary) -> bool:
+	"""A head line other than "nothing of yours changed" (a marshal's line, a
+	goal met, a system woken, a court turned against you)."""
+	for row in head.get("lines", []):
+		if row is Dictionary and str(row.get("kind", "")) != "quiet":
+			return true
+	return false
+
+
+func _say_the_head(head: Dictionary) -> void:
+	"""The log keeps the report's five lines and the door to the whole report."""
+	add_output("")
+	add_output("[color=#" + Utils.COLOR_GOLD + "]━━ What changed for you ━━[/color]")
+	for row in head.get("lines", []):
+		if not (row is Dictionary) or str(row.get("text", "")).strip_edges() == "":
+			continue
+		# (each line's ink is a palette token: the log's colour census reads it)
+		var head_ink := Utils.COLOR_INFO
+		match str(row.get("tone", "")):
+			"good":
+				head_ink = Utils.COLOR_SUCCESS
+			"bad":
+				head_ink = Utils.COLOR_ERROR
+			"warn":
+				head_ink = Utils.COLOR_WARNING
+			"voice":
+				head_ink = Utils.COLOR_MARSHAL
+		if str(row.get("kind", "")) == "woke":
+			head_ink = Utils.COLOR_GOLD
+		add_output("[color=#" + head_ink + "]  " + str(row.get("text", "")) + "[/color]")
+	var more := int(head.get("more", 0))
+	var key := Keys.hint("dispatch")
+	var door := "[url=" + DISPATCH_DOOR_META + "]The whole morning report: the Dispatch screen" \
+		+ (" " + key if key != "" else "") + " ▸[/url]"
+	if more > 0:
+		door = "+" + str(more) + " more — " + door
+	add_output("[color=#" + Utils.COLOR_GOLD + "]  " + door + "[/color]")
+
+
+func _on_report_dispatch_requested() -> void:
+	"""The report's "whole morning report" door: the box has dismissed (its
+	tail runs first); the Dispatch screen opens after it."""
+	_open_the_dispatch.call_deferred()
+
+
+func _open_the_dispatch() -> void:
+	if top_bar == null:
+		return
+	if _is_modal_dialog_open():
+		# A question rose as the box put itself away (a capture, a redemption):
+		# the press is never lost in silence — the log says where the report
+		# waits (review, Dec 8).
+		var key := Keys.hint("dispatch")
+		add_output("[color=#" + Utils.COLOR_GOLD + "]  The whole morning report waits on the Dispatch screen"
+			+ (" " + key if key != "" else "") + " — answer the question in front first.[/color]")
+		return
+	if str(top_bar.active_screen) != "dispatch":
+		top_bar.toggle_screen("dispatch")
+
+
+# ── Row FUN, FUN-4: the turn told on the map, the strip of what is coming, the
+# systems that sleep. Three keys ride beside `desk` on every reply, each absent
+# when it holds nothing (a reply WITH `desk` and without one of them means
+# none): `turn_marks` (the map's marks until the next End Turn), `coming` (the
+# clocks, each tagged with its system) and `wake` (what a sleeping system's
+# chips, rail notices and strip rows are — hidden until it first touches
+# France, unless Settings → "Show every system from the first turn" is on).
+const ComingStripScript := preload("res://scripts/coming_strip.gd")
+var _coming_strip = null                 # scripts/coming_strip.gd, built once
+var _fun4_marks: Array = []              # the last reply's `turn_marks`
+var _fun4_coming: Array = []             # the last reply's `coming`, before the wake's filter
+var _fun4_wake: Dictionary = {}          # the last reply's `wake` ({} = nothing sleeps)
+var _fun4_strip_fit_queued := false
+const STRIP_BESIDE_MIN := 360.0          # the room beside the card a wrapping strip needs, else it stands under it
+
+
+func _fun4_read_wake(response) -> void:
+	"""The reply's `wake` — only a reply that carries `desk` speaks for it."""
+	if response is Dictionary and (response as Dictionary).has("desk"):
+		var raw = (response as Dictionary).get("wake", {})
+		_fun4_wake = raw if raw is Dictionary else {}
+		_fun4_rail_wake(false)
+
+
+func _fun4_sleeping(field: String) -> Dictionary:
+	"""What the sleeping systems hide on `field` (chips / notices / strip), as a
+	set — empty when Settings shows every system from the first turn."""
+	var out := {}
+	if UiSettings.get_show_every_system():
+		return out
+	var rows = _fun4_wake.get("asleep", [])
+	if rows is Array:
+		for row in rows:
+			if row is Dictionary:
+				var names = (row as Dictionary).get(field, [])
+				if names is Array:
+					for n in names:
+						out[str(n)] = true
+	return out
+
+
+func _fun4_rail_wake(refill: bool) -> void:
+	"""The rail hides a sleeping system's notices: `notification_bar` keeps every
+	row the server sent and shows a system's once it wakes (a row hidden is
+	never marked seen, so it rings the turn it first shows). `refill` redraws
+	the rail at once, silently (Settings turned)."""
+	if notification_bar and notification_bar.has_method("set_hidden_types"):
+		notification_bar.set_hidden_types(_fun4_sleeping("notices").keys(), refill)
+
+
+func _fun4_take_the_turn(response) -> void:
+	"""A reply's three FUN-4 keys (only a reply that carries `desk`)."""
+	if not (response is Dictionary) or not (response as Dictionary).has("desk"):
+		return
+	var r: Dictionary = response
+	_fun4_read_wake(r)
+	var marks = r.get("turn_marks", [])
+	_fun4_marks = marks if marks is Array else []
+	if map_area != null and map_area.has_method("set_turn_marks"):
+		map_area.set_turn_marks(_fun4_marks)
+	var coming = r.get("coming", [])
+	_fun4_coming = coming if coming is Array else []
+	_fun4_apply_wake()
+
+
+func _fun4_apply_wake() -> void:
+	"""What sleeps is hidden, what is awake shown (a reply, or the Settings
+	switch turned): the top bar's chips and the strip's rows."""
+	if top_bar != null and top_bar.has_method("set_sleeping_chips"):
+		top_bar.set_sleeping_chips(_fun4_sleeping("chips").keys())
+	_fun4_build_strip()
+	if _coming_strip == null:
+		return
+	var hidden := _fun4_sleeping("strip")
+	var rows: Array = []
+	for row in _fun4_coming:
+		if row is Dictionary and not hidden.has(str((row as Dictionary).get("system", ""))):
+			rows.append(row)
+	_coming_strip.set_rows(rows)
+	_fun4_queue_fit_strip()
+
+
+func _fun4_forget() -> void:
+	"""A load or a new campaign: the marks, the strip and what slept go."""
+	_fun4_marks = []
+	_fun4_coming = []
+	_fun4_wake = {}
+	if map_area != null and map_area.has_method("set_turn_marks"):
+		map_area.set_turn_marks([])
+	if _coming_strip != null and is_instance_valid(_coming_strip):
+		_coming_strip.set_rows([])
+	if top_bar != null and top_bar.has_method("set_sleeping_chips"):
+		top_bar.set_sleeping_chips([])
+	_fun4_rail_wake(false)
+
+
+func _fun4_build_strip() -> void:
+	if _coming_strip != null or command_input == null:
+		return
+	_coming_strip = ComingStripScript.new()
+	add_child(_coming_strip)
+	_coming_strip.door_pressed.connect(_ic_open_door)
+	_coming_strip.minimum_size_changed.connect(_fun4_queue_fit_strip)
+	_coming_strip.laid_out.connect(_fun4_queue_fit_strip)   # FUN4-51: refit after every sort of its chips
+	resized.connect(_fun4_queue_fit_strip)
+	if _desk_card != null:
+		_desk_card.item_rect_changed.connect(_fun4_queue_fit_strip)
+		_desk_card.visibility_changed.connect(_fun4_queue_fit_strip)
+	if bottom_left_ui != null:
+		bottom_left_ui.item_rect_changed.connect(_fun4_queue_fit_strip)
+		bottom_left_ui.visibility_changed.connect(_fun4_queue_fit_strip)
+	# FUN4-58: the war list's moves refit it too (the notice rail's ride on
+	# `_ui6_on_rail_moved`, wired before the strip is built)
+	if war_status_panel != null and war_status_panel.get("panel_container") is Control:
+		war_status_panel.panel_container.item_rect_changed.connect(_fun4_queue_fit_strip)
+		war_status_panel.visibility_changed.connect(_fun4_queue_fit_strip)
+
+
+func _fun4_queue_fit_strip() -> void:
+	if _fun4_strip_fit_queued:
+		return
+	_fun4_strip_fit_queued = true
+	_fun4_fit_strip.call_deferred()
+
+
+func _fun4_fit_strip() -> void:
+	"""The strip stands under the top bar, beside the desk card (at the map's
+	top-left corner when the card does not stand; under the card where the
+	room beside it is too narrow); it goes with the HUD (H) and the campaign."""
+	_fun4_strip_fit_queued = false
+	if _coming_strip == null or not is_instance_valid(_coming_strip):
+		return
+	var shown: bool = not _coming_strip.rows().is_empty() and not _hud_hidden and not _campaign_over
+	# FUN4-34: each chip says what it counts in words, so the strip is wider
+	# than its figures were; where one line has no room its chips wrap (the
+	# height is the wrapped strip's own, read again once the chips have sorted)
+	var want := Vector2(_coming_strip.natural_width(), _coming_strip.get_combined_minimum_size().y)
+	var at: Vector2 = _coming_strip.position
+	if shown:
+		var band := Utils.hud_band(size)
+		# the right column's top holds the war list and the notice rail
+		# (`hud_anchor_band`): the strip stops short of them
+		var right: float = band.y - Utils.HUD_MARGIN
+		if Utils.hud_columns(size).y > 0.0:
+			right = minf(right, Utils.hud_anchor_band(size).x - Utils.HUD_MARGIN)
+		at = Vector2(band.x + Utils.HUD_MARGIN,
+				TOP_BAR_RESERVED_PX + Utils.top_bar_growth() + Utils.HUD_MARGIN)
+		if _desk_card != null and is_instance_valid(_desk_card) and _desk_card.visible:
+			var card := Rect2(_desk_card.position, _desk_card.size)
+			at.x = card.end.x + Utils.HUD_MARGIN
+			if right - at.x < minf(want.x, STRIP_BESIDE_MIN):
+				at = Vector2(card.position.x, card.end.y + Utils.HUD_MARGIN)
+		# FUN4-58 (the press of December 8, 1600 × 900): the compact view has
+		# no right column, so the notice rail (and the war list, where it
+		# stands that high) can stand over the strip's row — "IMPERIAL BOX"
+		# hid "History judges in 43 turns". The strip stops short of it where
+		# the room left is a strip's, and steps below it where it is not.
+		var rail := Rect2()
+		if notification_bar != null and notification_bar.has_method("rail_rect"):
+			rail = notification_bar.rail_rect()
+		for other in [rail, _war_hud_rect()]:
+			var box: Rect2 = other
+			if not box.has_area() or not box.intersects(Rect2(at, Vector2(minf(want.x, right - at.x), want.y))):
+				continue
+			if box.position.x - Utils.HUD_MARGIN - at.x >= minf(want.x, STRIP_BESIDE_MIN):
+				right = box.position.x - Utils.HUD_MARGIN
+			else:
+				at.y = box.end.y + Utils.HUD_MARGIN
+		want.x = maxf(_coming_strip.widest_chip(), minf(want.x, right - at.x))
+		# As the card does, it steps right of a command window raised that
+		# high, and away where the window leaves it no room (review, Dec 8:
+		# with the card stood away it drew over the window).
+		if bottom_left_ui != null and bottom_left_ui.visible:
+			var window: Rect2 = bottom_left_ui.get_global_rect()
+			if window.intersects(Rect2(at, want)):
+				at.x = minf(window.end.x + Utils.HUD_MARGIN,
+						maxf(band.x + Utils.HUD_MARGIN, band.y - Utils.HUD_MARGIN - want.x))
+				if window.intersects(Rect2(at, want)):
+					shown = false
+	# ONE write of its showing a fit (the card's own rule).
+	if _coming_strip.visible != shown:
+		_coming_strip.visible = shown
+	if shown:
+		if not _coming_strip.size.is_equal_approx(want):
+			_coming_strip.size = want
+		if not _coming_strip.position.is_equal_approx(at):
+			_coming_strip.position = at
+	# FUN4-50: the toasts (autosaved, saved, loaded) stand below the strip, not on it
+	ToastLayer.keep_clear_of(_coming_strip.get_global_rect() if shown else Rect2())
+	# FUN4-57: ...and step around the desk card where it stands under the
+	# top-centre (a narrower window than the player's); the card's own moves
+	# refit here (`_fun4_build_strip`: its rect and its showing)
+	var card_up: bool = _desk_card != null and is_instance_valid(_desk_card) and _desk_card.is_visible_in_tree()
+	ToastLayer.keep_beside(_desk_card.get_global_rect() if card_up else Rect2())
+	_push_map_label_avoid_rects()
+
+
+func _on_turn_mark_clicked(mark: Dictionary) -> void:
+	"""A mark of the turn opens what it names: the province (a battle's mark
+	prints the battle's report in the log as well), the court's page in the
+	Cabinet, the Envoys list — the desk's own doors."""
+	if _is_modal_dialog_open():
+		return
+	var region := str(mark.get("region", ""))
+	match str(mark.get("open", "")):
+		"report":
+			_fun4_say_the_battle(mark)
+			_ic_open_door({"kind": "region", "region": region})
+		"province":
+			_ic_open_door({"kind": "region", "region": region})
+		"court":
+			# a mark that names no court opens its province (a mark of
+			# several courts names none — the server marks each court's own)
+			if str(mark.get("nation", "")) == "":
+				_ic_open_door({"kind": "region", "region": region})
+			else:
+				_ic_open_door({"kind": "court", "nation": str(mark.get("nation", ""))})
+		"letter":
+			_ic_open_door({"kind": "envoys"})
+
+
+func _fun4_say_the_battle(mark: Dictionary) -> void:
+	add_output("")
+	add_output("[color=#" + Utils.COLOR_GOLD + "]━━ " + str(mark.get("line", "")) + " ━━[/color]")
+	var lines = mark.get("lines", [])
+	if lines is Array:
+		for row in lines:
+			add_output("[color=#" + Utils.COLOR_INFO + "]  " + str(row) + "[/color]")
+
+
+func _fun4_say_what_woke(head: Dictionary, response) -> void:
+	"""A system that woke as the turn turned says so ("Sire, …") — inside the
+	report's head when there is one (its `woke` lines), else here, in the log
+	(the reply's `woke`: one line of text per system)."""
+	if not (response is Dictionary) or _head_has_lines(head):
+		return
+	var woke = (response as Dictionary).get("woke", [])
+	if not (woke is Array):
+		return
+	for row in woke:
+		var text := str((row as Dictionary).get("text", "")) if row is Dictionary else str(row)
+		if text.strip_edges() != "":
+			add_output("[color=#" + Utils.COLOR_GOLD + "]" + text + "[/color]")
+
+
 func _pw_after_the_report() -> void:
 	"""The report is put away: the provinces it named flash on the map (what
 	changed is seen where it changed), the digest's lines are kept in the log,
@@ -9441,13 +9833,14 @@ func _pw_after_the_report() -> void:
 	if _pw_toast_after_report != "":
 		ToastLayer.say(_pw_toast_after_report, "letter")
 		_pw_toast_after_report = ""
-	_pw_say_the_digest(_pw_digest_of(pending_enemy_phase_response))
+	_pw_say_the_digest(_pw_digest_of(pending_enemy_phase_response), _turn_head_of(pending_enemy_phase_response))
 
 
-func _pw_say_the_digest(digest: Dictionary) -> void:
+func _pw_say_the_digest(digest: Dictionary, head: Dictionary = {}) -> void:
 	"""What changed for the player, in the log and on the map: the provinces
-	flash, the digest's lines are printed."""
-	if digest.is_empty():
+	flash, the digest's lines are printed. Row FUN, FUN-4: with a head in hand,
+	its five lines and the door instead of every row."""
+	if digest.is_empty() and not _head_has_lines(head):
 		return
 	var flash = digest.get("flash", [])
 	# Row PW part 3: a turn the map already told flashed these provinces in its
@@ -9459,6 +9852,9 @@ func _pw_say_the_digest(digest: Dictionary) -> void:
 	if not told and flash is Array and not flash.is_empty() and map_area != null \
 			and map_area.has_method("flash_regions"):
 		map_area.flash_regions(flash)
+	if _head_has_lines(head):
+		_say_the_head(head)
+		return
 	if not _pw_digest_has_news(digest):
 		return
 	# The log keeps what the window said (the window is gone once Continue is pressed).
@@ -9749,6 +10145,7 @@ func _reset_frontend_state_for_world_swap(clear_output: bool = true):
 
 	pending_enemy_phase_response = null
 	pending_dispatch_data = null
+	_dispatch_told_by_the_head = false   # Row FUN, FUN-4
 	pending_strategic_response = null
 	pending_redemption = false
 	# WO-36 / WO-40: these five survived the reset. The stale
@@ -9824,6 +10221,7 @@ func _apply_world_swap_response(response: Dictionary, success_text: String):
 	# (`/load` and `/new_game` ship `notifications` like every envelope). One
 	# SILENT fill first marks them seen; the sync then draws the rail as it
 	# always does and rings for nothing standing.
+	_fun4_read_wake(response)   # row FUN, FUN-4: the rail hides a sleeping system's notices
 	if notification_bar and response.has("notifications") and response.notifications is Array:
 		notification_bar.update_notifications(response.notifications, true)
 	_sync_response_hud(response)
@@ -12402,17 +12800,30 @@ func _fetch_order_quote(key: String) -> void:
 		func(response): _on_order_quote(serial, key, response))
 
 
-func _on_order_quote(serial: int, key: String, response) -> void:
+func _on_order_quote(serial: int, key: String, response, again: bool = false) -> void:
 	if serial != _order_serial:
 		return   # the answer for a selection already let go
+	# FUNB6-37's sibling (row FUN, FUN-4): a quote whose read was lost is read
+	# once more by itself; lost again, the card says so in plain words, and it is
+	# not kept — the next click asks again. (It was kept as a refusal in the
+	# api's own words, "Server timeout - please try again", for the selection's life.)
+	var lost := _read_lost(response)
+	if lost != "" and not again and api_client != null and _order_marshal != "":
+		var cut := key.find(":")
+		api_client.get_order_quote(_order_marshal, key.substr(0, cut), key.substr(cut + 1),
+			func(answer): _on_order_quote(serial, key, answer, true))
+		return
 	_order_quote_pending.erase(key)
 	var quote = response.get("quote", null) if response is Dictionary else null
 	if not (quote is Dictionary):
 		# Refused before a quote (an enemy out of sight, a corps gone): the
 		# route's own sentence is the card's refusal.
 		var why := str(response.get("message", "")) if response is Dictionary else ""
-		quote = {"ok": false, "command": "", "refusal": why}
-	_order_quotes[key] = quote
+		if lost != "":
+			why = "The order could not be priced, Sire — the answer did not come. Click it again to ask once more."
+		quote = {"ok": false, "command": "", "refusal": why, "lost": lost != ""}
+	if lost == "":
+		_order_quotes[key] = quote
 	if key == _order_go_pending and not _order_card_open():
 		# Row PW: the click that waited on this quote — send it, or ask.
 		_order_go_pending = ""
@@ -13033,7 +13444,7 @@ func _open_directive_line(line: String, click: bool, reading: String = "") -> vo
 		"note": reading if reading != "" else "Reading each corps' order and its price…"}
 	get_tree().create_timer(DIRECTIVE_READING_DELAY_S).timeout.connect(
 		_directive_show_reading.bind(serial, placeholder))
-	api_client.get_directive_quote(line, click, func(response): _on_directive_quote(serial, response))
+	api_client.get_directive_quote(line, click, func(response): _on_directive_quote(serial, response, line, click))
 
 
 func _directive_show_reading(serial: int, placeholder: Dictionary) -> void:
@@ -13045,23 +13456,62 @@ func _directive_show_reading(serial: int, placeholder: Dictionary) -> void:
 	_update_war_panel_visibility()
 
 
-func _on_directive_quote(serial: int, response) -> void:
+func _on_directive_quote(serial: int, response, line: String = "", click: bool = false,
+		again: bool = false) -> void:
 	if serial != _directive_serial or serial != _directive_waiting:
 		return   # the answer for a list already let go
-	_directive_waiting = 0
 	var reading := _order_card_open() and str(order_card.mode()) == "directive"
 	if not reading and (_order_card_open() or _is_modal_dialog_open()):
+		_directive_waiting = 0
 		return   # another window took the place meanwhile
 	if response is Dictionary and bool(response.get("success", false)) and response.get("directive") is Dictionary:
+		_directive_waiting = 0
 		order_card.open_directive(response.get("directive"), _order_card_avoid())
 		_update_war_panel_visibility()
 		return
+	# Row FUN, FUN-4 (FUNB6-37, December 8, 2026): a list whose READ was lost —
+	# no answer in time, the war office unreachable, or its own error — is read
+	# once more by itself (the card stays on its "reading" face), and if that
+	# read is lost too the card says so and offers "Read the list again". Found
+	# by the commit's gate: under its load the list after "Stand down Ney (free)
+	# and list again" got no answer in the 30 s a request is given, and the card
+	# stood with no rows, Give shut and no way on but Cancel. A list the war
+	# office REFUSED (its own words) is its answer, and is shown as it came.
+	var lost := _read_lost(response)
+	if lost != "" and not again and line != "":
+		api_client.get_directive_quote(line, click,
+			func(answer): _on_directive_quote(serial, answer, line, click, true))
+		return
+	_directive_waiting = 0
 	var said := str(response.get("message", "")) if response is Dictionary else ""
-	if said == "":
+	if lost != "":
+		said = "The list could not be read, Sire — the answer did not come. Nothing was sent or spent." \
+			+ ("" if lost == "timeout" or said == "" else " " + said)
+	elif said == "":
 		said = "The list could not be read, Sire — nothing was sent."
-	order_card.open_directive({"who": "", "order": "", "rows": [], "count": maxi(2, _order_group.size()),
-		"have": int(actions_remaining), "sendable": false, "note": said}, _order_card_avoid())
+	var listing := {"who": "", "order": "", "rows": [], "count": maxi(2, _order_group.size()),
+		"have": int(actions_remaining), "sendable": false, "note": said}
+	if lost != "" and line != "":
+		listing["offer"] = {"label": "Read the list again", "kind": "list", "line": line, "click": click,
+			"tip": "Ask for the list once more. Nothing is sent and nothing is spent."}
+	order_card.open_directive(listing, _order_card_avoid())
 	_update_war_panel_visibility()
+
+
+func _read_lost(response) -> String:
+	"""FUNB6-37: how a READ-ONLY request was lost — "timeout", "down" or
+	"error" (the api client's own failure, or the war office's error with no
+	words of its own) — or "" when the war office answered. Its readers: the
+	list (`_on_directive_quote`), an order's quote (`_on_order_quote`) and a
+	day of battle (`_on_battle_day_fetched`) — each reads once more by itself."""
+	if not (response is Dictionary):
+		return "error"
+	var d: Dictionary = response
+	if str(d.get("lost", "")) != "":
+		return str(d.get("lost", ""))
+	if d.has("error") and str(d.get("message", "")).strip_edges() == "":
+		return "error"
+	return ""
 
 
 func _directive_reply(response, typed_line: String = "") -> bool:
@@ -13156,7 +13606,9 @@ func _on_directive_offer(offer: Dictionary) -> void:
 		order_card.hold_for_redraw("One moment — the list is drawn again…")
 	_update_war_panel_visibility()
 	if str(offer.get("kind", "list")) != "send":
-		_open_directive_line(line, false)
+		# (FUNB6-37: "Read the list again" reads it as it was asked — a group's
+		# march by each man's own click order)
+		_open_directive_line(line, bool(offer.get("click", false)))
 		# (the review, IC3B-V2) the typed line the first list came from is still
 		# the one a Cancel puts back — on the plain list too
 		_directive_card_typed = typed
@@ -15109,9 +15561,13 @@ func _on_pause_help_requested() -> void:
 
 
 func _on_pause_menu_closed() -> void:
-	"""A key may have been rebound in Settings: the (L) labels follow."""
+	"""A key may have been rebound in Settings: the (L) labels follow. Row FUN,
+	FUN-4: and "Show every system from the first turn" may have been turned —
+	what sleeps is shown or hidden again at once."""
 	if top_bar and top_bar.has_method("refresh_key_hints"):
 		top_bar.refresh_key_hints()
+	_fun4_apply_wake()
+	_fun4_rail_wake(true)
 
 
 # ── Hide-HUD (F03) ──────────────────────────────────────────────────────────
@@ -15150,6 +15606,7 @@ func _ui5_toggle_hud() -> void:
 	_ui6_fit_right_wing()
 	_render_order_strip()
 	_ic_queue_fit_card()   # row IC: and the desk's card (its fit pushes the names' avoid rects)
+	_fun4_queue_fit_strip()   # Row FUN, FUN-4: and the strip (in the bar layout no card signal fires)
 	_push_map_label_avoid_rects()
 	_queue_fit_map_controls()
 
@@ -16088,6 +16545,7 @@ func _ui6_on_rail_moved() -> void:
 	"""The notice rail moved, folded or came and went: the war chip under it
 	re-fits and the map's labels re-read what they dodge."""
 	_queue_fit_map_controls()
+	_fun4_queue_fit_strip()   # FUN4-58: the strip of what is coming steps around it
 	if war_status_panel != null and war_status_panel.visible \
 			and war_status_panel.has_method("_fit_panel_to_content"):
 		war_status_panel.call_deferred("_fit_panel_to_content")
@@ -17290,6 +17748,13 @@ const IC_LIST_MIN_ROWS := 1
 const IC_CARD_WIDTH := 480.0         # the card's ceiling, logical px
 const IC_CARD_MIN_WIDTH := 300.0
 const IC_CARD_SHARE := 0.30          # of the map's room
+# Row FUN, FUN-4 (FUN4-32): on a SHORT view (the player's own 5120 x 1377 at
+# Interface Scale 1.8 reads 2844 x 765) every row wrapped to two lines and the
+# card stood at 65-68 % of the view's height (M4's rule: at most 60 %). There
+# the card takes the width the view has and the height it lacks.
+const IC_CARD_SHORT_VIEW := 900.0    # a view under this logical height is short
+const IC_CARD_WIDE_WIDTH := 720.0    # the card's ceiling on a short view
+const IC_CARD_WIDE_SHARE := 0.36     # of the map's room, on a short view
 
 var _desk_lines = null               # scripts/desk_lines.gd, loaded by path
 var _desk_card: PanelContainer = null   # the frame the lines stand in, over the map's corner
@@ -17390,7 +17855,9 @@ func _ic_fit_card() -> void:
 	var at: Vector2 = _desk_card.position
 	if shown:
 		var band := Utils.hud_band(size)
-		var width: float = clampf(floorf((band.y - band.x) * IC_CARD_SHARE), IC_CARD_MIN_WIDTH, IC_CARD_WIDTH)
+		var short_view: bool = size.y < IC_CARD_SHORT_VIEW
+		var width: float = clampf(floorf((band.y - band.x) * (IC_CARD_WIDE_SHARE if short_view else IC_CARD_SHARE)),
+				IC_CARD_MIN_WIDTH, IC_CARD_WIDE_WIDTH if short_view else IC_CARD_WIDTH)
 		at = Vector2(band.x + Utils.HUD_MARGIN,
 				TOP_BAR_RESERVED_PX + Utils.top_bar_growth() + Utils.HUD_MARGIN)
 		if not is_equal_approx(_desk_card.custom_minimum_size.x, width):
@@ -17458,6 +17925,7 @@ func _ic_take_desk(response, say_line: bool = true) -> void:
 		_ic_enemies_known = enemies
 	if region_panel != null and region_panel.has_method("set_war_goal_context"):
 		region_panel.set_war_goal_context(_ic_goals(), _ic_enemies_known)
+	_fun4_take_the_turn(response)   # row FUN, FUN-4: the map's marks, the strip, what sleeps
 	if say_line:
 		_ic_say_first_line()
 
@@ -17479,6 +17947,7 @@ func _ic_forget_the_board() -> void:
 		map_area.set_danger_regions([])
 	if map_area != null and map_area.has_method("set_goal_regions"):
 		map_area.set_goal_regions([])   # row IC
+	_fun4_forget()   # row FUN, FUN-4: the marks, the strip and what slept
 	_ic_armies = []
 	_ic_enemies_known = []
 	_group_from_army = ""
@@ -17729,6 +18198,11 @@ func _ic_open_door(door: Dictionary, _row_id: String = "") -> void:
 			_on_tutorial_open_cabinet(str(door.get("opponent", "")))
 		"court":
 			_on_tutorial_open_cabinet(str(door.get("nation", "")))
+		"balance":
+			# Row FUN, FUN-4: the strip's league clock — the Balance of
+			# Europe, the threat figure's own door (which courts fear France).
+			if top_bar and top_bar.has_method("open_diplomatic_ledger_review"):
+				top_bar.open_diplomatic_ledger_review("ledger_balance")
 		"directive":
 			# Row IC, directives: "N corps can march on Vienna, your war goal —
 			# see the list" — the list, filled in; nothing is sent until Give.

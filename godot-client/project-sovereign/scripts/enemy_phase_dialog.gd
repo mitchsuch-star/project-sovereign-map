@@ -15,6 +15,9 @@ signal view_field_requested(payload: Dictionary)
 # Session UI-5: a "⌖ <place>" link was clicked - the dialog closes the way
 # Continue does, then main.gd pans the map to the region.
 signal focus_region_requested(region: String)
+# Row FUN, FUN-4 "the turn diet": the fold's "whole morning report" door — the
+# dialog closes the way Continue does, then main.gd opens the Dispatch (R).
+signal dispatch_requested
 
 # UI References
 @onready var panel_container = $PanelContainer
@@ -166,6 +169,97 @@ var _courts_open := false
 # when the report is put away.
 var flash_regions: Array = []
 
+# ═══ Row FUN, Session FUN-4 "the turn diet" (December 8, 2026) ═══════════════
+# The review (GAMEPLAY_REVIEW_2026_11_25 §2 P3): a turn is mostly reading. The
+# report now OPENS on five lines at most — the backend's `turn_head`: what
+# changed for you (a province lost or taken, your corps' battles, a court
+# turned against you, the enemy now beside you), the turn's marshal line, a
+# goal met, a system that woke — and "+n more" folds open the rest: every
+# changed province, the courts' own list, the whole report's door (R). A reply
+# without a head (the backend's seam down, an old reply) reads as before.
+const HEAD_DISPATCH_META := "head:dispatch"
+const HEAD_GLYPHS := {"lost": "europe", "gained": "europe", "allies": "europe", "battle": "war",
+		"turned": "threat", "beside": "march", "marshal": "trust", "goal": "medal",
+		"woke": "intel", "quiet": "turn"}
+var _head: Dictionary = {}
+
+
+func _has_head() -> bool:
+	var lines = _head.get("lines", [])
+	return lines is Array and not (lines as Array).is_empty()
+
+
+func _head_ink(row: Dictionary) -> String:
+	if str(row.get("kind", "")) == "woke":
+		return Utils.COLOR_GOLD
+	match str(row.get("tone", "")):
+		"good":
+			return Utils.COLOR_SUCCESS
+		"bad":
+			return COLOR_ERROR
+		"warn":
+			return Utils.COLOR_WARNING
+		"voice":
+			return Utils.COLOR_MARSHAL
+	return Utils.COLOR_INFO
+
+
+func _head_rows(rows) -> String:
+	"""The head's rows, each in its tone, with the digest rows' own links
+	(⌖ show on the map, ⚔ View the field)."""
+	var out := ""
+	if not (rows is Array):
+		return out
+	for row in rows:
+		if not (row is Dictionary):
+			continue
+		var text := str(row.get("text", "")).strip_edges()
+		if text == "":
+			continue
+		var ink := _head_ink(row)
+		var mark := str(HEAD_GLYPHS.get(str(row.get("kind", "")), "turn"))
+		out += "  " + Utils.bb_glyph(mark, 16, ink) + " [color=#" + ink + "]" + text + "[/color]"
+		var place := str(row.get("region", ""))
+		if place != "" and place != "<null>":
+			out += "  [color=#" + Utils.COLOR_GOLD + "][url=focus:" + place + "]⌖ show on the map[/url][/color]"
+		var field := _wyw_field_link(row)
+		if field != "":
+			out += "  " + field
+		out += "\n"
+	return out
+
+
+func _head_block() -> String:
+	var out := "[font=" + Utils.TITLE_FONT + "][color=#" + Utils.COLOR_GOLD + "]WHAT CHANGED FOR YOU[/color][/font]\n"
+	return out + _head_rows(_head.get("lines", []))
+
+
+func _head_fold_line(open: bool) -> String:
+	"""Folded: "▸ +n more · m moves by the other courts"; open: the line that
+	folds it again."""
+	if open:
+		return "\n[color=#" + Utils.COLOR_GOLD + "][url=" + WYW_FOLD_META + "]▾ Fold it again[/url][/color]\n"
+	var parts := PackedStringArray()
+	var more := int(_head.get("more", 0))
+	if more > 0:
+		parts.append("+" + str(more) + " more")
+	var moves := _courts_count()
+	if moves > 0:
+		parts.append(Utils.plural(moves, "move") + " by the other courts")
+	elif _phase.has("fog_hidden_summary"):
+		parts.append("what the fog hid")
+	if parts.is_empty():
+		parts.append("the whole report")
+	return "\n[color=#" + Utils.COLOR_GOLD + "][url=" + WYW_FOLD_META + "]▸ " + " · ".join(parts) + "[/url][/color]\n"
+
+
+func _head_dispatch_door() -> String:
+	# The key as the player bound it (`Keys.hint`: "(R)" by default).
+	var key := Keys.hint("dispatch")
+	return "\n[color=#" + Utils.COLOR_GOLD + "][url=" + HEAD_DISPATCH_META \
+		+ "]The whole morning report is on the Dispatch screen" + (" " + key if key != "" else "") \
+		+ " ▸[/url][/color]\n"
+
 
 func digest_has_news(digest) -> bool:
 	"""True when the digest names anything of the player's that changed."""
@@ -302,14 +396,16 @@ func _courts_count() -> int:
 	return n
 
 
-func show_enemy_phase(enemy_phase: Dictionary, turn: int, digest: Dictionary = {}):
+func show_enemy_phase(enemy_phase: Dictionary, turn: int, digest: Dictionary = {}, head: Dictionary = {}):
 	"""Display enemy phase with full battle details. Row PW: `digest` (the
 	end-turn response's `while_you_waited`) leads the sheet; with one in hand
-	the courts' list is folded under it."""
+	the courts' list is folded under it. Row FUN, FUN-4: `head` (the
+	response's `turn_head`) opens it instead — five lines, the rest folded."""
 	_phase = enemy_phase
 	_phase_turn = turn
 	_digest = digest if digest is Dictionary else {}
-	_courts_open = _digest.is_empty()     # no digest (an old reply): the list, as before
+	_head = head if head is Dictionary else {}
+	_courts_open = _digest.is_empty() and not _has_head()     # no digest (an old reply): the list, as before
 	flash_regions = []
 	var flash = _digest.get("flash", [])
 	if flash is Array:
@@ -355,8 +451,20 @@ func _render_phase() -> void:
 	# Build content
 	_diorama_payloads = []
 	_day_ended = false
-	var content = _wyw_block()
-	if not _digest.is_empty() and not _courts_open:
+	var content = _head_block() if _has_head() else _wyw_block()
+	if _has_head():
+		# Row FUN, FUN-4: the head, then its fold; opened, the rest of the
+		# turn's rows and the courts' own list beneath it.
+		content += _head_fold_line(_courts_open)
+		if not _courts_open:
+			content_label.text = Utils.dress_heads(content)
+			_ensure_banner()
+			return
+		var rest := _head_rows(_head.get("rest", []))
+		if rest != "":
+			content += rest
+		content += "\n"
+	elif not _digest.is_empty() and not _courts_open:
 		# The courts' own list, folded: one line that opens it.
 		var moves := _courts_count()
 		if moves > 0 or enemy_phase.has("fog_hidden_summary"):
@@ -367,7 +475,7 @@ func _render_phase() -> void:
 		content_label.text = Utils.dress_heads(content)
 		_ensure_banner()
 		return
-	if not _digest.is_empty():
+	if not _digest.is_empty() and not _has_head():
 		content += "[color=#" + Utils.COLOR_GOLD + "][url=" + WYW_FOLD_META + "]▾ Everything else that happened[/url][/color]\n\n"
 
 	var nations = enemy_phase.get("nations", {})
@@ -433,6 +541,9 @@ func _render_phase() -> void:
 		content += "[color=#" + Utils.COLOR_INFO + "]" + "─".repeat(28) + "[/color]\n"
 		for line in hidden_courts:
 			content += "[color=#" + Utils.COLOR_INFO + "]" + str(line) + "[/color]\n"
+
+	if _has_head():
+		content += _head_dispatch_door()   # Row FUN, FUN-4: the whole report's door (R)
 
 	# Set content
 	content_label.text = Utils.dress_heads(content)
@@ -1689,6 +1800,11 @@ func _on_content_meta_clicked(meta) -> void:
 		var region := meta_str.trim_prefix("focus:")
 		_on_continue_pressed()
 		focus_region_requested.emit(region)
+		return
+	if meta_str == HEAD_DISPATCH_META:
+		# Row FUN, FUN-4: close the way Continue does, then the Dispatch (R).
+		_on_continue_pressed()
+		dispatch_requested.emit()
 		return
 	if not meta_str.begins_with("diorama:"):
 		return

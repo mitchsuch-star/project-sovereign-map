@@ -1741,12 +1741,21 @@ def counter_refusal(dialogue: Dict[str, Any]) -> Dict[str, Any]:
             "decision_reason": "stands", "moment_stands": True}
 
 
+def answer_by_turn(dialogue: Dict[str, Any]) -> int:
+    """The last turn a moment letter stands — the figure `keeps_open` reads;
+    0 for any other letter. Row FUN, FUN-4 (FUN4-31): the strip of what is
+    coming counts a letter of state's clock by it."""
+    if not is_moment_letter(dialogue):
+        return 0
+    return int(_context(dialogue).get("answer_by_turn") or 0)
+
+
 def keeps_open(dialogue: Dict[str, Any], current_turn: int) -> bool:
     """Read by the lapse (`dialogue_manager.lapse_pending_offers`): a moment
     letter stands until the end of its answer-by turn — two player turns."""
     if not is_moment_letter(dialogue):
         return False
-    return int(current_turn) < int(_context(dialogue).get("answer_by_turn") or 0)
+    return int(current_turn) < answer_by_turn(dialogue)
 
 
 def lapse_gate_rows(world) -> List[Dict[str, Any]]:

@@ -30,7 +30,7 @@ const CATEGORY_LETTERS = {
 	"combat": "X",
 	"territory": ">",
 	"economy": "$",
-	"command": "!",
+	"command": "C",      # FUN-4 (December 8, 2026): never a bare "!" in front of a line
 	"diplomacy": "D",
 }
 

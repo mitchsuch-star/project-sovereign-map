@@ -630,7 +630,9 @@ _OBSERVATIONS = {
     ],
     "coordination_reinforcement_arrival_lost": [
         "{ally} reached {marshal} in time, Sire — but even together, the field could not be held.",
-        "{ally} marched to {marshal}'s guns as ordered. It was not enough.",
+        # FUN4-53 (the press of December 8): never "as ordered" — this bank
+        # fires for a corps that came by its own judgement too
+        "{ally} marched to {marshal}'s guns. It was not enough.",
         "The reinforcement arrived, Sire. The verdict of the field went against us regardless.",
     ],
     "coordination_reinforcement_mixed": [

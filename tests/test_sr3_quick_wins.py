@@ -341,8 +341,16 @@ class TestAAR25WhatOutranksIt:
 
 
 class TestTheRenderersCarryTheIcon:
-    @pytest.mark.parametrize("script", ["main.gd", "dispatch_view.gd"])
-    def test_the_status_has_its_glyph(self, script):
+    # Re-seated by row FUN, FUN-4 (December 8, 2026 — the user at play: "some items have !
+    # in front of them"): the free strike wore a bare "»" in front of the man's name; it
+    # wears the shock glyph in both renderers, as every other state wears its own.
+    @pytest.mark.parametrize("script, glyph", [
+        ("main.gd", 'icon = _status_mark("shock", m_status, true)'),
+        ("dispatch_view.gd", 'row_glyph = "shock"'),
+    ])
+    def test_the_status_has_its_glyph(self, script, glyph):
         source = (SCRIPTS / script).read_text(encoding="utf-8")
         at = source.index('"counter_punch":')
-        assert 'icon = "»"' in source[at:at + 120]
+        assert glyph in source[at:at + 200]
+        code = [ln for ln in source.splitlines() if not ln.lstrip().startswith("#")]
+        assert not any('"»"' in ln for ln in code)          # no bare mark left in the code

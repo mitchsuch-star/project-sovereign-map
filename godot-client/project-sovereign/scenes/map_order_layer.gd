@@ -287,6 +287,7 @@ func report() -> Dictionary:
 		"arrows_dimmed": _arrow_dimmed,
 		"goals": _goals.size(),          # row IC, directives: the war goals' gold rings
 		"dangers": _dangers.size(),      # row IC: the provinces marked as in danger
+		"turn_marks": _turn_marks.size(),   # row FUN, FUN-4: the turn told on the map
 	}
 
 
@@ -358,6 +359,10 @@ const DANGER_LIFT := 30.0        # px above the province's seat (clear of the pi
 const DANGER_HALF := 11.0        # half the triangle's base
 var _dangers: Array = []
 var _danger_names: Array = []    # the province each mark stands for, in the points' order
+# Row FUN, FUN-4 (December 8, 2026) — the user at play: "some items have ! in
+# front of them"; the sign stood before a bare name, said nowhere on the map. Its
+# plate says it in words beside the name (golden rule 11): "Rhineland in danger".
+const DANGER_WORDS := " in danger"
 
 
 func set_dangers(points_world: Array, names: Array = []) -> void:
@@ -382,6 +387,20 @@ func danger_names() -> Array:
 	return _danger_names.duplicate()
 
 
+func danger_plates() -> Array:
+	"""What each mark's plate says, in the points' order (read by the driven tests)."""
+	var out: Array = []
+	for i in range(_dangers.size()):
+		out.append(_danger_plate(i))
+	return out
+
+
+func _danger_plate(i: int) -> String:
+	"""The words on mark `i`'s plate: its province's name and what the sign means."""
+	var name_said: String = str(_danger_names[i]) if i < _danger_names.size() else ""
+	return (name_said + DANGER_WORDS) if name_said != "" else ""
+
+
 func danger_mark_boxes() -> Array:
 	"""Each mark's box for the map's names to dodge (seen in the real client:
 	the "Rhineland" plate stood over the name HESSE): [{at: the WORLD point,
@@ -390,7 +409,7 @@ func danger_mark_boxes() -> Array:
 	var out: Array = []
 	var font: Font = ThemeDB.fallback_font
 	for i in range(_dangers.size()):
-		var label: String = str(_danger_names[i]) if i < _danger_names.size() else ""
+		var label: String = _danger_plate(i)
 		var plate := Vector2.ZERO
 		if font != null and label != "":
 			plate = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_PX) + BADGE_PAD * 2.0
@@ -414,8 +433,9 @@ func _draw_dangers(xform: Transform2D) -> void:
 		# the "!" — a stem and a dot
 		draw_line(c + Vector2(0, -5.0), c + Vector2(0, 2.5), DANGER_INK, 2.4, true)
 		draw_circle(c + Vector2(0, 6.0), 1.5, DANGER_INK)
-		# its province's name, on a small plate beside the mark (the badge's own face)
-		var label: String = str(_danger_names[i]) if i < _danger_names.size() else ""
+		# its province's name and what the sign means, on a small plate beside the mark
+		# (the badge's own face)
+		var label: String = _danger_plate(i)
 		if label != "":
 			var font: Font = ThemeDB.fallback_font
 			if font != null:
@@ -481,10 +501,117 @@ func goal_mark_boxes() -> Array:
 	return out
 
 
+# Row FUN, FUN-4 "the turn diet" (December 8, 2026): the turn told on the map.
+# The marks of the turn that just turned — a battle of his corps, a province
+# that changed hands, a court that turned against him — and an envoy waiting
+# at his court's capital, each a small roundel with its glyph, standing until
+# the next End Turn (the backend's `turn_marks`). They sit up and to the LEFT
+# of the province's seat — the danger triangle stands above it with its name
+# plate to the right, the goal ring on it — and a second mark of one province
+# stands beside the first. Screen-fixed size, WORLD points; the renderer
+# resolves the names and asks `turn_mark_at` for the hover and the press.
+const TURN_MARK_R := 11.0        # the roundel's radius, px
+const TURN_MARK_DX := 26.0       # px left of the seat, the first mark's centre
+const TURN_MARK_LIFT := 22.0     # px above the seat
+const TURN_MARK_STEP := 26.0     # px between two marks of one province
+const TURN_MARK_GLYPH := 14.0    # the glyph's side, px
+const TURN_MARK_TONES := {
+	"good": Color(0.52, 0.84, 0.50, 1.0),
+	"bad": Color(0.93, 0.40, 0.32, 1.0),
+	"warn": Color(0.96, 0.72, 0.30, 1.0),
+	"info": Color(0.96, 0.84, 0.52, 1.0),
+}
+var _turn_marks: Array = []      # [{at: WORLD point, slot: int, glyph: String, tone: String, index: int}]
+var _turn_mark_hover := -1       # the hovered entry's `index`, -1 for none
+var _glyph_textures := {}        # glyph name -> Texture2D
+
+
+func set_turn_marks(entries: Array) -> void:
+	"""The marks as the renderer resolved them (a name the sheet does not carry
+	is already skipped); [] clears every one."""
+	if entries == _turn_marks:
+		return
+	_turn_marks = entries.duplicate(true)
+	_turn_mark_hover = -1
+	queue_redraw()
+
+
+func turn_mark_count() -> int:
+	return _turn_marks.size()
+
+
+func turn_mark_tone(tone: String) -> Color:
+	"""A mark's rim colour (the hover box's border wears the same)."""
+	return Utils.cv(TURN_MARK_TONES.get(tone, TURN_MARK_TONES["info"]))
+
+
+func set_turn_mark_hover(index: int) -> void:
+	"""The mark under the cursor wears a thicker rim (-1 for none)."""
+	if index == _turn_mark_hover:
+		return
+	_turn_mark_hover = index
+	queue_redraw()
+
+
+func _turn_mark_offset(entry: Dictionary) -> Vector2:
+	return turn_mark_slot_offset(int(entry.get("slot", 0)))
+
+
+func turn_mark_slot_offset(slot: int) -> Vector2:
+	"""Where a province's `slot`-th mark stands, in px from its seat."""
+	return Vector2(-TURN_MARK_DX - float(slot) * TURN_MARK_STEP, -TURN_MARK_LIFT)
+
+
+func turn_mark_at(local_point: Vector2) -> int:
+	"""The `index` of the mark under `local_point` (this layer's px), -1 for
+	none. The last drawn wins."""
+	if _renderer == null or _renderer.map_viewport == null:
+		return -1
+	var xform := _projection()
+	for i in range(_turn_marks.size() - 1, -1, -1):
+		var entry: Dictionary = _turn_marks[i]
+		var c: Vector2 = xform * (entry["at"] as Vector2) + _turn_mark_offset(entry)
+		if c.distance_to(local_point) <= TURN_MARK_R + 3.0:
+			return int(entry.get("index", -1))
+	return -1
+
+
+func turn_mark_boxes() -> Array:
+	"""Each mark's box for the map's names to dodge: [{at, rect}] as above."""
+	var out: Array = []
+	for entry in _turn_marks:
+		var off := _turn_mark_offset(entry)
+		var r := TURN_MARK_R + 3.0
+		out.append({"at": entry["at"], "rect": Rect2(off.x - r, off.y - r, r * 2.0, r * 2.0)})
+	return out
+
+
+func _glyph_texture(glyph: String) -> Texture2D:
+	if not _glyph_textures.has(glyph):
+		var tex = load(Utils.glyph(glyph)) if ResourceLoader.exists(Utils.glyph(glyph)) else null
+		_glyph_textures[glyph] = tex
+	return _glyph_textures[glyph]
+
+
+func _draw_turn_marks(xform: Transform2D) -> void:
+	for entry in _turn_marks:
+		var c: Vector2 = xform * (entry["at"] as Vector2) + _turn_mark_offset(entry)
+		var tone: Color = Utils.cv(TURN_MARK_TONES.get(str(entry.get("tone", "info")), TURN_MARK_TONES["info"]))
+		var hovered: bool = int(entry.get("index", -1)) == _turn_mark_hover
+		var r := TURN_MARK_R + (2.0 if hovered else 0.0)
+		draw_circle(c + Vector2(1.0, 1.5), r + 2.0, RING_SHADOW)
+		draw_circle(c, r, BADGE_BG)
+		draw_arc(c, r, 0.0, TAU, 28, tone, 3.0 if hovered else 2.0, true)
+		var tex := _glyph_texture(str(entry.get("glyph", "turn")))
+		if tex != null:
+			var side := TURN_MARK_GLYPH + (2.0 if hovered else 0.0)
+			draw_texture_rect(tex, Rect2(c - Vector2(side, side) * 0.5, Vector2(side, side)), false, tone)
+
+
 func mark_boxes() -> Array:
-	"""Every standing mark's box (the dangers' and the goals') — ONE list for
-	the label layer."""
-	return danger_mark_boxes() + goal_mark_boxes()
+	"""Every standing mark's box (the dangers', the goals' and the turn's
+	marks') — ONE list for the label layer."""
+	return danger_mark_boxes() + goal_mark_boxes() + turn_mark_boxes()
 
 
 func _draw_goals(xform: Transform2D) -> void:
@@ -609,7 +736,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 	if _rings.is_empty() and _ghost_world.is_empty() and _arrows.is_empty() \
 			and _hover_ring.is_empty() and _dangers.is_empty() and _goals.is_empty() \
-			and _tag_text == "":
+			and _turn_marks.is_empty() and _tag_text == "":
 		return
 	if _projection() != _drawn_xform:
 		queue_redraw()
@@ -625,6 +752,7 @@ func _draw() -> void:
 	_draw_flashes(xform)     # row PW: the provinces that changed hands
 	_draw_dangers(xform)     # row IC: the provinces an enemy in sight can walk into
 	_draw_goals(xform)       # row IC, directives: the war goals' gold rings
+	_draw_turn_marks(xform)  # row FUN, FUN-4: the turn told on the map
 	var zoom: float = xform.get_scale().x
 	if not _hover_ring.is_empty():
 		# Row PW: under the selection's ring, thinner — "a click picks him".

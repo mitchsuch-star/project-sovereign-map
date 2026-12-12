@@ -705,6 +705,11 @@ class TestT7Lapse:
         w.nation_relations[w._make_diplo_key("Prussia", PLAYER)] = 0
         with _quiet():
             head = deliver_ai_proposal(letter, w)
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a pact is a
+        # FREE letter that yields the slot to a petition unless the player has
+        # it open — opened from Envoys, it holds the slot as before.
+        from backend.game_logic import envoys
+        envoys.mark_opened(head)
         dlg = _deliver(w, "Switzerland")
         assert w.dialogue_manager.peek() is head and dlg in list(w.dialogue_manager.iter_queue())
         rel0 = _rel(w, "Switzerland", PLAYER)

@@ -132,6 +132,7 @@ var _card_nodes: Dictionary = {}  # title -> {panel, box, heading, title, moved}
 var _next_marshal_toggle: CheckButton = null
 var _confirm_orders_toggle: CheckButton = null   # row PW: ask before every order
 var _play_moves_toggle: CheckButton = null       # row PW part 2: the enemy's moves on the map
+var _every_system_toggle: CheckButton = null     # row FUN, FUN-4: show every system from the first turn
 var _readback_toggle: CheckButton = null
 
 var _scale_dragging := false
@@ -1269,6 +1270,8 @@ func _refresh_new_controls() -> void:
 		_confirm_orders_toggle.set_pressed_no_signal(UiSettings.get_confirm_every_order())
 	if _play_moves_toggle != null:
 		_play_moves_toggle.set_pressed_no_signal(UiSettings.get_play_enemy_moves())
+	if _every_system_toggle != null:
+		_every_system_toggle.set_pressed_no_signal(UiSettings.get_show_every_system())
 	if _readback_toggle != null:
 		_readback_toggle.set_pressed_no_signal(UiSettings.get_readback())
 	_refresh_remap()
@@ -1550,6 +1553,15 @@ func _build_parser_section() -> void:
 	_add_hint("On: when you end the turn the pieces march on the map and the provinces that "
 		+ "changed hands are marked, then the report opens. Any click or key skips it. "
 		+ "Off: the report opens at once.")
+	# Row FUN, FUN-4: systems wake when they matter — this shows them all at once.
+	_every_system_toggle = _add_switch("Show every system from the first turn", "EverySystemToggle",
+			UiSettings.get_show_every_system())
+	_every_system_toggle.toggled.connect(func(on: bool): UiSettings.set_show_every_system(on))
+	_add_hint("Off: the navy's anchor and its notices wait until a fleet first sails for or "
+		+ "against France (and the threat gauge and its notices until a court first fears "
+		+ "France — in 1805 they already do); a line in the turn's report says what woke. "
+		+ "On: you see them all from the first turn. The screens you open with a key always "
+		+ "show everything.")
 
 
 func _key_placeholder() -> String:

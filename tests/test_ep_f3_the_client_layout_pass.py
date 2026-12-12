@@ -594,11 +594,23 @@ class TestTheTurnStartRaisesNoRecap:
             "control returned to nobody")
 
     def test_the_block_and_the_briefing_carry_the_order(self, driven, payloads):
+        """Re-seated by row FUN, FUN-4 "the turn diet" (December 8, 2026), on
+        purpose: on a turn the report's head tells, the log prints its five
+        lines and the door to the Dispatch screen, not the whole morning
+        report (`main._show_pending_dispatch`, `_dispatch_told_by_the_head`).
+        The block still carries the order in the log; the briefing's MARSHAL
+        STATUS — Davout's line in it — stands on the Dispatch screen, carried
+        whole in the reply."""
         text = driven["end_turn_terminal"]
         assert UPDATES_HEADER in text
+        block = text[text.index(UPDATES_HEADER):]
+        assert "Davout: Davout is marching to " in block, block[:400]
         row = next(m for m in payloads["end_turn"]["morning_dispatch"]["marshals"]
                    if m["name"] == "Davout")
-        assert "MARSHAL STATUS" in text
-        assert row["status_note"] in text, row["status_note"]
-        assert text.index(UPDATES_HEADER) < text.index("MARSHAL STATUS")
+        assert row["status_note"], row
+        assert "status_note" in (SCRIPTS / "dispatch_view.gd").read_text(encoding="utf-8")
+        assert "━━ What changed for you ━━" in text
+        assert "The whole morning report: the Dispatch screen" in text
+        assert text.index("━━ What changed for you ━━") < text.index(UPDATES_HEADER)
+        assert "MARSHAL STATUS" not in text, "FUN-4: the whole report stands on the Dispatch screen"
         assert "STRATEGIC ORDERS - Turn" not in text, "the modal's title never prints"

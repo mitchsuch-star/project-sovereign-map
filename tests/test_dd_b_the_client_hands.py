@@ -1558,8 +1558,9 @@ class TestRowICTheDesk:
     def test_the_card_says_the_peace_the_war_and_what_to_decide(self, walk):
         begin = walk["begin"]
         faces = [str(b["text"]) for b in _ic_on(begin, "DeskCard")]
-        assert any(f.startswith("THE PEACE — Win the peace: hold 45 titled provinces — your homeland, lands a "
-                                "treaty gave you, and conquests kept ") for f in faces), faces
+        # Row FUN, Session FUN-4: what a titled province is moved into the line's hover
+        assert any(f.startswith("THE PEACE — Win the peace: hold 45 titled provinces, then summon the "
+                                "Congress of Paris. You hold ") for f in faces), faces
         assert any(f.startswith("THE WAR — ") and "to hold the homeland" in f for f in faces), faces
         assert any(f.startswith("TO DECIDE — ") for f in faces), faces
         # Row FUN, Session FUN-3: the goal ladder's two lines under THE PEACE —
@@ -1579,10 +1580,11 @@ class TestRowICTheDesk:
         window = _ic_rect_of(_ic_on(begin, "BottomLeftUI"))
         assert card[0] >= window[2], (card, window)             # beside the command window, never on it
         # Row FUN, Session FUN-3: the goal ladder's two lines (NEXT GOAL, two lines; IF JUDGED
-        # TODAY, one) take the card from 54% to about 66% of the view's height at the user's
-        # 5120×1377, scale 1.8 — the ceiling 0.6 → 0.7 (one line to reverse: the board into
-        # the NEXT GOAL line's hover).
-        assert 30 <= card[1] and card[2] <= width and card[3] <= height * 0.7, card
+        # TODAY, one) took the card from 54% to about 66% of the view's height at the user's
+        # 5120×1377, scale 1.8 — the ceiling 0.6 → 0.7. Row FUN, FUN-4 (FUN4-32, M4): on a
+        # short view the card takes the width the view has (IC_CARD_SHORT_VIEW) and its rows
+        # stand on one line — the ceiling back to 0.6.
+        assert 30 <= card[1] and card[2] <= width and card[3] <= height * 0.6, card
         head = [t for t in begin["texts"] if str(t["text"]) == "IMPERIAL COMMAND"]
         assert head and head[0]["rect"][1] >= 36, head          # the window's header stands under the top bar
         for key in ("begin", "ic_row", "ic_folded", "ic_unfolded", "ic_danger", "ic_end_turn", "ic_door"):
@@ -1613,21 +1615,25 @@ class TestRowICTheDesk:
         assert danger.get("map_dangers") == ["Rhineland"], (danger.get("map_dangers"), walk.get("ic_answered"))
         # lever L3 (reader 2: "the red triangle on the map has no name"): the mark wears it
         assert danger.get("map_danger_names") == ["Rhineland"], danger.get("map_danger_names")
-        # lever L2 (all three readers: "the ! is not explained"): said under the card's rows …
-        assert "! can cost you when the turn ends" in _pw_said(danger)
+        # row FUN, FUN-4 (the user at play: "some items have ! in front of them"): the plate says it
+        assert danger.get("map_danger_plates") == ["Rhineland in danger"], danger.get("map_danger_plates")
+        # lever L2 (all three readers: "the ! is not explained"), then row FUN, FUN-4 (December 8,
+        # 2026 — the user at play: "some items have ! in front of them"): the row says it in words
         faces = [str(b["text"]) for b in _ic_on(danger, "DeskCard")]
-        assert any(re.match(r"\d+\. ! Nothing holds Rhineland — Mack \(", f) and f.endswith("one march away.")
+        assert any(re.match(r"\d+\. Urgent: Nothing holds Rhineland — Mack \(", f) and f.endswith("one march away.")
                    for f in faces), faces
+        assert not any(re.match(r"(\d+\. )?! ", f) for f in faces), faces
+        assert "can cost you when the turn ends" not in _pw_said(danger)   # no key is left to read
         stop = walk["ic_end_turn"]
         assert not _ic_sent_an_order(stop) and not _modal(stop)            # the turn did not end
         assert "EndTurnButton" in str(stop.get("focus") or "")
         listed = [str(b["text"]) for b in _ic_on(stop, "TurnEndList")]
-        assert any(f.startswith("! Nothing holds Rhineland") for f in listed), listed
+        assert any(f.startswith("Urgent: Nothing holds Rhineland") for f in listed), listed
+        assert not any(f.startswith("! ") for f in listed), listed
         said = _pw_said(stop)
         assert "Still to decide before the turn ends — " in said
         # no action is left (two marches spent four): the one remedy in hand is said
         assert "No actions are left — Take back (Ctrl+Z) undoes your last order." in said
-        assert "(! can cost you when the turn ends)" in said                # … and in the list's head
         assert "Press End Turn again, or Enter, to end the turn anyway." in said
         # lever L6 (both readings: the log's last reply showed above the list, cut off): the
         # list's panel covers the log's whole room — from under the marshals to the line
@@ -1715,6 +1721,17 @@ def ic_dir_walk(tmp_path_factory) -> dict:
                    if str(b["text"]).startswith("1. Your corps with no orders can march on Vienna"))
         states["goal_row"] = _ic_press(run, row)
         states["goal_esc"] = _act(run, "key Escape")
+        # FUNB6-37 (row FUN, FUN-4): a list whose read is lost twice says so and
+        # offers to read it again; the press reads it (the army's Hold, as above).
+        # Its own test reports a step that fails here; the walk's go on.
+        try:
+            _act(run, "click Army of Italy · 2 corps")
+            _act(run, "fail_next /directive_quote 2")
+            states["lost_twice"] = _act(run, "click Hold…")
+            states["read_again"] = _act(run, "click Read the list again")
+            _act(run, "key Escape")
+        except Exception as exc:  # noqa: BLE001 - `test_a_list_whose_read_is_lost_twice_...` reports it
+            states["read_again_error"] = repr(exc)
     except Exception as exc:      # noqa: BLE001 - re-raised by the class's own fixture
         states["error"] = repr(exc)
     finally:
@@ -1840,6 +1857,27 @@ class TestRowICDirectives:
         assert card["who"] == "The Army of Italy: hold" and card["members"] == ["Lannes", "Murat"]
         assert not _ic_replies_with(walk["hold"], "group")                   # a list is no order
         assert "Not given: The Army of Italy: hold — nothing was spent." in _ic_log(walk["hold_esc"])
+
+    def test_a_list_whose_read_is_lost_twice_says_so_and_reads_again(self, walk):
+        """FUNB6-37 (row FUN, FUN-4, December 8, 2026): a list whose read gets
+        no answer is read once more by itself; lost again, the card says so in
+        plain words and offers "Read the list again" — never a shut card with
+        no way on but Cancel. The press reads it, and the list stands where the
+        card stood. (Both reads are lost on purpose: `fail_next`.)"""
+        assert "read_again_error" not in walk, walk.get("read_again_error")
+        lost = walk["lost_twice"]
+        card = _ic_card(lost)
+        assert card["visible"] is True and card["rows"] == [] and card["give_disabled"] is True, card
+        assert card["offer_text"] == "Read the list again", card
+        assert card["note_text"].startswith(
+            "The list could not be read, Sire — the answer did not come. Nothing was sent or spent."), card
+        reads = [r for r in lost.get("requests") or [] if r.get("sent") == "/directive_quote"]
+        assert len(reads) == 2, lost.get("requests")                     # read once more, then said so
+        again = _ic_card(walk["read_again"])
+        assert again["who"] == "The Army of Italy: hold" and again["members"] == ["Lannes", "Murat"], again
+        assert again["give_disabled"] is False and again["offer_text"] == "", again
+        assert again["rect"][0] == pytest.approx(card["rect"][0], abs=1.0), (again["rect"], card["rect"])
+        assert not _ic_replies_with(walk["read_again"], "group")         # a list is no order
 
     def test_the_war_goal_is_named_ringed_and_its_row_opens_a_list_that_fits(self, walk):
         goal = walk["goal"]
@@ -1969,6 +2007,20 @@ def ic2_walk(tmp_path_factory) -> dict:
         x, y = _ic2_piece(states["attack_wrong"], "Mack")
         states["attack_card"] = _act(run, f"click_at {x} {y}")
         states["attack_esc"] = _act(run, "key Escape")
+        # FUNB6-37's sibling (row FUN, FUN-4): an order whose price is read and
+        # lost twice says so, and is not kept — the next click asks again. Its
+        # own test reports a step that fails here; the walk's go on.
+        try:
+            _act(run, "key Escape")                               # the group let go
+            select = _act(run, "click Murat")
+            _act(run, "fail_next /march_quotes 2")
+            x, y = _ic2_piece(select, "Mack")
+            states["quote_lost"] = _act(run, f"click_at {x} {y}")
+            _act(run, "key Escape")                               # the card
+            states["quote_again"] = _act(run, f"click_at {x} {y}")
+            _act(run, "key Escape")
+        except Exception as exc:  # noqa: BLE001 - `test_an_order_whose_price_is_lost_...` reports it
+            states["quote_error"] = repr(exc)
     except Exception as exc:      # noqa: BLE001 - re-raised by the class's own fixture
         states["error"] = repr(exc)
     finally:
@@ -2043,6 +2095,30 @@ class TestRowIC7TheButtons:
         chips = [str(b["text"]) for b in _ic_on(walk["enemy"], "OrderConfirmCard")]
         assert "Chase him · 2 actions" in chips, chips
         assert not walk["enemy"].get("off_screen") and not _pw_panel_moves(walk["enemy"])
+
+    def test_an_order_whose_price_is_lost_twice_says_so_and_is_asked_again(self, walk):
+        """FUNB6-37's sibling (row FUN, FUN-4, December 8, 2026): an order's
+        price whose read got no answer is read once more by itself; lost again,
+        the card says so in plain words — and it is not kept, so the next look
+        asks again (here the cursor resting on Mack once the card is let go)
+        and the card stands on the war office's answer. (It was kept as a
+        refusal in the api's own words, "Server timeout - please try again", for
+        the selection's life.) Both reads are lost on purpose (`fail_next`)."""
+        assert "quote_error" not in walk, walk.get("quote_error")
+        lost = walk["quote_lost"]
+        card = _ic2_order_card(lost)
+        said = card.get("said", "").split("\n")
+        assert ("The order could not be priced, Sire — the answer did not come. Click it again to ask "
+                "once more.") in said, card                              # its own sentence: nobody refused it
+        assert "Server timeout" not in card.get("said", "")
+        reads = [r for r in lost.get("requests") or [] if r.get("sent") == "/march_quotes"]
+        assert len(reads) == 2, lost.get("requests")                     # read once more, then said so
+        # not kept: the card let go, the price is asked again — the war office's own answer
+        # this time (by the walk's end Murat has spent his military action)
+        again = _ic2_order_card(walk["quote_again"])
+        assert again["title"] == "ORDERS FOR MURAT" and again["who"] == "Murat, attack Mack", again
+        assert "could not be priced" not in again["said"]
+        assert "Refused — no military action left this turn" in again["said"], again
 
     def test_the_reading_says_what_was_not_taken_and_what_enter_sends(self, walk):
         reading = _ic2_readback(walk["draft"])
@@ -2514,6 +2590,10 @@ def ic3b_walk(tmp_path_factory) -> dict:
         # Ney fills the one place: the army's task says so and offers his stand-down
         states["full"] = _act(run, "type Army of Italy under Davout, take Swabia",
                               meant="other: an army's task")
+        # FUNB6-37 (row FUN, FUN-4): the list read again after the stand-down is
+        # LOST once, on purpose — as the commit's gate lost it under its load (no
+        # answer in the 30 s a request is given); the card reads it once more
+        _act(run, "fail_next /directive_quote 1")
         states["offer"] = _act(run, "click Stand down Ney")
     except Exception as exc:      # noqa: BLE001 - re-raised by the class's own fixture
         states["error"] = repr(exc)
@@ -2635,10 +2715,14 @@ class TestRowIC12AnArmysTask:
         again = walk["offer"]
         assert "Ney stands down and awaits your orders." in _ic_log(again), _ic_log(again)
         card = _ic_card(again)
-        # (FUNB6-37, OPEN: once, under the commit's gate, this card came back with nobody ticked — the card
-        # it read is printed, so the next failure is on the record)
+        # (FUNB6-37, closed December 8, 2026: under the commit's gate this card once came back with no
+        # rows and Give shut — by the only road the client has to that card, the list's read got no
+        # answer in time; found by reading, not reproduced. The first read is lost here on purpose: the
+        # card reads the list once more by itself, and the list stands.)
         assert card["visible"] is True and card["give_disabled"] is False and card["offer_text"] == "", card
         assert "Davout" in card["members"]
+        reads = [r for r in again.get("requests") or [] if r.get("sent") == "/directive_quote"]
+        assert len(reads) == 2, again.get("requests")
         # the list drawn again stands where the first stood (the first play's "bobbing"):
         # the same x, and the same top — or, where the new list is the taller (three men
         # may now go), raised only as far as keeps its foot on the screen
@@ -2908,11 +2992,16 @@ def _ic4b_steps(run: pathlib.Path, by_button: bool) -> dict:
     states["card"] = _act(run, "click Ney")          # (his piece may stand off the small window's map)
     _act(run, "key Escape")
     states["generals"] = _act(run, "key alt+g")        # (the small window's top bar is icons)
-    two = next((b for b in _ic_on(states["generals"], "MarshalManagement")
-                if str(b.get("text") or "") == "2"), None)
-    # Ney, the second on the roll (the small window draws the roll as portraits:
-    # its number key selects him there)
-    states["generals_ney"] = _ic_press(run, two) if two else _act(run, "key 2")
+    roll = _ic_on(states["generals"], "MarshalManagement")
+    # Ney, the second on the roll: his row's "2" at the wide desk; at the small
+    # window a portrait, named by its hover ("Ney — …"). A click, the player's
+    # own gesture — re-seated by row FUN, FUN-4 (December 8, 2026): the walk
+    # pressed the key 2, which the Generals screen leaves to the command line
+    # whenever the caret stands there (`marshal_management._input`: a digit
+    # belongs to whoever has the caret), and after FUN-4's End Turn it does.
+    ney = next((b for b in roll if str(b.get("text") or "") == "2"), None) \
+        or next((b for b in roll if str(b.get("tooltip") or "").startswith("Ney — ")), None)
+    states["generals_ney"] = _ic_press(run, ney) if ney else _act(run, "key 2")
     return states
 
 
@@ -2971,12 +3060,19 @@ def _ic4b_pins(walk: dict) -> None:
     begin, given = _ic_actions(walk["begin"]), _ic_actions(walk["given"])
     if begin and given:                               # (the counter as the wide desk draws it)
         assert int(begin.split("/")[0]) - int(given.split("/")[0]) == 2, "on his own costs two actions"
-    # the morning report says what he did as the turn opened: the dispatch's
-    # own line for him (the probe keeps a step's last 80 terminal lines, and
-    # the dispatch fills them; the "as this turn opened" block printed just
-    # above it is pinned at the server's road, `strategic_reports`)
+    # the morning report says what he did as the turn opened. Re-seated by row
+    # FUN, FUN-4 "the turn diet" (December 8, 2026), on purpose: the log no
+    # longer prints the whole morning report — the report's five lines and the
+    # door to the Dispatch screen instead — so the dispatch's own line for him
+    # ("On his own: … This turn: Ney …") stands on that screen, and the log's
+    # "as this turn opened" block beneath the head says what he did ("◆ Ney
+    # struck …"), inside the probe's last 80 lines now that the whole report
+    # no longer fills them.
     morning = walk["morning"]
-    assert "On his own: make war as he sees fit. This turn: Ney " in morning, morning[-1500:]
+    own_head = "--- Your marshals on their own, as this turn opened ---"
+    assert own_head in morning, morning[-1500:]
+    assert "◆ Ney " in morning[morning.index(own_head):], morning[-1500:]
+    assert "The whole morning report: the Dispatch screen" in morning, morning[-1500:]
     assert "Tonight" not in morning
     generals = _pw_said(walk["generals_ney"]) + " " + " ".join(_pw_buttons(walk["generals_ney"]))
     assert "Bold" in generals, "his nature stands on his Generals card"

@@ -478,6 +478,12 @@ class MetaExecutor:
         from backend.game_logic import while_you_waited as _while_you_waited
         _before_the_turn = _while_you_waited.before(
             world, bool(getattr(world, "_advance_failed", False)))
+        # Row FUN, FUN-4: the report's head compares with the courts as End
+        # Turn is pressed (at war with him, in the league, an ultimatum
+        # waiting). A resumed close has no honest "before" either.
+        from backend.game_logic import turn_head as _turn_head
+        _turn_head_before = (None if getattr(world, "_advance_failed", False)
+                             else _turn_head.before(world))
         try:
             turn_result = turn_manager.end_turn(game_state)  # Pass game_state for enemy AI
         except Exception:
@@ -798,6 +804,28 @@ class MetaExecutor:
         # (`while_you_waited.digest` — the report's first word).
         if turn_result.get("while_you_waited"):
             result["while_you_waited"] = turn_result["while_you_waited"]
+
+        # Row FUN, FUN-4 "the turn diet": the report's head — five lines at
+        # most, the rest folded beneath them (`turn_head.build`). Both End
+        # Turn roads carry it (`main._apply_command_result_layers`).
+        _head = _turn_head.build(world, turn_result, _turn_head_before)
+        # Row FUN, FUN-4: a system that first touched France while the turn
+        # turned wakes (`wake.tick` latches it) and says so in one line of
+        # the report's head; with no head, the line rides as `woke`.
+        from backend.game_logic import wake as _wake
+        _woke = _wake.tick(world, int(turn_result.get("turn_ended", world.current_turn) or 0))
+        if _woke and _head:
+            _head = _turn_head.with_woke(_head, _woke)
+        elif _woke:
+            result["woke"] = [w["text"] for w in _woke]
+        if _head:
+            result["turn_head"] = _head
+        # Row FUN, FUN-4: the turn told on the map — the report's own rows,
+        # each at its province, kept until the next End Turn (`turn_marks`).
+        from backend.game_logic import turn_marks as _turn_marks
+        _own = _while_you_waited.own_battles(turn_result)
+        _turn_marks.stamp(world, turn_result.get("while_you_waited"), _head,
+                          turn_result.get("enemy_phase"), _own["first"] + _own["after"])
 
         # V2a: Include saved mild concerns (captured before advance_turn cleared them)
         if saved_mild_concerns:

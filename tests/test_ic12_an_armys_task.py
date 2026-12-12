@@ -964,7 +964,9 @@ class TestTheClientsHalf:
         assert "str(key) != dialog_name and entry.modal" in _gd_func(_gd("dialog_manager.gd"),
                                                                     "is_any_modal_open_but")
         pressed = _gd_func(main, "_on_directive_offer")
-        plain = pressed.index("_open_directive_line(line, false)")
+        # Row FUN, FUN-4 (FUNB6-37, Dec 8, 2026 — re-seated consciously): the list
+        # is read again as it was asked (a group's march keeps each man's click order)
+        plain = pressed.index('_open_directive_line(line, bool(offer.get("click", false)))')
         assert pressed.index("_directive_card_typed = typed", plain) > plain, \
             "Cancel on the plain list puts the typed line back too"
         assert '_directive_card_typed = ""' not in pressed, "Esc on the held card puts the typed line back"

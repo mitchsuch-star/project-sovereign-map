@@ -1346,7 +1346,11 @@ class TestTheReviewTheClientLane:
     def test_pw_r20_the_client_raises_no_report_window_of_its_own(self):
         result = _func(self.MAIN, "_on_command_result")
         assert '"digest_only"' not in _code(self.MAIN)
-        assert 'if wyw_news and not response.has("enemy_phase"):\n\t\t\t_pw_say_the_digest(wyw)' in result
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a turn with no
+        # enemy phase prints the report's head (its five lines) or the digest,
+        # never a window of the client's own.
+        assert ('if (wyw_news or _head_has_lines(wyw_head)) and not response.has("enemy_phase"):\n'
+                '\t\t\t_pw_say_the_digest(wyw, wyw_head)') in result
         assert "map_area.flash_regions(flash)" in _func(self.MAIN, "_pw_say_the_digest")
 
     def test_pw_r21_the_table_stays_through_review_and_back(self):
@@ -1583,7 +1587,10 @@ class TestTheReportIsTheEnemysMoves:
         terms = _src(SCRIPTS / "codex_terms.gd")
         names = re.findall(r'^\t\["([^"]+)",', terms.split("const ORDER_GRAMMAR", 1)[0], flags=re.M)
         at = names.index("The enemy's moves")
-        assert names[at - 1] == "Ending a war" and names[at + 1] == "Expedition"
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): "Envoys" (the one
+        # list of letters) files between it and "Expedition".
+        assert names[at - 1] == "Ending a war" and names[at + 1] == "Envoys"
+        assert names[at + 2] == "Expedition"
         # 61 -> 64 (row IC, directives, November 19, 2026): "Named army",
         # "Orders to several corps" and "War goal" joined the glossary.
         # 64 -> 65 (row IC, Session 3b, November 22, 2026): "An army's task".
@@ -1598,7 +1605,9 @@ class TestTheReportIsTheEnemysMoves:
         # 69 -> 70 (row FUN, FUN-B5, December 5, 2026): "The guns in a big
         # battle" — every corps' own guns and what a gun corps does more, filed
         # under G, after the Guard.
-        assert len(names) == 70 and "Order of battle" in names
+        # 70 -> 74 (row FUN, FUN-4, December 8, 2026 — the turn diet): "Envoys",
+        # "Systems that wake", "The turn on the map" and "What is coming".
+        assert len(names) == 74 and "Order of battle" in names
         horse = names.index("The horse on the battlefield")
         assert names[horse - 1] == "The guns in a big battle" and names[horse + 1] == "Intelligence levels"
         assert names[horse - 2] == "The Guard"

@@ -725,6 +725,21 @@ static func set_play_enemy_moves(on: bool) -> void:
 	_save()
 
 
+# --- Row FUN, FUN-4 (December 8, 2026): systems wake when they matter ---
+# A system's lines on the surfaces seen every turn (the top bar's chips, the
+# notice rail, the strip of what is coming) wait until it first touches France
+# (`backend/game_logic/wake.py`) and appear with one line saying what woke. On:
+# every system shows from the first turn. A client preference — the campaign's
+# own record of what woke is untouched.
+static func get_show_every_system() -> bool:
+	return bool(_config().get_value("orders", "show_every_system", false))
+
+
+static func set_show_every_system(on: bool) -> void:
+	_config().set_value("orders", "show_every_system", on)
+	_save()
+
+
 # --- Row PW: the order's card rises once, on its quote ---
 # A player's card waits the moment its quote takes (`main.gd _open_order_card`:
 # it used to rise on a placeholder and lay itself out again when the quote

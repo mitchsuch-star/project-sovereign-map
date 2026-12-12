@@ -659,7 +659,9 @@ func _build_directive(note: String) -> void:
 		_dir_label("WillNotGo", "[color=#" + Utils.COLOR_ERROR + "]Will not go:[/color]\n"
 			+ "\n".join(stays), _dir_rows)
 	_dir_sum = _dir_label("DirectiveSum", "", _dir_box)
-	if not reading:
+	# (FUNB6-37: a list with no rows — one that could not be read, or one the war
+	# office refused — has no corps to untick: the help that teaches it is not said)
+	if not reading and not rows.is_empty():
 		# (Session 3b: an army's task and a changed goal bring their own help)
 		var help := str(_dir.get("help", "")).strip_edges()
 		_dir_label("DirectiveHelp", "[color=#" + Utils.COLOR_INFO + "]"
@@ -1307,7 +1309,10 @@ func _terms(q: Dictionary) -> String:
 		var why := str(q.get("refusal", "")).strip_edges()
 		if why == "":
 			why = "the order cannot be given"
-		lines.append("[color=#" + Utils.COLOR_ERROR + "]Refused — " + why + "[/color]")
+		# (FUNB6-37's sibling: a price whose read was lost was refused by nobody —
+		# its own sentence says what happened, with no "Refused —" before it)
+		lines.append("[color=#" + Utils.COLOR_ERROR + "]" + ("" if bool(q.get("lost", false)) else "Refused — ")
+			+ why + "[/color]")
 		lines.append_array(_alt_lines(q))   # row IC, Session 2: another order may still go
 		return "\n".join(lines)
 	if bool(q.get("already", false)):

@@ -143,6 +143,9 @@ const SETTLEMENT_CRITICAL_SCRIPTS = [
 	# typed line (both loaded by path).
 	"res://scripts/simple_orders.gd",
 	"res://scripts/task_words.gd",
+	# Row FUN, FUN-4 (December 8, 2026): the strip of what is coming, beside the
+	# desk card (main.gd preloads it).
+	"res://scripts/coming_strip.gd",
 ]
 
 # Map Slices 6-7: the map renderer scripts live under scenes/, not

@@ -2100,6 +2100,18 @@ class Transport:
         return body
 
 
+def _save_turn_reply(args, out_dir, turn, response, tag: str = "") -> None:
+    """Row FUN, Session FUN-4: with `--save-turn-replies`, an End Turn's reply
+    as the client receives it, one JSON file a turn (the retry's beside it)."""
+    if not getattr(args, "save_turn_replies", False) or not isinstance(response, dict):
+        return
+    folder = Path(out_dir) / "turn_replies"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"turn_{int(turn or 0):02d}" + (f"_{tag}" if tag else "") + ".json"
+    (folder / name).write_text(json.dumps(response, indent=1, ensure_ascii=False, default=str),
+                               encoding="utf-8")
+
+
 def make_inprocess_transport(args, out_dir):
     """Set the env BEFORE the backend import — the import boots the world.
 
@@ -5508,6 +5520,7 @@ def run(args):
         # FUN-B4: a battle of the turn that waits for its card is answered
         # first; the turn's own reply is what every line below reads
         response = settle_turn_cards(transport, digest, answerer, response)
+        _save_turn_reply(args, out_dir, current_turn, response)     # row FUN, FUN-4
         _after = player_chest(transport)
         digest.command("end turn", response)
         digest.chest_window(response, _chest, _after)
@@ -5553,6 +5566,7 @@ def run(args):
             _chest = player_chest(transport)             # EA-2
             response = transport.post("/command", {"command": "end turn"})
             response = settle_turn_cards(transport, digest, answerer, response)   # FUN-B4
+            _save_turn_reply(args, out_dir, current_turn, response, "retry")   # row FUN, FUN-4
             _after = player_chest(transport)
             digest.command("end turn (retry)", response)
             digest.chest_window(response, _chest, _after)
@@ -6800,6 +6814,10 @@ def main():
                          "(tools/_standing_trace.py); the verdict lands in meta.json")
     ap.add_argument("--fresh", action="store_true",
                     help="delete the run directory first")
+    ap.add_argument("--save-turn-replies", dest="save_turn_replies", action="store_true",
+                    help="write each End Turn's reply (after its battle cards are answered) to "
+                         "<out>/<name>/turn_replies/turn_NN.json (row FUN, Session FUN-4: the turn "
+                         "diet's measure reads what a turn tells)")
     ap.add_argument("--record-desk", dest="record_desk", action="store_true",
                     help="record the desk (THE PEACE, NEXT GOAL, the turn-44 board, THE WAR, "
                          "TO DECIDE) at each turn's head as a `desk` row in digest.jsonl — "

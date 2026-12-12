@@ -483,6 +483,11 @@ func update_notifications(notifications: Array, silent: bool = false):
 	# news, and ringing once per row at the door was why the rail was left
 	# empty until the first response. A row that arrives on a later (default,
 	# non-silent) call still rings, exactly as before.
+	# Row FUN, FUN-4 (Dec 8, 2026): a sleeping system's notices wait — every
+	# row is kept, those of the systems awake are drawn, and a row hidden is
+	# not marked seen, so it rings on the turn it first shows.
+	_raw_notifications = notifications.duplicate()
+	notifications = _awake_rows(notifications)
 	for notif in notifications:
 		var nid := str(notif.get("id", ""))
 		if nid != "" and not _audio_seen_ids.has(nid):
@@ -502,6 +507,46 @@ func update_notifications(notifications: Array, silent: bool = false):
 	_render_rail()
 	_refresh_visibility()
 
+
+
+# ═══ Row FUN, FUN-4 (Dec 8, 2026): systems wake when they matter ═══════════
+# main.gd names the notice types of the systems still asleep (the reply's
+# `wake`, or none when Settings shows every system from the first turn); the
+# rail keeps every row the server sent and shows the rest.
+var _raw_notifications: Array = []
+var _hidden_types: Dictionary = {}
+
+
+func set_hidden_types(types: Array, refill: bool = false) -> void:
+	var wanted := {}
+	for t in types:
+		wanted[str(t)] = true
+	if wanted == _hidden_types:
+		return
+	_hidden_types = wanted
+	if refill:
+		# the player's own switch (Settings) shows them: not news — each row
+		# now shown is seen without the bell, then the rail is drawn again
+		for row in _awake_rows(_raw_notifications):
+			if row is Dictionary and str((row as Dictionary).get("id", "")) != "":
+				_audio_seen_ids[str((row as Dictionary).get("id", ""))] = true
+		update_notifications(_raw_notifications)
+
+
+func hidden_types() -> Array:
+	"""The notice types hidden now (read by the driven tests)."""
+	return _hidden_types.keys()
+
+
+func _awake_rows(rows: Array) -> Array:
+	if _hidden_types.is_empty():
+		return rows
+	var out: Array = []
+	for row in rows:
+		if row is Dictionary and _hidden_types.has(str((row as Dictionary).get("type", ""))):
+			continue
+		out.append(row)
+	return out
 
 func _render_rail() -> void:
 	"""The rail's icons: the first MAX_VISIBLE_ICONS of the rail's notices —
@@ -1051,10 +1096,16 @@ func _on_show_on_map_pressed(region: String) -> void:
 func _on_dismiss_pressed(notification_id: String):
 	AudioManager.play("page_turn")
 	_close_expanded_panel()
+	# Row FUN, FUN-4: the rows a sleeping system holds are kept (the redraw
+	# below is given the shown rows only)
+	var kept := _raw_notifications.filter(
+		func(n): return str(n.get("id", "")) != notification_id
+	)
 	current_notifications = current_notifications.filter(
 		func(n): return str(n.get("id", "")) != notification_id
 	)
 	update_notifications(current_notifications)
+	_raw_notifications = kept
 	if api_client:
 		api_client.dismiss_notification(notification_id, func(_response): pass)
 	notification_dismissed.emit(notification_id)

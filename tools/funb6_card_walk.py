@@ -57,6 +57,7 @@ import funb5_guns_walk as G  # noqa: E402
 
 GODOT_DEFAULT = H.GODOT_DEFAULT
 COVER_LINE = "Smola's guns stand behind Mack's line: the attack falls on Mack."
+WARNED = H.WARNED          # the word in front of each of the staff's warnings
 SHARE_FIRST = ("Senarmont's guns, firing in from the same side, frighten about an eighth as much as guns "
                "on the field.")
 SHARE_SECOND = ("about an eighth as much as guns on the field, since Marmont's guns already fire in from "
@@ -188,10 +189,10 @@ def card_claims(job: dict, record: dict) -> list:
     if job["scene"] == "cover":
         for rest in cards:
             panel = rest["panel"]
-            warned = [line for line in panel.get("lines") or [] if str(line).startswith("! ")]
-            if not warned or warned[0] != "! " + COVER_LINE:
+            warned = [line for line in panel.get("lines") or [] if str(line).startswith(WARNED)]
+            if not warned or warned[0] != WARNED + COVER_LINE:
                 out.append(f"the card does not say first who the attack falls on: {warned[:2]}")
-            elif not small and ("! " + COVER_LINE) in (panel.get("clipped") or []):
+            elif not small and (WARNED + COVER_LINE) in (panel.get("clipped") or []):
                 out.append("the line on who the attack falls on is cut off")
     if job["scene"] == "twoguns":
         says = {}

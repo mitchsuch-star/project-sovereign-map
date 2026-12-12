@@ -322,10 +322,11 @@ class TestTheGunsOnScreen:
         close = _row_button_heights(_cards(driven, "ridden__full")[0])
         open_ = _row_button_heights(_cards(driven, "nextdoor__full")[0])
         assert 30.0 <= max(close) < max(open_), (max(close), max(open_))
-        # both warnings of the seven-corps day are on the card
+        # both warnings of the seven-corps day are on the card, each behind the card's own word
+        # (FUN4-65, row FUN, FUN-4: "Warning: ", where it was a bare "! ")
         lines = _cards(driven, "ridden__full")[0]["panel"]["lines"]
-        assert "! Murat ranks above Ney and will resent serving under him." in lines
-        assert "! Bernadotte ranks above Ney and will resent serving under him." in lines
+        assert WALK.H.WARNED + "Murat ranks above Ney and will resent serving under him." in lines
+        assert WALK.H.WARNED + "Bernadotte ranks above Ney and will resent serving under him." in lines
         # the player's own window: the panel takes what the card asks, not the whole column
         # (a road's line just set under its buttons asked a line for every letter)
         for shot in ("nextdoor__wide", "ridden__wide"):

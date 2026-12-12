@@ -756,6 +756,52 @@ def _desk(world, envelope=None):
         return None
 
 
+def _include_turn_marks(response: dict, world) -> None:
+    """Row FUN, Session FUN-4: the marks the map draws until the next End Turn
+    (`turn_marks.marks` — the turn's battles, provinces and courts, and the
+    envoys waiting). The key rides only while there is a mark (absent = none:
+    a board with nothing to mark carries the envelope it always did); the
+    client reads its absence beside `desk` as "no marks"."""
+    try:
+        from backend.game_logic import turn_marks as _turn_marks
+        rows = _turn_marks.marks(world) if world is not None else []
+    except Exception as exc:
+        _errors.report(exc, "main._include_turn_marks: turn_marks.marks")
+        rows = []
+    if rows:
+        response["turn_marks"] = rows
+
+
+def _include_coming(response: dict, world) -> None:
+    """Row FUN, Session FUN-4: the strip of what is coming (`coming.rows` —
+    each clock read from the function the game ends it by, each row tagged
+    with its system: the client hides a sleeping system's rows, `wake`). The
+    key rides only while a clock runs (absent = none); the client reads its
+    absence beside `desk` as "nothing coming"."""
+    try:
+        from backend.game_logic import coming as _coming
+        rows = _coming.rows(world) if world is not None else []
+    except Exception as exc:
+        _errors.report(exc, "main._include_coming: coming.rows")
+        rows = []
+    if rows:
+        response["coming"] = rows
+
+
+def _include_wake(response: dict, world) -> None:
+    """Row FUN, Session FUN-4: the systems that sleep, with the chips, rail
+    notices and strip rows the client hides for them (`wake.payload`). Rides
+    only while one with a surface sleeps (absent = nothing hidden)."""
+    try:
+        from backend.game_logic import wake as _wake
+        value = _wake.payload(world) if world is not None else None
+    except Exception as exc:
+        _errors.report(exc, "main._include_wake: wake.payload")
+        value = None
+    if value:
+        response["wake"] = value
+
+
 def _settle_goals(world) -> list:
     """Row FUN, Session FUN-3: the goal ladder settled at the reply seam
     (`goal_ladder.settle`, where="reply") — the goals this order met, each a
@@ -920,6 +966,7 @@ def build_base_response(world, success: bool = True, message: str = "",
         # including it made the warning claim a loss that could not happen
         # — and, when it was the only item, a warning nothing could clear.
         "pending_lapsing_count": int(world.dialogue_manager.get_lapsing_count(int(world.current_turn))),
+        "pending_free_letter_count": _free_letter_count(world),   # FUN-4: the free ones among them
         # IQ-7 review R8(d): the priced petitions among them.
         "pending_lapsing_petitions": _pending_lapsing_petitions(world),
         "pending_lapsing_moments": _pending_lapsing_moments(world),   # S14C-X26
@@ -955,6 +1002,9 @@ def build_base_response(world, success: bool = True, message: str = "",
     # key on every reply, built from the wars this envelope already holds (a
     # pure read; null with the seam down).
     response["desk"] = _desk(world, response)
+    _include_turn_marks(response, world)   # row FUN, FUN-4: the turn told on the map
+    _include_coming(response, world)       # row FUN, FUN-4: the strip of what is coming
+    _include_wake(response, world)         # row FUN, FUN-4: what the client hides while it sleeps
     if _goals_met:
         response["goals_met"] = _goals_met
     # Row IC, directives: the player's named armies, for the chips beside the
@@ -1373,6 +1423,18 @@ _COMMAND_RESULT_SIMPLE_FIELDS = (
     # what was done.
     "group",
 )
+
+
+def _free_letter_count(world) -> int:
+    """Row FUN, FUN-4: how many of `pending_lapsing_count`'s letters are FREE
+    (open borders, a pact, a gift, an alliance — `envoys.lapsing_free_count`):
+    the End Turn warning leaves them out. 0 with the seam down."""
+    try:
+        from backend.game_logic import envoys as _envoys
+        return int(_envoys.lapsing_free_count(world))
+    except Exception as exc:
+        _errors.report(exc, "main._free_letter_count: envoys.lapsing_free_count")
+        return 0
 
 
 def _marshal_audience(world):
@@ -2749,6 +2811,13 @@ def _apply_command_result_layers(response: dict, result: dict, world) -> None:
     # fog applied where it is built). The enemy-phase report opens on it.
     if result.get("while_you_waited"):
         response["while_you_waited"] = result["while_you_waited"]
+    # Row FUN, FUN-4 "the turn diet": the report's head — five lines at most,
+    # the rest folded beneath (`turn_head.build`). Both End Turn roads pass
+    # here (`/command` and the battle hand's `_the_turn_goes_on`).
+    if result.get("turn_head"):
+        response["turn_head"] = result["turn_head"]
+    if result.get("woke"):
+        response["woke"] = result["woke"]
     _include_command_tactical_events(response, result, world)
     _apply_command_popup_contract(response, result, world)
     _include_peace_ratification_summary(response, result)
@@ -3008,10 +3077,16 @@ def _digest_owns(dialogue, world) -> bool:
     dialogue on every single response cycle until it is answered — that
     valve, not the popup queue, is what turns a queue of small-court letters
     into N sequential modals. A letter the digest owns must never reach it.
+
+    Row FUN, FUN-4 ("envoys folded into one list"): nor may a FREE letter
+    from any court — open borders, a pact, a gift, an alliance
+    (`envoys.waits`). It waits in the Envoys list and opens when the player
+    opens it there (`/mailbox/activate` returns its letter whole).
     """
+    from backend.game_logic import envoys
     from backend.game_logic.envoy_digest import is_routine_small_court
 
-    return is_routine_small_court(dialogue, world)
+    return is_routine_small_court(dialogue, world) or envoys.waits(dialogue, world)
 
 
 def _quiet_letter(dialogue) -> bool:
@@ -3709,6 +3784,7 @@ def test_connection():
         "cabinet_locked_until": _cabinet_locked_until(world),   # S14E-X92
         "cabinet_locked_by": _cabinet_locked_by(world),   # S14G-6
         "pending_lapsing_count": int(world.dialogue_manager.get_lapsing_count(int(world.current_turn))),
+        "pending_free_letter_count": _free_letter_count(world),   # FUN-4: the free ones among them
         "pending_lapsing_petitions": _pending_lapsing_petitions(world),
         "pending_lapsing_moments": _pending_lapsing_moments(world),   # S14C-X26
         "pending_marshal_decisions": _pending_marshal_decisions(world),
@@ -3739,6 +3815,9 @@ def test_connection():
     # Row IC: the desk's three lines from the first frame (a HUD field, never a
     # modal carrier — the same builder every POST envelope carries).
     response["desk"] = _desk(world, response)
+    _include_turn_marks(response, world)   # row FUN, FUN-4: a loaded turn's marks, from the first frame
+    _include_coming(response, world)       # row FUN, FUN-4: the strip of what is coming
+    _include_wake(response, world)         # row FUN, FUN-4: what the client hides while it sleeps
     _armies = _named_armies(world)      # row IC: a loaded campaign's armies, from the first frame
     if _armies:
         response["armies"] = _armies
@@ -6807,6 +6886,13 @@ def _respond_to_dialogue_sync(choice, action_params=None, dialogue_id=None,
     """
     try:
         dialogue_before = world.pending_diplomatic_dialogue or {}
+        # Row FUN, FUN-4: a free letter the player answers is his open letter
+        # from here — a failed answer shows it again (the letter-book's own
+        # inline answer keeps its rule: it never raises a modal).
+        if not suppress_result_popup and (
+                dialogue_id is None or dialogue_id == dialogue_before.get("dialogue_id")):
+            from backend.game_logic import envoys as _envoys
+            _envoys.mark_opened(dialogue_before)
         # IQ-7 review pass 3 (R3-10): the button route reads the court. A
         # choice that is FREE TEXT — not a digit, not an exact option id, not
         # an exact label — names courts and matters as a typed line does, so
@@ -8342,6 +8428,7 @@ def get_pending_envoy():
         "has_pending": False,
         "pending_envoy_count": int(dm.get_mailbox_count()),
         "pending_lapsing_count": int(dm.get_lapsing_count(int(world.current_turn))),
+        "pending_free_letter_count": _free_letter_count(world),   # FUN-4: the free ones among them
         "pending_lapsing_petitions": _pending_lapsing_petitions(world),
         "pending_lapsing_moments": _pending_lapsing_moments(world),   # S14C-X26
         "pending_marshal_decisions": _pending_marshal_decisions(world),
@@ -8379,6 +8466,9 @@ def get_pending_envoy():
             # NA-5: ultimatums recover through the same popup transport —
             # the payload carries is_ultimatum so the popup renders the
             # ultimatum register.
+            # Row FUN, FUN-4: opened by the player — answered like any letter.
+            from backend.game_logic import envoys as _envoys
+            _envoys.mark_opened(current)
             result["has_pending"] = True
             result["dialogue_type"] = dtype
             result["incoming_proposal"] = _build_pending_envoy_popup_from_dialogue(
@@ -8504,6 +8594,10 @@ def activate_mailbox_item(request: MailboxActivateRequest):
 
     if dtype in ("incoming_proposal", "counter_offer",
                  "counter_offer_response", "incoming_ultimatum"):
+        # Row FUN, FUN-4: a free letter the player opens is answered like
+        # every other letter from here (`envoys.mark_opened`).
+        from backend.game_logic import envoys as _envoys
+        _envoys.mark_opened(dialogue)
         popup = _build_pending_envoy_popup_from_dialogue(world, dialogue)
         dialogue["popup_payload"] = popup.copy()
         # PC15-10 B0 (F7-3): return-only — the client shows THIS payload
@@ -9209,6 +9303,7 @@ def _diplomatic_preview_payload(
                 "cabinet_locked_by": _cabinet_locked_by(world),
                 "pending_envoy_count": int(dm.get_mailbox_count()),
                 "pending_lapsing_count": int(dm.get_lapsing_count(int(world.current_turn))),
+                "pending_free_letter_count": _free_letter_count(world),   # FUN-4: the free ones among them
                 "pending_lapsing_petitions": _pending_lapsing_petitions(world),
                 "pending_lapsing_moments": _pending_lapsing_moments(world),   # S14C-X26
                 "pending_marshal_decisions": _pending_marshal_decisions(world),
@@ -9256,6 +9351,7 @@ def _diplomatic_preview_payload(
             "cabinet_locked_by": _cabinet_locked_by(world),   # S14G-6
             "pending_envoy_count": int(world.dialogue_manager.get_mailbox_count()),
             "pending_lapsing_count": int(world.dialogue_manager.get_lapsing_count(int(world.current_turn))),
+            "pending_free_letter_count": _free_letter_count(world),   # FUN-4: the free ones among them
             "pending_lapsing_petitions": _pending_lapsing_petitions(world),
             "pending_lapsing_moments": _pending_lapsing_moments(world),   # S14C-X26
             "pending_marshal_decisions": _pending_marshal_decisions(world),

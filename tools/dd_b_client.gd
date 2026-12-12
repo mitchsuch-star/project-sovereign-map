@@ -96,6 +96,14 @@ var _run_dir := ""
 var _n := 0
 var _responses: Array = []
 var _hooked: Array = []
+# Row FUN, FUN-4 (FUNB6-37, December 8, 2026): each action's requests, by the
+# api client's own counts — when each went out and when the client fell idle
+# (ms from the action's start), so a list drawn late or not at all is on the
+# record with its timing.
+var _act_t0 := 0
+var _req_trace: Array = []
+var _req_seen: Dictionary = {}
+var _req_busy := false
 var _last_action_ms := 0
 var _quitting := false
 var _boot_scale := 0.0
@@ -150,6 +158,12 @@ func _init():
 		# report opens (a harness's default is off: its scripts read the report
 		# the moment the turn ends)
 		UiSettings._cfg.set_value("orders", "play_enemy_moves", true)
+	# Row FUN, FUN-4 (December 8, 2026): `DD_B_TEXT_SIZE=1.3` boots the run at a
+	# stored text size, as a player's settings file does (main applies it at
+	# boot); unset, the shipped 115 % (UiSettings.DEFAULT_TEXT_SIZE).
+	var own_text := OS.get_environment("DD_B_TEXT_SIZE")
+	if own_text.is_valid_float():
+		UiSettings._cfg.set_value("display", "text_size", float(own_text))
 	# Row IC, Session 2: `DD_B_READBACK=1` shows the reading under the command
 	# line as a player's game does (a harness's default is off - `UiSettings.
 	# get_readback` - so the walks before it read the line alone): the rows
@@ -217,7 +231,11 @@ func _do(action: String) -> void:
 	var t0 := Time.get_ticks_msec()
 	_hook_api()
 	_responses = []
+	_act_t0 = t0
+	_req_trace = []
+	_trace_requests(true)
 	var tail_before := _terminal_text()
+	var msgs_before := _log_messages()
 	var rec := {"n": _n, "action": action, "ok": true, "error": "", "note": ""}
 	_replay_seen = false       # row PW part 2: this action's own telling of the turn, if any
 	_replay_shot = {}
@@ -271,6 +289,21 @@ func _do(action: String) -> void:
 			_err(rec, "no clear point on %s's mark (no standing order on the map, or pieces cover it)" % rest)
 		else:
 			await _act_click_at(at, rec)
+	elif verb == "fail_next":
+		# Row FUN, FUN-4 (FUNB6-37): `fail_next /directive_quote 1` — the api
+		# client answers the next N requests to that endpoint as timed out,
+		# unsent, by a real timeout's road (`api_client.gd` `fail_next`); the
+		# action after it meets a read that is lost on purpose.
+		var fp := rest.split(" ", false)
+		var fcs: Node = current_scene
+		var fapi = fcs.get("api_client") if fcs != null and is_instance_valid(fcs) else null
+		if fp.size() != 2 or not fp[1].is_valid_int():
+			_err(rec, "fail_next wants an endpoint and a count: fail_next /directive_quote 1")
+		elif fapi == null or not is_instance_valid(fapi) or not (fapi.get("fail_next") is Dictionary):
+			_err(rec, "fail_next: the game's api client has no fail_next seam")
+		else:
+			(fapi.get("fail_next") as Dictionary)[fp[0]] = int(fp[1])
+			rec["note"] = "the next %d request(s) to %s are answered as timed out" % [int(fp[1]), fp[0]]
 	elif verb == "key":
 		await _act_key(rest, rec)
 	elif verb == "scroll":
@@ -401,7 +434,13 @@ func _do(action: String) -> void:
 		rec["off_screen"] = beyond
 	var tail_after := _terminal_text()
 	rec["terminal_new"] = _new_lines(tail_before, tail_after)
+	# Row FUN, FUN-4 (December 8, 2026): the count of the log's new lines,
+	# uncapped (`terminal_new` keeps the last 80) — the turn diet's measure
+	# reads how many lines a turn prints into the log.
+	rec["terminal_new_count"] = _new_count(msgs_before, _log_messages())
 	rec["responses"] = _responses.duplicate()
+	_trace_requests()
+	rec["requests"] = _req_trace.duplicate()
 	if verb == "type":
 		rec["reply"] = _reply_of(_responses)
 	rec["durations_ms"] = {"act": t1 - t0, "settle": Time.get_ticks_msec() - t1}
@@ -944,9 +983,38 @@ func _the_turns_battle_stands() -> bool:
 	return battle != null and bool(battle.visible)
 
 
+func _trace_requests(start: bool = false) -> void:
+	"""FUNB6-37: the api client's requests since the last look — each one sent
+	(by its endpoint's count) and each turn of the client between busy and idle,
+	ms from the action's start. `start`: only take the counts as they stand."""
+	var cs: Node = current_scene
+	if cs == null or not is_instance_valid(cs):
+		return
+	var api = cs.get("api_client")
+	if api == null or not is_instance_valid(api):
+		return
+	var counts = api.get("sent_counts")
+	var now := Time.get_ticks_msec() - _act_t0
+	if counts is Dictionary:
+		for ep in counts:
+			var was := int(_req_seen.get(ep, 0))
+			var got := int(counts[ep])
+			if not start:
+				for _k in range(was, got):
+					if _req_trace.size() < 60:
+						_req_trace.append({"sent": str(ep).get_slice("?", 0), "t": now})
+			_req_seen[ep] = got
+	var busy := bool(api.get("_request_in_flight"))
+	if busy != _req_busy:
+		if not start and _req_trace.size() < 60:
+			_req_trace.append({"busy": busy, "t": now})
+		_req_busy = busy
+
+
 func _replay_watch() -> void:
 	"""One frame of each beat of the telling, kept beside the action's own:
 	the march mid-way, the plaques once they stand (`replay_frames`)."""
+	_trace_requests()
 	if not _replay_running():
 		return
 	_replay_seen = true
@@ -1046,7 +1114,8 @@ func _on_response(data) -> void:
 			keys.append(str(k))
 	keys.sort()
 	_responses.append({"success": d.get("success"), "message": str(d.get("message", "")).left(MAX_TEXT),
-			"action": str(d.get("action", "")), "keys": keys.slice(0, 40)})
+			"action": str(d.get("action", "")), "keys": keys.slice(0, 40),
+			"t": Time.get_ticks_msec() - _act_t0})     # FUNB6-37: when it landed
 
 
 func _reply_of(responses: Array):
@@ -1189,6 +1258,7 @@ func _state() -> Dictionary:
 	# Row IC: the provinces that wear the map's standing danger mark.
 	out["map_dangers"] = _map_dangers()
 	out["map_danger_names"] = _map_danger_names()
+	out["map_danger_plates"] = _map_danger_plates()   # FUN-4: what each plate says
 	# Row IC, Session 2: where each standing order's mark stands (the arrow card's door).
 	out["order_marks"] = _order_marks()
 	# Row IC, directives: the order card's report, the provinces marked as goals
@@ -1198,6 +1268,11 @@ func _state() -> Dictionary:
 	out["map_goal_names"] = _map_goal_names()
 	out["army_chips"] = _army_chips()
 	out["turn_end"] = _turn_end_rects()
+	# Row FUN, FUN-4: the turn's marks on the map (each with its screen point),
+	# the strip of what is coming (its chips and their rects) and what sleeps.
+	out["turn_marks"] = _turn_marks_now()
+	out["coming"] = _coming_now()
+	out["sleeping"] = _sleeping_now()
 	out["open"] = _open_surfaces()
 	var fo: Control = root.gui_get_focus_owner()
 	out["focus"] = (str(fo.name) + " (" + fo.get_class() + ")") if fo != null else ""
@@ -1530,6 +1605,64 @@ func _map_goal_names() -> Array:
 	return []
 
 
+func _turn_marks_now() -> Array:
+	"""Row FUN, FUN-4: the marks the map holds, each with where it stands on
+	the screen ((-1, -1) when it is not drawn) — a hover or a press goes there."""
+	var main := _main()
+	if main == null:
+		return []
+	var map_area = main.get("map_area")
+	if map_area == null or not is_instance_valid(map_area) or not map_area.has_method("turn_marks"):
+		return []
+	var out: Array = []
+	var rows: Array = map_area.turn_marks()
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var at: Vector2 = map_area.turn_mark_point(i)
+		out.append({"kind": str(row.get("kind", "")), "region": str(row.get("region", "")),
+				"line": str(row.get("line", "")).left(MAX_TEXT), "open": str(row.get("open", "")),
+				"tone": str(row.get("tone", "")), "at": [roundf(at.x), roundf(at.y)]})
+	return out
+
+
+func _coming_now() -> Dictionary:
+	"""Row FUN, FUN-4: the strip of what is coming — shown or not, its rect, and
+	each chip's words (the turns left) with its line and door."""
+	var main := _main()
+	var strip = main.get("_coming_strip") if main != null else null
+	if strip == null or not is_instance_valid(strip):
+		return {"shown": false, "rect": [], "chips": []}
+	var chips: Array = []
+	var texts: Array = strip.chip_texts() if strip.has_method("chip_texts") else []
+	var rows: Array = strip.rows() if strip.has_method("rows") else []
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		chips.append({"kind": str(row.get("kind", "")), "turns": int(row.get("turns", -1)),
+				"line": str(row.get("line", "")).left(MAX_TEXT), "door": str((row.get("door", {}) as Dictionary).get("kind", "")) if row.get("door", {}) is Dictionary else "",
+				"text": str(texts[i]) if i < texts.size() else ""})
+	var shown: bool = (strip as Control).is_visible_in_tree()
+	return {"shown": shown, "rect": _r((strip as Control).get_global_rect()) if shown else [], "chips": chips}
+
+
+func _sleeping_now() -> Dictionary:
+	"""Row FUN, FUN-4: what sleeps — the top bar's hidden chips, the rail's
+	hidden notice types, the systems the reply's `wake` names asleep."""
+	var main := _main()
+	if main == null:
+		return {}
+	var top = main.get("top_bar")
+	var bar = main.get("notification_bar")
+	var wake = main.get("_fun4_wake")
+	var asleep: Array = []
+	if wake is Dictionary:
+		for row in (wake as Dictionary).get("asleep", []):
+			if row is Dictionary:
+				asleep.append(str((row as Dictionary).get("system", "")))
+	return {"chips": top.sleeping_chips() if top != null and top.has_method("sleeping_chips") else [],
+			"notices": bar.hidden_types() if bar != null and bar.has_method("hidden_types") else [],
+			"systems": asleep}
+
+
 func _army_chips() -> Array:
 	"""Row IC, directives: the army chips standing on the marshal row."""
 	var main := _main()
@@ -1567,6 +1700,18 @@ func _map_danger_names() -> Array:
 	var layer = map_area.get("order_layer") if map_area != null else null
 	if layer != null and layer.has_method("danger_names"):
 		return layer.danger_names()
+	return []
+
+
+func _map_danger_plates() -> Array:
+	"""Row FUN, FUN-4: what each danger mark's plate says (the name and its words)."""
+	var main := _main()
+	if main == null:
+		return []
+	var map_area = main.get("map_area")
+	var layer = map_area.get("order_layer") if map_area != null else null
+	if layer != null and layer.has_method("danger_plates"):
+		return layer.danger_plates()
 	return []
 
 
@@ -1981,6 +2126,42 @@ func _new_lines(before: String, after: String) -> Array:
 		if line.strip_edges() != "":
 			lines.append(line.strip_edges().left(1200))
 	return lines.slice(maxi(0, lines.size() - 80))
+
+
+func _log_messages() -> Array:
+	"""The log's messages as `main.add_output` keeps them (`_output_messages`):
+	the trim drops the oldest from the front and keeps the rest whole."""
+	var main := _main()
+	var kept = main.get("_output_messages") if main != null else null
+	return (kept as Array).duplicate() if kept is Array else []
+
+
+func _new_count(before: Array, after: Array) -> int:
+	"""The log's new non-blank lines across an action, uncapped: `after` is the
+	tail of `before` (the trim takes from the front) and then the new messages.
+	The fewest new messages that make the rest a tail of `before` are the new
+	ones; their lines are counted with the BBCode tags taken out. -1 if no
+	reading fits."""
+	var tags := RegEx.new()
+	tags.compile("\\[[^\\]]*\\]")
+	for k in range(0, after.size() + 1):
+		var keep := after.size() - k
+		if keep > before.size():
+			continue
+		var fits := true
+		for j in keep:
+			if str(after[j]) != str(before[before.size() - keep + j]):
+				fits = false
+				break
+		if not fits:
+			continue
+		var n := 0
+		for j in range(keep, after.size()):
+			for line in str(after[j]).split("\n"):
+				if tags.sub(line, "", true).strip_edges() != "":
+					n += 1
+		return n
+	return -1
 
 
 func _squash(t: String) -> String:

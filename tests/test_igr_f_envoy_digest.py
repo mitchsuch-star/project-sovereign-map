@@ -282,12 +282,42 @@ class TestDeliverySuppression:
         assert _valve(world) is None
         assert _valve(world) is None
 
-    def test_a_great_powers_letter_still_raises_its_modal(self):
+    def test_a_great_powers_letter_still_raises_its_modal(self, monkeypatch):
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): a great court's
+        # FREE letter (open borders lapses at no cost) now waits in the Envoys
+        # list with the small courts' (`envoys.the_letters_wait_in_one_list`);
+        # this pin keeps the seam-down road, and the two tests below pin both
+        # halves of the new rule.
+        from backend.game_logic import envoys
+        monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
         world = _world()
         _deliver(world, "Prussia", "open_borders")
         shown = _valve(world)
         assert shown is not None
         assert shown["from_nation"] == "Prussia"
+
+    def test_fun4_a_great_powers_free_letter_waits_in_the_envoys_list(self):
+        world = _world()
+        _deliver(world, "Prussia", "open_borders")
+        assert world.incoming_proposal_popup is None
+        assert _valve(world) is None
+        assert world.dialogue_manager.get_mailbox_count() == 1
+
+    def test_fun4_a_great_powers_peace_offer_still_raises_its_modal(self):
+        """An offer of peace lapses with a price — the war goes on."""
+        world = _world()
+        _deliver(world, "Prussia", "peace")
+        shown = _valve(world)
+        assert shown is not None
+        assert shown["from_nation"] == "Prussia"
+
+    def test_fun4_the_letter_book_waits_to_be_opened(self, monkeypatch):
+        world = _world()
+        _deliver(world, "Bavaria", "open_borders")
+        assert build_envoy_digest(world)["waits"] is True
+        from backend.game_logic import envoys
+        monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
+        assert build_envoy_digest(world)["waits"] is False
 
     def test_a_minors_peace_offer_still_raises_its_modal(self):
         world = _world()
@@ -327,6 +357,13 @@ class TestPopupSlotMirrorsTheActiveDialogue:
     def test_the_answer_the_client_would_send_is_accepted(self, monkeypatch):
         """End to end through the real guard, not just an id comparison."""
         import backend.main as main_module
+        # Row FUN, FUN-4 (Dec 8, 2026 — re-seated consciously): two great
+        # courts' FREE letters now both wait in the Envoys list, so no modal is
+        # shown; the guard's road is pinned on the seam-down board it was
+        # written for (and `test_the_shown_modal_is_the_answerable_dialogue`
+        # pins the head a peace offer takes from a free letter).
+        from backend.game_logic import envoys
+        monkeypatch.setattr(envoys, "the_letters_wait_in_one_list", lambda: False)
 
         world = _world()
         main_module._set_active_world(world)

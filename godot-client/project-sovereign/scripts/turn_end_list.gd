@@ -19,9 +19,7 @@ extends PanelContainer
 signal door_pressed(door: Dictionary, row_id: String)
 
 const BITES := 1
-const MARK_BITES := "!"
 const DeskLinesScript := preload("res://scripts/desk_lines.gd")
-const LEGEND := " (! can cost you when the turn ends)"
 const MAX_ROWS := 6      # the rest are counted on the last line
 
 var _box: VBoxContainer = null
@@ -79,17 +77,14 @@ func show_rows(rows: Array, closing: String, max_rows: int = MAX_ROWS) -> void:
 	_buttons.clear()
 	var shown := mini(rows.size(), clampi(max_rows, 1, MAX_ROWS))
 	# Lever L2 of the blind reading (all three readers: "the ! in front of a
-	# matter is not explained"): the head says what the mark means, while a
-	# row on show wears it.
-	var any_bites := false
-	for i in shown:
-		if int((rows[i] as Dictionary).get("tier", 0)) == BITES:
-			any_bites = true
+	# matter is not explained") put the mark's meaning in this head; row FUN,
+	# FUN-4 (December 8, 2026 — the user at play: "some items have ! in front of
+	# them"): a row that bites says it in plain words itself ("Urgent:", the
+	# card's own word, `desk_lines.gd` `urgent_word`), and the head needs no key.
 	# "Still to decide": the card's own words (TO DECIDE) — the second and
 	# third blind readings: four readers in six asked whether the card and
 	# this list were one list or two. They are one; the words say so.
-	_head.text = "Still to decide before the turn ends — %s%s. Press one to go to it." % [
-			Utils.plural(rows.size(), "matter"), LEGEND if any_bites else ""]
+	_head.text = "Still to decide before the turn ends — %s. Press one to go to it." % Utils.plural(rows.size(), "matter")
 	_head.visible = not rows.is_empty()
 	for i in shown:
 		var row: Dictionary = rows[i]
@@ -105,7 +100,7 @@ func show_rows(rows: Array, closing: String, max_rows: int = MAX_ROWS) -> void:
 		# a row with no door is a sentence, not a button: no hand, no "›", no stop for Tab
 		b.focus_mode = Control.FOCUS_ALL if has_door else Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if has_door else Control.CURSOR_ARROW
-		b.text = "%s%s%s" % [(MARK_BITES + " ") if bites else "", str(row.get("text", "")), "  ›" if has_door else ""]
+		b.text = "%s%s%s" % [DeskLinesScript.urgent_word(row), str(row.get("text", "")), "  ›" if has_door else ""]
 		var more := str(row.get("more", ""))
 		# IC3-N1's sibling (row FR, Session FR-1): a door that writes his order on
 		# the line says so — the desk's own words (`desk_lines.gd` `press_words`).
