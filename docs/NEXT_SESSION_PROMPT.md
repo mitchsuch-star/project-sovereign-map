@@ -1,8 +1,8 @@
-# NEXT SESSION PROMPT — S16: FUN5-39 at its head, then the `main.gd` split (read the first block); then row TU, Session H
+# NEXT SESSION PROMPT — S16: FUN5-81, FUN5-39 and FUN5-80 at its head, then the `main.gd` split (read the first block); then row TU, Session H
 
-## ▶ S16 — FUN5-39 at its head, then the `main.gd` split (written December 13, 2026, after FUN-5)
+## ▶ S16 — FUN5-81, FUN5-39 and FUN5-80 at its head, then the `main.gd` split (written December 13, 2026, after FUN-5)
 
-> **▶ NEXT: S16 — the `main.gd` split (CODE-6), with FUN5-39 at its head.** Its row is `docs/PRE_DEPLOY_PLAN.md`
+> **▶ NEXT: S16 — the `main.gd` split (CODE-6), with FUN5-81, FUN5-39 and FUN5-80 at its head.** Its row is `docs/PRE_DEPLOY_PLAN.md`
 > §2's S16 (moved before the deploy, right after row FUN, in FUN-1's plan the user approved, November 25, 2026); its
 > contract is `docs/CODE_HEALTH_PLAN.md` §CODE-6: `main.gd` split by the surfaces into `command_road.gd` (input,
 > completer, send), `result_renderer.gd` (the `_display_*` family), `control_return.gd` (the one stash-and-raise
@@ -12,11 +12,28 @@
 > gains a `main.gd` line cap. Nothing the player sees changes: the client's own pins and walks read the same frames
 > before and after. Open in Plan Mode (the user's standing preference).
 >
-> **Before it:** FUN-5's commit and push wait for the user's word, his game closed first (check `git log` for
-> "FUN-5"). His play of FUN-5 is owed — one question, with the steps: "Click the map-view button under the map until
+> **Before it:** FUN-5 is committed as 79acf65a and pushed (December 14, 2026, at his word "Yes, commit and push").
+> His play of FUN-5 is owed — one question, with the steps: "Click the map-view button under the map until
 > it says Sea (or press Alt+M); hover a strait's mark and a sea's name; then march a corps across a strait. Can you
 > see where your army can cross the sea, and why a crossing is closed?" Anything his play reports is filed from
-> FUN5-80 on and fixed at S16's head, before FUN5-39.
+> FUN5-81 on and fixed at S16's head, before FUN5-39 and FUN5-80. His play so far (December 14): he found the Sea
+> view ("i saw it"), asked how to open the Admiralty (Ledger, its ADMIRALTY tab, key 7), then asked "how do you
+> move navy to strait" — FUN5-81.
+>
+> **At S16's head, first — FUN5-81 (his play, December 14):** asked "how do you move navy to strait", the screen
+> has no answer. No ship is moved in this game: a fleet sails every sea where its court holds a dockyard (or keeps
+> a station), at its full strength in each, and a keel laid down at any yard joins that one fleet. The Strait of
+> Messina's hover reads "To open it, build warships at Provence (400 gold a ship); or win an ally whose fleet sails
+> the Mediterranean", while the Admiralty's keel button reads "Lay down ships (400g at Bordelais)" for the same act,
+> and the plainest way through is missing: only the fleets of courts at war with us close a strait
+> (`seas.commander_of`), so peace with Britain opens the Dardanelles, Bonifacio, Gibraltar and Messina (the Belt
+> and the Sound stay closed by the Russian fleet). Done when a closed strait's ways (`seas.strait_ways_through`)
+> say how a fleet comes to a sea, name the same yard as the keel button (`naval.build_admiralty_report`'s
+> `yards[0]`) or neither names one, and name peace with the holding court while it is at war with us — and say
+> honestly how far building is (100 to our 47; France blockaded: one keel a turn, crews worn toward readiness 50).
+> The behaviour test is `tests/test_fun5_the_sea_made_plain.py::test_a_closed_straits_ways_say_how_a_fleet_comes_to_its_sea`,
+> strict-xfail today. Sweep the class (golden rule 10): the sea plates' lines (`seas.sea_rows`), the closed
+> voyage's remedy (`naval._shut_remedy`), the refused march's card and the Map key.
 >
 > **At S16's head — FUN5-39 (`BUG_FIXES.md` §"Row FUN, Session FUN-5"):** 25 sentences a player reads still count
 > ships as "sail" ("45 sail", "{n} sail", "sail-effective", "under enemy sail") — the period's word outside a named
@@ -28,6 +45,14 @@
 > sail") are what a player may type and stay. The behaviour test is
 > `tests/test_fun5_the_sea_made_plain.py::test_no_naval_sentence_counts_ships_as_sail`, strict-xfail today — the day
 > it passes, its marker comes off. Sweep the class (golden rule 10): the Codex, the Map key, the help.
+>
+> **At S16's head — FUN5-80 (filed December 14, after FUN-5's commit):** in a new 1805 campaign every landing's
+> hover ends "Marmont at Lorraine — inland; nearest shore 3 provinces (Oldenburg) — march one there", and
+> Oldenburg is Hanover's, at peace with France: the march it asks for is refused. `naval.nearest_embark_shore`
+> (S14G-17) walks every land road; done when it walks only the provinces the nation may enter
+> (`can_enter_territory`) and names a shore it may embark from, or says none is within reach. The behaviour test is
+> `tests/test_fun5_the_sea_made_plain.py::test_the_nearest_shore_is_one_we_may_reach`, strict-xfail today. Sweep the
+> class (golden rule 10): every remedy that sends a corps to a named place.
 >
 > **Read before the split:** the ~330 references across `main.gd` and the 14–20 test files that pin its text
 > (FUN-1's measure). Every test that reads `main.gd`'s source by a function's name follows its function to its new

@@ -948,3 +948,66 @@ def test_no_naval_sentence_counts_ships_as_sail():
     player may type and are not sentences."""
     rows = _sail_sentences()
     assert rows == [], "\n".join(rows)
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "FUN5-80 OPEN — owner row FUN; landing at the head of the next part (S16's head, with "
+    "FUN5-39, before its own work; NEXT_SESSION_PROMPT's first block): the shore a landing's "
+    "hover sends a corps to is one it may march to. In the 1805 opening it names Oldenburg, "
+    "Hanover's, at peace; the day it passes, strict xfail turns it red — remove this marker then."))
+def test_the_nearest_shore_is_one_we_may_reach(world):
+    """FUN5-80 (December 14, 2026 — seen starting the game for his play):
+    with no small corps at a shore, every landing's hover ends "march one
+    there" at `naval.nearest_embark_shore`'s answer. That walk follows every
+    land road, so it may name a shore France may not enter. The shore it
+    names must be one France may march to. Asked from Lorraine, where the
+    live game's gun corps (Marmont, FUN-B5) stands, the hover's own case."""
+    from backend.game_logic.diplomacy import can_enter_territory
+    found = naval.nearest_embark_shore(world, "France", "Lorraine")
+    assert found is not None
+    steps, shore = found
+    holder = world.regions[shore].controller
+    assert holder == "France" or can_enter_territory(world, "France", holder), (
+        f"the nearest shore, {shore} ({steps} provinces), is held by {holder}, "
+        "whom France may not enter")
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "FUN5-81 OPEN — owner row FUN; landing at the head of the next part (S16's head, first — "
+    "his play's own finding — then FUN5-39 and FUN5-80; NEXT_SESSION_PROMPT's first block): a "
+    "closed strait's ways say how a fleet comes to a sea (it is never moved: it sails every sea "
+    "where its court holds a dockyard), name the same yard as the Admiralty's keel button, and "
+    "name peace with the court whose fleet holds the sea; the day it passes, strict xfail turns "
+    "it red — remove this marker then."))
+def test_a_closed_straits_ways_say_how_a_fleet_comes_to_its_sea(world):
+    """FUN5-81 (December 14, 2026 — his play of FUN-5, in his words "how do
+    you move navy to strait"): no ship is moved in this game. A fleet sails
+    every sea where its court holds a dockyard (or keeps a station), at its
+    full strength in each, and a keel laid down at any yard joins that one
+    fleet. The Strait of Messina's ways read "build warships at Provence (400
+    gold a ship); or win an ally whose fleet sails the Mediterranean": they
+    never say how a fleet comes to a sea, the Admiralty's keel button reads
+    "Lay down ships (400g at Bordelais)" for the same act, and they leave out
+    the plainest way through — only the fleets of courts at war with us close
+    a strait, so peace with Britain opens Messina (measured on the 1805
+    opening: the Dardanelles, Bonifacio, Gibraltar and Messina open; the Belt
+    and the Sound stay closed by the Russian fleet)."""
+    row = next(r for r in seas.strait_rows(world, "France")
+               if r["name"] == "the Strait of Messina")
+    assert not row["open"] and row["commander"] == "Britain", row
+    ways = str(row["ways"])
+    keel = next(c for c in naval.build_admiralty_report(world).get("chips", [])
+                if c.get("command") == "build ships")
+    label = str(keel.get("label", ""))
+    ours = sorted(naval.controlled_dockyards(world, "France"))
+    problems = []
+    if "peace" not in ways.lower():
+        problems.append("the ways never name peace with Britain, whose fleet alone closes it")
+    if "dockyard" not in ways.lower():
+        problems.append("the ways never say how a fleet comes to a sea (the seas of its dockyards)")
+    named_ways = [y for y in ours if y in ways]
+    named_keel = [y for y in ours if y in label]
+    if named_ways != named_keel:
+        problems.append(f"the ways build at {named_ways or 'no yard'}, the Admiralty's keel "
+                        f"button at {named_keel or 'no yard'}, for the same act")
+    assert problems == [], f"{ways!r} / {label!r}: " + "; ".join(problems)
