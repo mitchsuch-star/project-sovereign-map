@@ -1,0 +1,253 @@
+{
+ "_note": "Row FUN, Session FUN-5 - measure M1, the strait rule in forty-turn campaigns: the commanded script on ten seeds, every army that moved across a strait judged by the rule computed from the board at that moment, every closed verdict's commander checked to sail the sea. Bar: zero breaches of either kind (a beaten army's retreat listed apart). Written by tools/_fun5_strait_audit.py.",
+ "seeds": [
+  "historical",
+  "austerlitz",
+  "marengo",
+  "fun5-straits-01",
+  "fun5-straits-02",
+  "fun5-straits-03",
+  "fun5-straits-04",
+  "fun5-straits-05",
+  "fun5-straits-06",
+  "fun5-straits-07"
+ ],
+ "campaigns": {
+  "historical": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "austerlitz": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 46,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 9,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 9,
+    "France \u00b7 the Sound \u00b7 by Britain": 9,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 9,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 9
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 14,
+   "recorder_errors": []
+  },
+  "marengo": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "fun5-straits-01": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 113,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Belt \u00b7 by Russia": 31,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Russia": 31,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "fun5-straits-02": {
+   "exit": 0,
+   "france_provinces_t40": 29,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 46,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 9,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 9,
+    "France \u00b7 the Sound \u00b7 by Britain": 9,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 9,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 9
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 14,
+   "recorder_errors": []
+  },
+  "fun5-straits-03": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "fun5-straits-04": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "fun5-straits-05": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 41,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 8,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 8,
+    "France \u00b7 the Sound \u00b7 by Britain": 8,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 8,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 8
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 12,
+   "recorder_errors": []
+  },
+  "fun5-straits-06": {
+   "exit": 0,
+   "france_provinces_t40": 28,
+   "crossings": 0,
+   "crossings_by_court_and_strait": {},
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 16,
+   "recorder_errors": []
+  },
+  "fun5-straits-07": {
+   "exit": 0,
+   "france_provinces_t40": 26,
+   "crossings": 3,
+   "crossings_by_court_and_strait": {
+    "Naples \u00b7 the Strait of Messina": 3
+   },
+   "breaches_crossed_while_closed": [],
+   "retreats_across_a_closed_strait": [],
+   "gate_disagrees_with_rule": [],
+   "closures_seen": 51,
+   "closures_by_mover_strait_commander": {
+    "France \u00b7 the Belt \u00b7 by Britain": 10,
+    "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+    "France \u00b7 the Sound \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+    "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+    "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+   },
+   "breaches_closed_by_a_fleet_not_sailing_it": [],
+   "closures_the_rule_calls_open": [],
+   "copy_world_events": 19,
+   "recorder_errors": []
+  }
+ },
+ "_totals": {
+  "crossings": 3,
+  "closures_seen": 552,
+  "breaches_crossed_while_closed": 0,
+  "breaches_closed_by_a_fleet_not_sailing_it": 0,
+  "retreats_across_a_closed_strait": 0,
+  "gate_disagrees_with_rule": 0,
+  "closures_the_rule_calls_open": 0,
+  "recorder_errors": 0,
+  "failed_campaigns": []
+ },
+ "_bar_met": true
+}

@@ -543,7 +543,9 @@ def test_fill_mode_cycle_rides_the_single_uniform():
     source = _read(BASE_GD)
     # Row FUN, FUN-2 (November 26, 2026): a fourth mode, "Who fears you" (each court
     # painted by its fear of France) — the same one uniform write and palette upload.
-    assert 'const MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear"]' in source
+    # Row FUN, FUN-5 (December 12, 2026): a fifth, "sea" — who holds each sea, and
+    # the straits; the cycle skips it while no sea rows ride the overlay.
+    assert 'const MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear", "sea"]' in source
     strengths_block = source.split("const MAP_FILL_MODE_STRENGTHS := {", 1)[1].split("\n}", 1)[0]
     assert '"blended": OWNER_FILL_STRENGTH' in strengths_block
     political = float(re.search(r'"political": ([0-9.]+)', strengths_block).group(1))

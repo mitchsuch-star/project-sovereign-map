@@ -350,11 +350,11 @@ class TestAnOldSaveComesAshore:
 
     def test_a_new_save_moves_nothing(self):
         assert ws.reconcile_saved_registry_corrections(_scenario_world()) == {
-            "coast": 0, "dockyards": 0}
+            "coast": 0, "dockyards": 0, "stations": 0}
 
     def test_the_count_is_honest(self):
         assert ws.reconcile_saved_registry_corrections(self._old_world()) == {
-            "coast": 3, "dockyards": 3}
+            "coast": 3, "dockyards": 3, "stations": 0}
 
     def test_a_replacement_already_listed_is_not_doubled(self):
         world = _scenario_world()
@@ -369,7 +369,7 @@ class TestAnOldSaveComesAshore:
         world = self._old_world()
         world.regions["Belgium"] = world.regions.pop("Flanders")
         assert ws.reconcile_saved_registry_corrections(world) == {
-            "coast": 0, "dockyards": 0}
+            "coast": 0, "dockyards": 0, "stations": 0}
         assert world.fleets["Holland"]["dockyards"] == ["Amsterdam"]
 
 
@@ -512,15 +512,31 @@ class TestTheExpeditionIsButtons:
 
     def test_the_panel_names_the_real_road(self, monkeypatch):
         """The region panel's withheld landing chip said "march one there"
-        at the boot, when the only corps under the lift is the Guard."""
+        at the boot, when the only corps under the lift is the Guard.
+
+        CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026): a fleet counts only in its
+        own seas now, so an enemy shore on a sea our ships do not sail (the
+        Baltic: no yard of ours on it) gives THAT reason first — no corps of
+        any size could land there — and every other enemy shore the real
+        road's line, as before."""
+        from backend.game_logic import seas
         _board_env(monkeypatch)
         blocked = naval.expedition_blocked_reasons(M.world, "France")
         line = naval.no_small_corps_line(M.world, "France")
+        smap = seas.fleet_seas_map(M.world)
         at_war = [r for r, why in blocked.items()
                   if M.world.is_at_war("France", M.world.regions[r].controller)]
         assert at_war
+        far = []
         for region in at_war:
-            assert blocked[region] == line, region
+            reach = naval.shore_out_of_reach_reason(M.world, "France", region, smap)
+            if reach:
+                far.append(region)
+                assert blocked[region] == reach, region
+                assert reach.startswith("our ships do not sail "), reach
+            else:
+                assert blocked[region] == line, region
+        assert far and len(far) < len(at_war), (far, at_war)
         assert "march one there" not in line
 
 
@@ -725,7 +741,9 @@ class TestTheAdmiraltyOpensWithItsOrders:
         assert orders < text.index("The Continental System")
         assert orders < text.index("The Blockade Board")
         assert orders < text.index("The Crossings")
-        assert text.index("Fleet: 45 sail of the line") < orders
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-38): "ships of the line",
+        # the map key's words, not the period's "sail of the line".
+        assert text.index("Fleet: 45 ships of the line") < orders
 
     def test_the_boot_prices_the_commission_and_does_not_link_it(self, driven_tab):
         board = driven_tab["boards"]["boot"]

@@ -1533,10 +1533,10 @@ class TestDDBX6:
             out = NV.resolve_diversion(w, "France")
         assert out.get("window"), out
         titles = [r["title"] for r in _sea_rows(w)]
-        assert f"The Strait lies open — {NV.WINDOW_TURNS} turns" in titles
+        assert f"The crossings lie open — {NV.WINDOW_TURNS} turns" in titles  # FUN5-60: "the Strait" is the seven straits' word now (the Channel's window)
         NV.get_fleet(w, "France")["window_turns"] = 1
         _naval_tick(w)
-        assert "The Strait shuts again" in [r["title"] for r in _sea_rows(w)]
+        assert "The crossings close again" in [r["title"] for r in _sea_rows(w)]
 
     def test_the_rail_carries_the_type(self):
         src = (REPO / "godot-client" / "project-sovereign" / "scripts"

@@ -200,13 +200,21 @@ const OWNER_FILL_MAX_PROVINCES: int = 128
 # write per switch, the same G4 budget shape as the palette upload. A real
 # multi-overlay map-mode system (supply/diplomatic overlays, fog decoupled
 # from the owner palette) stays owned by the DEF-12 future spec.
-const MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear"]
+const MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear", "sea"]
 const MAP_FILL_MODE_STRENGTHS := {
 	"blended": OWNER_FILL_STRENGTH,
 	"political": 0.85,
 	"terrain": 0.15,
 	"fear": 0.85,
+	"sea": 0.80,
 }
+# Row FUN, FUN-5 (December 12, 2026): "Sea" — the fifth M mode. The land is
+# drawn pale so the water reads; each sea carries a plate (who holds it against
+# us, the two fighting strengths); every sea route is tinted, not only those
+# touching our shore; the straits' marks grow and wear their names. The same
+# one palette upload as ownership (G4). A world without the sea rules sends no
+# `seas`, and the cycle skips the mode as it skips the fear mode.
+const SEA_MODE_LAND := Color(0.90, 0.87, 0.78, 1.0)
 # Row FUN, FUN-2 (November 26, 2026): "Who fears you" — the fourth M mode paints
 # each court by its fear of France (the summary's `court_fear`, the line past
 # which a court may join a league): calm parchment, amber as it nears the line,
@@ -501,6 +509,7 @@ var owner_fill_layer: TextureRect
 
 var region_nodes := {}
 var marshal_hitboxes: Array = []
+var piece_layout_version := 0   # row FUN, FUN-5 (FUN5-17): one more at each rebuild of the pieces
 var fogged_force_hitboxes: Array = []
 # S14G-19 (Pre-Deploy S14h part 2, October 26, 2026): a map LABEL is a click
 # target. The stack label ("Ney +4"), a marshal's name, a fogged force's name
@@ -530,6 +539,7 @@ var hovered_fleet := {}
 var _turn_marks: Array = []
 var hovered_turn_mark := {}
 var hovered_sea_link := {}
+var hovered_sea_mark := {}     # row FUN, FUN-5: a strait's mark or a sea's plate
 var _fleet_pieces := {}        # nation -> WarTablePiece
 var _fleet_sail_labels := {}   # nation -> Label (the sail count)
 var _sea_segments: Array = []  # [{a, b, start, end}] in world coords
@@ -582,6 +592,7 @@ var map_label_layer = null
 # labels must dodge. Cached here because the owner pushes them on every
 # layout pass, which can precede the label layer's creation.
 var _ui_avoid_global_rects: Array = []
+var _plate_extra_global_rects: Array = []   # row FUN, FUN-5 (FUN5-18): the top bar, for the seas' plates
 # WORLD-coord rects of the pieces themselves (the standees' and the legacy
 # icons' footprints) this rebuild — pushed to the label layer so province
 # labels never draw over a piece. The TEXT furniture (names, chips, sail
@@ -1507,6 +1518,7 @@ func _create_scene_layers():
 	order_layer.z_index = 60
 	order_layer.setup(self)
 	add_child(order_layer)
+	_forward_plate_rects()   # row FUN, FUN-5 (FUN5-16/18)
 
 	tooltip_layer = MapTooltipLayer.new()
 	tooltip_layer.name = "TooltipLayer"
@@ -1514,6 +1526,7 @@ func _create_scene_layers():
 	tooltip_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tooltip_layer.z_index = MAP_TOOLTIP_Z
 	add_child(tooltip_layer)
+	tooltip_layer.set_panels(_ui_avoid_global_rects)   # row FUN, FUN-5 (FUN5-22)
 
 
 func _create_owner_fill_layer():
@@ -1582,6 +1595,8 @@ func _refresh_owner_fill_palette():
 			owner_color = Utils.NATION_COLORS.get(controller, Utils.COLOR_ENEMY_DEFAULT)
 			if _map_fill_mode == "fear":
 				owner_color = fear_color(controller)
+			elif _map_fill_mode == "sea":
+				owner_color = SEA_MODE_LAND   # row FUN, FUN-5: the land pale, the water read
 		# Map Slice 7: province-level fog rides the same palette entry (legacy
 		# parity with the circle map's FogOverlay panels). rgb lerps toward the
 		# fog color by its alpha (scaled by FOG_HUE_LERP_SCALE since Slice 7.5
@@ -1786,14 +1801,42 @@ func zoom_step(zoom_in: bool) -> void:
 func cycle_map_fill_mode() -> String:
 	# Slice 7.5 (DEF-12 cheap tier): M key cycles blended -> political ->
 	# terrain. Returns the new mode key so callers can surface it.
-	var idx: int = MAP_FILL_MODE_ORDER.find(_map_fill_mode)
-	_map_fill_mode = MAP_FILL_MODE_ORDER[(idx + 1) % MAP_FILL_MODE_ORDER.size()]
 	# Row FUN, FUN-2: a world without the fear rules sends no `court_fear` —
 	# its cycle skips the fear mode rather than paint every court one slate.
-	if _map_fill_mode == "fear" and court_fear.is_empty():
-		_map_fill_mode = MAP_FILL_MODE_ORDER[0]
+	# Row FUN, FUN-5: and one without the sea rules skips the sea mode — the
+	# next mode a world can show, so a skipped fear mode never hides the sea.
+	var idx: int = MAP_FILL_MODE_ORDER.find(_map_fill_mode)
+	for _step in range(MAP_FILL_MODE_ORDER.size()):
+		idx = (idx + 1) % MAP_FILL_MODE_ORDER.size()
+		if map_fill_mode_available(str(MAP_FILL_MODE_ORDER[idx])):
+			break
+	_map_fill_mode = MAP_FILL_MODE_ORDER[idx]
 	_apply_map_fill_mode()
 	return _map_fill_mode
+
+
+func map_fill_mode_available(mode: String) -> bool:
+	"""Row FUN, FUN-5: whether this world can show `mode` — the fear mode needs
+	the fear rules (`court_fear`), the sea mode the sea rules (`seas`)."""
+	if mode == "fear":
+		return not court_fear.is_empty()
+	if mode == "sea":
+		return _has_sea_rows()
+	return MAP_FILL_MODE_ORDER.has(mode)
+
+
+func set_map_fill_mode(mode: String) -> String:
+	"""Row FUN, FUN-5: show `mode` at once (a strait's mark opens the sea map);
+	a mode this world cannot show leaves the map as it is. Returns the mode."""
+	if map_fill_mode_available(mode) and mode != _map_fill_mode:
+		_map_fill_mode = mode
+		_apply_map_fill_mode()
+	return _map_fill_mode
+
+
+func _has_sea_rows() -> bool:
+	var seas = naval_overlay.get("seas", [])
+	return seas is Array and not (seas as Array).is_empty()
 
 
 func _apply_map_fill_mode():
@@ -1807,6 +1850,11 @@ func _apply_map_fill_mode():
 	# Row FUN, FUN-2: the fear mode paints other colours — re-upload the palette
 	# (one upload, as an ownership change costs) on the way in and out of it.
 	_refresh_owner_fill_palette()
+	# Row FUN, FUN-5: the sea mode tints every sea route and grows the straits'
+	# marks — both re-read on the way in and out of it.
+	if connection_layer != null:
+		_build_connection_nodes()
+	_refresh_sea_marks()
 
 
 func fear_color(controller: String) -> Color:
@@ -1989,13 +2037,79 @@ func update_naval_overlay(overlay) -> void:
 		naval_overlay = overlay
 	else:
 		naval_overlay = {}
+	# Row FUN, FUN-5: a world that stops sending the seas (a save without the
+	# sea rules) leaves the sea mode for the first one, and says so.
+	if _map_fill_mode == "sea" and not _has_sea_rows():
+		_map_fill_mode = MAP_FILL_MODE_ORDER[0]
+		_apply_map_fill_mode()
+		map_mode_changed.emit(_map_fill_mode)
 	if connection_layer != null:
 		_build_connection_nodes()
 	_update_fleet_pieces()
+	_refresh_sea_marks()
+
+
+func _refresh_sea_marks() -> void:
+	"""Row FUN, FUN-5: the straits' marks (every mode) and the seas' plates
+	(the sea mode) from `naval_overlay.straits` / `.seas` — the backend's own
+	verdicts and words (shown = applied); none when the world has no sea rules."""
+	if order_layer == null or not order_layer.has_method("set_sea_marks"):
+		return
+	var straits: Array = []
+	var rows = naval_overlay.get("straits", [])
+	if rows is Array:
+		for i in range(rows.size()):
+			var row = rows[i]
+			if not (row is Dictionary) or not (row.get("icon", null) is Array) \
+					or (row.get("icon", []) as Array).size() < 2:
+				continue
+			var name_text := str(row.get("name", ""))
+			straits.append({"at": Vector2(float(row["icon"][0]), float(row["icon"][1])), "index": i,
+				"label": name_text.substr(0, 1).to_upper() + name_text.substr(1),
+				# FUN5-32: the sea map's second line — open or closed, and why
+				"short": Utils.humanize_nation_keys_in_text(str(row.get("short", ""))),
+				"open": bool(row.get("open", str(row.get("verdict", "")) != "shut"))})
+	var plates: Array = []
+	var seas = naval_overlay.get("seas", [])
+	if seas is Array:
+		for i in range(seas.size()):
+			var sea = seas[i]
+			if not (sea is Dictionary) or not (sea.get("plate", null) is Array) \
+					or (sea.get("plate", []) as Array).size() < 2:
+				continue
+			var head := str(sea.get("name", ""))
+			head = head.substr(0, 1).to_upper() + head.substr(1)
+			var short := str(sea.get("short", ""))
+			# Row FUN, FUN-5 (FUN5-16): every point the plate may stand at,
+			# ranked (the order layer takes the first clear of the panels)
+			var ats: Array = []
+			var cand = sea.get("plates", [])
+			if cand is Array:
+				for pt in cand:
+					if pt is Array and (pt as Array).size() >= 2:
+						ats.append(Vector2(float(pt[0]), float(pt[1])))
+			plates.append({"at": Vector2(float(sea["plate"][0]), float(sea["plate"][1])), "index": i,
+				"ats": ats,
+				"text": head + ("\n" + Utils.humanize_nation_keys_in_text(short) if short != "" else ""),
+				"closed": bool(sea.get("closed", false))})
+	order_layer.set_sea_marks(straits, plates, _map_fill_mode == "sea")
+	if map_label_layer != null and map_label_layer.has_method("set_mark_boxes") \
+			and order_layer.has_method("mark_boxes"):
+		map_label_layer.set_mark_boxes(order_layer.mark_boxes())
+
+
+func _crossing_rows() -> Array:
+	"""Row FUN, FUN-5: the crossings the map tints and answers on hover — in the
+	sea mode every voyage and strait on the map (`crossings`), otherwise those
+	touching our shore (`sea_link_verdicts`), as before."""
+	var rows = naval_overlay.get("crossings", []) if _map_fill_mode == "sea" else []
+	if not (rows is Array) or (rows as Array).is_empty():
+		rows = naval_overlay.get("sea_link_verdicts", [])
+	return rows if rows is Array else []
 
 
 func _naval_verdict_for_link(a: String, b: String) -> String:
-	var verdicts = naval_overlay.get("sea_link_verdicts", [])
+	var verdicts = _crossing_rows()   # row FUN, FUN-5
 	if not (verdicts is Array):
 		return ""
 	for entry in verdicts:
@@ -2305,6 +2419,11 @@ func _rebuild_dynamic_nodes():
 	label_hitboxes.clear()   # S14G-19: the labels are rebuilt, so are their boxes
 	_label_avoid_world_rects.clear()
 	_furniture_items.clear()
+	# Row FUN, FUN-5 (FUN5-17): the straits' marks stand clear of the pieces,
+	# so a new board is a new place for them — drawn this frame.
+	piece_layout_version += 1
+	if order_layer != null:
+		order_layer.queue_redraw()
 	var positions = _get_active_region_positions()
 
 	for region_name in positions:
@@ -2605,6 +2724,23 @@ func set_ui_avoid_rects(global_rects: Array) -> void:
 	_ui_avoid_global_rects = global_rects.duplicate()
 	if map_label_layer != null:
 		map_label_layer.set_ui_avoid_rects(_ui_avoid_global_rects)
+	# Row FUN, FUN-5 (FUN5-16): and the seas' plates stand clear of them too.
+	_forward_plate_rects()
+	# Row FUN, FUN-5 (FUN5-22): and the hover box never stands under one.
+	if tooltip_layer != null and tooltip_layer.has_method("set_panels"):
+		tooltip_layer.set_panels(_ui_avoid_global_rects)
+
+
+func set_plate_extra_rects(global_rects: Array) -> void:
+	"""Row FUN, FUN-5 (FUN5-18): what the seas' plates stand clear of beyond
+	the panels the map's names dodge — the top bar the map runs under."""
+	_plate_extra_global_rects = global_rects.duplicate()
+	_forward_plate_rects()
+
+
+func _forward_plate_rects() -> void:
+	if order_layer != null and order_layer.has_method("set_ui_avoid_rects"):
+		order_layer.set_ui_avoid_rects(_ui_avoid_global_rects + _plate_extra_global_rects)
 
 
 func _marshal_slot_offset(i: int, count: int) -> float:
@@ -3483,6 +3619,8 @@ func _edge_scroll_direction() -> Vector2:
 func _tooltip_hover_key() -> String:
 	if hovered_turn_mark.size() > 0:
 		return "t:" + str(hovered_turn_mark.get("kind", "")) + ":" + str(hovered_turn_mark.get("region", ""))
+	if hovered_sea_mark.size() > 0:
+		return "w:" + str(hovered_sea_mark.get("key", ""))   # row FUN, FUN-5
 	if hovered_marshal.size() > 0:
 		return "m:" + str(hovered_marshal.get("name", ""))
 	if hovered_fogged_force.size() > 0:
@@ -3638,6 +3776,12 @@ func _input(event):
 				if not event.double_click:
 					turn_mark_clicked.emit(hovered_turn_mark.duplicate(true))
 				return
+			# Row FUN, FUN-5: a strait's mark or a sea's plate — the first press
+			# shows the sea map; in the sea map it opens THE ADMIRALTY.
+			if hovered_sea_mark.size() > 0 and not event.shift_pressed and not event.ctrl_pressed:
+				if not event.double_click:
+					_press_sea_mark(hovered_sea_mark)
+				return
 			# CC-5: a click on a standing order's arrow opens its card — the
 			# piece (or the fog chip) under the cursor wins: it is the more
 			# particular thing, and every arrow starts at a piece's feet.
@@ -3775,6 +3919,9 @@ func _clear_hover_state():
 	hovered_turn_mark = {}   # row FUN, FUN-4
 	if order_layer != null and order_layer.has_method("set_turn_mark_hover"):
 		order_layer.set_turn_mark_hover(-1)
+	hovered_sea_mark = {}    # row FUN, FUN-5
+	if order_layer != null and order_layer.has_method("set_sea_mark_hover"):
+		order_layer.set_sea_mark_hover("")
 	_label_region_hit = ""   # S14G-19
 	_set_hovered_region("")
 	if order_layer != null:
@@ -3792,7 +3939,8 @@ func _pointer_is_blocked() -> bool:
 func _has_hover() -> bool:
 	return hovered_region != "" or hovered_marshal.size() > 0 \
 		or hovered_fogged_force.size() > 0 or hovered_fleet.size() > 0 \
-		or hovered_sea_link.size() > 0 or hovered_turn_mark.size() > 0
+		or hovered_sea_link.size() > 0 or hovered_turn_mark.size() > 0 \
+		or hovered_sea_mark.size() > 0
 
 
 func _should_handle_map_pointer_event(event) -> bool:
@@ -4757,6 +4905,8 @@ func _draw():
 		return
 	if hovered_turn_mark.size() > 0:
 		_draw_turn_mark_tooltip()   # row FUN, FUN-4
+	elif hovered_sea_mark.size() > 0:
+		_draw_sea_mark_tooltip()    # row FUN, FUN-5
 	elif hovered_marshal.size() > 0:
 		# Row PW: the selected corps' card already stands on the screen — a
 		# second box over him covers the ground the next click is meant for.
@@ -4840,6 +4990,7 @@ func _refresh_hover_state():
 	hovered_fleet = {}
 	hovered_sea_link = {}
 	hovered_turn_mark = {}
+	hovered_sea_mark = {}   # row FUN, FUN-5
 	_label_region_hit = ""
 	# Row FUN, FUN-4: a mark of the turn is drawn over everything on the map,
 	# so the eye's pick is the mark — never while an order is being given
@@ -4850,7 +5001,29 @@ func _refresh_hover_state():
 	if order_layer != null and order_layer.has_method("set_turn_mark_hover"):
 		order_layer.set_turn_mark_hover(mark_hit)
 	if mark_hit >= 0:
+		# FUN5-66 (the review of December 12): the turn's mark is the pick, so a
+		# strait's mark lit a moment ago lets go (it stayed lit under it).
+		if order_layer != null and order_layer.has_method("set_sea_mark_hover"):
+			order_layer.set_sea_mark_hover("")
 		hovered_turn_mark = _turn_marks[mark_hit]
+		_set_hovered_region("")
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		return
+	# Row FUN, FUN-5: a strait's mark (and in the sea mode a sea's plate) is
+	# drawn over the map like the turn's marks — the eye's pick, never while an
+	# order is being given (a strait is then a road like any other).
+	var sea_hit := ""
+	if not order_engaged() and _drag_pending.is_empty():
+		sea_hit = _sea_mark_under(mouse_position)
+	# FUN5-66: a mark whose row the payload no longer holds is no pick — it
+	# lit while the province under it took the hover.
+	if sea_hit != "":
+		hovered_sea_mark = _sea_mark_row(sea_hit)
+		if hovered_sea_mark.is_empty():
+			sea_hit = ""
+	if order_layer != null and order_layer.has_method("set_sea_mark_hover"):
+		order_layer.set_sea_mark_hover(sea_hit)
+	if sea_hit != "":
 		_set_hovered_region("")
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		return
@@ -5682,7 +5855,7 @@ func update_all_regions(map_data: Dictionary):
 
 
 func _naval_entry_for_link(a: String, b: String) -> Dictionary:
-	var verdicts = naval_overlay.get("sea_link_verdicts", [])
+	var verdicts = _crossing_rows()   # row FUN, FUN-5
 	if not (verdicts is Array):
 		return {}
 	for entry in verdicts:
@@ -5801,6 +5974,12 @@ func _update_fleet_pieces() -> void:
 			"fleet": entry,
 		})
 	_push_furniture()
+	# FUN5-69 (the review of December 12): the straits' marks stand clear of
+	# the fleets too (FUN5-17), and a fleet re-placed by the naval overlay
+	# alone moved under a mark that kept its old spot until the next board.
+	piece_layout_version += 1
+	if order_layer != null:
+		order_layer.queue_redraw()
 
 
 func _draw_fleet_tooltip():
@@ -5817,16 +5996,32 @@ func _draw_fleet_tooltip():
 	if admiral != "":
 		head += " — Adm. " + admiral
 	_push_tooltip_line(lines, head, Color.WHITE, 14)
-	_push_tooltip_line(lines, str(int(f.get("ships", 0))) + " sail of the line · readiness "
+	# FUN5-38: "ships of the line", the key's own words — "sail of the line"
+	# is the period's idiom (an M3b reader: "somewhat jargon")
+	_push_tooltip_line(lines, str(int(f.get("ships", 0))) + " ships of the line · readiness "
 		+ str(int(f.get("readiness", 0))), Color.WHITE)
+	# Row FUN, FUN-5 (FUN5-37): the fighting strength the sea plates add up
+	# (ships times readiness) and the seas this fleet counts in — M3's six
+	# readers could not make the plates' figures from the fleets' numbers.
+	var counts := str(f.get("counts_line", ""))
+	if counts != "":
+		for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(counts), SEA_MARK_WRAP).split("\n"):
+			_push_tooltip_line(lines, part, Utils.MAP_TEXT_GREY)
 	var posture := str(f.get("posture", "guard"))
 	_push_tooltip_line(lines, "Posture: " + ("blockade — every enemy port watched"
 		if posture == "blockade" else "guard — home waters covered"), Utils.MAP_TEXT_GREY)
 	_push_tooltip_line(lines, "Station: " + str(f.get("station", "")), Utils.MAP_TEXT_GREY)
 	var blockaded_by := str(f.get("blockaded_by", ""))
 	if blockaded_by != "":
-		_push_tooltip_line(lines, "BLOCKADED by " + Utils.display_nation_name(blockaded_by),
-			Color(0.9, 0.45, 0.4))
+		# Row FUN, FUN-5: plain words, as the top bar's line ("blockaded by
+		# Britain"); FUN5-37: and what it costs — M3b's readers saw the red
+		# line and could not tell what it did
+		var blockade_line := str(f.get("blockade_line", ""))
+		if blockade_line == "":
+			blockade_line = "Blockaded by " + Utils.display_nation_name(blockaded_by)
+		for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(blockade_line),
+				SEA_MARK_WRAP).split("\n"):
+			_push_tooltip_line(lines, part, Color(0.9, 0.45, 0.4))
 	var blockading = f.get("blockading", [])
 	if blockading is Array and blockading.size() > 0:
 		var names: Array = []
@@ -5836,7 +6031,103 @@ func _draw_fleet_tooltip():
 			Color(0.85, 0.75, 0.55))
 	_push_tooltip_spacer(lines, 6.0)
 	_push_tooltip_line(lines, "Click — THE ADMIRALTY", Color(0.85, 0.75, 0.55))
-	_draw_tooltip_lines(lines, 300.0, Color(0.08, 0.1, 0.16, 0.95), Color(0.55, 0.65, 0.85))
+	# FUN5-37: as wide as the sea marks' hover, for the line above
+	_draw_tooltip_lines(lines, 400.0, Color(0.08, 0.1, 0.16, 0.95), Color(0.55, 0.65, 0.85))
+
+
+# Row FUN, FUN-5: the straits' marks and the seas' plates — the hover says
+# the backend's own line (who holds the sea, the two fighting strengths) and,
+# for a closed strait, the ways through; the press shows the sea map, or in it
+# opens THE ADMIRALTY.
+const SEA_MARK_WRAP := 56
+
+
+func _sea_mark_under(screen_pos: Vector2) -> String:
+	if order_layer == null or not order_layer.has_method("sea_mark_at"):
+		return ""
+	return str(order_layer.sea_mark_at(screen_pos - order_layer.global_position))
+
+
+func _sea_mark_row(key: String) -> Dictionary:
+	"""The payload row behind mark `key` ("s<i>" a strait, "p<i>" a sea)."""
+	var is_strait := key.begins_with("s")
+	var rows = naval_overlay.get("straits" if is_strait else "seas", [])
+	var i := int(key.substr(1))
+	if not (rows is Array) or i < 0 or i >= (rows as Array).size() or not (rows[i] is Dictionary):
+		return {}
+	var row: Dictionary = rows[i]
+	var out := {"key": key, "kind": "strait" if is_strait else "sea",
+		"name": str(row.get("name", "")), "line": str(row.get("line", ""))}
+	if is_strait:
+		out["open"] = bool(row.get("open", str(row.get("verdict", "")) != "shut"))
+		out["ways"] = str(row.get("ways", ""))
+		out["link_a"] = str(row.get("link_a", ""))
+		out["link_b"] = str(row.get("link_b", ""))
+		out["sea_name"] = str(row.get("sea_name", ""))
+	else:
+		out["open"] = not bool(row.get("closed", false))
+		out["count"] = str(row.get("count", ""))
+	return out
+
+
+func sea_mark_screen_point(key: String) -> Vector2:
+	"""Where mark `key` stands on the screen (the driven tests hover it), or
+	(-1, -1) when it is not drawn."""
+	if order_layer == null or not order_layer.has_method("sea_mark_point"):
+		return Vector2(-1, -1)
+	var p: Vector2 = order_layer.sea_mark_point(key)
+	return p if p.x < 0 else p + order_layer.global_position
+
+
+func _press_sea_mark(mark: Dictionary) -> void:
+	if _map_fill_mode != "sea":
+		set_map_fill_mode("sea")
+		map_mode_changed.emit(_map_fill_mode)
+		return
+	sea_link_clicked.emit(str(mark.get("link_a", "")), str(mark.get("link_b", "")))
+
+
+func _draw_sea_mark_tooltip() -> void:
+	var m := hovered_sea_mark
+	var lines: Array = []
+	var open := bool(m.get("open", true))
+	var tone := Color(0.6, 0.85, 0.6) if open else Color(0.9, 0.35, 0.35)
+	if order_layer != null and order_layer.has_method("strait_tone"):
+		tone = order_layer.strait_tone(open)
+	var title := str(m.get("name", ""))
+	_push_tooltip_line(lines, title.substr(0, 1).to_upper() + title.substr(1), Color.WHITE, 14)
+	if str(m.get("kind", "")) == "strait":
+		# FUN5-32: the sea it lies on (M3's readers all asked which sea the
+		# Strait of Gibraltar answers to), and the river while it is OPEN —
+		# "an army crosses it like a river" over "is closed" read as a
+		# contradiction to two of them
+		var sea := str(m.get("sea_name", ""))
+		var head := "A strait between %s and %s" % [str(m.get("link_a", "")), str(m.get("link_b", ""))]
+		if sea != "":
+			head += ", on " + sea
+		head += ": while it is open, an army crosses it like a river"
+		for part in Utils.wrap_text(head, SEA_MARK_WRAP).split("\n"):
+			_push_tooltip_line(lines, part, Utils.MAP_TEXT_GREY)
+	_push_tooltip_spacer(lines, 4.0)
+	for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(str(m.get("line", ""))),
+			SEA_MARK_WRAP).split("\n"):
+		_push_tooltip_line(lines, part, tone, 12)
+	var ways := str(m.get("ways", ""))
+	if ways != "":
+		_push_tooltip_spacer(lines, 6.0)
+		for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(ways), SEA_MARK_WRAP).split("\n"):
+			_push_tooltip_line(lines, part, Utils.MAP_TEXT_GREY)
+	# FUN5-37: a sea's two figures, fleet by fleet (ships times readiness, an
+	# ally's at four-fifths) — the parts add up to the plate's figures
+	var count := str(m.get("count", ""))
+	if count != "":
+		_push_tooltip_spacer(lines, 6.0)
+		for part in Utils.wrap_text(Utils.humanize_nation_keys_in_text(count), SEA_MARK_WRAP).split("\n"):
+			_push_tooltip_line(lines, part, Utils.MAP_TEXT_GREY)
+	_push_tooltip_spacer(lines, 6.0)
+	_push_tooltip_line(lines, "Click — THE ADMIRALTY" if _map_fill_mode == "sea"
+		else "Click — the sea map: who holds each sea", Color(0.85, 0.75, 0.55))
+	_draw_tooltip_lines(lines, 400.0, Color(0.08, 0.1, 0.16, 0.95), tone)
 
 
 func _draw_sea_link_tooltip():
@@ -5861,9 +6152,17 @@ func _draw_sea_link_tooltip():
 		# The Admiralty's own sentence: "A–B: VERDICT — the reason". Split at
 		# the dash so the reason gets its own line rather than a 500px one.
 		var parts := line.split(" — ", false, 1)
-		_push_tooltip_line(lines, parts[0], color)
+		# Row FUN, FUN-5 (FUN5-14): the title already names the pair, so the
+		# verdict reads alone ("Closed", not "London–Normandy: closed"), and
+		# the reason begins with a capital.
+		var verdict_words := parts[0]
+		var head := verdict_words.split(": ", false, 1)
+		if head.size() > 1 and head[0].contains("–"):
+			verdict_words = head[1]
+		_push_tooltip_line(lines, verdict_words.substr(0, 1).to_upper() + verdict_words.substr(1), color)
 		if parts.size() > 1:
-			_push_tooltip_line(lines, parts[1], Color(0.8, 0.8, 0.8))
+			_push_tooltip_line(lines, parts[1].substr(0, 1).to_upper() + parts[1].substr(1),
+				Color(0.8, 0.8, 0.8))
 	_push_tooltip_spacer(lines, 6.0)
 	_push_tooltip_line(lines, "Click — THE ADMIRALTY", Color(0.85, 0.75, 0.55))
 	_draw_tooltip_lines(lines, 380.0, Color(0.08, 0.1, 0.16, 0.95), color)

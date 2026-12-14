@@ -10,7 +10,7 @@ Features:
 """
 
 from typing import Dict
-from backend.display_names import humanize_entity_name
+from backend.display_names import humanize_entity_name, terrain_where
 from backend.models.marshal import Marshal
 from backend.models.region import TERRAIN_DEFENSE_BONUS
 from backend.utils import ordinal
@@ -106,25 +106,22 @@ def _build_tactical_prefix(
     combat path to avoid duplication (Systems Audit Session 11, P1-21).
     """
     prefix = ""
+    # Row FUN, FUN-5 (December 12, 2026) — FUN4-60: the log printed each line
+    # behind a machine tag ("[Combat] Ney leads the charge! (Bold: +15%
+    # attack)"). Each line now says in plain words who gained or lost, by how
+    # much, and why — the nature, the stance, the ground — and nothing before
+    # it (`is_modifier_line` reads the shape, for the readers that skip them).
     _MESSAGES = [
-        (attacker_stance_message, "\n[Combat] "),
-        (attacker_personality_message, "\n[Combat] "),
-        (defender_stance_message, "\n[Shield] "),
-        (defender_personality_message, "\n[Shield] "),
-        (drill_bonus_message, "\n[Combat] "),
-        (iron_resolve_message, "\n[Combat] "),
-        (fortify_bonus_message, "\n[Fort] "),
-        (drilling_penalty_message, "\n[Warning] "),
-        (exhaustion_message, "\n[Alert] "),
-        (terrain_defense_message, "\n[Terrain] "),
-        (cavalry_terrain_message, "\n[Cavalry] "),
-        (cavalry_counter_message, "\n[Cavalry] "),
-        (square_cavalry_message, "\n[Shield] "),
-        (square_artillery_message, "\n[Explosion] "),
+        attacker_stance_message, attacker_personality_message,
+        defender_stance_message, defender_personality_message,
+        drill_bonus_message, iron_resolve_message, fortify_bonus_message,
+        drilling_penalty_message, exhaustion_message, terrain_defense_message,
+        cavalry_terrain_message, cavalry_counter_message,
+        square_cavalry_message, square_artillery_message,
     ]
-    for msg, icon in _MESSAGES:
+    for msg in _MESSAGES:
         if msg:
-            prefix += f"{icon}{msg}"
+            prefix += f"\n{msg}"
     if glorious_charge_message:
         prefix += f"\n{glorious_charge_message}"
 
@@ -132,12 +129,14 @@ def _build_tactical_prefix(
     atk_ca = getattr(attacker, '_display_combined_arms_atk', 0.0)
     def_ca = getattr(defender, '_display_combined_arms_def', 0.0)
     if atk_ca > 0:
-        prefix += f"\n[Combat] {attacker.name}'s combined arms coordination! (+{int(atk_ca * 100)}% attack)"
+        prefix += (f"\n{attacker.name}'s combined arms — infantry, cavalry and guns "
+                   f"together — add {int(atk_ca * 100)}% to his attack.")
     if def_ca > 0:
-        prefix += f"\n[Shield] {defender.name}'s combined arms coordination! (+{int(def_ca * 100)}% defense)"
+        prefix += (f"\n{defender.name}'s combined arms — infantry, cavalry and guns "
+                   f"together — add {int(def_ca * 100)}% to his defence.")
     atk_adj = getattr(attacker, '_display_adjacent_atk', 0.0)
     if atk_adj > 0:
-        prefix += f"\n[Combat] Adjacent allies bolster {attacker.name}'s attack! (+{int(atk_adj * 100)}%)"
+        prefix += f"\nFriendly corps next door add {int(atk_adj * 100)}% to {attacker.name}'s attack."
 
     if prefix:
         prefix += "\n"
@@ -494,15 +493,16 @@ class CombatResolver:
 
         # Generate terrain defense message
         terrain_defense_message = None
+        # FUN-5 (FUN4-60): the ground in plain words ("in the mountains").
         if terrain_bonus > 0 and fortification_bonus > 0:
-            terrain_name = terrain.replace("_", " ").title()
-            terrain_defense_message = (f"{defender.name} benefits from {terrain_name} terrain (+{int(terrain_bonus * 100)}% defense) "
-                                       f"and fortifications (+{int(fortification_bonus * 100)}% defense)")
+            terrain_defense_message = (f"{defender.name} holds {terrain_where(terrain)}: the ground adds "
+                                       f"{int(terrain_bonus * 100)}% to his defence, and fortifications "
+                                       f"{int(fortification_bonus * 100)}% more.")
         elif terrain_bonus > 0:
-            terrain_name = terrain.replace("_", " ").title()
-            terrain_defense_message = f"{defender.name} benefits from {terrain_name} terrain (+{int(terrain_bonus * 100)}% defense)"
+            terrain_defense_message = (f"{defender.name} holds {terrain_where(terrain)}: the ground adds "
+                                       f"{int(terrain_bonus * 100)}% to his defence.")
         elif fortification_bonus > 0:
-            terrain_defense_message = f"{defender.name} benefits from fortifications (+{int(fortification_bonus * 100)}% defense)"
+            terrain_defense_message = f"Fortifications add {int(fortification_bonus * 100)}% to {defender.name}'s defence."
 
         #print(f"   Defender after terrain: {defender_effective:,.0f}")
 
@@ -584,7 +584,7 @@ class CombatResolver:
         attacker_drill_bonus = getattr(attacker, 'shock_bonus', 0)
         drill_bonus_message = None
         if attacker_drill_bonus > 0:
-            drill_bonus_message = f"{attacker.name}'s drilled troops attack with +{attacker_drill_bonus * 10}% effectiveness!"
+            drill_bonus_message = f"{attacker.name}'s drilled troops add {attacker_drill_bonus * 10}% to his attack."
 
         # ════════════════════════════════════════════════════════════
         # IRON RESOLVE (MC-1c): save stacks BEFORE get_attack_modifier()
@@ -608,12 +608,14 @@ class CombatResolver:
         if exhaustion_info["penalty"] > 0:
             penalty = exhaustion_info["penalty_percent"]
             attack_num = exhaustion_info["attacks_this_turn"] + 1
-            exhaustion_message = f"{attacker.name}'s troops are exhausted from repeated attacks! ({ordinal(attack_num)} attack: -{penalty}%)"
+            exhaustion_message = (f"{attacker.name}'s men are tired from attacking again and again: "
+                                  f"this {ordinal(attack_num)} attack takes {penalty}% from his attack.")
         elif exhaustion_info["penalty"] < 0:
             # Cavalry momentum: negative penalty = bonus
             bonus = abs(exhaustion_info["penalty_percent"])
             attack_num = exhaustion_info["attacks_this_turn"] + 1
-            exhaustion_message = f"{attacker.name}'s cavalry builds momentum! ({ordinal(attack_num)} charge: +{bonus}%)"
+            exhaustion_message = (f"{attacker.name}'s cavalry gathers pace: this "
+                                  f"{ordinal(attack_num)} charge adds {bonus}% to his attack.")
 
         # ════════════════════════════════════════════════════════════
         # STANCE & PERSONALITY MODIFIER (Phase 2.7/2.8): Apply attack modifiers
@@ -637,10 +639,9 @@ class CombatResolver:
             _ap = dict(_atk_parts)
             if attacker_iron_stacks > 0 and "iron_resolve" in _ap:
                 iron_resolve_message = (
-                    f"{attacker.name}'s coiled resolve is released — "
-                    f"{attacker_iron_stacks} stack{'s' if attacker_iron_stacks != 1 else ''} "
-                    f"of patient fortification strike as one! "
-                    f"(Iron Resolve: +{factor_pct(_ap['iron_resolve'])}% attack)"
+                    f"{attacker.name} strikes out after {attacker_iron_stacks} "
+                    f"turn{'s' if attacker_iron_stacks != 1 else ''} dug in: Iron Resolve "
+                    f"adds {factor_pct(_ap['iron_resolve'])}% to his attack."
                 )
             if attacker_stance_modifier != 1.0:
                 from backend.models.marshal import Stance
@@ -650,12 +651,12 @@ class CombatResolver:
                 # Stance messages — WS-R3: a defensive stance whose cost Iron
                 # Resolve's release undid is not said to hamper anything.
                 if current_stance == Stance.AGGRESSIVE and "stance" in _ap:
-                    attacker_stance_message = (f"{attacker.name}'s AGGRESSIVE stance drives the assault! "
-                                               f"(+{factor_pct(_ap['stance'])}% attack)")
+                    attacker_stance_message = (f"{attacker.name}'s Aggressive stance adds "
+                                               f"{factor_pct(_ap['stance'])}% to his attack.")
                 elif (current_stance == Stance.DEFENSIVE and "stance" in _ap
                       and "stance_released" not in _ap):
-                    attacker_stance_message = (f"{attacker.name}'s DEFENSIVE stance hampers offensive "
-                                               f"operations (-{factor_pct(_ap['stance'])}% attack)")
+                    attacker_stance_message = (f"{attacker.name}'s Defensive stance takes "
+                                               f"{factor_pct(_ap['stance'])}% from his attack.")
 
                 # Personality-specific messages — WS-R3: the nature's figure is
                 # the factor applied (its terms multiply: +15, +5 in the
@@ -666,9 +667,11 @@ class CombatResolver:
                         # Label with the personality, not Ney's signature ability —
                         # the 1805 roster has 4 aggressive marshals and this message
                         # fires for all of them (audit 2026-07-09 fix 2.1).
-                        attacker_personality_message = f"{attacker.name}'s aggression fuels the attack! (Bold: +{_nature_pct}% total)"
+                        attacker_personality_message = (f"{attacker.name} throws everything in: being Bold "
+                                                        f"adds {_nature_pct}% to his attack, all told.")
                     else:
-                        attacker_personality_message = f"{attacker.name} leads the charge! (Bold: +{_nature_pct}% attack)"
+                        attacker_personality_message = (f"{attacker.name} leads the charge: being Bold adds "
+                                                        f"{_nature_pct}% to his attack.")
 
                 elif personality == "cautious":
                     if strength_ratio < 1.0:
@@ -690,10 +693,12 @@ class CombatResolver:
                                    f"{int(round(attacker.strength / 1000))}k against "
                                    f"{int(round(defender.strength / 1000))}k")
                                   if committed_attacker > 0 else "")
-                        attacker_personality_message = f"{attacker.name} attacks cautiously at unfavorable odds{_frame}. (Careful: -{_nature_pct}% attack)"
+                        attacker_personality_message = (f"{attacker.name} attacks warily at unfavorable odds{_frame}: "
+                                                        f"being Careful takes {_nature_pct}% from his attack.")
                     if current_stance == Stance.AGGRESSIVE:
                         if not attacker_personality_message:
-                            attacker_personality_message = f"{attacker.name} is hesitant in an attacking posture. (Careful: -{_nature_pct}% attack)"
+                            attacker_personality_message = (f"{attacker.name} is slow to attack: being Careful "
+                                                            f"takes {_nature_pct}% from his attack.")
 
         # Clear drill bonus AFTER modifier calculation (one-time use).
         # NOTE: Drill state is cleared here in combat.py rather than in marshal.py's
@@ -725,12 +730,19 @@ class CombatResolver:
             if recklessness_bonus > 0:
                 terrain_cav_mult = attacker.recklessness_terrain_scale(terrain)
                 if terrain_cav_mult != 1.0:
-                    terrain_name = terrain.replace("_", " ").title()
-                    effectiveness_pct = int(terrain_cav_mult * 100)
+                    # Row FUN, FUN-5 (FUN5-56, the review of December 12): the
+                    # ground scales his RECKLESSNESS share alone
+                    # (`get_attack_modifier`: × (1 + bonus × scale)) — "it fights
+                    # at 30% of its strength" told a player his horse had lost
+                    # seven-tenths of itself where it had lost a few percent.
+                    full_pct = int(round(recklessness_bonus * 100))
+                    now_pct = int(round(recklessness_bonus * terrain_cav_mult * 100))
                     if terrain_cav_mult > 1.0:
-                        cavalry_terrain_message = f"{attacker.name}'s cavalry thrives on {terrain_name} terrain! ({effectiveness_pct}% effectiveness)"
+                        cavalry_terrain_message = (f"{attacker.name}'s cavalry rides well {terrain_where(terrain)}: "
+                                                   f"his recklessness adds {now_pct}% to his attack, not {full_pct}%.")
                     else:
-                        cavalry_terrain_message = f"{attacker.name}'s cavalry is hampered by {terrain_name} terrain ({effectiveness_pct}% effectiveness)"
+                        cavalry_terrain_message = (f"{attacker.name}'s cavalry is slowed {terrain_where(terrain)}: "
+                                                   f"his recklessness adds {now_pct}% to his attack, not {full_pct}%.")
 
         # ════════════════════════════════════════════════════════════
         # CAVALRY vs ARTILLERY COUNTER: Cavalry devastates unscreened guns
@@ -740,8 +752,8 @@ class CombatResolver:
         cavalry_counter_message = None
         if getattr(attacker, 'cavalry', False) and getattr(defender, 'artillery', False):
             shock_multiplier *= CAVALRY_COUNTER_FACTOR
-            cavalry_counter_message = (f"{attacker.name}'s cavalry overruns {defender.name}'s gun line! "
-                                       f"(+{factor_pct(CAVALRY_COUNTER_FACTOR)}% attack)")
+            cavalry_counter_message = (f"{attacker.name}'s cavalry rides over {defender.name}'s guns, "
+                                       f"adding {factor_pct(CAVALRY_COUNTER_FACTOR)}% to his attack.")
 
         # ════════════════════════════════════════════════════════════
         # SQUARE FORMATION INTERACTIONS (Phase 7b, Session 67)
@@ -755,13 +767,13 @@ class CombatResolver:
         if getattr(defender, 'square_formation', False):
             if getattr(attacker, 'cavalry', False):
                 shock_multiplier *= SQUARE_VS_CAVALRY_FACTOR  # -40% damage
-                square_cavalry_message = (f"{defender.name}'s square holds firm! {attacker.name}'s cavalry charge "
-                                          f"is blunted. (-{factor_pct(SQUARE_VS_CAVALRY_FACTOR)}% cavalry damage)")
+                square_cavalry_message = (f"{defender.name}'s men form square and hold: {attacker.name}'s "
+                                          f"cavalry does {factor_pct(SQUARE_VS_CAVALRY_FACTOR)}% less harm.")
             elif getattr(attacker, 'artillery', False):
                 shock_multiplier *= SQUARE_VS_ARTILLERY_FACTOR  # +50% damage
-                square_artillery_message = (f"{defender.name}'s packed square is a perfect target for "
-                                            f"{attacker.name}'s guns! (+{factor_pct(SQUARE_VS_ARTILLERY_FACTOR)}% "
-                                            f"artillery damage)")
+                square_artillery_message = (f"{defender.name}'s men stand packed in square, an easy mark: "
+                                            f"{attacker.name}'s guns do {factor_pct(SQUARE_VS_ARTILLERY_FACTOR)}% "
+                                            f"more harm.")
 
         # Apply DEFENSE skill to defender protection (reduces casualties taken)
         # Higher defense = fewer casualties taken
@@ -777,7 +789,7 @@ class CombatResolver:
         defender_fortify_bonus = getattr(defender, 'defense_bonus', 0)
         if defender_fortify_bonus > 0:
             fortify_percent = int(defender_fortify_bonus * 100)  # 0.16 → 16%
-            fortify_bonus_message = f"{defender.name}'s fortified position provides +{fortify_percent}% defense!"
+            fortify_bonus_message = f"{defender.name}'s dug-in position adds {fortify_percent}% to his defence."
 
         # ════════════════════════════════════════════════════════════
         # DRILLING PENALTY (Phase 2.6): -25% defense when caught drilling
@@ -787,7 +799,7 @@ class CombatResolver:
         drilling_penalty_message = None
         is_drilling = getattr(defender, 'drilling', False) or getattr(defender, 'drilling_locked', False)
         if is_drilling:
-            drilling_penalty_message = f"{defender.name}'s drill was interrupted by the attack! (-25% defense)"
+            drilling_penalty_message = f"{defender.name} was caught at drill: 25% off his defence."
             # Cancel drill - they lose all progress. GR4: AFTER the defense
             # modifier has read it (below), unless the lever is down.
 
@@ -818,53 +830,56 @@ class CombatResolver:
 
                 # Stance messages
                 if current_stance == Stance.DEFENSIVE:
-                    defender_stance_message = (f"{defender.name}'s DEFENSIVE stance strengthens the line! "
-                                               f"(+{factor_pct(_stance_f)}% defense)")
+                    defender_stance_message = (f"{defender.name}'s Defensive stance adds "
+                                               f"{factor_pct(_stance_f)}% to his defence.")
                 elif current_stance == Stance.AGGRESSIVE:
-                    defender_stance_message = (f"{defender.name}'s AGGRESSIVE stance leaves flanks exposed "
-                                               f"(-{factor_pct(_stance_f)}% defense)")
+                    defender_stance_message = (f"{defender.name}'s Aggressive stance leaves his flanks open: "
+                                               f"{factor_pct(_stance_f)}% off his defence.")
 
                 # Personality-specific messages
                 if personality == "aggressive":
                     if current_stance == Stance.AGGRESSIVE:
                         _extra = 1.0 - _pmods.get("aggressive_stance_defense_penalty", 0)
-                        defender_personality_message = (f"{defender.name}'s reckless aggression weakens defense! "
-                                                        f"(Bold: -{factor_pct(_extra)}% additional)")
+                        defender_personality_message = (f"{defender.name} is too eager to fight to hold well: "
+                                                        f"being Bold takes a further {factor_pct(_extra)}% "
+                                                        f"from his defence.")
                     elif current_stance == Stance.DEFENSIVE:
                         _net = _stance_f * (1.0 - _pmods.get("defensive_stance_defense_penalty", 0))
-                        defender_personality_message = (f"{defender.name} chafes at defensive duty. "
-                                                        f"(Bold: +{factor_pct(_net)}% defense, not "
-                                                        f"+{factor_pct(_stance_f)}%)")
+                        defender_personality_message = (f"{defender.name} chafes at holding still: being Bold, "
+                                                        f"his stance adds {factor_pct(_net)}% to his defence, "
+                                                        f"not {factor_pct(_stance_f)}%.")
 
                 elif personality == "cautious":
                     if current_stance == Stance.DEFENSIVE:
                         # Label with the personality, not Davout's epithet — the 1805
                         # roster has 13 cautious marshals (audit 2026-07-09 fix 2.1).
                         _total = _stance_f * (1.0 + _pmods.get("defensive_stance_defense_bonus", 0))
-                        defender_personality_message = (f"{defender.name}'s methodical defense is exemplary! "
-                                                        f"(Careful: +{factor_pct(_total)}% total)")
+                        defender_personality_message = (f"{defender.name} defends with care: being Careful "
+                                                        f"adds {factor_pct(_total)}% to his defence, all told.")
                     if is_outnumbered:
                         _outn = factor_pct(1.0 + _pmods.get("outnumbered_defense_bonus", 0))
                         if not defender_personality_message:
-                            defender_personality_message = (f"{defender.name} stands firm against superior "
-                                                            f"numbers! (Careful: +{_outn}% outnumbered)")
+                            defender_personality_message = (f"{defender.name} stands firm against greater "
+                                                            f"numbers: being Careful adds {_outn}% to his "
+                                                            f"defence while outnumbered.")
                         else:
-                            defender_personality_message += f" Outnumbered bonus: +{_outn}%"
+                            defender_personality_message += (f" Outnumbered, being Careful adds "
+                                                             f"{_outn}% more.")
 
                 elif personality == "literal":
                     is_holding = getattr(defender, 'holding_position', False)
                     if is_holding:
                         _hold = factor_pct(1.0 + _pmods.get("hold_position_defense_bonus", 0))
-                        defender_personality_message = (f"{defender.name} holds the position exactly as "
-                                                        f"ordered! (Immovable: +{_hold}% defense)")
+                        defender_personality_message = (f"{defender.name} holds exactly where he was ordered: "
+                                                        f"being To the letter adds {_hold}% to his defence.")
 
                 # MC-1: Massena's "Child of Victory" — the report names why
                 # the outnumbered wall held (rides the personality message so
                 # both result-building paths carry it without new plumbing).
                 if "child_of_victory" in _dp:
-                    cov_line = (f"{defender.name} is at his best with his back to the wall! "
-                                f"(Child of Victory: +{factor_pct(_dp['child_of_victory'])}% "
-                                f"defense when outnumbered)")
+                    cov_line = (f"{defender.name} is at his best with his back to the wall: "
+                                f"Child of Victory adds {factor_pct(_dp['child_of_victory'])}% "
+                                f"to his defence while outnumbered.")
                     defender_personality_message = (
                         f"{defender_personality_message} {cov_line}"
                         if defender_personality_message else cov_line)
@@ -936,7 +951,8 @@ class CombatResolver:
             # DDB-X22 (Pre-Deploy S13b part 2): the mechanic, said before the
             # outcome in no outcome's register ("deals devastating damage"
             # stood over a charge that was thrown back).
-            glorious_charge_message = f"[Cavalry][Combat] GLORIOUS CHARGE! {attacker.name}'s cavalry strikes at double weight — and takes double in return. (2x casualties both ways)"
+            glorious_charge_message = (f"GLORIOUS CHARGE! {attacker.name}'s cavalry strikes at double weight — "
+                                       f"and takes double in return: both sides lose twice the men.")
 
         #print(f"   💀 Casualties: {attacker.name} {attacker_casualties:,}, {defender.name} {defender_casualties:,}")
 
@@ -1144,12 +1160,18 @@ class CombatResolver:
             base_description, outcome, attacker, defender,
             attacker_forced_retreat, defender_forced_retreat)
 
-        # Add forced retreat message to description if applicable
+        # Add forced retreat message to description if applicable.
+        # Row FUN, FUN-5 (FUN5-31): which way the morale went, in words — M4's
+        # blind readers read "Murat's men break (morale 21%)" as a level, not
+        # a loss, and three of six left it out (FUN4-60's who · what · which
+        # way · how much).
         retreat_message = ""
         if attacker_forced_retreat:
-            retreat_message += f"\n\n[!] {attacker.name}'s troops are BROKEN (morale {int(attacker.morale)}%)! FORCED RETREAT!"
+            retreat_message += (f"\n\n{attacker.name}'s men break: their morale falls to "
+                                f"{int(attacker.morale)}%, and they are forced to retreat.")
         if defender_forced_retreat:
-            retreat_message += f"\n\n[!] {defender.name}'s troops are BROKEN (morale {int(defender.morale)}%)! FORCED RETREAT!"
+            retreat_message += (f"\n\n{defender.name}'s men break: their morale falls to "
+                                f"{int(defender.morale)}%, and they are forced to retreat.")
 
         # MC-1 legibility rider (shown = applied): when Habsburg Resolve is
         # the ONLY reason a beaten marshal has not routed, the report says so.
@@ -1204,12 +1226,20 @@ class CombatResolver:
                 pursuit_damage = min(pursuit_damage, defender.strength - 1000)
                 defender.strength -= pursuit_damage
                 defender_casualties += pursuit_damage
+                # Row FUN, FUN-5 (FUN5-57, the review of December 12): the men
+                # who fall are the beaten marshal's, by name — "more of the
+                # enemy" told a player whose army the ENEMY ran down that his
+                # foe had lost them (the same resolver serves both sides).
                 if attacker_ability_name == "First Horseman of Europe":
-                    pursuit_message = f"[Cavalry] {attacker.name}'s '{attacker.ability['name']}' — the cavalry turns the rout into annihilation! (+{pursuit_damage:,} pursuit casualties)"
+                    pursuit_message = (f"{attacker.name}'s {attacker.ability['name']}: his cavalry turns the "
+                                       f"rout into a massacre — {pursuit_damage:,} more of {defender.name}'s men "
+                                       f"fall in the chase.")
                 elif attacker_ability_name == "Pursuit Master":
-                    pursuit_message = f"[Cavalry] {attacker.name}'s '{attacker.ability['name']}' — cavalry runs down the retreating enemy! (+{pursuit_damage:,} pursuit casualties)"
-                else:  # Vorwärts!
-                    pursuit_message = f"[Combat] {attacker.name}'s '{attacker.ability['name']}' — relentless pursuit inflicts extra casualties! (+{pursuit_damage:,} pursuit casualties)"
+                    pursuit_message = (f"{attacker.name}'s {attacker.ability['name']}: his cavalry runs down "
+                                       f"{defender.name}'s retreating men — {pursuit_damage:,} more fall in the chase.")
+                else:  # Vorwärts! (its "!" takes no colon after it)
+                    pursuit_message = (f"{attacker.name}'s {attacker.ability['name']} — a relentless chase: "
+                                       f"{pursuit_damage:,} more of {defender.name}'s men fall.")
                 if old_fox_screens:
                     pursuit_message += (
                         f" But {defender.name}'s rearguard screens the retreat — "
@@ -1247,8 +1277,8 @@ class CombatResolver:
                     attacker_casualties += _men
                 reserve_pursuit = {"side": "defender" if _broke_him else "attacker",
                                    "men": int(_men), "points": int(_points)}
-                retreat_message += (f"\n\n[Combat] The reserve pursues {_beaten.name}: "
-                                    f"+{_men:,} casualties.")
+                retreat_message += (f"\n\nThe reserve chases {_beaten.name}: "
+                                    f"{_men:,} more of his men fall.")
 
         # ════════════════════════════════════════════════════════════
         # CAVALRY RECKLESSNESS (Phase 3): Update attacker's recklessness
@@ -1271,18 +1301,21 @@ class CombatResolver:
                 new_recklessness = getattr(attacker, 'recklessness', 0)
                 if new_recklessness > old_recklessness:
                     if new_recklessness == 1:
-                        recklessness_message = f"[Cavalry] {attacker.name}'s blood is up! (Recklessness: {new_recklessness})"
+                        recklessness_message = f"{attacker.name}'s blood is up (recklessness {new_recklessness} of 4)."
                     elif new_recklessness == 2:
-                        recklessness_message = f"[Cavalry] {attacker.name} is building momentum! (Recklessness: {new_recklessness})"
+                        recklessness_message = f"{attacker.name} is gathering pace (recklessness {new_recklessness} of 4)."
                     elif new_recklessness == 3:
-                        recklessness_message = f"[Cavalry][!] {attacker.name}'s recklessness is dangerous! Glorious Charge popup next attack. (Recklessness: {new_recklessness})"
+                        recklessness_message = (f"Warning: {attacker.name}'s blood is dangerously high (recklessness "
+                                                f"{new_recklessness} of 4) — at his next attack you will be asked about a Glorious Charge.")
                     else:  # 4+
-                        recklessness_message = f"[Cavalry][!] {attacker.name} is UNCONTROLLABLE! Will auto-charge at next turn start! (Recklessness: {new_recklessness})"
+                        recklessness_message = (f"Warning: {attacker.name} is beyond holding (recklessness "
+                                                f"{new_recklessness} of 4) — he will charge without your order when the next turn begins.")
             elif attacker_lost:
                 # Lost as attacker: reset
                 if old_recklessness > 0:
                     attacker.reset_recklessness()
-                    recklessness_message = f"[Cavalry] {attacker.name}'s momentum broken by defeat. [color=#cd6b6b](Recklessness: {old_recklessness} → 0)[/color]"
+                    recklessness_message = (f"{attacker.name}'s momentum is broken by defeat. "
+                                            f"[color=#cd6b6b](recklessness {old_recklessness} → 0)[/color]")
 
         if recklessness_message:
             retreat_message += f"\n\n{recklessness_message}"

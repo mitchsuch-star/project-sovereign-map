@@ -51,6 +51,25 @@ def _stage(who="Murat", at="Rumelia", strength=14000, war=True, hold=("Croatia",
     return world, m
 
 
+def _stage_channel(who="Murat", at="Normandy", strength=14000, yard=True, britain_ships=None):
+    """Row FUN, FUN-5 (December 12, 2026): the Channel stage — Normandy, a
+    dockyard of ours (`yard=False` takes it off our yards), across the water
+    from London; `britain_ships` thins the Royal Navy so the water is ours."""
+    world = M.world
+    m = world.get_marshal(who)
+    m.location = at
+    m.strength = strength
+    if not yard:
+        rec = naval.get_fleet(world, "France")
+        rec["dockyards"] = [y for y in rec.get("dockyards", []) if y != "Normandy"]
+    if britain_ships is not None:
+        naval.get_fleet(world, "Britain")["ships"] = britain_ships
+    if hasattr(world, "_build_marshal_index"):
+        world._build_marshal_index()
+    C.refresh_view(world)
+    return world, m
+
+
 def _quote(client, marshal, dest):
     reply = client.get("/march_quotes", params={"marshal": marshal, "dest": dest}).json()
     assert reply.get("success"), reply
@@ -60,14 +79,16 @@ def _quote(client, marshal, dest):
 class TestTheWordsAreThePlayers:
 
     def test_the_landing_refusal_names_the_landing_and_the_diversion(self, client):
-        """FUN1-6: at war with the Porte, our water won, the far shore enemy —
-        the refusal names the two ways that cross, never an order that does
-        not exist."""
-        world, _ = _stage(hold=("Croatia",), at="Croatia")
-        check = naval.crossing_check(world, "France", "Rumelia", "Constantinople", mover_strength=14000)
+        """FUN1-6: at war, our water won, the far shore enemy — the refusal
+        names the two ways that cross, never an order that does not exist.
+        Row FUN, FUN-5 (December 12, 2026): Rumelia - Constantinople is a road
+        since the redraw; the pin moved to Normandy - London, the Royal Navy
+        thinned to 10 sail so the water is ours."""
+        world, _ = _stage_channel(britain_ships=10)
+        check = naval.crossing_check(world, "France", "Normandy", "London", mover_strength=14000)
         assert check["verdict"] == "landing", check
         msg = check["message"]
-        for word in ("Constantinople", "15,000", "transports", "landing", "diversion"):
+        for word in ("London", "15,000", "transports", "landing", "diversion"):
             assert word in msg, msg
         assert "break the fleet" not in msg and "Sire" not in msg, msg
 
@@ -136,72 +157,82 @@ class TestTheWordsAreThePlayers:
 
 
 class TestTheWayThroughIsAButton:
-    """`_stage()` puts Murat in Rumelia while it is still the Porte's (an enemy
-    coast he stands on — he may sail from it); `hold=("Croatia", "Rumelia")`
-    makes Rumelia ours, joined to France by land — our own soil, from which a
-    landing sails only at a dockyard."""
-
-    ABROAD = ("Croatia",)
+    """Row FUN, FUN-5 (December 12, 2026): these pins stood on Rumelia -
+    Constantinople. The redraw put the city in Europe (a plain road now) and
+    Constantinople is a shore of the Black Sea, which no French ship sails, so
+    they moved to the Channel: Normandy - London, the Descent's voyage.
+    `_stage_channel()` puts Murat in Normandy, a dockyard of ours — he may sail
+    from it; `yard=False` takes Normandy off our yards — our own soil, joined
+    to France by land, from which a landing sails only at a dockyard."""
 
     def test_the_corps_that_fits_is_offered_first(self, client):
-        world, murat = _stage(hold=self.ABROAD)
-        names = naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat")
+        world, murat = _stage_channel()
+        names = naval.landing_corps_for(world, "France", "London", prefer="Murat")
         assert names and names[0] == "Murat", names
 
     def test_a_corps_too_big_for_the_transports_is_not_offered(self, client):
-        world, murat = _stage(strength=22000, hold=self.ABROAD)
-        assert "Murat" not in naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat")
+        world, murat = _stage_channel(strength=22000)
+        assert "Murat" not in naval.landing_corps_for(world, "France", "London", prefer="Murat")
         assert "15,000" in naval.landing_blocker_line(world, murat)
 
     def test_the_emperor_never_sails(self, client):
-        world, nap = _stage(who="Napoleon", strength=12000, hold=self.ABROAD)
-        assert "Napoleon" not in naval.landing_corps_for(world, "France", "Constantinople")
+        world, nap = _stage_channel(who="Napoleon", strength=12000)
+        assert "Napoleon" not in naval.landing_corps_for(world, "France", "London")
         assert naval.landing_blocker_line(world, nap) == "the Emperor does not sail"
 
     def test_a_shore_at_peace_and_no_host_is_never_offered(self, client):
-        world, murat = _stage(war=False, hold=self.ABROAD)
-        assert naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat") == []
+        """Syria: the Porte's, at peace with us and no host — a shore of the
+        Mediterranean, which our ships sail, so the consent gate is the reason."""
+        world, murat = _stage_channel()
+        assert naval.fleet_reaches_shore(world, "France", "Syria")
+        assert naval.landing_corps_for(world, "France", "Syria", prefer="Murat") == []
         # (the review, lane B) ...nor dimmed with a reason of his own that does not apply
-        assert landing_alts(world, murat, "Constantinople", lambda line: {}) == []
+        assert landing_alts(world, murat, "Syria", lambda line: {}) == []
 
     def test_from_our_own_soil_the_reason_names_the_nearest_shore(self, client):
-        """The review's how-to was wrong here: once Rumelia is ours and joined
-        to France by land, Murat cannot sail from it — the dimmed button says
+        """The review's how-to was wrong here: on our own soil joined to France
+        by land Murat cannot sail but from a dockyard — the dimmed button says
         where he can."""
-        world, murat = _stage()
-        assert naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat") == []
+        world, murat = _stage_channel(yard=False)
+        assert naval.landing_corps_for(world, "France", "London", prefer="Murat") == []
         why = naval.landing_blocker_line(world, murat)
         assert "dockyard" in why and "nearest shore he can sail from" in why, why
 
-    def test_from_a_dockyard_any_shore_is_in_reach(self, client):
-        world, murat = _stage(at="Provence", hold=self.ABROAD)
-        assert "Murat" in naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat")
+    def test_from_a_dockyard_any_shore_of_our_seas_is_in_reach(self, client):
+        """From Provence (the Mediterranean) London (the Atlantic) is in reach:
+        our ships sail both. Constantinople, a shore of the Black Sea, is not —
+        no French ship sails it (Row FUN, FUN-5)."""
+        world, murat = _stage_channel(at="Provence")
+        assert "Murat" in naval.landing_corps_for(world, "France", "London", prefer="Murat")
+        set_diplomatic_state(world, "France", "Ottoman", "WAR", reason="test")
+        assert naval.landing_corps_for(world, "France", "Constantinople", prefer="Murat") == []
+        assert landing_alts(world, murat, "Constantinople", lambda line: {}) == []
 
     def test_landing_alts_reads_the_typed_order(self, client):
-        world, murat = _stage(hold=self.ABROAD)
+        world, murat = _stage_channel()
         seen = []
 
         def read(line):
             seen.append(line)
             return {"kind": "order", "ok": True, "ap": 2, "parts": []}
-        rows = landing_alts(world, murat, "Constantinople", read)
-        assert seen == ["land Murat in Constantinople"], seen
-        assert rows[0]["label"] == "Land Murat in Constantinople by sea", rows
+        rows = landing_alts(world, murat, "London", read)
+        assert seen == ["land Murat in London"], seen
+        assert rows[0]["label"] == "Land Murat in London by sea", rows
         assert rows[0]["ok"] and rows[0]["ap"] == 2, rows
 
     def test_a_march_refused_at_the_crossing_carries_the_landing(self, client):
         """FUN1-6: the click road's card — refused, with the landing as its
         button (the refused card draws `alts`)."""
-        _stage(hold=self.ABROAD)
-        q = _quote(client, "Murat", "Constantinople")
+        _stage_channel()
+        q = _quote(client, "Murat", "London")
         assert not q["ok"], q
-        assert q.get("crossing", {}).get("to") == "Constantinople", q.get("crossing")
+        assert q.get("crossing", {}).get("to") == "London", q.get("crossing")
         rows = {a.get("command"): a for a in q.get("alts") or []}
-        assert "land Murat in Constantinople" in rows, q.get("alts")
+        assert "land Murat in London" in rows, q.get("alts")
 
     def test_from_our_own_soil_the_card_dims_the_landing_and_says_why(self, client):
-        _stage()
-        q = _quote(client, "Murat", "Constantinople")
+        _stage_channel(yard=False)
+        q = _quote(client, "Murat", "London")
         assert not q["ok"], q
         row = next(a for a in q.get("alts") or [] if a.get("id") == "land")
         assert row["ok"] is False and "nearest shore he can sail from" in row["refusal"], row

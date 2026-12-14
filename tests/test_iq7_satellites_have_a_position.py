@@ -471,7 +471,8 @@ class TestT3ReliefGrantShownEqualsApplied:
         assert terms["loyalty_gain"] == expected and f"loyalty +{expected}" in terms["grant_line"]
         assert V.reprice_petition(w, PLAYER, "Switzerland", terms)["loyalty_gain"] == expected
         res = V.grant_petition(w, "Switzerland", PLAYER, terms)
-        assert res["loyalty_gain"] == expected and f"Loyalty +{expected} (60 → {60 + expected})" in res["message"]
+        assert (res["loyalty_gain"] == expected
+                and f"Switzerland's loyalty +{expected} (60 → {60 + expected})" in res["message"])
         assert w.vassals["Switzerland"]["loyalty"] == 60 + expected
         for how in ("refused", "unanswered"):
             w2 = _europe()
@@ -611,7 +612,7 @@ class TestT6Refuse:
         # IQ-7 review R8(e) (Sept 18, 2026): the one-liner carries the price.
         assert CL.format_event_oneliner(log[0]) == (
             "Switzerland's petition for relief from tribute — refused: "
-            f"loyalty 100 → 90, bond {rel0} → {rel0 - V.PETITION_RELATION_STEP}.")
+            f"its loyalty 100 → 90, its bond with us {rel0} → {rel0 - V.PETITION_RELATION_STEP}.")
         assert not _petitions(w)
         assert r["proposal_result"]["outcome"] == "REJECT"
         assert r["proposal_result"]["proposal_type"] == "Client's Petition"
@@ -652,8 +653,8 @@ class TestT7Lapse:
         # IQ-7 review R8(e) (Sept 18, 2026): the one-liner carries the price.
         assert CL.format_event_oneliner(row) == (
             "Switzerland's petition for relief from tribute — left unanswered, "
-            f"refused: loyalty {row['loyalty_before']} → {row['loyalty_after']}, "
-            f"bond {rel0} → {rel0 - V.PETITION_RELATION_STEP}.")
+            f"refused: its loyalty {row['loyalty_before']} → {row['loyalty_after']}, "
+            f"its bond with us {rel0} → {rel0 - V.PETITION_RELATION_STEP}.")
         assert not _petitions(w)
         assert not any(d.get("dialogue_id") == dlg["dialogue_id"] for d in _pending(w))
         # the generic lapse bookkeeping still ran for the vassal — benign, recorded

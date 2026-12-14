@@ -905,6 +905,10 @@ const UI_INK_NAVY := Color(0.07, 0.085, 0.14, 1.0)
 const UI_STRIP_BG := Color(0.043, 0.055, 0.094, 0.97)
 # The desk the map lies on (the leather's own brown, darkened).
 const UI_DESK_TINT := Color(0.34, 0.235, 0.15, 1.0)
+# Row FUN, FUN-5 (FUN5-24): the band behind a long paragraph's head in the
+# command log (the log's own dark leather, near opaque), and its hairline.
+const UI_LOG_HEAD_BAND := Color(0.105, 0.08, 0.1, 0.97)
+const UI_LOG_HEAD_RULE := Color(0.85, 0.75, 0.55, 0.45)
 
 
 static func gilt_frame(fill: Color = UI_POPUP_BG, tone: Color = UI_GOLD,
@@ -3332,3 +3336,246 @@ static func fit_reading_window(panel: Control, scroll: Control, body: Control, f
 		return
 	scroll.custom_minimum_size.y = need
 	shrink_centered_panel_to_content(panel)
+
+
+# ── Row FUN, FUN-5 (December 12, 2026) — FUN4-59: the log never starts mid-sentence ──
+# The command log's end of scroll fell on the start of a VISUAL line, so its
+# top edge could stand inside a paragraph: "lapses as a refusal: loyalty −10
+# (82 → 72); bond 0 → −20" stood at the top with its subject cut off, and a
+# blind reader gave the figures to a marshal. The end of the scroll, and
+# every wheel stop, now rest on the START of a paragraph (the text one
+# `add_output` line holds between its newlines); a line start only where one
+# paragraph alone is taller than the window. Offsets rise with the index, so
+# each search is a binary one: the cost never grows with the scrollback.
+const LOG_EDGE := 0.5
+
+
+static func _log_first_at_or_after(count: int, offset_of: Callable, px: float) -> int:
+	var lo := 0
+	var hi := count
+	while lo < hi:
+		var mid := (lo + hi) >> 1
+		if float(offset_of.call(mid)) < px - LOG_EDGE:
+			lo = mid + 1
+		else:
+			hi = mid
+	return lo
+
+
+static func log_starts(label: RichTextLabel, from_px: float, to_px: float, lines: bool = false) -> Array:
+	"""The offsets of the log's paragraphs — or, `lines`, its visual lines —
+	that start inside [from_px, to_px], top first. The empty paragraph after
+	the last newline has no line of its own (its offset is the text's
+	height) and is left out."""
+	var out: Array = []
+	if label == null:
+		return out
+	var text_h := float(label.get_content_height())
+	var count: int = label.get_line_count() if lines else label.get_paragraph_count()
+	var offset_of := Callable(label, "get_line_offset" if lines else "get_paragraph_offset")
+	var i := _log_first_at_or_after(count, offset_of, from_px)
+	while i < count:
+		var at := float(offset_of.call(i))
+		if at > to_px + LOG_EDGE or at >= text_h - LOG_EDGE:
+			break
+		out.append(at)
+		i += 1
+	return out
+
+
+static func log_end_pad(label: RichTextLabel, view_h: float) -> float:
+	"""The pad under the log's text that puts the end of its scroll on the
+	start of a paragraph: the paragraph the window's top edge would cut is
+	left above it, whole, and the blank (shorter than that paragraph) stands
+	under the newest line. When the newest paragraph alone is taller than the
+	window the end is a line's start (UXR3-F3's whole line) and the log
+	follows to that paragraph's start instead (`log_follow_stop`)."""
+	if label == null:
+		return 0.0
+	var text_h := float(label.get_content_height())
+	var top := text_h - view_h
+	if top <= 0.0:
+		return 0.0
+	var starts := log_starts(label, top, text_h)
+	if starts.is_empty():
+		starts = log_starts(label, top, text_h, true)
+	if starts.is_empty():
+		return 0.0
+	return maxf(0.0, float(starts[0]) - top)
+
+
+static func log_follow_stop(label: RichTextLabel, view_h: float, end_px: float) -> float:
+	"""Where the log stands when it follows its newest line: the end of its
+	scroll, which `log_end_pad` has put on a paragraph's start — or, when the
+	newest paragraph alone is taller than the window, that paragraph's start:
+	its first line at the top and the rest below, read on with the wheel (a
+	typed order's tall reply opens the same way, DDB-57)."""
+	if label == null:
+		return end_px
+	var text_h := float(label.get_content_height())
+	var top := text_h - view_h
+	if top <= 0.0 or not log_starts(label, top, text_h).is_empty():
+		return end_px
+	for p in range(label.get_paragraph_count() - 1, -1, -1):
+		var at := float(label.get_paragraph_offset(p))
+		if at < text_h - LOG_EDGE:
+			return clampf(at, 0.0, end_px)
+	return end_px
+
+
+static func log_wheel_stop(label: RichTextLabel, at: float, step: float, view_h: float, end_px: float) -> float:
+	"""Where a wheel notch leaves the log's top edge: the paragraph start
+	nearest the notch's travel (`step`, signed: up is negative), in the way
+	it moves and never more than a window away — else, where a paragraph
+	taller than the window stands between, the nearest line start.
+
+	Row FUN, FUN-5 (FUN5-24): "a window" is what the window shows less the
+	head over the lower stop's top line (`log_reach`), so the line a head
+	covers was read whole at the stop before."""
+	var target := clampf(at + step, 0.0, end_px)
+	var up := step < 0.0
+	var lo := maxf(target - view_h, 0.0) if up else at + LOG_EDGE
+	var hi := at - LOG_EDGE if up else minf(target + view_h, end_px)
+	var cands: Array = []
+	for s in log_starts(label, lo, hi):
+		if (up and s < at - LOG_EDGE) or (not up and s > at + LOG_EDGE):
+			cands.append(float(s))
+	if not up and end_px > at + LOG_EDGE:
+		cands.append(end_px)
+	if up and at > LOG_EDGE and lo <= LOG_EDGE:
+		cands.append(0.0)
+	# the stop nearest the notch's travel among those within a window of the
+	# old top (none of the text between is skipped unseen); a tie goes to the
+	# shorter move
+	var best := -1.0
+	for s in cands:
+		var d := absf(float(s) - target)
+		if absf(float(s) - at) > log_reach(label, at, float(s), view_h):
+			continue
+		if (best < 0.0 or d < absf(best - target) - LOG_EDGE
+				or (d <= absf(best - target) + LOG_EDGE and absf(float(s) - at) < absf(best - at))):
+			best = float(s)
+	if best >= 0.0:
+		return best
+	var found := false
+	var best_line := target
+	var nearest := -1.0
+	for s in log_starts(label, maxf(minf(at, target) - LOG_EDGE, 0.0), maxf(at, target) + LOG_EDGE, true):
+		if (up and s < at - LOG_EDGE) or (not up and s > at + LOG_EDGE):
+			if nearest < 0.0 or absf(float(s) - at) < absf(nearest - at):
+				nearest = float(s)
+			if absf(float(s) - at) > log_reach(label, at, float(s), view_h):
+				continue
+			if not found or absf(float(s) - target) < absf(best_line - target):
+				best_line = float(s)
+				found = true
+	if not found and nearest >= 0.0:
+		best_line = nearest   # a window too short for the head: one line, so a notch still moves
+	return clampf(best_line, 0.0, end_px)
+
+
+# ── Row FUN, FUN-5 (FUN5-24): a long paragraph keeps its start in view ──
+# The press at 1600 x 900 (December 12): the log shows three lines there, so
+# most of a turn's paragraphs are taller than the window, and a wheel stop
+# inside one (the line start FUN4-59 keeps for them) opened the window
+# mid-sentence — "orders of France. They stand with Massena." and "of
+# France. The nearest host is Davout at Rhineland." on three of six stops.
+# Whenever the top edge stands inside a paragraph, a head over the top line
+# shows that paragraph's opening words (`main.gd` `_draw_output_head`), and
+# a notch never travels farther than the lines the head leaves in view.
+
+static func log_head_paragraph(label: RichTextLabel, at: float) -> int:
+	"""The paragraph the log's top edge stands INSIDE — its start above the
+	edge — or -1 when the edge stands on a paragraph's start (the scroll is
+	whole pixels: within one of it), above the text or below its last line."""
+	if label == null:
+		return -1
+	var text_h := float(label.get_content_height())
+	if at <= 1.0 or at >= text_h - LOG_EDGE:
+		return -1
+	var count: int = label.get_paragraph_count()
+	var offset_of := Callable(label, "get_paragraph_offset")
+	var i := _log_first_at_or_after(count, offset_of, at - 0.5)
+	if i < count and absf(float(offset_of.call(i)) - at) <= 1.0:
+		return -1
+	return i - 1
+
+
+static func log_head_px(label: RichTextLabel, at: float) -> float:
+	"""How much of the window's top the head covers when the top edge stands
+	at `at`: none on a paragraph's start; else the line at the edge, whole —
+	and, when the edge cuts a line, that sliver and the next line."""
+	if log_head_paragraph(label, at) < 0:
+		return 0.0
+	var text_h := float(label.get_content_height())
+	var count: int = label.get_line_count()
+	var offset_of := Callable(label, "get_line_offset")
+	var i := _log_first_at_or_after(count, offset_of, at + 1.0)
+	if not (i > 0 and absf(float(offset_of.call(i - 1)) - at) <= 1.0):
+		i += 1
+	var end := float(offset_of.call(i)) if i < count else text_h
+	return clampf(end - at, 0.0, maxf(text_h - at, 0.0))
+
+
+static func log_reach(label: RichTextLabel, at: float, to: float, view_h: float) -> float:
+	"""How far a notch may move the top edge from `at` to `to` and leave no
+	line unread: the window, less the head over the lower stop's top line —
+	going down the new stop's, going up the old one's."""
+	return view_h - log_head_px(label, maxf(at, to)) + LOG_EDGE
+
+
+# Row FUN, FUN-5 (FUN5-25): the coalition gauge's tier in words. The morning
+# dispatch printed "Threat: 68/100 [Murmurs]" — a word in square brackets,
+# FUN4-60's machine tag on the client's side. The name stays; what it means
+# rides beside it (§227). An old payload's band ("HIGH") reads "High".
+const COALITION_TIER_WORDS := {
+	"Calm": "the courts are calm",
+	"Tension": "the courts are uneasy",
+	"Murmurs": "the courts talk of a coalition",
+	"Watchful": "the courts watch, but none can join a coalition now",
+	"Brewing": "a coalition is gathering against us",
+	"Imminent": "a coalition is about to form against us",
+	"Formed": "a coalition has formed against us",
+}
+
+
+static func coalition_tier_words(tier: String) -> String:
+	"""The tier's name, then what it means: "Murmurs: the courts talk of a
+	coalition". An empty tier reads empty."""
+	var words: String = str(COALITION_TIER_WORDS.get(tier, ""))
+	if words == "":
+		return tier.capitalize()
+	return tier + ": " + words
+
+
+# Row FUN, FUN-5 (FUN5-27): a battle row that is the OTHER side's — its square,
+# the guns firing in for it — names its owner on Berthier's Attack / Defence
+# line, as the Why line does (FUN5-23). The press read "Attack: Murat (Bold
+# nature +15%, Square formation (vs cavalry) -40%)": the enemy's square on
+# Murat's own line, with no owner.
+const BATTLE_ROWS_OF_THE_OTHER_SIDE := {
+	"square formation (vs cavalry)": "{who}'s square vs cavalry",
+	"square formation (vs artillery)": "{who}'s packed square, a target for guns",
+	"artillery overwatch": "guns firing in for {who} from next door",
+}
+
+
+static func battle_row_label(label: String, other_side: String) -> String:
+	"""A modifier row's label for one side's line: the other side's rows
+	named with `other_side`'s name, every other row as it came."""
+	var owned: String = str(BATTLE_ROWS_OF_THE_OTHER_SIDE.get(label.strip_edges().to_lower(), ""))
+	return owned.format({"who": other_side}) if owned != "" else label
+
+
+static func fit_words(font: Font, font_size: int, text: String, width: float) -> String:
+	"""`text` cut after the last word that fits `width`, an ellipsis after
+	the cut (the whole text when it fits)."""
+	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	var out := ""
+	for word in text.split(" ", false):
+		var longer: String = (out + " " + word) if out != "" else word
+		if font.get_string_size(longer + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+			break
+		out = longer
+	return (out + " …") if out != "" else "…"

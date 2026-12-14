@@ -198,7 +198,7 @@ class TestTheLines:
         """The FA-31 class: the Strait "can open … for up to" — a fleet action or
         parity also opens it, and the second turn can be shut on the board."""
         camp = FO.line_for(world, "admiralty_camp")
-        assert "can open the Strait for up to" in camp
+        assert "can open the Channel for up to" in camp  # FUN5-60: "the Strait" is the seven straits' word now (the Channel's window)
         assert "blockade on you" in camp                    # Britain's blockade, not ours
 
     def test_a_line_is_a_pure_read(self, world):

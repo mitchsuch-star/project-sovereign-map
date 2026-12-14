@@ -33,12 +33,12 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 > its plans are `docs/CODE_HEALTH_PLAN.md` and `docs/UX_UI_REVIEW_PLAN.md`.
 > **`docs/STATUS.md` ▶ NEXT UP says what is next, what landed last and what the
 > user owes — read it first, every session.** S14b–S14k (§152–§160); RE ✅ Nov 2; AU ✅ Nov 3–6;
-> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–4, B1–6 ✅ Nov 25–Dec 8 (§239–§249); then FUN-5, S16, TU, H**.
+> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–5, B1–6 ✅ Nov 25–Dec 12 (§239–§250); then S16, TU, H**.
 
-**▶ LIVE STATE (Dec 8, 2026).** Last three rows:
+**▶ LIVE STATE (Dec 13, 2026).** Last three rows:
+- **Row FUN FUN-5 (Dec 12) — the sea made plain (§250)**.
 - **Row FUN FUN-4 (Dec 8) — the turn diet (§249)**.
 - **Row FUN FUN-B6 (Dec 7) — the blow tried, out (§248)**.
-- **Row FUN FUN-B5 (Dec 6) — the guns (§247)**.
 
 **Open with the user:** the certificate (a purchase).
 
@@ -61,16 +61,16 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | File | Purpose |
 |------|---------|
 | `backend/main.py` | FastAPI endpoints, response formatting; `/command` = `execute_command`: 15 `_command_*` stages (CODE-2b) |
-| `backend/commands/executor.py` | Action execution, dispatch, objection routing (~1.5k lines) |
-| `backend/commands/combat_executor.py` | Combat execution + coordination: attack, bombardment, charge, garrison, form_square, post-combat pipeline, multi-marshal coordination, reinforcements, overwatch, auto-dispatch combat (~4.7k lines, R10A+R10B) |
-| `backend/commands/strategic_executor.py` | Strategic order execution: MOVE_TO, PURSUE, HOLD, SUPPORT, cancel, objection messages, target resolution, first-step blocking (~1.8k lines, R11) |
+| `backend/commands/executor.py` | Action execution, dispatch, objection routing |
+| `backend/commands/combat_executor.py` | Combat execution + coordination: attack, bombardment, charge, garrison, form_square, post-combat pipeline, multi-marshal coordination, reinforcements, overwatch, auto-dispatch combat (R10A+R10B) |
+| `backend/commands/strategic_executor.py` | Strategic order execution: MOVE_TO, PURSUE, HOLD, SUPPORT, cancel, objection messages, target resolution, first-step blocking (R11) |
 | `backend/commands/diplomatic_executor.py` | Diplomatic execution: proposals, dialogue state machine (`_process_dialogue_choice` = 9 `_choice_*` stages), missions, trust reactions, AI proposal accept/reject/counter, terms guidance wizard (R11) |
-| `backend/commands/economy_executor.py` | Economy execution: economy report, recruit, garrison, build, watchtower, repair (~800 lines, R13A) |
-| `backend/commands/tactical_executor.py` | Tactical execution: defend, wait, drill, fortify, unfortify, stance_change, restrain, auto_break_square (~715 lines, R13A) |
-| `backend/commands/movement_executor.py` | Movement execution: move, scout, auto_assign_scout, retreat, movement attrition (~680 lines, R13B) |
-| `backend/commands/meta_executor.py` | Meta/debug/objection: end_turn, status, help, debug, cheat, handle_objection_response, post_objection (~1.9k lines, R13B) |
-| `backend/commands/vassal_executor.py` | Vassal management: invest, change_autonomy, make_vassal, release_vassal (~147 lines, R13A) |
-| `backend/commands/capture_executor.py` | Post-capture plunder/secure choice handling (~94 lines, R13A) |
+| `backend/commands/economy_executor.py` | Economy execution: economy report, recruit, garrison, build, watchtower, repair (R13A) |
+| `backend/commands/tactical_executor.py` | Tactical execution: defend, wait, drill, fortify, unfortify, stance_change, restrain, auto_break_square (R13A) |
+| `backend/commands/movement_executor.py` | Movement execution: move, scout, auto_assign_scout, retreat, movement attrition (R13B) |
+| `backend/commands/meta_executor.py` | Meta/debug/objection: end_turn, status, help, debug, cheat, handle_objection_response, post_objection (R13B) |
+| `backend/commands/vassal_executor.py` | Vassal management: invest, change_autonomy, make_vassal, release_vassal (R13A) |
+| `backend/commands/capture_executor.py` | Post-capture plunder/secure choice handling (R13A) |
 | `backend/commands/parser.py` | Command parsing, fuzzy matching |
 | `backend/commands/disobedience.py` | V1 objection system, trust values |
 | `backend/commands/objection_v2.py` | V2a objection system (ConcernLevel triggers) |
@@ -105,8 +105,8 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | `backend/game_logic/standing.py` | AU-1 the books of authority: ONE writer `move` with a cause, the quote, the floors (`refusal` 60, `ai_refusal`), `spend`/`regrow`, `payload`, the dent, `courts_move` (`docs/AUTHORITY_CURRENCY_SPEC.md` §5) |
 | `backend/game_logic/precedence.py` | Row MC the Order of the Marshalate: precedence, the book of incidents, renown, titles of victory, the two-way bonds, the account, the claim |
 | `backend/game_logic/crowns.py` | DY-6/7 the crowns: the `crown` block, the king, the Alarm, recognition (`DYNAMISM_SPEC.md` §6) |
-| `backend/game_logic/naval.py` | DEF-5 "The Wooden Wall": the ONE naval domain module — fleets store/pooling/coverage, crossing gate, blockade + CS 2.0 closure, expedition odds/resolver, fleet action, Descent camp/diversion/window, per-turn tick, AI posture derivation + build rung |
-| `backend/commands/naval_executor.py` | Naval verbs: build_fleet, set_fleet_posture, naval_expedition (quote-then-confirm), naval_diversion (~380 lines) |
+| `backend/game_logic/naval.py` | DEF-5 "The Wooden Wall": the ONE naval domain module — fleets store/pooling/coverage, crossing gate, blockade + CS 2.0 closure, expedition odds/resolver, fleet action, Descent camp/diversion/window, per-turn tick, AI posture derivation + build rung; `seas.py` the seas, the straits, which fleets count where |
+| `backend/commands/naval_executor.py` | Naval verbs: build_fleet, set_fleet_posture, naval_expedition (quote-then-confirm), naval_diversion |
 | `backend/game_logic/turn_manager.py` | Turn flow, enemy phase |
 | `backend/ai/enemy_ai.py` | Enemy AI decision tree (P1-P8) |
 | `backend/ai/llm_client.py` | LLM integration (fast parser + Anthropic) |
@@ -196,7 +196,7 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | Win/Loss relationships / the pecking order | `docs/MARSHALATE_SPEC.md` (row MC), `precedence.py`, `relationship.py` (formulas, participants, process), `combat_executor.py` (`_attack_relationships_and_report`), `marshal.py` (modify_relationship), `docs/MULTI_MARSHAL_SPEC.md` §9 |
 | Jealousy / glory / marshal petitions | `docs/JEALOUSY_SPEC.md` (§0 build record FIRST), `jealousy.py`, `marshal.py` (get_relationship derived −1, get_effective_skill crown, JEALOUSY_* constants), `combat_executor.py` (pipeline 9.5/10.5), `turn_manager.py` (process_turn + autonomous attacks), `cooldown_manager.py` (marshal_petition queue slot), `main.py` (/marshal_petition_response) |
 | Marshal recruitment | `docs/MARSHAL_RECRUITMENT_SPEC.md`, `recruitment.py`, `economy_executor.py` (_execute_recruit_marshal), `enemy_ai.py` (P1.75 rung), `europe_1805.json` (marshal_pool), `modding/validator.py` |
-| Naval / fleets / blockade / expeditions | `docs/NAVAL_SPEC.md` (§14 landing record FIRST; §18 for yards, coasts and port anchors), `naval.py`, `naval_executor.py`, `europe_1805.json` (navies block), `movement_executor.py` + `combat_executor.py` + `enemy_ai.py` (crossing-gate seams), `diplomacy.py` (process_trade_income blockade arm), `ledger.py` (Admiralty block), `modding/validator.py` (_validate_navies), `tools/gen_port_anchors.py` (the coast audit: run `--audit` and `--check` after any map-art, `is_coastal` or dockyard change) |
+| Naval / fleets / blockade / expeditions | `docs/NAVAL_SPEC.md` (§14 landing record FIRST; §18 for yards, coasts and port anchors; §22 seas and straits), `naval.py`, `seas.py`, `naval_executor.py`, `europe_1805.json` (navies block), `movement_executor.py` + `combat_executor.py` + `enemy_ai.py` (crossing-gate seams), `diplomacy.py` (process_trade_income blockade arm), `ledger.py` (Admiralty block), `modding/validator.py` (_validate_navies), `tools/gen_port_anchors.py` (the coast audit: run `--audit` and `--check` after any map-art, `is_coastal` or dockyard change) |
 | Square formation / Tactical Triangle | `docs/TACTICAL_TRIANGLE_SPEC.md`, `marshal.py`, `combat.py`, `combat_executor.py`, `tactical_executor.py`, `executor.py` |
 | Vassal system | `vassal.py` (loyalty/tribute/invest/autonomy/grants/transfer/defection), `world_state.py` (vassals dict, advance_turn), `diplomacy.py` (AP clause, war-cascade vassal arms + VS-4 refusal, wizard vassal actions), `turn_manager.py` (courting + VS-6 bribe), `dispatch.py`, `enemy_ai.py` (P1.6 shore-up; P1.2 walks a contingent home), `contingent.py` (VD-C "The Contingent" — a loyal satellite's men in a shared war: size, commander, raise, stand-down/lose/walk-out, the four exit hooks; `WorldState.stand_down_marshal`; `world.vassal_contingents`); **`docs/VASSAL_DEEPENING_SPEC.md` — the whole depth queue BUILT July 16, 2026 (§8 build record; §1.3/§5/§6/§7 landing records); VD-C LANDED October 3, 2026 (§9.1 gate record, §9.2 landing record)** |
 | Diplomatic ledger | `diplomatic_ledger.py` (build_diplomatic_ledger, fog-filtered army strength), `main.py` (GET /diplomatic_ledger, debug endpoints), `world_state.py` (popup fields) |

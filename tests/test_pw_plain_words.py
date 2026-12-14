@@ -1607,7 +1607,10 @@ class TestTheReportIsTheEnemysMoves:
         # under G, after the Guard.
         # 70 -> 74 (row FUN, FUN-4, December 8, 2026 — the turn diet): "Envoys",
         # "Systems that wake", "The turn on the map" and "What is coming".
-        assert len(names) == 74 and "Order of battle" in names
+        # 74 -> 76 (row FUN, FUN-5, December 12, 2026 — the sea made plain):
+        # "The seas" and "Strait".
+        assert len(names) == 76 and "Order of battle" in names
+        assert "The seas" in names and "Strait" in names
         horse = names.index("The horse on the battlefield")
         assert names[horse - 1] == "The guns in a big battle" and names[horse + 1] == "Intelligence levels"
         assert names[horse - 2] == "The Guard"

@@ -5121,9 +5121,10 @@ def _barred_crossing(world, member: str, path: List[str]):
     refuses `member`, or None."""
     if not path or not getattr(world, "fleets", None):
         return None
-    from backend.game_logic.naval import crossing_check, is_sea_link
+    # Row FUN, FUN-5: the straits too (`is_gated_crossing`).
+    from backend.game_logic.naval import crossing_check, is_gated_crossing
     for a, b in zip(path, path[1:]):
-        if is_sea_link(world, a, b):
+        if is_gated_crossing(world, a, b):
             verdict = crossing_check(world, member, a, b)
             if not verdict.get("allowed", True):
                 return b, str(verdict.get("verdict") or "shut")

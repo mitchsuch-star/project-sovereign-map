@@ -159,8 +159,9 @@ class TestTheCrossingsBoard:
         lines = [c["line"] for c in report["crossings"]
                  if c["verdict"] == "landing"]
         assert lines, "Britain's own board should show a defended shore"
-        assert any("DEFENDED SHORE" in ln for ln in lines)
-        assert not any("SHUT" in ln for ln in lines)
+        # FUN-5 (Dec 12, 2026): plain words — "a defended enemy shore", never "closed"
+        assert any("defended enemy shore" in ln for ln in lines)
+        assert not any("closed" in ln for ln in lines)
 
 
 # ═══════════════════════════════════════════════════════════════════════

@@ -48,6 +48,8 @@ signal assess_requested
 
 # File-specific colors (not in Utils)
 const COLOR_AMBER = "d9a520"
+# Row FUN, FUN-5 (FUN5-26): a treaty warning's weight, in words.
+const WARN_WEIGHT_WORDS := {"HARD_STOP": "Blocks the treaty", "WARNING": "Warning", "INFO": "Note"}
 # S12 (UXR3-33): cd5c5c read 4.41 : 1 on the ledger's navy; the same hue, lighter.
 const COLOR_RED = "d16969"
 # IQ-2 (Sept 14, 2026) flip lever — true: the Talleyrand tab's authority
@@ -972,8 +974,10 @@ func _render_nations():
 			var cd_parts = []
 			for cd_key in cooldowns:
 				var cd_val = int(cooldowns[cd_key])
-				cd_parts.append(cd_key.capitalize() + ": " + str(cd_val) + " turns")
-			bbcode += "  Cooldowns: [color=#" + COLOR_AMBER + "][" + ", ".join(PackedStringArray(cd_parts)) + "][/color]\n"
+				cd_parts.append(cd_key.capitalize() + " in " + str(cd_val) + (" turn" if cd_val == 1 else " turns"))
+			# Row FUN, FUN-5 (FUN5-40): plain words and no bracketed list (FUN4-60's
+			# class) — the line read "Cooldowns: [Alliance: 3 turns]".
+			bbcode += "  Ask again: [color=#" + COLOR_AMBER + "]" + ", ".join(PackedStringArray(cd_parts)) + "[/color]\n"
 
 		# Session UI-3: the one toggle at the card's foot (nothing On the page),
 		# only where the court has a long row to open.
@@ -3213,7 +3217,10 @@ func _format_settlement_sections(sections) -> String:
 				var warn_color = Utils.COLOR_INFO
 				if sev == "HARD_STOP":
 					warn_color = Utils.cv_hex(COLOR_RED)
-				bbcode += "      [color=#" + warn_color + "]• [" + sev.replace("_", " ") + "] " + code
+				# Row FUN, FUN-5 (FUN5-26): the warning's weight in words, never
+				# "[HARD STOP]" — FUN4-60's tag, found here by its sibling sweep.
+				var weight: String = str(WARN_WEIGHT_WORDS.get(sev, sev.replace("_", " ").capitalize()))
+				bbcode += "      [color=#" + warn_color + "]• " + weight + ": " + code
 				if detail != "":
 					bbcode += " — " + detail
 				bbcode += "[/color]\n"

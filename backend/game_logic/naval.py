@@ -46,6 +46,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from backend.display_names import plural as _plural  # LV-9 (row EP F2)
 from backend import errors as _errors
 from backend.ai.counsel import key_hint as _key_hint  # S14G-X151: the focus-safe key sentence
+from backend.game_logic import seas as _seas  # Row FUN, FUN-5: which sea, and whose
 
 # ═══════════════════════════════════════════════════════════════════════════
 # CONSTANTS (spec §7 — gate-blessed defaults, in-band tunable; structural
@@ -418,7 +419,9 @@ def _return_cause(world, nation: str, blockader: str, held_by: str) -> str:
         return (f"The Descent camp ({where}) was broken, and {shown}'s "
                 f"squadrons, no longer held home to guard against it, are "
                 f"back on the blockade")
-    return (f"The Strait window has closed, and {shown}'s squadrons, no "
+    # Row FUN, FUN-5 (FUN5-60): "the Strait" was the Channel's period name;
+    # FUN-5 gave the word to the seven narrow passages crossed like rivers.
+    return (f"The diversion's window has closed, and {shown}'s squadrons, no "
             f"longer held home to guard against the crossing, are back on "
             f"the blockade")
 
@@ -469,6 +472,13 @@ def boot_fleets_from_navies(world, navies: Optional[dict]) -> None:
         for key in ("dockyards", "camp_provinces"):
             if row.get(key):
                 rec[key] = [str(r) for r in row[key]]
+        # Row FUN, FUN-5: the seas a court's squadrons keep without a yard on
+        # them (Britain's Mediterranean and Baltic stations) — `seas.fleet_seas`.
+        # FUN5-73 (the review of December 12): on every record, empty when the
+        # scenario authors none — a save then carries the key, and the
+        # backfill for saves written before FUN-5 (`migrate_fleet_stations`)
+        # never gives a mod's fleet the 1805 stations it did not author.
+        rec["stations"] = [str(s) for s in (row.get("stations") or [])]
         if row.get("admiral"):
             rec["admiral"] = str(row["admiral"])
         if row.get("island"):
@@ -530,7 +540,9 @@ def _is_pooled_partner(world, principal: str, partner: str, against: str) -> boo
 
 def combined_effective(world, nation: str, against: str,
                        match_posture: Optional[str] = None,
-                       own_readiness: Optional[int] = None) -> float:
+                       own_readiness: Optional[int] = None,
+                       sea: Any = None,
+                       seas_map: Optional[dict] = None) -> float:
     """Pooled effective strength of `nation`'s side against `against`
     (§3.1). Pool = co-belligerent allies/vassals at ×0.8 each, computed at
     read time from diplomatic state — no pool object. `match_posture`
@@ -538,15 +550,25 @@ def combined_effective(world, nation: str, against: str,
     "same mode+target"). `own_readiness` (S14E-14) reads the principal's OWN
     fleet at another readiness — the failed diversion's, `diversion_failure_
     readiness` — without touching the record; a pooled partner keeps her
-    own."""
+    own.
+
+    Row FUN, FUN-5: `sea` (one sea id, or several) counts only the fleets
+    that sail it (`seas.sails` — their held yards' seas and their stations);
+    None, every caller before FUN-5, counts every fleet. `seas_map` is
+    `seas.fleet_seas_map`, passed by a caller that reads many."""
     own = get_fleet(world, nation)
     if own and own_readiness is not None:
         own = {**own, "readiness": int(own_readiness)}
-    total = effective_strength(own) if own else 0.0
+    if sea is not None and seas_map is None and not _seas._counts_everywhere(world):
+        seas_map = _seas.fleet_seas_map(world)
+    total = (effective_strength(own)
+             if own and _seas.sails(world, nation, sea, seas_map) else 0.0)
     for partner, rec in iter_fleets(world):
         if not _is_pooled_partner(world, nation, partner, against):
             continue
         if match_posture and rec.get("posture") != match_posture:
+            continue
+        if not _seas.sails(world, partner, sea, seas_map):
             continue
         total += POOL_ALLIED * effective_strength(rec)
     return total
@@ -581,6 +603,14 @@ def _europe_sea_link_pairs() -> frozenset:
 
 def is_sea_link(world, region_a: str, region_b: str) -> bool:
     return frozenset((region_a, region_b)) in get_sea_link_pairs(world)
+
+
+def is_gated_crossing(world, region_a: str, region_b: str) -> bool:
+    """Row FUN, FUN-5: does the crossing gate judge this pair — a voyage (a
+    sea link) or a strait? `is_sea_link` stays "is this water", the reading
+    of the guns, the landings, the road home and the Congress: a strait is
+    land for all of them."""
+    return is_sea_link(world, region_a, region_b) or _seas.is_strait(world, region_a, region_b)
 
 
 def _controller(world, region_name: str) -> Optional[str]:
@@ -627,6 +657,35 @@ def migrate_retired_dockyards(world) -> int:
             if new not in out:
                 out.append(new)
         rec["dockyards"] = out
+    return moved
+
+
+# Row FUN, FUN-5 (December 12, 2026) — a fleet sails the seas of its held
+# yards and its STATIONS (`seas.fleet_seas`). A save written before FUN-5
+# carries no stations in its fleet records, which round-trip verbatim, so the
+# Royal Navy would lose the Mediterranean and the Baltic on load.
+# `migrate_fleet_stations` writes them into a record that has none. The table
+# DUPLICATES the scenario on purpose (the RETIRED_DOCKYARDS idiom above): a
+# drift pin asserts it equals europe_1805.json's `navies.<court>.stations`.
+FLEET_STATIONS_BACKFILL: Dict[str, Tuple[str, ...]] = {
+    "Britain": ("mediterranean", "baltic"),
+}
+
+
+def migrate_fleet_stations(world) -> int:
+    """Give each fleet record named in `FLEET_STATIONS_BACKFILL` its stations
+    when it has no `stations` key (a save written before FUN-5 — every
+    record booted since carries the key, empty when none are authored,
+    FUN5-73). Scoped to the Europe registry world by the caller
+    (`reconcile_saved_registry_corrections`). Returns the number of records
+    given stations (0 on every save written since)."""
+    moved = 0
+    for nation, stations in FLEET_STATIONS_BACKFILL.items():
+        rec = get_fleet(world, nation)
+        if rec is None or "stations" in rec or int(rec.get("ships", 0) or 0) <= 0:
+            continue
+        rec["stations"] = list(stations)
+        moved += 1
     return moved
 
 
@@ -718,7 +777,10 @@ def _embark_at(world, nation: str, location, yards) -> bool:
     region = world.regions.get(location)
     if region is None or not getattr(region, "is_coastal", False):
         return False
-    return not on_home_soil(world, nation, location)
+    if on_home_soil(world, nation, location):
+        return False
+    # Row FUN, FUN-5: the transports come only to a shore our ships sail.
+    return fleet_reaches_shore(world, nation, location)
 
 
 # S14G-17 (Pre-Deploy S14h part 2, October 26, 2026): the Admiralty readied a
@@ -802,6 +864,11 @@ def embark_reason(world, marshal, yards=None) -> str:
     region = world.regions.get(location)
     coastal = bool(region is not None and getattr(region, "is_coastal", False))
     head = "home soil, not a yard" if coastal else "inland"
+    if coastal and not on_home_soil(world, nation, location):
+        # Row FUN, FUN-5: a foreign shore on a sea our ships do not sail.
+        _seas_here = " or ".join(_seas.sea_name(s) for s in
+                                 (_landing_seas(world, location) or ()))
+        head = f"a shore of {_seas_here}, which our ships do not sail"
     near = nearest_embark_shore(world, nation, location, yards)
     if near is None:
         return f"{head}; no shore within reach"
@@ -1820,8 +1887,22 @@ def _fleet_covers_link(world, nation: str, rec: dict,
 def covering_fleets(world, mover_nation: str,
                     region_a: str, region_b: str) -> List[Tuple[str, float]]:
     """Hostile fleets covering this link against `mover_nation`, with their
-    pooled coverage values (window halving applied — §5.3.4)."""
+    pooled coverage values (window halving applied — §5.3.4).
+
+    Row FUN, FUN-5 (FUN1-11): on the Europe map a plain road is no crossing
+    and no fleet covers it, and a crossing is covered only by the fleets that
+    sail its sea (`seas.crossing_sea`) — the Royal Navy, at war with a court
+    whose shore touches the Bosphorus, no longer covers a strait of a sea it
+    does not sail."""
     covers: List[Tuple[str, float]] = []
+    sea = None
+    seas_map = None
+    if _seas._on_europe(world):
+        if not is_gated_crossing(world, region_a, region_b):
+            return covers
+        sea = _seas.crossing_sea(world, region_a, region_b)
+        if sea is not None and not _seas._counts_everywhere(world):
+            seas_map = _seas.fleet_seas_map(world)
     mover_rec = get_fleet(world, mover_nation)
     window_open = bool(mover_rec and int(mover_rec.get("window_turns", 0) or 0) > 0)
     for nation, rec in iter_fleets(world):
@@ -1829,10 +1910,13 @@ def covering_fleets(world, mover_nation: str,
             continue
         if not world.is_at_war(nation, mover_nation):
             continue
+        if not _seas.sails(world, nation, sea, seas_map):
+            continue
         if not _fleet_covers_link(world, nation, rec, region_a, region_b):
             continue
         coverage = combined_effective(world, nation, mover_nation,
-                                      match_posture=rec.get("posture"))
+                                      match_posture=rec.get("posture"),
+                                      sea=sea, seas_map=seas_map)
         if window_open:
             coverage *= WINDOW_COVERAGE_FACTOR
         if coverage > 0:
@@ -1915,28 +1999,45 @@ def crossing_check(world, mover_nation: str,
     (shown = applied):
 
         {"allowed", "verdict", "coverer", "coverage", "mover_effective",
-         "ratio", "floor", "window", "message"}
+         "ratio", "floor", "window", "message", "kind", "sea"}
 
     verdict ∈ open (uncovered) · open_ratio · window · shut · landing.
     `landing` is NV-4's host rule (§4.1a): the water is ours but the far
     shore is enemy country and still watched — an expedition, not a march.
-    No dice on ordinary MOVE — a refusal is flat, never a roll."""
+    No dice on ordinary MOVE — a refusal is flat, never a roll.
+
+    Row FUN, FUN-5: `kind` ∈ land · voyage · strait. A strait is judged by
+    the strait rule (`seas.strait_verdict`: closed while the enemy holds its
+    sea; no ratio, no landing, no posture) and its verdict adds `strait`,
+    `commander`, `ours`, `theirs` and `line`; a voyage counts only the fleets
+    that sail its `sea`, on both sides. With the seam
+    `seas.the_straits_are_crossed_like_rivers` down a strait is judged as a
+    voyage."""
     result = {
         "allowed": True, "verdict": "open", "coverer": None,
         "coverage": 0.0, "mover_effective": 0.0, "ratio": None,
         "floor": CROSSING_RATIO, "window": False, "message": "",
+        "kind": "land", "sea": None,
     }
     if not has_naval_layer(world):
         return result
-    if not is_sea_link(world, from_region, to_region):
+    strait = _seas.strait_at(world, from_region, to_region)
+    if strait is not None and _seas.the_straits_are_crossed_like_rivers():
+        return _seas.strait_verdict(world, mover_nation, from_region, to_region, result)
+    if strait is None and not is_sea_link(world, from_region, to_region):
         return result
+    sea = _seas.crossing_sea(world, from_region, to_region)
+    result["kind"] = "voyage"
+    result["sea"] = sea
+    if strait is not None:
+        result["strait"] = strait["name"]   # the seam down: a strait judged as a voyage
     covers = covering_fleets(world, mover_nation, from_region, to_region)
     if not covers:
         return result
     coverer, coverage = covers[0]
     mover_rec = get_fleet(world, mover_nation)
     window_open = bool(mover_rec and int(mover_rec.get("window_turns", 0) or 0) > 0)
-    mover_eff = combined_effective(world, mover_nation, coverer)
+    mover_eff = combined_effective(world, mover_nation, coverer, sea=sea)
     floor = WINDOW_CROSSING_FLOOR if window_open else CROSSING_RATIO
     ratio = (mover_eff / coverage) if coverage > 0 else float("inf")
     allowed = ratio >= floor
@@ -1984,17 +2085,20 @@ def crossing_check(world, mover_nation: str,
         coverer_ships = int(coverer_rec.get("ships", 0) or 0)
         # §2.3: the refusal names the gap and the two real answers. Never a
         # feature reference (§10 standing rule) — present-tense facts only.
+        # Row FUN, FUN-5: plain words — the sea named, "fighting strength"
+        # for "effective" (ships counted at their readiness).
+        water = _seas.sea_name(sea) if sea else "the water"
         result["message"] = (
-            f"The crossing from {from_region} to {to_region} is barred — "
-            f"{_fleet_label(coverer, coverer_rec)} commands the water with "
-            f"{coverer_ships} sail ({result['coverage']:.0f} effective) "
-            f"against our {result['mover_effective']:.0f}. "
-            + _shut_remedy(mover_strength)
+            f"The crossing from {from_region} to {to_region} is closed: "
+            f"{_fleet_label(coverer, coverer_rec)} holds {water} with "
+            f"{coverer_ships} ships of the line, fighting strength "
+            f"{result['coverage']:.0f} to our {result['mover_effective']:.0f}. "
+            + _shut_remedy(mover_strength, sea)
         )
     return result
 
 
-def _shut_remedy(mover_strength: Optional[int]) -> str:
+def _shut_remedy(mover_strength: Optional[int], sea: Optional[str] = None) -> str:
     """WO slice 6: the SHUT refusal's remedy clause, corps-size aware.
 
     It ended "or land a small expedition where the patrols are thin" for
@@ -2010,8 +2114,15 @@ def _shut_remedy(mover_strength: Optional[int]) -> str:
     # Admiralty's word for allies' squadrons counted with ours, and every
     # dockyard builds into the ONE fleet (`fleets` is a store per nation, not a
     # squadron per sea), so a yard far from this water still helps here.
-    base = ("Build more warships (any of our dockyards adds to the one fleet) "
-            "or win allies with fleets until we outnumber them")
+    # Row FUN, FUN-5: no longer — a fleet counts only in the seas of its own
+    # dockyards and stations (`seas.fleet_seas`), so the remedy names the sea.
+    if sea and _seas.a_fleet_counts_only_in_its_own_seas():
+        base = (f"Build more warships at a dockyard on {_seas.sea_name(sea)} (our "
+                f"ships count only in the seas of our own dockyards) or win allies "
+                f"whose fleets sail it, until we outnumber them")
+    else:
+        base = ("Build more warships (any of our dockyards adds to the one fleet) "
+                "or win allies with fleets until we outnumber them")
     if mover_strength is not None and mover_strength > EXPEDITION_MAX_TROOPS:
         return (f"{base} — this corps is {mover_strength:,} strong and the "
                 f"transports lift {EXPEDITION_MAX_TROOPS:,}, so no "
@@ -2102,6 +2213,20 @@ def _pct_roll(world, namespace: str, chance_pct: int) -> bool:
     return seeded_int(_seed(world), namespace, 0, 99) < int(chance_pct)
 
 
+def _battle_seas(world, attacker: str, defender: str):
+    """Row FUN, FUN-5 (December 12, 2026): where two fleets can meet — the
+    seas both sail (`seas.fleet_seas`), so a squadron that keeps another sea
+    (Russia's in the Baltic) is not in a battle off Brittany. None — every
+    squadron counts, as before FUN-5 — off the Europe map, with the seam
+    `seas.a_fleet_counts_only_in_its_own_seas` down, or when they share no sea."""
+    if _seas._counts_everywhere(world):
+        return None
+    seas_map = _seas.fleet_seas_map(world)
+    shared = (_seas.fleet_seas(world, attacker, seas_map)
+              & _seas.fleet_seas(world, defender, seas_map))
+    return tuple(sorted(shared)) or None
+
+
 def _fleet_action_odds(world, attacker: str, defender: str, jitter: float = 0.0,
                        attacker_readiness: Optional[int] = None) -> Dict:
     """§4.4's arithmetic, ONE copy (S14E-14): who wins on pooled effective
@@ -2112,9 +2237,10 @@ def _fleet_action_odds(world, attacker: str, defender: str, jitter: float = 0.0,
     (the failed diversion fights at `diversion_failure_readiness`). The
     resolver and `fleet_action_forecast` both read it, so what the card
     quotes is what the action takes."""
+    meet = _battle_seas(world, attacker, defender)   # Row FUN, FUN-5
     atk_eff = combined_effective(world, attacker, defender,
-                                 own_readiness=attacker_readiness)
-    def_eff = combined_effective(world, defender, attacker)
+                                 own_readiness=attacker_readiness, sea=meet)
+    def_eff = combined_effective(world, defender, attacker, sea=meet)
     if atk_eff >= def_eff:
         winner, loser, w_eff, l_eff = attacker, defender, atk_eff, def_eff
     else:
@@ -2450,6 +2576,60 @@ def losses_sentence(action: Dict, nation: str) -> str:
 # THE EXPEDITION (§4.3 — consequence 3: the H4 verb)
 # ═══════════════════════════════════════════════════════════════════════════
 
+def _landing_seas(world, target_region: Optional[str]):
+    """Row FUN, FUN-5: the seas a landing at `target_region` crosses — its
+    shore's seas; None (every fleet counts) off the Europe map, for no
+    target, or for a shore the registry gives no sea."""
+    if not target_region:
+        return None
+    found = _seas.seas_of_province(world, str(target_region))
+    return tuple(found) if found else None
+
+
+def fleet_reaches_shore(world, nation: str, target_region: Optional[str],
+                        seas_map: Optional[dict] = None) -> bool:
+    """Row FUN, FUN-5 (December 12, 2026): can `nation`'s ships come to
+    `target_region`'s shore — to land a corps there, or to take one off it?
+    A fleet sails only the seas of the dockyards its court holds and of its
+    stations (`seas.fleet_seas`), and its transports with it; before, a
+    descent from Bordeaux onto the Black Sea, which no French ship sails,
+    slipped past nobody at 100 in 100. True with the seam
+    `seas.a_fleet_counts_only_in_its_own_seas` down, off the Europe map, or
+    for a shore the registry gives no sea, as before. ONE predicate: the
+    order, the chips, the reasons, the counsel and the enemy read it (GR5)."""
+    target_seas = _landing_seas(world, target_region)
+    if target_seas is None:
+        return True
+    return _seas.sails(world, nation, target_seas, seas_map)
+
+
+def sails_no_sea(world, nation: str) -> bool:
+    """Row FUN, FUN-5: does `nation`'s fleet sail no sea at all — no yard
+    held, no station? Then no shore is in reach and the reach rule stands
+    aside for the older, better answer, where a naval yard may be raised
+    (`yard_road_clause`): the order's own gate, the withheld-landing reason
+    and the dimmed landing button say that instead. False with the seam
+    `seas.a_fleet_counts_only_in_its_own_seas` down or off the Europe map."""
+    if _seas._counts_everywhere(world):
+        return False
+    return not _seas.fleet_seas(world, nation)
+
+
+def shore_out_of_reach_reason(world, nation: str, target_region: Optional[str],
+                              seas_map: Optional[dict] = None) -> str:
+    """`fleet_reaches_shore`'s no, in plain words: "our ships do not sail the
+    Black Sea — a fleet sails only the seas where we hold a dockyard". ""
+    when our ships can come to that shore."""
+    if fleet_reaches_shore(world, nation, target_region, seas_map):
+        return ""
+    seas = " or ".join(_seas.sea_name(s)
+                       for s in (_landing_seas(world, target_region) or ()))
+    rec = get_fleet(world, nation) or {}
+    where = ("the seas where we hold a dockyard or keep a station"
+             if rec.get("stations") else "the seas where we hold a dockyard")
+    return f"our ships do not sail {seas} — a fleet sails only {where}"
+
+
 def expedition_coverage(world, mover_nation: str,
                         target_region: str,
                         window: Optional[bool] = None
@@ -2471,10 +2651,17 @@ def expedition_coverage(world, mover_nation: str,
         window_open = bool(window)
     target_controller = _controller(world, target_region)
     best: Tuple[Optional[str], float] = (None, 0.0)
+    # Row FUN, FUN-5: only a fleet that sails the target shore's sea watches
+    # a landing there (`seas.seas_of_province`; no sea named = every fleet).
+    target_seas = _landing_seas(world, target_region)
+    seas_map = (_seas.fleet_seas_map(world)
+                if target_seas is not None and not _seas._counts_everywhere(world) else None)
     for nation, rec in iter_fleets(world):
         if nation == mover_nation:
             continue
         if not world.is_at_war(nation, mover_nation):
+            continue
+        if not _seas.sails(world, nation, target_seas, seas_map):
             continue
         # Any hostile fleet patrols against a landing on or from its side of
         # the water: guard defends its own coast, blockade hunts everywhere
@@ -2488,7 +2675,8 @@ def expedition_coverage(world, mover_nation: str,
         if not relevant:
             continue
         coverage = combined_effective(world, nation, mover_nation,
-                                      match_posture=posture)
+                                      match_posture=posture,
+                                      sea=target_seas, seas_map=seas_map)
         if window_open:
             coverage *= WINDOW_COVERAGE_FACTOR
         if coverage > best[1]:
@@ -2533,8 +2721,9 @@ def expedition_slip_odds(world, mover_nation: str, target_region: str,
     if coverer is None or coverage <= 0:
         return {"odds": 100, "coverer": None, "coverage": 0.0, "ratio": 0.0,
                 "mode": mode, "window": False}
+    target_seas = _landing_seas(world, target_region)
     if escort is None:
-        escort_eff = max(combined_effective(world, mover_nation, coverer)
+        escort_eff = max(combined_effective(world, mover_nation, coverer, sea=target_seas)
                          + float(escort_extra), 1.0)
     else:
         escort_eff = max(float(escort), 1.0)
@@ -2555,7 +2744,8 @@ def expedition_slip_odds(world, mover_nation: str, target_region: str,
         odds += EXPEDITION_WINDOW_BONUS_PP
     odds = int(round(max(5, min(95, odds))))
     return {"odds": odds, "coverer": coverer, "coverage": round(coverage, 1),
-            "ratio": round(ratio, 2), "mode": mode, "window": window_open}
+            "ratio": round(ratio, 2), "mode": mode, "window": window_open,
+            "sea": list(target_seas) if target_seas else None}
 
 
 def expedition_odds_levers(world, nation: str, target_region: str,
@@ -2580,6 +2770,13 @@ def expedition_odds_levers(world, nation: str, target_region: str,
         return []
     now = int(base["odds"])
     levers: List[Dict] = []
+    # Row FUN, FUN-5: a squadron counts only on the seas it sails — our own
+    # (readiness, more sail) and an ally's lever only where it sails the
+    # landing shore's sea, as the odds themselves count it.
+    target_seas = _landing_seas(world, target_region)
+    seas_map = (_seas.fleet_seas_map(world)
+                if target_seas is not None and not _seas._counts_everywhere(world) else None)
+    ours_sail_here = _seas.sails(world, nation, target_seas, seas_map)
 
     def _add(key: str, label: str, quote: Dict, order: str = "") -> None:
         gain = int(quote["odds"]) - now
@@ -2606,7 +2803,7 @@ def expedition_odds_levers(world, nation: str, target_region: str,
     ships = int(rec.get("ships", 0) or 0)
     # 3. The fleet at the readiness it climbs toward — never under blockade,
     # where the crews only rot (§3.3 rule 1).
-    if ships > 0 and not is_blockaded(world, nation):
+    if ships > 0 and not is_blockaded(world, nation) and ours_sail_here:
         ceiling = readiness_ceiling(world, nation)
         readiness = int(rec.get("readiness", 0) or 0)
         if readiness < ceiling:
@@ -2619,7 +2816,7 @@ def expedition_odds_levers(world, nation: str, target_region: str,
                      escort_extra=ships * (ceiling - readiness) / 100.0))
     # 4. More sail — green crews fold in at NEW_SHIP_READINESS (§3.3), so
     # ten keels add exactly ten × 40 / 100 effective. Only with a yard.
-    if controlled_dockyards(world, nation):
+    if controlled_dockyards(world, nation) and ours_sail_here:
         _add("sail",
              f"{EXPEDITION_LEVER_SAIL} more sail "
              f"({EXPEDITION_LEVER_SAIL * SHIP_COST:,}g)",
@@ -2640,6 +2837,8 @@ def expedition_odds_levers(world, nation: str, target_region: str,
             continue
         if _is_pooled_partner(world, nation, partner, coverer):
             continue
+        if not _seas.sails(world, partner, target_seas, seas_map):
+            continue   # Row FUN, FUN-5: her squadron does not sail this sea
         eff = effective_strength(prec)
         if best is None or (eff, partner) > (best[1], best[0]):
             best = (partner, eff, int(prec.get("ships", 0) or 0))
@@ -2672,7 +2871,9 @@ def expedition_intercepts(world, nation: str, quote: Dict) -> bool:
     coverer = quote.get("coverer")
     if coverer is None:
         return False
-    escort = max(combined_effective(world, nation, coverer or ""), 1.0)
+    # Row FUN, FUN-5: the escort counted in the shore's seas, as the quote's.
+    escort = max(combined_effective(world, nation, coverer or "",
+                                    sea=quote.get("sea") or None), 1.0)
     return bool(quote["coverage"] >= EXPEDITION_INTERCEPT_RATIO * escort)
 
 
@@ -3521,7 +3722,7 @@ def resolve_diversion(world, nation: str) -> Dict:
         _player = getattr(world, "player_nation", None)
         if nation == _player:
             _naval_notice(
-                world, "window_open", f"The Strait lies open — {WINDOW_TURNS} turns",
+                world, "window_open", f"The crossings lie open — {WINDOW_TURNS} turns",
                 (f"Our diversion drew the {nation_adjective(hostile)} fleet off "
                  f"station: for {WINDOW_TURNS} turns a crossing she covered is "
                  f"open to us. {ADMIRALTY_POINTER} — the Crossings, gold."))
@@ -3718,7 +3919,8 @@ def _tracked_links_for(world, actor: str) -> List[frozenset]:
     if not actor:
         return []
     shore = _actor_shore(world, actor)
-    return [pair for pair in sorted(get_sea_link_pairs(world), key=_link_key)
+    # Row FUN, FUN-5: the straits too — the gate judges them (`is_gated_crossing`).
+    return [pair for pair in sorted(_seas.gated_pairs(world), key=_link_key)
             if pair & shore]
 
 
@@ -3892,6 +4094,13 @@ def _rank_links(world, actor: str, keys) -> str:
     the Channel. Camp province first, then army mass on either shore, then
     the sorted key so the answer is deterministic.
     """
+    # FUN5-74 (the review of December 12): a strait is never the window's
+    # subject — the strait rule reads the fleets on its sea, not the watch a
+    # diversion halves (`seas.strait_verdict`: "window": False), so the window
+    # opens no strait; an open one near the camp or the army was named as the
+    # crossing the window "lies open" on.
+    if _seas.the_straits_are_crossed_like_rivers():
+        keys = [k for k in keys if not _seas.is_strait(world, *k.split("|"))]
     if not keys:
         return ""
     rec = get_fleet(world, actor) or {}
@@ -3941,7 +4150,9 @@ def _window_need(forecast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         needed = math.ceil(float(coverage) * float(floor) - 1e-9)
         if best is None or needed < best["needed"]:
             best = {"coverer": coverer, "needed": int(needed),
-                    "mover": float(verdict.get("mover_effective") or 0.0)}
+                    "mover": float(verdict.get("mover_effective") or 0.0),
+                    # Row FUN, FUN-5: the crossing's sea, for the ceiling read
+                    "sea": verdict.get("sea")}
     return best
 
 
@@ -3969,7 +4180,8 @@ def _ceiling_truth(world, actor: str, forecast: Optional[Dict[str, Any]] = None)
     if need is None:
         return ""
     at_ceiling = combined_effective(world, actor, need["coverer"],
-                                    own_readiness=NAVY_DRILL_CEILING)
+                                    own_readiness=NAVY_DRILL_CEILING,
+                                    sea=need.get("sea"))   # Row FUN, FUN-5
     if math.floor(at_ceiling + 1e-9) >= need["needed"]:
         return ""
     from backend.display_names import display_nation
@@ -4073,14 +4285,32 @@ def _emit_verdict_flips(world, before: Dict[str, str],
             continue
         a, b = key.split("|")
         event_type = "strait_open" if now_open else "strait_shut"
+        # FUN5-61: the campaign log says what the dispatch line says — the
+        # strait by name, the sea its holder holds (an event logged before
+        # FUN-5 carries the pair and the coverer alone).
         world.log_event({
             "type": event_type, "turn": int(world.current_turn),
             "link_a": a, "link_b": b,
             "coverer": verdict.get("coverer") or "",
+            "kind": str(verdict.get("kind") or ""),
+            "strait": str(verdict.get("strait") or ""),
+            "sea": str(verdict.get("sea") or ""),
         })
         coverer = verdict.get("coverer")
+        if verdict.get("kind") == "strait":
+            # Row FUN, FUN-5: a strait is named, and its sea's holder.
+            name = str(verdict.get("strait") or f"the strait between {a} and {b}")
+            if now_open:
+                line = f"{name} is open to our armies again"
+            else:
+                line = (f"{name} is closed to our armies — "
+                        f"{_fleet_label(str(coverer or ''), {})} holds "
+                        f"{verdict.get('sea_name') or 'its sea'}")
+            queue_dispatch_event(world, event_type, {"line": line}, "always")
+            continue
         if now_open:
-            line = f"the {a}–{b} crossing stands open to our armies"
+            # Row FUN, FUN-5: plain words, as the strait's news and the map's.
+            line = f"the {a}–{b} crossing is open to our armies again"
         elif now == "landing":
             # NV-4: not "shut" — the water is ours, the shore is not. Say
             # which, or the player reads a naval defeat that never happened.
@@ -4088,9 +4318,12 @@ def _emit_verdict_flips(world, before: Dict[str, str],
             line = (f"the {a}–{b} crossing is ours to sail, but {dest} is a "
                     f"defended shore — only an expedition puts men on it")
         else:
-            tail = (f" — {display_nation(coverer)} commands the water"
-                    if coverer else "")
-            line = f"the {a}–{b} crossing is shut{tail}"
+            # Row FUN, FUN-5: the fleet named as the map names it, and its sea.
+            water = (_seas.sea_name(verdict.get("sea")) if verdict.get("sea")
+                     else "the water")
+            tail = (f" — {_fleet_label(str(coverer), get_fleet(world, str(coverer)) or {})} "
+                    f"holds {water}" if coverer else "")
+            line = f"the {a}–{b} crossing is closed to our armies{tail}"
         queue_dispatch_event(world, event_type, {"line": line}, "always")
 
 
@@ -4227,7 +4460,7 @@ def process_naval_turn(world) -> List[Dict]:
             # DDB-X6: the window shuts — said on the rail when it is ours.
             if window == 1 and nation == getattr(world, "player_nation", None):
                 _naval_notice(
-                    world, "window_shut", "The Strait shuts again",
+                    world, "window_shut", "The crossings close again",
                     (f"The enemy squadrons are back on station: the crossings "
                      f"our diversion opened are shut again. {ADMIRALTY_POINTER} "
                      f"— the Crossings."))
@@ -4550,36 +4783,50 @@ def crossing_line(world, a: str, b: str, verdict: Dict,
     """NUI "The Admiralty on the Map" — the ONE sentence for a crossing's
     verdict. THE ADMIRALTY's Crossings rows, the map's sea-link tooltip and
     the region panel's THE SEA block all read it (shown = applied; the text
-    was the Admiralty's inline chain until September 23, 2026)."""
+    was the Admiralty's inline chain until September 23, 2026).
+
+    Row FUN, FUN-5: plain words (rule 11) — "open", "closed", the sea named,
+    the two fighting strengths; a strait says its own line (`seas.
+    strait_verdict`'s `line`, the strait rule's figures)."""
+    if verdict.get("kind") == "strait" and verdict.get("line"):
+        return str(verdict["line"])
     v = verdict["verdict"]
-    if v == "open":
-        return f"{a}–{b}: OPEN — uncovered"
-    if v == "open_ratio":
-        return f"{a}–{b}: OPEN — ours {verdict['ratio']:.1f}× theirs"
-    if v == "landing":
-        # NV-4 (§4.1a): the water is ours; the shore is not.
-        return (f"{a}–{b}: DEFENDED SHORE — "
-                f"{verdict.get('to_region', b)} must be taken by "
-                f"expedition, not marched into")
-    if v == "window":
-        own_rec = (get_fleet(world, player) or {}) if player else {}
-        # NV-12: the countdown finally names what the window DOES.
-        return (f"{a}–{b}: WINDOW — open "
-                f"{_plural(int(own_rec.get('window_turns', 0) or 0), 'more turn')} "
-                "(their coverage halved; the defended-shore rule waived)")
+    sea = verdict.get("sea")
+    on_sea = f" on {_seas.sea_name(sea)}" if sea else ""
+    the_sea = _seas.sea_name(sea) if sea else "the water"
     coverer = verdict.get("coverer")
     coverer_label = (_fleet_label(coverer, get_fleet(world, coverer) or {})
                      if coverer else "")
+    if v == "open":
+        return f"{a}–{b}: open — no enemy fleet watches this crossing{on_sea}"
+    if v == "open_ratio":
+        return (f"{a}–{b}: open — our fighting strength{on_sea} is "
+                f"{float(verdict.get('mover_effective') or 0):.0f} to "
+                f"{coverer_label}'s {float(verdict.get('coverage') or 0):.0f}")
+    if v == "landing":
+        # NV-4 (§4.1a): the water is ours; the shore is not.
+        return (f"{a}–{b}: the water is ours, but "
+                f"{verdict.get('to_region', b)} is a defended enemy shore — "
+                f"only a landing puts men on it, not a march")
+    if v == "window":
+        own_rec = (get_fleet(world, player) or {}) if player else {}
+        # NV-12: the countdown finally names what the window DOES.
+        return (f"{a}–{b}: open for "
+                f"{_plural(int(own_rec.get('window_turns', 0) or 0), 'more turn')} "
+                "while their fleet is drawn off (their watch halved; an army may "
+                "march ashore without a landing)")
     if verdict.get("ratio"):
-        return (f"{a}–{b}: SHUT — {coverer_label}"
-                f" at {1.0 / verdict['ratio']:.1f}×")
+        return (f"{a}–{b}: closed — {coverer_label} holds "
+                f"{the_sea}, fighting strength "
+                f"{float(verdict.get('coverage') or 0):.0f} to our "
+                f"{float(verdict.get('mover_effective') or 0):.0f}")
     if coverer_label:
         # NV-12 (recon trap 1): a destroyed fleet made the ratio falsy and
         # the row degraded to a bare "SHUT" — the worst-informed state
         # produced the least information. The coverer is still named.
-        return (f"{a}–{b}: SHUT — {coverer_label} commands the "
-                "water unopposed")
-    return f"{a}–{b}: SHUT"
+        return (f"{a}–{b}: closed — {coverer_label} holds "
+                f"{the_sea} and we have no fleet there to meet it")
+    return f"{a}–{b}: closed"
 
 
 def _small_corps(world, nation: str) -> List:
@@ -4999,8 +5246,11 @@ def build_admiralty_report(world) -> Dict:
     # DDB-59: pooling is no order — an ally at war with the same foe adds
     # her sail on her own, and the legend says whose already counts.
     report["crossings_legend"] = (
-        "crimson = shut · amber = defended shore · gold = window. A shut "
-        "crossing opens by building ships — " + pooled_sail_clause(world, player)
+        "red = closed · amber = only a landing can cross · gold = open for a "
+        "short time. A strait is closed only while an enemy fleet holds its sea "
+        "(stronger there than ours and our allies'). A closed crossing opens by "
+        "building warships at a dockyard on its sea — "
+        + pooled_sail_clause(world, player)
         + " — or a small expedition slips past it.")
 
     # Honest gate terms IN ORDER (the §11.6 idiom) for the two gambles.
@@ -5328,18 +5578,24 @@ def map_naval_overlay(world) -> Dict:
     if not has_naval_layer(world):
         return {"sea_link_verdicts": [], "blockaded_ports": [],
                 "expedition_blocked": {}, "fleets": [],
-                "player_summary": {"active": False}}
+                "player_summary": {"active": False},
+                "crossings": [], "seas": [], "straits": []}
     player = getattr(world, "player_nation", None)
     verdicts = []
     for key, v in sorted(link_verdicts(world).items()):
         a, b = key.split("|")
-        verdicts.append({
-            "link_a": a, "link_b": b, "verdict": v["verdict"],
-            "line": crossing_line(world, a, b, v, player),
-            "coverer": str(v.get("coverer") or ""),
-            "from_region": str(v.get("from_region") or a),
-            "to_region": str(v.get("to_region") or b),
-        })
+        verdicts.append(_verdict_entry(world, a, b, v, player))
+    # Row FUN, FUN-5: every crossing on the map — the voyages and the straits,
+    # not only those touching our shore — for the sea map mode's tint and the
+    # march predictor; and the four seas' plates (`seas.sea_rows`).
+    crossings = []
+    if player:
+        for pair in sorted(_seas.gated_pairs(world), key=_link_key):
+            a, b = sorted(pair)
+            origin, dest = _player_travel_direction(world, player, a, b)
+            v = crossing_check(world, player, origin, dest)
+            v["from_region"], v["to_region"] = origin, dest
+            crossings.append(_verdict_entry(world, a, b, v, player))
     ports: List[str] = []
     for nation in blockaded_nations(world):
         # SR-5b / NV-D9: a raised yard is a port the blockade shuts too.
@@ -5347,6 +5603,9 @@ def map_naval_overlay(world) -> Dict:
             if _controller(world, prov) == nation:
                 ports.append(prov)
     return {"sea_link_verdicts": verdicts,
+            "crossings": crossings,
+            "seas": _seas.sea_rows(world, player) if player else [],
+            "straits": _seas.strait_rows(world, player) if player else [],
             "blockaded_ports": sorted(set(ports)),
             "fleets": fleet_pieces(world),
             "player_summary": player_naval_summary(world, verdicts),
@@ -5378,6 +5637,22 @@ def map_naval_overlay(world) -> Dict:
                                    if player else {})}
 
 
+def _verdict_entry(world, a: str, b: str, v: Dict, player: Optional[str]) -> Dict:
+    """One crossing's row on the map payload (`sea_link_verdicts`,
+    `crossings`): the verdict, the Admiralty's own sentence, and — Row FUN,
+    FUN-5 — what kind of crossing it is, its sea and a strait's name."""
+    return {
+        "link_a": a, "link_b": b, "verdict": v["verdict"],
+        "line": crossing_line(world, a, b, v, player),
+        "coverer": str(v.get("coverer") or ""),
+        "from_region": str(v.get("from_region") or a),
+        "to_region": str(v.get("to_region") or b),
+        "kind": str(v.get("kind") or "voyage"),
+        "sea": str(v.get("sea") or ""),
+        "strait": str(v.get("strait") or ""),
+    }
+
+
 def fleet_pieces(world) -> List[Dict]:
     """NUI — the fleets on the map. One row per fleet IN COMMISSION (ships >
     0), drawn at its `station`: the senior dockyard the nation still
@@ -5401,6 +5676,10 @@ def fleet_pieces(world) -> List[Dict]:
     # GE-1 E3: a dead court's fleet is not drawn (display only).
     _active = (set(world.get_active_nations())
                if getattr(world, "sandbox_mode", False) else None)
+    # Row FUN, FUN-5 (FUN5-37): one pass over the yards for every fleet's
+    # seas (golden rule 8), read by each piece's `counts_line`.
+    seas_map = (_seas.fleet_seas_map(world)
+                if _seas._on_europe(world) and not _seas._counts_everywhere(world) else None)
     for nation, rec in iter_fleets(world):
         if _active is not None and nation not in _active:
             continue
@@ -5423,14 +5702,39 @@ def fleet_pieces(world) -> List[Dict]:
             "blockaded_by": str(blockader_of.get(nation, "")),
             "blockading": blockading,
             "island": bool(rec.get("island")),
+            # FUN5-37: its fighting strength (the figure the sea plates add
+            # up), whose side it counts on, and the seas it counts in, in words
+            "counts_line": _seas.fleet_counts_line(world, nation, rec, seas_map, player),
+            # ...and what its blockade costs ("" when none)
+            "blockade_line": fleet_blockade_line(world, nation, blockader_of.get(nation, ""),
+                                                 player),
         })
     return sorted(out, key=lambda r: (-r["ships"], r["nation"]))
+
+
+_FEW_WORDS = {1: "one", 2: "two", 3: "three", 4: "four"}
+
+
+def fleet_blockade_line(world, nation: str, blockader: str,
+                        player: Optional[str]) -> str:
+    """Row FUN, FUN-5 (FUN5-37): what a blockade costs the fleet's court, in
+    words, for the fleet's hover — M3b's readers saw "Blockaded by Britain"
+    in red and could not tell what it did. "Blockaded by the Royal Navy: our
+    trade is halved, and our yards build one ship a turn, not two." """
+    if not blockader:
+        return ""
+    whose = "our" if player and nation == player else "its"
+    slow, full = int(SHIP_BUILD_RATE_BLOCKADED), int(SHIP_BUILD_RATE)
+    return (f"Blockaded by {_fleet_label(blockader, {})}: {whose} trade is "
+            f"{blockade_trade_words(world, nation)}, and {whose} yards build "
+            f"{_FEW_WORDS.get(slow, str(slow))} ship{'' if slow == 1 else 's'} a turn, "
+            f"not {_FEW_WORDS.get(full, str(full))}.")
 
 
 def player_naval_summary(world, verdicts: Optional[List[Dict]] = None) -> Dict:
     """NUI — the top bar's Admiralty chip: what the player's fleet is, and
     the one thing about the sea that matters right now (blockaded / a window
-    open / N crossings shut). `line` is the chip's tooltip; the client runs
+    open / N crossings closed to us). `line` is the chip's tooltip; the client runs
     it through the nation-name humaniser. Dormant worlds get `active: False`
     and the chip stays hidden."""
     player = getattr(world, "player_nation", None)
@@ -5454,20 +5758,21 @@ def player_naval_summary(world, verdicts: Optional[List[Dict]] = None) -> Dict:
                         if blockader_against(world, n)[0] == player)
     window = int(own.get("window_turns", 0) or 0)
     if ships > 0:
-        head = (f"{own.get('admiral') or 'The fleet'} · {ships} sail of the "
+        # FUN5-38: "ships of the line", the map key's words, not the period's "sail"
+        head = (f"{own.get('admiral') or 'The fleet'} · {ships} ships of the "
                 f"line · readiness {int(own.get('readiness', 0) or 0)} · "
                 f"{str(own.get('posture', 'guard') or 'guard')}")
     else:
         head = "No fleet in commission"
     tails = []
     if blockader:
-        tails.append(f"BLOCKADED by {blockader}")
+        tails.append(f"blockaded by {blockader}")   # row FUN, FUN-5: plain words
     if blockading:
         tails.append("blockading " + ", ".join(blockading))
     if window > 0:
         tails.append(f"a window is open — {_plural(int(window), 'more turn')}")
     if counts["shut"]:
-        tails.append(f"{_plural(int(counts['shut']), 'crossing')} shut to us")
+        tails.append(f"{_plural(int(counts['shut']), 'crossing')} closed to us")
     if counts["landing"]:
         tails.append(f"{_plural(int(counts['landing']), 'defended shore')}")
     return {
@@ -5637,6 +5942,8 @@ def landing_shore_ok(world, nation: str, dest: str) -> bool:
     region = world.regions.get(dest)
     if region is None or not getattr(region, "is_coastal", False):
         return False
+    if not sails_no_sea(world, nation) and not fleet_reaches_shore(world, nation, dest):
+        return False   # Row FUN, FUN-5: our ships do not sail its sea
     holder = _controller(world, dest)
     return not (holder and holder != nation
                 and not world.is_at_war(nation, holder)
@@ -5664,6 +5971,11 @@ def landing_blocker_line(world, marshal) -> str:
     coastal = bool(region is not None and getattr(region, "is_coastal", False))
     head = ("our own soil sails only from a dockyard" if coastal
             else "he stands inland")
+    if coastal and not on_home_soil(world, marshal.nation, marshal.location):
+        # Row FUN, FUN-5: a shore abroad on a sea our ships do not sail.
+        _here = " or ".join(_seas.sea_name(s) for s in
+                            (_landing_seas(world, marshal.location) or ()))
+        head = f"our ships do not sail {_here}"
     near = nearest_embark_shore(world, marshal.nation, marshal.location, yards)
     if near is None:
         return f"{head}, and no shore he can sail from is within reach"
@@ -5699,9 +6011,12 @@ def expedition_landing_options(world, nation: str) -> Dict[str, List[Dict]]:
     # no per-province rebuild), the region half of the prize memoised per shore.
     from backend.game_logic.formations import road_notes
     road_ctx = road_notes(world)
+    seas_map = _seas.fleet_seas_map(world)   # Row FUN, FUN-5: ONE pass (GR8)
     for region_name, region in world.regions.items():
         if not getattr(region, "is_coastal", False):
             continue
+        if not fleet_reaches_shore(world, nation, region_name, seas_map):
+            continue   # Row FUN, FUN-5: our ships do not sail its sea
         # NV-4 review — the consent gate, mirrored: the chip must not offer
         # a landing the executor refuses. Own soil = sealift; at-war = the
         # verb's point; anyone else must be a host (the same predicate the
@@ -5754,14 +6069,16 @@ def expedition_landing_options(world, nation: str) -> Dict[str, List[Dict]]:
             # SR-5b (AAR-D7): what would make it a better throw — the same
             # odds function re-asked (`expedition_odds_levers`). Asked only
             # of an opposed passage; "" rides when nothing moves it.
-            # Memoised per (corps size, watcher, mode): a watcher's coverage
-            # is its pooled strength, the same against every shore it
-            # watches (`expedition_coverage` reads no target in it), so the
-            # levers are exact per key — measured, this keeps the payload
-            # off ~6x the quotes with two corps at a yard (GR8). A drift
-            # pin re-asks every row directly.
+            # Memoised per (corps size, watcher, mode, the shore's seas): a
+            # watcher's coverage is its pooled strength on the seas it sails,
+            # the same against every shore of those seas (Row FUN, FUN-5:
+            # the seas joined the key — a fleet counts only where it sails),
+            # so the levers are exact per key — measured, this keeps the
+            # payload off ~6x the quotes with two corps at a yard (GR8). A
+            # drift pin re-asks every row directly.
             if quote.get("coverer"):
-                key = (int(marshal.strength), quote["coverer"], quote["mode"])
+                key = (int(marshal.strength), quote["coverer"], quote["mode"],
+                       tuple(quote.get("sea") or ()))
                 if key not in lever_memo:
                     lever_memo[key] = levers_line(expedition_odds_levers(
                         world, nation, region_name, int(marshal.strength)))
@@ -5834,8 +6151,19 @@ def expedition_blocked_reasons(world, nation: str) -> Dict[str, str]:
             no_corps_reason = ("we control no dockyard to embark from"
                                + (f" — {_road}" if _road else ""))
     blocked: Dict[str, str] = {}
+    seas_map = _seas.fleet_seas_map(world)   # Row FUN, FUN-5: ONE pass (GR8)
+    # A court whose ships sail no sea hears where a yard may be raised
+    # (`no_corps_reason`'s own arm), never the reach line on every shore.
+    _sails_none = sails_no_sea(world, nation)
     for region_name, region in world.regions.items():
         if not getattr(region, "is_coastal", False):
+            continue
+        # Row FUN, FUN-5: no ships of ours sail its sea — the first reason,
+        # our own soil's sealift included (no row is offered there either).
+        _far = "" if _sails_none else shore_out_of_reach_reason(
+            world, nation, region_name, seas_map)
+        if _far:
+            blocked[region_name] = _far
             continue
         holder = _controller(world, region_name)
         if holder == nation:
@@ -5969,11 +6297,14 @@ def find_ai_expedition(world, nation: str) -> Optional[Dict]:
     # Portugal 40 and Naples 30 are hosts, Denmark/Hanover/Sardinia at 0
     # are not, and no army walks onto an indifferent neutral's soil.
     candidates: List[Tuple[int, int, str]] = []
+    seas_map = _seas.fleet_seas_map(world)   # Row FUN, FUN-5: ONE pass (GR8)
     for region_name, region in world.regions.items():
         if not getattr(region, "is_coastal", False):
             continue
         if region_name in contested:
             continue  # never land into a defended beachhead
+        if not fleet_reaches_shore(world, nation, region_name, seas_map):
+            continue  # Row FUN, FUN-5: our ships do not sail its sea (GR5)
         holder = _controller(world, region_name)
         if not holder or holder == nation:
             continue  # our own soil is a garrison, not an expedition

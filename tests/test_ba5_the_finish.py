@@ -755,7 +755,7 @@ class TestTheReserveIsParked:
         beats = [b for act in body["battle_diorama"]["script"]["acts"] for b in act["beats"]]
         assert not [b for b in beats if b.get("reserve")]
         assert "reserve pursued" not in said["close"]
-        assert "The reserve pursues" not in body["message"]
+        assert "The reserve chases" not in body["message"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words (the reserve's chase)
 
     def test_no_surface_promises_it(self, table):
         import pathlib

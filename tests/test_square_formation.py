@@ -93,7 +93,7 @@ class TestSquareCombatInteractions:
         inf.square_formation = True
         result = resolver.resolve_battle(cav, inf, terrain="plains")
         # Check that square message appears
-        assert "square holds firm" in result["description"].lower() or "cavalry charge is blunted" in result["description"].lower()
+        assert "form square and hold" in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_artillery_vs_square_increased_damage(self):
         """Artillery attacking square should deal ~50% more damage."""
@@ -104,7 +104,7 @@ class TestSquareCombatInteractions:
         inf = Marshal("InfDefender", "Paris", 20000, "cautious", "Britain")
         inf.square_formation = True
         result = resolver.resolve_battle(art, inf, terrain="plains")
-        assert "packed square" in result["description"].lower() or "perfect target" in result["description"].lower()
+        assert "packed in square, an easy mark" in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_infantry_vs_square_no_special_modifier(self):
         """Infantry vs square should have no special -40%/+50% modifier."""
@@ -115,8 +115,8 @@ class TestSquareCombatInteractions:
         inf_def.square_formation = True
         result = resolver.resolve_battle(inf_atk, inf_def, terrain="plains")
         # Should NOT have cavalry or artillery square messages
-        assert "square holds firm" not in result["description"].lower()
-        assert "packed square" not in result["description"].lower()
+        assert "form square and hold" not in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
+        assert "packed in square" not in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_cavalry_vs_square_deferred_path(self):
         """Deferred casualty path should also apply -40% cavalry penalty."""
@@ -128,7 +128,7 @@ class TestSquareCombatInteractions:
         inf = Marshal("InfDefender", "Paris", 20000, "cautious", "Britain")
         inf.square_formation = True
         result = resolver.resolve_battle(cav, inf, terrain="plains", apply_casualties=False)
-        assert "square holds firm" in result["description"].lower() or "cavalry charge is blunted" in result["description"].lower()
+        assert "form square and hold" in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_no_square_cavalry_no_penalty(self):
         """Without square, cavalry should not get the -40% penalty."""
@@ -139,7 +139,7 @@ class TestSquareCombatInteractions:
         inf = Marshal("InfDefender", "Paris", 20000, "cautious", "Britain")
         inf.square_formation = False
         result = resolver.resolve_battle(cav, inf, terrain="plains")
-        assert "square holds firm" not in result["description"].lower()
+        assert "form square and hold" not in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -629,7 +629,7 @@ class TestAutoBreakMessageWiring:
             {"command": {"marshal": "Davout", "action": "move", "target": "Belgium"}},
             {"world": world})
         assert result["success"] is True
-        assert "square broken" in result["message"].lower()
+        assert "breaks formation" in result["message"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words ("… breaks formation to march: his men are no longer in square.")
 
     def test_auto_break_message_hidden_on_failed_action(self):
         """Square break message should NOT appear when action fails."""
@@ -641,7 +641,7 @@ class TestAutoBreakMessageWiring:
             {"command": {"marshal": "Davout", "action": "drill"}},
             {"world": world})
         assert result["success"] is False
-        assert "square broken" not in result["message"].lower()
+        assert "breaks formation" not in result["message"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_auto_break_message_on_successful_attack(self):
         """Square break message prepended to attack result."""
@@ -657,7 +657,7 @@ class TestAutoBreakMessageWiring:
             {"command": {"marshal": "Davout", "action": "attack", "target": "Wellington"}},
             {"world": world})
         assert result["success"] is True
-        assert "square broken" in result["message"].lower()
+        assert "breaks formation" in result["message"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words ("… breaks formation to march: his men are no longer in square.")
 
 
 class TestFormSquareBreaksFortify:

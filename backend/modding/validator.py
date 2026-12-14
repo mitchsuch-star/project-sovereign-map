@@ -3271,9 +3271,10 @@ def _validate_navies(result, data: dict, known_nations: Set[str]) -> None:
     """DEF-5 naval (NAVAL_SPEC §3.2/§8): the authored `navies` block —
     per-nation {ships 0-150, readiness 40-100 (required when ships > 0),
     ports >= 0, dockyards owned provinces, island bool, trade_dominance
-    >= 0, camp_provinces known provinces}. A ships-0 row is a ports-only
-    entry (the closure denominator) and must not author fleet fields.
-    D7 discipline: the validator is the gate — runtime never re-clamps."""
+    >= 0, camp_provinces known provinces, stations sea ids}. A ships-0 row
+    is a ports-only entry (the closure denominator) and must not author
+    fleet fields. D7 discipline: the validator is the gate — runtime never
+    re-clamps."""
     if "navies" not in data:
         return
     navies = data.get("navies")
@@ -3420,6 +3421,27 @@ def _validate_navies(result, data: dict, known_nations: Set[str]) -> None:
             result.add_error(f"{path}.dockyards",
                              "A ports-only row (ships 0) authors no "
                              "dockyards — it cannot build (§3.2)")
+        # Row FUN, FUN-5 (December 12, 2026): the seas a court's squadrons
+        # keep with no yard of their own on them (`seas.fleet_seas`).
+        if "stations" in row:
+            from backend.game_logic.seas import ALL_SEAS
+            stations = row["stations"]
+            if ships == 0:
+                result.add_error(f"{path}.stations",
+                                 "A ports-only row (ships 0) keeps no stations — "
+                                 "it has no fleet to keep them")
+            elif (not isinstance(stations, list) or not stations
+                    or not all(isinstance(s, str) for s in stations)):
+                result.add_error(f"{path}.stations",
+                                 "Must be a non-empty list of sea ids")
+            else:
+                for sea in stations:
+                    if sea not in ALL_SEAS:
+                        result.add_error(
+                            f"{path}.stations",
+                            f"Unknown sea '{sea}' (the seas are {', '.join(ALL_SEAS)})")
+                if len(set(stations)) != len(stations):
+                    result.add_error(f"{path}.stations", "A sea is named twice")
 
 
 # S14D-X14: the keys a lesson board authors that `WorldState.from_dict` reads

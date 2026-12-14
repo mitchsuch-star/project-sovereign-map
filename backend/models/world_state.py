@@ -1780,6 +1780,13 @@ def _reconcile_saved_adjacency(regions: Dict[str, "Region"]) -> int:
     So a REGISTRY world's adjacency is reconciled against the live
     registry: an edge the registry no longer has is dropped.
 
+    Row FUN, FUN-5 (December 12, 2026): and an edge the registry has that
+    the save lacks is ADDED — the city moved into Europe gave Rumelia and
+    Anatolia the Dardanelles, and Cyprus now sails to Karaman (its voyage to
+    Trebizond is dropped by the rule above). Adjacency is never changed at
+    runtime (only here and `Region.__init__`), so the registry is its whole
+    truth on a registry world.
+
     SCOPE IS ALL-OR-NOTHING, and it has to be. The first cut reconciled
     per-province and pruned TEN edges out of the legacy 19-region fixture
     — because eleven legacy names (Paris, Berlin, Bohemia, ...) also exist
@@ -1788,7 +1795,7 @@ def _reconcile_saved_adjacency(regions: Dict[str, "Region"]) -> int:
     it holds is one the registry knows; the legacy fixture fails that on
     Belgium/Waterloo/Lyon and is left untouched, as N1 requires, and so is
     any mod that adds a province of its own. Returns the number of edges
-    pruned (0 on every current save).
+    pruned or added (0 on every current save).
     """
     if not regions:
         return 0
@@ -1800,14 +1807,19 @@ def _reconcile_saved_adjacency(regions: Dict[str, "Region"]) -> int:
     if any(name not in live for name in regions):
         return 0  # not the registry's world — the SAVE is the source
     pruned = 0
+    added = 0
     for name, region in regions.items():
-        allowed = set(getattr(live[name], "adjacent_regions", []) or [])
+        registry_roads = list(getattr(live[name], "adjacent_regions", []) or [])
+        allowed = set(registry_roads)
         current = list(getattr(region, "adjacent_regions", []) or [])
         kept = [adj for adj in current if adj in allowed]
-        if len(kept) != len(current):
+        # FUN-5: the registry's roads the save lacks, in the registry's order.
+        missing = [adj for adj in registry_roads if adj not in kept and adj in regions]
+        if len(kept) != len(current) or missing:
             pruned += len(current) - len(kept)
-            region.adjacent_regions = kept
-    return pruned
+            added += len(missing)
+            region.adjacent_regions = kept + missing
+    return pruned + added
 
 
 # NUI-2 (Sept 24, 2026) — the coastal flags the coast audit corrected
@@ -1925,9 +1937,10 @@ def reconcile_saved_registry_corrections(world) -> Dict[str, int]:
     it re-applies `SAVE_COAST_CORRECTIONS` and moves any retired dockyard in
     a fleet record to its replacement (`naval.RETIRED_DOCKYARDS`). Returns
     what moved — `{"coast": n, "dockyards": n}`, both 0 on a save written
-    after NUI-2."""
+    after NUI-2. Row FUN, FUN-5: and gives a fleet record written before
+    FUN-5 its stations (`naval.FLEET_STATIONS_BACKFILL`) — `"stations": n`."""
     regions = getattr(world, "regions", None) or {}
-    moved = {"coast": 0, "dockyards": 0}
+    moved = {"coast": 0, "dockyards": 0, "stations": 0}
     if not _registry_world(regions):
         return moved
     for name, want in SAVE_COAST_CORRECTIONS.items():
@@ -1936,8 +1949,9 @@ def reconcile_saved_registry_corrections(world) -> Dict[str, int]:
             region.is_coastal = want
             moved["coast"] += 1
     if getattr(world, "fleets", None):
-        from backend.game_logic.naval import migrate_retired_dockyards
+        from backend.game_logic.naval import migrate_fleet_stations, migrate_retired_dockyards
         moved["dockyards"] = migrate_retired_dockyards(world)
+        moved["stations"] = migrate_fleet_stations(world)
     return moved
 
 
@@ -7204,10 +7218,10 @@ class WorldState:
 
         if is_sovereign:
             self._apply_sovereign_capture_consequences(marshal, captor_nation)
-            return (f"[!] THE EAGLE IN CHAINS — {marshal.name} is TAKEN by "
+            return (f"THE EAGLE IN CHAINS — {marshal.name} is TAKEN by "
                     f"{captor_nation} at {old_location}! The Empire reels; "
                     f"{returned:,} of the Guard escape home to the depots.")
-        return (f"[!] MARSHAL CAPTURED — {marshal.name} is taken by "
+        return (f"MARSHAL CAPTURED — {marshal.name} is taken by "
                 f"{captor_nation} at {old_location}! "
                 f"{returned:,} of his men escape home to the depots.")
 
@@ -16909,7 +16923,7 @@ class WorldState:
                     elif personality == "aggressive":
                         personality_note = f" ({NATURE_WORDS['aggressive'][0]}: limited fortification)"
 
-                    front_load_note = " [FRONT-LOADED]" if front_loaded else ""
+                    front_load_note = " (front-loaded)" if front_loaded else ""
 
                     debug_print(f"  [TACTICAL] FORTIFY: {marshal.name} defense {old_percent}% -> {new_percent}% (+{increment_percent}%){front_load_note}{personality_note}")
                     events.append({
@@ -17025,7 +17039,7 @@ class WorldState:
                         "nation": marshal.nation,
                         "stage": new_stage,
                         "turns_left": turns_left,
-                        "message": f"[BROKEN] {marshal.name}'s shattered army is rebuilding. {turns_left} turns until combat ready.{rally_note}"
+                        "message": f"{marshal.name}'s shattered army is rebuilding: {turns_left} turns until it can fight.{rally_note}"
                     })
 
                     # Check if fully recovered
@@ -17070,7 +17084,7 @@ class WorldState:
                             "type": "cavalry_restless_warning",
                             "marshal": marshal.name,
                             "turns": 3,
-                            "message": f"[!] {marshal.name}'s horses grow restless in defensive stance (3 turns - will auto-switch next turn)"
+                            "message": f"Warning: {marshal.name}'s horses grow restless in the Defensive stance (3 turns): he will switch to Aggressive himself next turn."
                         })
                 else:
                     marshal.turns_in_defensive_stance = 0  # Reset if not in defensive stance
@@ -17085,7 +17099,7 @@ class WorldState:
                             "type": "cavalry_restless_warning",
                             "marshal": marshal.name,
                             "turns": 3,
-                            "message": f"[!] {marshal.name}'s cavalry cannot hold fortifications (3 turns - will auto-unfortify next turn)"
+                            "message": f"Warning: {marshal.name}'s cavalry cannot hold fortifications (3 turns): it will leave them next turn."
                         })
                 else:
                     marshal.turns_fortified = 0  # Reset if not fortified
@@ -17127,7 +17141,7 @@ class WorldState:
                         "type": "counter_punch_expired",
                         "marshal": marshal.name,
                         "nation": marshal.nation,
-                        "message": f"[!] {marshal.name}'s Counter-Punch opportunity has expired! (Must use immediately after defending)"
+                        "message": f"{marshal.name}'s chance to counter-punch has passed: it must be taken at once after a defence."
                     })
                 else:
                     debug_print(f"  [COUNTER-PUNCH] {marshal.name} has counter-punch available ({marshal.counter_punch_turns} turns remaining)")
@@ -17370,7 +17384,7 @@ class WorldState:
                     # other naming something that by itself never pays.
                     # ══════════════════════════════════════════════════
                     "message": (
-                        f"[!] {marshal.name}'s trust is faltering "
+                        f"Warning: {marshal.name}'s trust is faltering "
                         f"({int(trust_val)}). Trust his judgment when he "
                         f"objects, and then let him win the battle he asked "
                         f"for — a vindicated objection is the only thing "
@@ -17448,8 +17462,8 @@ class WorldState:
                     "action": "stance_change",
                     "from_stance": "defensive",
                     "to_stance": "aggressive",
-                    "message": f"[Cavalry] {marshal.name}'s horses are too restless! Cavalry cannot hold defensive positions.\n"
-                              f"(Auto-switched to AGGRESSIVE stance. Trust: -3 for misusing cavalry)"
+                    "message": f"{marshal.name}'s horses are too restless to hold a defensive position.\n"
+                              f"He switched to the Aggressive stance himself, and his trust fell by 3 for the misuse of his cavalry."
                 })
 
                 # Redemption check after cavalry trust penalty
@@ -17482,8 +17496,8 @@ class WorldState:
                     "marshal": marshal.name,
                     "nation": marshal.nation,
                     "action": "unfortify",
-                    "message": f"[Cavalry] {marshal.name}'s cavalry abandons fortifications! Horses cannot dig trenches.\n"
-                              f"(Auto-unfortified. Trust: -3 for misusing cavalry)"
+                    "message": f"{marshal.name}'s cavalry leaves its fortifications: horses cannot dig trenches.\n"
+                              f"The works are given up, and his trust fell by 3 for the misuse of his cavalry."
                 })
 
                 # Redemption check after cavalry trust penalty
@@ -17563,7 +17577,7 @@ class WorldState:
                     "marshal": marshal.name,
                     "nation": marshal.nation,
                     "recklessness": recklessness,
-                    "message": (f"[Cavalry][!] {_shown_name(marshal.name)} is UNCONTROLLABLE (Recklessness: {recklessness}) but finds no enemies to charge"
+                    "message": (f"{_shown_name(marshal.name)} is beyond holding (recklessness {recklessness}) but finds no enemy to charge"
                                 + (_why or "!"))
                 })
                 continue
@@ -17591,9 +17605,10 @@ class WorldState:
                             "marshal": marshal.name,
                             "recklessness": recklessness,
                             "message": (
-                                f"[Cavalry][!] {_shown_name(marshal.name)} is UNCONTROLLABLE "
-                                f"(Recklessness: {recklessness}) but cannot reach "
-                                f"{_shown_name(enemy.name)} — hostile sail command the water "
+                                f"{_shown_name(marshal.name)} is beyond holding "
+                                f"(recklessness {recklessness}) but cannot reach "
+                                # FUN5-61: the closed crossing in the map's words
+                                f"{_shown_name(enemy.name)} — an enemy fleet holds the water "
                                 f"between {marshal.location} and {enemy.location}!"
                             ),
                         })
@@ -18431,20 +18446,26 @@ class WorldState:
                                 f"-{_bill}g")
                     if ac_materiel_parts:
                         ac_materiel_msg = (
-                            "\n[Materiel] Guns, horses and stores lost with "
+                            "\nGuns, horses and stores lost with "
                             "the fallen: " + ", ".join(ac_materiel_parts) + ".")
 
                 if charge_blocked:
-                    terrain_name = auto_charge_terrain.replace("_", " ").title()
-                    charge_header = (f"[Cavalry][Combat] AUTO-CHARGE! {_shown_name(marshal.name)} (Recklessness: {recklessness}) cannot be restrained!\n"
-                                    f"[Blocked] {terrain_name} terrain blocks the cavalry charge — attacking without charge bonus!\n\n")
+                    from backend.display_names import terrain_where
+                    charge_header = (f"{_shown_name(marshal.name)} charges without your order: his blood is up "
+                                    f"(recklessness {recklessness}) and he will not be held back.\n"
+                                    f"He cannot charge {terrain_where(auto_charge_terrain)}: he attacks "
+                                    f"without the charge's bonus.\n\n")
                 else:
-                    charge_header = f"[Cavalry][Combat] AUTO-CHARGE! {_shown_name(marshal.name)} (Recklessness: {recklessness}) cannot be restrained!\n\n"
+                    charge_header = (f"{_shown_name(marshal.name)} charges without your order: his blood is up "
+                                    f"(recklessness {recklessness}) and he will not be held back.\n\n")
 
                 if charge_blocked:
-                    reck_footer = f"[color=#cd6b6b]FREE ACTION — Recklessness unchanged ({recklessness})[/color]"
+                    # FUN-5 (FUN4-60): plain words, not a caps label.
+                    reck_footer = (f"[color=#cd6b6b]This charge costs you no actions; his recklessness "
+                                   f"stays at {recklessness}.[/color]")
                 else:
-                    reck_footer = "[color=#cd6b6b]FREE ACTION — Recklessness reset to 0[/color]"
+                    reck_footer = ("[color=#cd6b6b]This charge costs you no actions; his recklessness "
+                                   "falls back to 0.[/color]")
                 # S14G-X12: the alarm the charge raised, from its own mark -
                 # the player's own cavalry only (an AI charge prints nothing).
                 ac_alarm_msg = _ac_ce._alarm_rider(self, marshal, _ac_alarm_from)
@@ -18509,9 +18530,9 @@ class WorldState:
                             "type": "reckless_blocked",
                             "marshal": marshal.name,
                             "recklessness": recklessness,
-                            "message": f"[Cavalry][!] {_shown_name(marshal.name)} wants to ride toward {_shown_name(enemy.name)} but "
-                                       f"{next_region} is controlled by {next_region_obj.controller} — "
-                                       f"diplomatic restrictions prevent entry!"
+                            "message": f"{_shown_name(marshal.name)} wants to ride toward {_shown_name(enemy.name)} but "
+                                       f"{next_region} is held by {next_region_obj.controller}, "
+                                       f"whose land we may not enter."
                         })
                         continue  # Skip to next marshal
 
@@ -18525,8 +18546,8 @@ class WorldState:
                                 "type": "reckless_blocked",
                                 "marshal": marshal.name,
                                 "recklessness": recklessness,
-                                "message": f"[Cavalry][!] {_shown_name(marshal.name)} wants to ride toward {_shown_name(enemy.name)} but "
-                                           f"hostile sail command the {marshal.location}–{next_region} crossing!"
+                                "message": f"{_shown_name(marshal.name)} wants to ride toward {_shown_name(enemy.name)} but "
+                                           f"an enemy fleet holds the {marshal.location}–{next_region} crossing."
                             })
                             continue  # Skip to next marshal
 
@@ -18566,9 +18587,11 @@ class WorldState:
                         "target": enemy.name,
                         "recklessness": recklessness,
                         "remaining_distance": remaining_distance,
-                        "message": f"[Cavalry][!] {_shown_name(marshal.name)} rides out seeking battle! (Recklessness: {recklessness})\n"
-                                  f"Auto-moved: {old_location} → {next_region} (toward {_shown_name(enemy.name)}){_rk_pay_note}\n"
-                                  f"[FREE ACTION - {_plural(int(remaining_distance), 'region')} to target]"
+                        "message": f"{_shown_name(marshal.name)} rides out seeking battle (recklessness {recklessness}).\n"
+                                  f"He rides without your order from {old_location} to {next_region}, toward "
+                                  f"{_shown_name(enemy.name)}{_rk_pay_note}\n"
+                                  f"It costs you no actions; {_plural(int(remaining_distance), 'province')} "
+                                  f"still to go."
                     })
 
                     debug_print(f"  [RECKLESS MOVE] {_shown_name(marshal.name)} auto-moves {old_location} -> {next_region}")
@@ -18591,8 +18614,8 @@ class WorldState:
                         "type": "reckless_blocked",
                         "marshal": marshal.name,
                         "recklessness": recklessness,
-                        "message": f"[Cavalry][!] {_shown_name(marshal.name)} is UNCONTROLLABLE (Recklessness: {recklessness}) but cannot reach any enemy!\n"
-                                  f"The cavalry strains at the bit but is blocked."
+                        "message": f"{_shown_name(marshal.name)} is beyond holding (recklessness {recklessness}) but cannot reach any enemy.\n"
+                                  f"The cavalry strains at the bit, but the way is blocked."
                     })
 
         # T4-2 sibling sweep: a court a charge left without ground signs at

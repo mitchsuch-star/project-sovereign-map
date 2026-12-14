@@ -346,9 +346,9 @@ class TestEverySurfaceSaysWhoStands:
         assert block["warnings"][0] in self._left_to_the_marshal(client, block)
 
     def test_the_card_says_what_the_battle_will_say_of_a_retreat(self, road, board):
-        """(the review) The retreat line is the battle's own clause ("[Shield]
-        Archduke John steps forward to cover Mack's retreat! ...") with the
-        consequence said plainly after it — the battle says the clause too."""
+        """(the review) The retreat line is the battle's own clause ("Archduke
+        John steps forward to cover Mack's retreat." — FUN-5 took its tag) with
+        the consequence said plainly after it — the battle says the clause too."""
         client, _snap = road
         _john_covers(board)
         block = _post(client, "Ney, attack Mack").get("battle_hand")
@@ -356,7 +356,7 @@ class TestEverySurfaceSaysWhoStands:
         clause, consequence = block["warnings"][0].split(": ", 1)
         assert clause == "Archduke John steps forward to cover Mack's retreat"
         assert consequence == "the attack falls on Archduke John."
-        assert clause + "!" in self._left_to_the_marshal(client, block)
+        assert clause + "." in self._left_to_the_marshal(client, block)   # FUN-5
 
     def test_the_defenders_card_names_no_one_in_another_mans_place(self, road, board, monkeypatch):
         """(the review) The card reads who stands only on his own attack: on the

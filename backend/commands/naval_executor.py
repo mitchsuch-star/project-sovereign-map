@@ -670,7 +670,7 @@ class NavalExecutor:
                 coverer_line = (
                     f" ({quote['coverer']} watches at {quote['coverage']:.0f} "
                     f"effective against our escort"
-                    f"{' — the Strait window is open' if quote['window'] else ''})")
+                    f"{' — our diversion holds it open' if quote['window'] else ''})")
             # SR-5b (AAR-D7): what would make it a better throw — the same
             # odds function re-asked, one lever at a time. "" when nothing
             # moves the odds (or the passage is unopposed).
@@ -947,6 +947,14 @@ class NavalExecutor:
             return {"success": False, "message": (
                 f"{name} lies adjacent by land — march there; the fleet is "
                 "for crossings the army cannot make.")}
+        # Row FUN, FUN-5: a fleet sails only its own seas — the same
+        # predicate the chips, the reasons and the enemy read (GR5).
+        # (A court whose ships sail no sea at all hears the embark gate's
+        # answer below instead: where a naval yard may be raised.)
+        _far = ("" if naval.sails_no_sea(world, marshal.nation)
+                else naval.shore_out_of_reach_reason(world, marshal.nation, name))
+        if _far:
+            return {"success": False, "message": f"No landing at {name}: {_far}."}
         # NV-4 review (Aug 2, 2026) — THE CONSENT GATE. The land game asks
         # a neutral's leave before an army enters; the sea game did not,
         # so an expedition could put a corps on ANY neutral's coast with
@@ -1072,8 +1080,8 @@ class NavalExecutor:
                          f"sails to draw the enemy squadrons off station: "
                          f"{naval.diversion_odds(world, actor)} times in 100 "
                          f"at her readiness "
-                         f"({int(rec.get('readiness', 0) or 0)}) the strait "
-                         f"opens for {naval.WINDOW_TURNS} turns; otherwise "
+                         f"({int(rec.get('readiness', 0) or 0)}) the crossings she "
+                         f"covers open for {naval.WINDOW_TURNS} turns; otherwise "
                          f"she is caught coming home and fights at readiness "
                          f"{readiness}. Whatever the outcome, she may try it "
                          f"again {naval.DIVERSION_WAIT_TURNS} turns from now.")

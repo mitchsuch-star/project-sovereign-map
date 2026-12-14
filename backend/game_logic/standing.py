@@ -664,10 +664,11 @@ def bulletin_line(base: int, repaid: int, battle: str) -> str:
     `pipeline_out['sovereign_prestige_msg']`); "" when none was issued."""
     if not base:
         return ""
-    where = f"The field at {battle}" if battle else "The field"
+    # FUN-5 (FUN4-60): the Bulletin named in the line, not in a bracketed tag.
+    where = f"the field at {battle}" if battle else "the field"
     tail = f", and +{int(repaid)} of the field's dents repaid" if repaid else ""
-    return (f"\n\n[The Bulletin of the Grande Armée] {where} is read in every church in "
-            f"France. (Authority +{int(base)}{tail})")
+    return (f"\n\nThe Bulletin of the Grande Armée tells all France of {where}, read out in "
+            f"every church: Authority +{int(base)}{tail}.")
 
 
 # ─────────────────────────────── AU-4 the courts' field ───────────────────────────────

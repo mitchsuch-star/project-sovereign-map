@@ -262,7 +262,10 @@ class TestMusterOneVoiceOdds:
         d = self._mk("Ney", 30000, "aggressive", "France")
         r = CombatResolver().resolve_battle(a, d, terrain="plains")
         line = r.get("attacker_personality_triggered") or ""
-        assert "at unfavorable odds." in line
+        # Row FUN, FUN-5 (FUN4-60, December 12, 2026): the line goes on in plain words
+        # after a colon ("…at unfavorable odds: being Careful takes 10% from his
+        # attack.") — the colon straight after "odds" is the solo frame, no qualifier.
+        assert "at unfavorable odds:" in line
         assert "alone" not in line, (
             "a genuinely solo battle has one frame — no qualifier")
 

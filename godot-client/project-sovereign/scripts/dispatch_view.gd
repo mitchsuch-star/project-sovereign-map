@@ -722,7 +722,10 @@ func _on_dispatch_received(response):
 			# where yesterday's figure is unknown, and the line reads as before.
 			var threat_delta_line = str(coalition_status.get("threat_delta_line", ""))
 			var threat_tail = (" — " + threat_delta_line) if threat_delta_line != "" else ""
-			bbcode += "[color=#" + tier_color + "]  Threat: " + str(threat_level) + "/100 [" + tier + "]" + threat_tail + "[/color]\n"
+			# Row FUN, FUN-5 (FUN5-25): the tier in words, never "[Murmurs]".
+			var tier_words: String = Utils.coalition_tier_words(tier)
+			var tier_part: String = (" — " + tier_words) if tier_words != "" else ""
+			bbcode += "[color=#" + tier_color + "]  Threat: " + str(threat_level) + "/100" + tier_part + threat_tail + "[/color]\n"
 			var brewing = coalition_status.get("brewing", null)
 			if brewing != null and brewing is Dictionary:
 				var brew_turns = int(brewing.get("turns_remaining", 0))

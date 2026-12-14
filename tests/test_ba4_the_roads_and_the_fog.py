@@ -882,14 +882,16 @@ class TestAPursuitIsAnyCorpsThatFought:
         _seed, _world, reply = _a_rout()
         [beat] = _beats_of(reply, "pursue")
         assert beat["damage"] == 5000 and beat["target"] == "Mack"
-        assert "Murat's 'First Horseman of Europe'" in reply["message"]
-        assert "(+5,000 pursuit casualties)" in reply["message"]
+        assert "Murat's First Horseman of Europe:" in reply["message"]
+        # Row FUN, FUN-5 (FUN4-60, December 12, 2026): the plain line, no "(+n ...)" tag
+        # FUN5-57 (the review of December 12): the beaten marshal's men, by name
+        assert "5,000 more of Mack's men fall in the chase" in reply["message"]
 
     def test_the_seam_down_is_mc1_he_must_lead_the_killing_blow(self, monkeypatch):
         seed, world, _reply = _a_rout()
         _down(monkeypatch, combat_executor, "a_pursuit_is_any_corps_that_fought")
         before, old, _seen = _fight(seed)
-        assert not _beats_of(old, "pursue") and "pursuit casualties" not in old["message"]
+        assert not _beats_of(old, "pursue") and "more of Mack's men fall in the chase" not in old["message"]  # FUN-5 (FUN5-57, Dec 12, 2026): the chase in plain words, the applied figure kept
         assert int(before.marshals["Mack"].strength) > int(world.marshals["Mack"].strength), \
             "the same dice, and the pursuit's men still under Mack's colours"
 
@@ -899,7 +901,8 @@ class TestAPursuitIsAnyCorpsThatFought:
         _seed, _world, reply = _a_rout(_with("Ney", VORWAERTS))
         [beat] = _beats_of(reply, "pursue")
         assert beat["damage"] == 3000 and beat["actor"] == "Ney"
-        assert "Ney's 'Vorwärts!'" in reply["message"] and "Murat's" not in reply["message"]
+        # FUN5-57: the "!" of Vorwärts! takes no colon after it
+        assert "Ney's Vorwärts! — a relentless chase:" in reply["message"] and "Murat's" not in reply["message"]
 
     def test_the_highest_only(self):
         """Two corps that fought pursue by ability: ONE pursuit, the higher
@@ -907,8 +910,8 @@ class TestAPursuitIsAnyCorpsThatFought:
         _seed, _world, reply = _a_rout(_with("Davout", VORWAERTS), arrival={})
         [beat] = _beats_of(reply, "pursue")
         assert beat["damage"] == 5000
-        assert "Murat's 'First Horseman of Europe'" in reply["message"]
-        assert "Davout's 'Vorwärts!'" not in reply["message"]
+        assert "Murat's First Horseman of Europe:" in reply["message"]
+        assert "Davout's Vorwärts!" not in reply["message"]
 
     def test_the_old_fox_still_halves_it(self):
         _seed, _world, reply = _a_rout(_with("Mack", "Kutuzov"))

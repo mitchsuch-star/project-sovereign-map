@@ -975,7 +975,8 @@ def _naval_line(world, nation: str) -> str:
         return ""
     # DDB-61: ONE phrase for the station, honest about a blockade on her —
     # "on blockade (UNDER BLOCKADE — pinned in port)" said both at once.
-    return (f"{int(rec['ships'])} sail of the line — readiness "
+    # FUN5-38: "ships of the line", the map key's words, not the period's "sail"
+    return (f"{int(rec['ships'])} ships of the line — readiness "
             f"{int(rec.get('readiness', 0))}, {posture_phrase(world, nation)}")
 
 

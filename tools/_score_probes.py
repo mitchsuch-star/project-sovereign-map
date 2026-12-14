@@ -1287,7 +1287,9 @@ def vassals_c2_petition_quote(arms, ctx):
                 if r.get("kind") != "popup" or r.get("key") != "proposal_result":
                     continue
                 m = re.search(
-                    r"^(?:The )?([A-Z][A-Za-z ]+?)'s tribute is remitted.*?Loyalty ([+-]\d+) \((\d+) → (\d+)\)",
+                    # FUN-5: "Switzerland's loyalty +10 (83 → 93)" (the figure names
+                    # its owner); "Loyalty +10" before it.
+                    r"^(?:The )?([A-Z][A-Za-z ]+?)'s tribute is remitted.*?[Ll]oyalty ([+-]\d+) \((\d+) → (\d+)\)",
                     str(r.get("summary", "")),
                 )
                 if not m or not led:

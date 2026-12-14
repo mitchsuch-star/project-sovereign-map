@@ -584,7 +584,7 @@ class TestMateriel:
         out = combat._post_combat_pipeline(ctx, world)
         assert world.nation_gold["France"] == 5000 - int(4000 * MATERIEL_RATE)
         assert world.nation_gold["Austria"] == 5000 - int(8000 * MATERIEL_RATE)
-        assert "Materiel" in out.get("materiel_msg", "")
+        assert "Guns, horses and stores lost with the fallen" in out.get("materiel_msg", "")  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_rate_hierarchy_below_war_recruit(self):
         """Replacing men must cost more than replacing kit: materiel per

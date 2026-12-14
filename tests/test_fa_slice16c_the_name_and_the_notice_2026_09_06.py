@@ -374,7 +374,8 @@ class TestTheSquareBreakIsDelivered:
         assert result.get("success") is False, (
             "the fixture needs a REFUSED action \u2014 that is the arm that used "
             "to swallow the notice")
-        assert "[Square broken" in str(result.get("message", ""))
+        # FUN-5 (FUN4-60): the notice in plain words, no bracketed tag.
+        assert "his men are no longer in square" in str(result.get("message", ""))
         assert "breaks formation to march" in str(result.get("message", ""))
 
     def test_a_nested_frame_does_not_deliver_it(self, world):
@@ -390,7 +391,7 @@ class TestTheSquareBreakIsDelivered:
                                      "target": "Moscow",
                                      "raw_input": "Ney, march to Moscow"}},
                         {"world": world})
-        assert "[Square broken" not in str(result.get("message", ""))
+        assert "his men are no longer in square" not in str(result.get("message", ""))   # FUN-5
         assert getattr(executor, "_pending_square_break", None) is not None, (
             "the nested frame consumed a notice it must leave for the outer")
 

@@ -8769,8 +8769,10 @@ _DIPLOMATIC_EVENT_TEMPLATES = {
         "coast. {against} has seen it — expect the fleet home to guard "
         "the water."
     ),
-    "strait_open": "THE STRAIT: {line}.",
-    "strait_shut": "THE STRAIT: {line}.",
+    # Row FUN, FUN-5 (FUN5-60, FUN5-61): every crossing's flip and the
+    # diversion's window — "THE STRAIT" is the seven straits' word now.
+    "strait_open": "THE SEA: {line}.",
+    "strait_shut": "THE SEA: {line}.",
     # S14G-M5 (Pre-Deploy S14h part 2, October 26, 2026): a partner's sail stops
     # counting with the player's line (her peace with the foe, a lapsed
     # alliance) - the Descent's window closes with nothing said. The producer

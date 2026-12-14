@@ -390,7 +390,7 @@ class TestMuratFirstHorseman:
         world = make_world(murat, ney, enemy)
         pre = enemy.strength
         result = execute_attack(world, "Ney", "Mack")
-        assert "Murat's 'First Horseman of Europe'" in result.get("message", "")
+        assert "Murat's First Horseman of Europe: his cavalry turns the rout into a massacre" in result.get("message", "")  # FUN-5 (FUN5-57, Dec 12, 2026): the chase in plain words, the applied figure kept
         assert enemy.strength < pre and enemy.strength >= 1000
 
     def test_coordinated_reinforcer_murat_earns_nothing_with_the_rule_off(
@@ -737,7 +737,7 @@ class TestPursuitHonestyAndFloor:
         assert 0 < actual < 5000, (
             f"tune the fixture: pursuit {actual} must be floor-clipped")
         assert enemy.strength == 1000
-        assert f"+{actual:,} pursuit casualties" in result["pursuit_message"]
+        assert f"{actual:,} more of Mack's men fall in the chase" in result["pursuit_message"]  # FUN-5 (FUN5-57, Dec 12, 2026): the chase in plain words, the applied figure kept
         assert "5,000" not in result["pursuit_message"]
 
     def test_coordinated_no_resurrection_below_floor(self, fixed_rng):
@@ -782,14 +782,14 @@ class TestCoordinatedNumericMirror:
         enemy_with, result = self._coordinated(murat_ability=True)
         enemy_without, _ = self._coordinated(murat_ability=False)
         assert enemy_without.strength - enemy_with.strength == 5000
-        assert "+5,000 pursuit casualties" in result.get("message", "")
+        assert "5,000 more of Mack's men fall in the chase" in result.get("message", "")  # FUN-5 (FUN5-57, Dec 12, 2026): the chase in plain words, the applied figure kept
 
     def test_coordinated_old_fox_is_exactly_2500(self, fixed_rng):
         enemy_fox, result = self._coordinated(defender_ability=dict(OLD_FOX))
         enemy_nofox, _ = self._coordinated(defender_ability=None)
         # The Old Fox keeps exactly 2,500 more men than the unscreened rout.
         assert enemy_fox.strength - enemy_nofox.strength == 2500
-        assert "+2,500 pursuit casualties" in result.get("message", "")
+        assert "2,500 more of Mack's men fall in the chase" in result.get("message", "")  # FUN-5 (FUN5-57, Dec 12, 2026): the chase in plain words, the applied figure kept
 
     def test_coordinated_cavalry_gate(self, fixed_rng):
         _, result = self._coordinated(murat_cavalry=False)

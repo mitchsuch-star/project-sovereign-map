@@ -995,6 +995,17 @@ def why_plain(ctx, attacker_is_ours: bool) -> List[str]:
         snap = result.get("modifier_snapshot") or {}
         sides = (("your", snap.get("attacker" if attacker_is_ours else "defender") or []),
                  ("his", snap.get("defender" if attacker_is_ours else "attacker") or []))
+        # Row FUN, FUN-5 (FUN5-23): three rows of the ATTACKER's list are named
+        # for the DEFENDER's own asset (`what_told` reads them so) — "your
+        # square formation (vs cavalry) −40%" told a player whose horse rode at
+        # a square that his own men had formed one. Each is said as its owner's.
+        squares = "his" if attacker_is_ours else "your"
+        riders = "your" if attacker_is_ours else "his"
+        theirs = {
+            "square formation (vs cavalry)": "{sq} square cut {rd} cavalry's attack by {v}%",
+            "square formation (vs artillery)": "{sq} packed square gave {rd} guns +{v}%",
+            "artillery overwatch": "{sq} guns firing from next door cut {rd} attack by {v}%",
+        }
         for whose, rows in sides:
             named = sorted(
                 (r for r in rows if isinstance(r, dict) and int(r.get("value", 0) or 0) >= 5
@@ -1002,6 +1013,10 @@ def why_plain(ctx, attacker_is_ours: bool) -> List[str]:
                 key=lambda r: -int(r.get("value", 0) or 0))[:2]
             for row in named:
                 label = str(row.get("label") or "").strip()
+                owned = theirs.get(label.lower())
+                if owned:
+                    lines.append(owned.format(sq=squares, rd=riders, v=int(row.get("value", 0) or 0)))
+                    continue
                 if _is_nature_row(label.lower()):
                     label = _temper(label.lower())       # "bold temper", his nature's word
                 # The review (PW-R16): a label that carries a figure of its own

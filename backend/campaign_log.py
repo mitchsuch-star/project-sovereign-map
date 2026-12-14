@@ -3363,21 +3363,36 @@ def _oneliner_the_sea(ctx: OnelinerContext):
             return f"THE CONTINENTAL SYSTEM: {ports} — {target}'s war-weariness rises +{tier}/turn"
         return f"The Continental System loosens — {ports}, {target} breathes"
 
+    # Row FUN, FUN-5 (FUN5-61): a crossing's flip in the words the map and
+    # the dispatch use — "closed to our armies", the fleet that holds the
+    # sea — and "the Strait" no more for the diversion's window (FUN5-60).
     if ctx.event_type == "strait_open":
         a, b = ctx.event.get("link_a"), ctx.event.get("link_b")
         if a and b:
-            return f"THE STRAIT LIES OPEN: the {a}–{b} crossing can be forced"
+            strait = str(ctx.event.get("strait") or "")
+            if strait:
+                return f"{strait[:1].upper()}{strait[1:]} is open to our armies again"
+            return f"The {a}–{b} crossing is open to our armies again"
+        from backend.game_logic.naval import _fleet_label
         nation = display_nation(ctx.event.get("nation", "Unknown"))
-        against = display_nation(ctx.event.get("against", "Unknown"))
-        return (f"THE STRAIT LIES OPEN: {nation}'s diversion draws the "
-                f"{against} fleet off station")
+        # FUN5-61: "the Britain fleet" — the fleet as the map names it
+        against = str(ctx.event.get("against") or "")
+        fleet = _fleet_label(against, {}) if against else "the enemy fleet"
+        return f"OPEN WATER: {nation}'s diversion draws {fleet} off station"
 
     if ctx.event_type == "strait_shut":
+        from backend.game_logic import seas as _seas
+        from backend.game_logic.naval import _fleet_label
         a = ctx.event.get("link_a", "?")
         b = ctx.event.get("link_b", "?")
-        coverer = display_nation(ctx.event.get("coverer", "")) if ctx.event.get("coverer") else ""
-        tail = f" — {coverer} commands the water" if coverer else ""
-        return f"The {a}–{b} crossing is shut{tail}"
+        coverer = str(ctx.event.get("coverer") or "")
+        sea = str(ctx.event.get("sea") or "")
+        water = _seas.sea_name(sea) if sea else "the water"
+        tail = f" — {_fleet_label(coverer, {})} holds {water}" if coverer else ""
+        strait = str(ctx.event.get("strait") or "")
+        what = (f"{strait[:1].upper()}{strait[1:]}" if strait
+                else f"The {a}–{b} crossing")
+        return f"{what} is closed to our armies{tail}"
 
     if ctx.event_type == "boulogne_camp":
         nation = display_nation(ctx.event.get("nation", "Unknown"))
@@ -3417,7 +3432,12 @@ def _oneliner_the_sea(ctx: OnelinerContext):
         nation = display_nation(ctx.event.get("nation", ""))
         a, b = ctx.event.get("link_a", "?"), ctx.event.get("link_b", "?")
         prefix = f"{nation}'s {marshal}" if nation else marshal
-        return f"{prefix} halts at the {a}–{b} crossing — hostile sail command the water"
+        # FUN5-61: the fleet named as the map names it (the event carries it)
+        coverer = str(ctx.event.get("coverer") or "")
+        if coverer:
+            from backend.game_logic.naval import _fleet_label
+            return f"{prefix} halts at the {a}–{b} crossing — {_fleet_label(coverer, {})} holds the water"
+        return f"{prefix} halts at the {a}–{b} crossing — an enemy fleet holds the water"
 
     if ctx.event_type == "allegiance_auction_opened":
         nation = display_nation(ctx.event.get("nation", "Unknown"))
@@ -3650,8 +3670,8 @@ def _oneliner_the_fallen_and_the_clients(ctx: OnelinerContext):
         tail = ""
         if (ctx.event.get("penalty") and verdict.endswith("refused")
                 and ctx.event.get("loyalty_before") is not None):
-            tail = (f": loyalty {ctx.event.get('loyalty_before')} → "
-                    f"{ctx.event.get('loyalty_after')}, bond "
+            tail = (f": its loyalty {ctx.event.get('loyalty_before')} → "
+                    f"{ctx.event.get('loyalty_after')}, its bond with us "
                     f"{ctx.event.get('relation_before')} → {ctx.event.get('relation_after')}")
         return f"{vassal}'s petition {ask} — {verdict}{tail}."
 
@@ -3886,8 +3906,8 @@ def _oneliner_proposals_and_ultimatums(ctx: OnelinerContext):
                 return f"{court}'s petition lapsed unanswered — moot, nothing charged"
             if petition.get("penalty"):
                 return (f"{court}'s petition lapsed unanswered — refused: "
-                        f"loyalty {petition.get('loyalty_before')} → "
-                        f"{petition.get('loyalty_after')}, bond "
+                        f"its loyalty {petition.get('loyalty_before')} → "
+                        f"{petition.get('loyalty_after')}, its bond with us "
                         f"{petition.get('relation_before')} → "
                         f"{petition.get('relation_after')}")
             if petition:

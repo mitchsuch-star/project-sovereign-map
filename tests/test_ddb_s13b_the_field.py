@@ -126,11 +126,13 @@ class TestDDB13:
         c, w = client
         msg = _attack_mack_at_swabia(c, w)["message"]
         assert "Materiel: every 1,000 men we lose" in msg, msg  # the muster's quote
-        bill = msg.index("[Materiel] Guns, horses and stores lost")
+        bill = msg.index("Guns, horses and stores lost")   # FUN-5: the tag is gone
         assert f"Our treasury stands at {int(w.gold):,} gold." in msg
         # Directly under the battle's own lines: before the advance, the
         # conquest and the alarm.
-        for rider in ("advances into", "[Alarm]"):
+        # FUN-5: the tag is gone — the battle's own alarm line starts a line
+        # (the muster above it says "A win here adds +3 to Europe's alarm").
+        for rider in ("advances into", "\nEurope's alarm"):
             if rider in msg:
                 assert bill < msg.index(rider), msg
 
@@ -411,8 +413,10 @@ class TestDDB36:
         davout.stance = type(davout.stance)["DEFENSIVE"]
         hurts = _combat()._posture_note(davout, mack, w, band_hurts=True)
         held = _combat()._posture_note(davout, mack, w, band_hurts=False)
-        assert hurts.startswith("The band weighs more than the men: ")
-        assert held.startswith("Standing modifiers, already in the band: ")
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-41): the two headers in
+        # plain words; the rule (a burden claimed only when it is one) is unchanged.
+        assert hurts.startswith("The odds read worse than the numbers, because: ")
+        assert held.startswith("Already counted in these odds: ")
         assert hurts.split(": ", 1)[1] == held.split(": ", 1)[1]
 
     def test_the_cautious_line_gives_the_solo_figures(self, client):
@@ -494,8 +498,8 @@ class TestDDB39:
         w.gold = 5000
         r = _cmd(c, "recruit infantry for soult")
         assert r.get("success"), r.get("message")
-        assert "Morale is still low at" in r["message"], r["message"]
-        assert "Morale dropped" not in r["message"]
+        assert "morale is still low at" in r["message"], r["message"]   # FUN-5
+        assert "morale dropped" not in r["message"]
         assert w.get_marshal("Soult").morale >= 30
 
 
@@ -571,7 +575,7 @@ class TestDDB42:
         assert r.get("battle_report"), r.get("message")
         assert not [x for x in _france_rows(w, before)
                     if x.get("source") in ("battle_win", "decisive_victory")]
-        assert "[Alarm]" not in r["message"]
+        assert "\nEurope's alarm" not in r["message"]   # FUN-5: the tag is gone
 
     def test_a_win_on_foreign_soil_says_what_it_adds(self, client):
         c, w = client
@@ -579,7 +583,7 @@ class TestDDB42:
         r = _attack_mack_at_swabia(c, w, mack_strength=30000)
         rows = _france_rows(w, before)
         if any(x.get("source") == "battle_win" for x in rows):
-            assert "[Alarm] Europe's alarm rises +" in r["message"]
+            assert "\nEurope's alarm rises +" in r["message"]   # FUN-5: the tag is gone
             assert "Won a battle +3" in r["message"]
 
     def test_a_field_the_win_itself_conquered_is_no_home_soil(self, client):

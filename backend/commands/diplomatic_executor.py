@@ -7675,7 +7675,7 @@ class DiplomaticExecutor:
             return {
                 "success": True,
                 "message": (
-                    f"The flag is shown in {_court}: loyalty "
+                    f"The flag is shown in {_court}: its loyalty "
                     f"{int(old_loyalty)} → {int(vassal_state['loyalty'])} "
                     f"(2 actions spent). {_tail}"
                 ),

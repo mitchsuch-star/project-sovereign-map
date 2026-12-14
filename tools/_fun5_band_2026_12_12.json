@@ -1,0 +1,129 @@
+{
+ "_note": "Row FUN, Session FUN-5 - measure M2, the France band on the commanded arms (the deploy gate's difficulty guard, 23-28), reported and never gated: score_run's CMD-H / CMD-A / CMD-M per arm, France's provinces on the last ledger row. Arm HEAD is FUN-4 as committed (expected: 28 / 28 / 28); arm DOWN holds the session's two seams down; arm ALL is the shipped tree. Written by tools/_fun5_band_measure.py.",
+ "band": [
+  23,
+  28
+ ],
+ "must_read": {
+  "HEAD": {
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 28
+  }
+ },
+ "arms": {
+  "HEAD": {
+   "seams": [],
+   "CMD-H": 28,
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true,
+   "_reproduces": true
+  },
+  "DOWN": {
+   "seams": [
+    "backend.game_logic.seas:the_straits_are_crossed_like_rivers=False",
+    "backend.game_logic.seas:a_fleet_counts_only_in_its_own_seas=False"
+   ],
+   "CMD-H": 28,
+   "straits": {
+    "CMD-H": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 0,
+     "closures_by_mover_strait_commander": {},
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    },
+    "CMD-A": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 0,
+     "closures_by_mover_strait_commander": {},
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    },
+    "CMD-M": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 0,
+     "closures_by_mover_strait_commander": {},
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    }
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true
+  },
+  "ALL": {
+   "seams": [],
+   "CMD-H": 28,
+   "straits": {
+    "CMD-H": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 51,
+     "closures_by_mover_strait_commander": {
+      "France \u00b7 the Belt \u00b7 by Britain": 10,
+      "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+      "France \u00b7 the Sound \u00b7 by Britain": 10,
+      "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+      "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+      "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+     },
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    },
+    "CMD-A": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 46,
+     "closures_by_mover_strait_commander": {
+      "France \u00b7 the Belt \u00b7 by Britain": 9,
+      "France \u00b7 the Dardanelles \u00b7 by Britain": 9,
+      "France \u00b7 the Sound \u00b7 by Britain": 9,
+      "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+      "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 9,
+      "France \u00b7 the Strait of Messina \u00b7 by Britain": 9
+     },
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    },
+    "CMD-M": {
+     "crossings": 0,
+     "crossings_by_court_and_strait": {},
+     "closures_seen": 51,
+     "closures_by_mover_strait_commander": {
+      "France \u00b7 the Belt \u00b7 by Britain": 10,
+      "France \u00b7 the Dardanelles \u00b7 by Britain": 10,
+      "France \u00b7 the Sound \u00b7 by Britain": 10,
+      "France \u00b7 the Strait of Bonifacio \u00b7 by Britain": 1,
+      "France \u00b7 the Strait of Gibraltar \u00b7 by Britain": 10,
+      "France \u00b7 the Strait of Messina \u00b7 by Britain": 10
+     },
+     "breaches_crossed_while_closed": 0,
+     "retreats_across_a_closed_strait": 0
+    }
+   },
+   "CMD-A": 28,
+   "CMD-M": 28,
+   "_holds": true
+  }
+ },
+ "_first_parting_HEAD_vs_ALL": {
+  "CMD-H": "",
+  "CMD-A": "",
+  "CMD-M": ""
+ },
+ "_first_parting_DOWN_vs_ALL": {
+  "CMD-H": "",
+  "CMD-A": "",
+  "CMD-M": ""
+ },
+ "_first_parting_HEAD_vs_DOWN": {
+  "CMD-H": "",
+  "CMD-A": "",
+  "CMD-M": ""
+ }
+}

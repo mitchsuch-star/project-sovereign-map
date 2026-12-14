@@ -2126,7 +2126,7 @@ class EconomyExecutor:
         from backend.game_logic.dispatch import MORALE_FAILING_BELOW
         morale_warning = ""
         if new_morale < 25:
-            morale_warning = f" [DANGER] Morale critically low at {new_morale}% — troops may break in combat!"
+            morale_warning = f" Warning: morale is critically low at {new_morale}% — the men may break in battle!"
         elif new_morale < MORALE_FAILING_BELOW:
             # DDB-39 (Pre-Deploy S13b part 2): "dropped" only when it fell —
             # "Morale dropped to 26%" followed "Morale: 21% -> 26%".
@@ -2136,9 +2136,9 @@ class EconomyExecutor:
             # one province off, fortified, in retreat recovery).
             _advice = drill_advice_or_reason(world, marshal, "consider drilling before battle.")
             if new_morale < old_morale:
-                morale_warning = f" [WARNING] Morale dropped to {new_morale}% — {_advice}"
+                morale_warning = f" Warning: morale dropped to {new_morale}% — {_advice}"
             else:
-                morale_warning = f" [WARNING] Morale is still low at {new_morale}% — {_advice}"
+                morale_warning = f" Warning: morale is still low at {new_morale}% — {_advice}"
 
         # Log recruitment event
         world.log_event({

@@ -183,7 +183,9 @@ def _resolve_cheat_name(raw_name: str, valid_names) -> str | None:
 # at call time from the tick's own helpers (`mission_effect_text`,
 # `MISSION_DP_COSTS`), so a skill-5 diplomat reads +4 where Talleyrand's 10
 # reads +8.
-_MISSIONS_HELP_ANCHOR = "[Request Terms] to make the enemy name a price.\n"
+# Row FUN, FUN-5 (FUN5-44): the war panel's button by its own face (row PW
+# renamed it from "Request Terms"), in quotes, never in brackets.
+_MISSIONS_HELP_ANCHOR = "“Ask what they want” to make the enemy name a price.\n"
 
 # DDB-48 (Pre-Deploy S13b part 4): the reference had no word on ports, the
 # Continental System, the fleet's postures or readiness (the sea #1 / #9).
@@ -197,6 +199,20 @@ _PORTS_HELP_ANCHOR = "    AMBER: that shore is taken by expedition, never by mar
 # are the action's own constants and the live sentence is the card's
 # (`naval.diversion_failure_clause`), spliced after the entry.
 _DIVERSION_HELP_ANCHOR = "               and she may try it again 4 turns after the last.\n"
+
+# Row FUN, FUN-5 (FUN5-59): the seven straits, crossed like rivers. Spliced
+# after the Grand Diversion's entry and its price in ships (FUN5-77: inside
+# the help body it took `_execute_help` over the ratchet's 500 lines).
+_STRAITS_HELP = (
+    "  - THE STRAITS (the Bosphorus, the Dardanelles, Messina,\n"
+    "    Gibraltar, Bonifacio, the Sound and the Belt) are crossed like\n"
+    "    rivers: a corps marches over while no enemy fleet holds the\n"
+    "    strait's sea, and an attack across one is like any other. A\n"
+    "    strait's mark shows its road whole while it is open, cut while\n"
+    "    it is closed. Ships count only in the seas of their court's\n"
+    "    own dockyards and stations - the Sea map view shows who holds\n"
+    "    each sea against us.\n"
+)
 
 
 def _diversion_help_block(world) -> str:
@@ -1352,9 +1368,9 @@ ECONOMY (admin actions - the new imperial economy):
                AGAIN its face each turn, never grows, and buys no
                title. Re-grant after new victories to top it up.
                (On the Generals screen - press ⟨KEY_G⟩ - each
-               marshal's card shows his reward state; the [ Reward... ]
-               button appears there once he has EARNED an unmet
-               expectation.)
+               marshal's card shows his reward state; its button
+               “Reward — estate or rente…” lights once he has EARNED
+               an unmet expectation.)
 
   THE IMPERIAL BOOKS (the full ledger: press ⟨KEY_T⟩):
   - Upkeep: 8g per 1,000 troops. Armies over your FORCE LIMIT pay
@@ -1392,25 +1408,25 @@ with its terms, so none of it need be typed; press ⟨KEY_T_7⟩):
                A neutral shore must RECEIVE us (a friend, ally or
                vassal); an enemy's needs no leave. Click a coastal
                province on the map for the landing chip.
-  NOTE: an army never MARCHES onto a defended enemy coast - while
-        any hostile fleet watches the water, a hostile shore is
-        taken by expedition or not at all. Sink the covering fleet
-        and the crossing becomes an open ferry.
+  NOTE: an army never MARCHES over a sea crossing onto a defended enemy
+        coast - while a hostile fleet that sails that sea watches the
+        water, a hostile shore is taken by expedition or not at all.
+        Sink the covering fleet and the crossing becomes an open ferry.
   diversion  - The Grand Diversion (1 action) - the fleet draws the
-               enemy off station: succeed and the Strait lies open
-               two turns; fail and be brought to battle coming home.
+               enemy off station: succeed and the crossings she covered
+               lie open two turns; fail and be brought to battle coming home.
                The odds are the fleet's readiness less 25 (45 at 70),
                and she may try it again 4 turns after the last.
-  - An army cannot walk a sea crossing a hostile fleet commands -
-    the map draws a shut strait CRIMSON, an open window GOLD, and
-    a DEFENDED SHORE (the water is ours, the far coast is not)
+  - An army cannot walk a sea crossing an enemy fleet holds - the
+    map draws a closed crossing RED, an open window GOLD, and a
+    DEFENDED SHORE (the water is ours, the far coast is not)
     AMBER: that shore is taken by expedition, never by marching.
 
 DIPLOMACY - THE CABINET IS THE DOOR (press F1):
   Matters of state are conducted at the table, not by dispatch.
-  Press F1 (or click [Diplomacy]) for the Cabinet: pick a court,
-  and every treaty, war, mission, vassal matter and design lies
-  there with its price and its odds stated.
+  Press F1 (or click “⚖ The Cabinet”) for the Cabinet: pick a
+  court, and every treaty, war, mission, vassal matter and design
+  lies there with its price and its odds stated.
   assess     - "Talleyrand, assess our situation" stays spoken
                (the war room - fronts, threats, counsel; free);
                "Talleyrand, assess Austria" for one nation.
@@ -1421,7 +1437,7 @@ DIPLOMACY - THE CABINET IS THE DOOR (press F1):
                two and Subjugate (a beaten court, at war) are in the
                Cabinet's court page.
   war terms  - open ⟨WAR_BANNER⟩ and press
-               [Request Terms] to make the enemy name a price.
+               “Ask what they want” to make the enemy name a price.
   THE COMPACTS - three instruments, each a row of the Cabinet
                (F1 -> the court):
   buy off    - F1 -> Prussia -> Buy Off Their Design - a court aims
@@ -1563,7 +1579,7 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
         # S14E-14: the Grand Diversion's price in ships.
         help_text = help_text.replace(
             _DIVERSION_HELP_ANCHOR,
-            _DIVERSION_HELP_ANCHOR + _diversion_help_block(_world), 1)
+            _DIVERSION_HELP_ANCHOR + _diversion_help_block(_world) + _STRAITS_HELP, 1)
 
         # DDB-48: "how do I build ships?" / "help navy" — the ONE section the
         # line names. S14E-D17 / S14E-X142 (S14f p3): a "how do I …" line that
@@ -1839,7 +1855,7 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
             lines = ["=== All Marshals ==="]
             for name, m in world.marshals.items():
                 status = "DEAD" if m.strength <= 0 else f"{m.strength:,} troops"
-                retreated = " [RETREATED]" if getattr(m, 'retreated_this_turn', False) else ""
+                retreated = " — fell back this turn" if getattr(m, 'retreated_this_turn', False) else ""
                 lines.append(f"  {name} ({m.nation}): {m.location} - {status}{retreated}")
             return {
                 "success": True,
@@ -2154,7 +2170,7 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
             return {
                 "success": True,
                 "message": f"🔧 DEBUG: {marshal.name}'s morale: {old_morale} -> {amount}\n"
-                          f"{'[!] BROKEN! Will force retreat in combat.' if forced_retreat else ''}"
+                          f"{'Broken: he will be forced to retreat in battle.' if forced_retreat else ''}"
             }
 
         elif ability == "set_trust":
@@ -2175,9 +2191,9 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
 
             trust_status = ""
             if amount <= 20:
-                trust_status = " [REDEMPTION THRESHOLD - can trigger redemption events]"
+                trust_status = " — at 20 or below he may seek to win back your trust"
             elif amount <= 40:
-                trust_status = " [LOW TRUST - frequent objections]"
+                trust_status = " — low: he will object often"
             return {
                 "success": True,
                 "message": f"DEBUG: {marshal.name}'s trust: {old_trust} -> {amount}{trust_status}"
@@ -2196,9 +2212,9 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
             marshal.vindication_score = amount
             effect = ""
             if amount > 0:
-                effect = " [ESCALATES objections +1 level, INCREASES defiance chance]"
+                effect = " — his objections rise a level and he defies more often"
             elif amount < 0:
-                effect = " [DE-ESCALATES objections -1 level, DECREASES defiance chance]"
+                effect = " — his objections fall a level and he defies less often"
             return {
                 "success": True,
                 "message": f"DEBUG: {marshal.name}'s vindication: {old_vind} -> {amount}{effect}"
@@ -2268,7 +2284,7 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
             }
             return {
                 "success": True,
-                "message": f"[Cavalry] DEBUG: {marshal.name}'s recklessness: {old_reck} -> {level}\n"
+                "message": f"DEBUG: {marshal.name}'s recklessness: {old_reck} -> {level}\n"
                           f"Effect: {effects.get(level, '?')}\n"
                           f"Now try: '{marshal.name}, attack Wellington' to trigger the popup!"
             }
@@ -2359,9 +2375,9 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
             lines = ["=== All Marshals ==="]
             for name, m in world.marshals.items():
                 status = "DEAD" if m.strength <= 0 else f"{m.strength:,} troops"
-                admin_status = " [ADMIN]" if getattr(m, 'administrative', False) else ""
+                admin_status = " — on the staff" if getattr(m, 'administrative', False) else ""
                 _task = getattr(m, "trial", None)
-                task_status = (f" [ON A TASK {int(_task.get('turns_left', 0) or 0)}t]"
+                task_status = (f" — on a task, {_plural(int(_task.get('turns_left', 0) or 0), 'turn')} left"
                                if isinstance(_task, dict) else "")
                 lines.append(f"  {name} ({m.nation}): {m.location} - {status}{admin_status}{task_status}")
             return {

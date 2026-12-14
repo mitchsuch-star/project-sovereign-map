@@ -950,7 +950,9 @@ class TestReviewRoundFixes:
         world, executor, ney, soult, mack = _legacy_pair()
         note = _preview(world, executor, ney, mack)["province_fights_note"]
         assert "exception" not in note
-        assert "that is the design." in note
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-41): what the rule does,
+        # in plain words, where the note said "that is the design".
+        assert "all of them fight." in note
 
 
 # ════════════════════════════════════════════════════════════════════════

@@ -202,15 +202,24 @@ def _thread_petition_lapses(world, tactical_events, petition_lapses) -> list:
                     total = new_loyalty - before
                     reason = str(event.get("reason") or "")
                     reason = ("refused petition" + (f", {reason}" if reason else ""))
+                    # Row FUN, FUN-5 (FUN5-33): the refusal's own size
+                    # first among the causes, so the line splits its total.
+                    refused = (int(result.get("loyalty_after") or 0)
+                               - int(result.get("loyalty_before") or 0))
+                    causes = [["refused petition", refused]] + [
+                        list(c) for c in (event.get("causes") or [])]
                     hint = str(event.get("recovery_hint") or "")
                     crossing = str(event.get("tier_crossing") or "")
                     delta_str = f"+{total}" if total >= 0 else str(total)
                     event["old_loyalty"] = int(before)
                     event["delta"] = int(total)
                     event["reason"] = reason
+                    event["causes"] = causes
                     event["petition_refused"] = True
+                    from backend.game_logic.vassal import loyalty_causes_words
                     event["message"] = (
-                        f"{vassal} loyalty {new_loyalty} ({delta_str}): {reason}"
+                        f"{vassal} loyalty {new_loyalty} ({delta_str}): "
+                        f"{loyalty_causes_words(causes, total)}"
                         + (f" — {hint}" if hint else "")
                         + (f" {crossing}" if crossing else ""))
                     break
@@ -548,7 +557,8 @@ class TurnManager:
             current_turn=int(self.world.current_turn), world=self.world)
         # IQ-7 review R8(b): the lapse hook KEEPS each `refuse_petition`
         # result — the message already holds the lever-aware applied figures
-        # ("…lapses as a refusal: loyalty −10 (84 → 74); standing 0 → -20…")
+        # ("…lapses as a refusal: Switzerland's loyalty −10 (84 → 74); its
+        # bond with us 0 → -20…" — FUN-5: each figure names its owner)
         # and used to be thrown away, so the price reached no end-turn
         # surface. Threaded three ways below: onto the matching lapse row
         # (LAPSED ENVOYS), onto the `offer_lapsed` log row (the campaign

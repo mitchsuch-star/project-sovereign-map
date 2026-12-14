@@ -246,7 +246,7 @@ class TestSurvivesUnfortify:
 
         _unfortify(world, "Davout")
         result = execute_attack(world, "Davout", "Mack")
-        assert "Iron Resolve: +24%" in result.get("message", "")
+        assert "Iron Resolve adds 24% to his attack" in result.get("message", "")  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
         assert davout.iron_resolve_stacks == 0
 
 
@@ -440,8 +440,8 @@ class TestLegibility:
         enemy = make_marshal("Mack", strength=25000, nation="Britain")
         result = CombatResolver().resolve_battle(davout, enemy)
         assert result["iron_resolve_triggered"] is not None
-        assert "Iron Resolve: +24%" in result["iron_resolve_triggered"]
-        assert "Iron Resolve: +24%" in result["description"]
+        assert "Iron Resolve adds 24% to his attack" in result["iron_resolve_triggered"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
+        assert "Iron Resolve adds 24% to his attack" in result["description"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_description_line_deferred_path(self, fixed_rng):
         # The coordinated/deferred copy must carry the same line (MC-1b
@@ -451,7 +451,7 @@ class TestLegibility:
         result = CombatResolver().resolve_battle(
             davout, enemy, apply_casualties=False)
         assert result["iron_resolve_triggered"] is not None
-        assert "Iron Resolve: +16%" in result["description"]
+        assert "Iron Resolve adds 16% to his attack" in result["description"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
     def test_no_line_without_stacks(self, fixed_rng):
         davout = _davout(stacks=0)
@@ -646,4 +646,4 @@ class TestGR5Symmetry:
                                 personality="aggressive")
         result = CombatResolver().resolve_battle(charles, defender)
         assert charles.iron_resolve_stacks == 0
-        assert "Iron Resolve: +24%" in result["description"]
+        assert "Iron Resolve adds 24% to his attack" in result["description"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words

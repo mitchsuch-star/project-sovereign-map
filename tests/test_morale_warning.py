@@ -2,7 +2,9 @@
 Test suite for morale warning on recruitment (Session 31).
 
 When recruiting drops morale below thresholds, the result message
-should include [WARNING] or [DANGER] labels.
+should say so in plain words: "Warning: morale dropped / is still low"
+(once [WARNING]) or "Warning: morale is critically low" (once [DANGER]) —
+FUN-5 (FUN4-60).
 """
 
 import pytest
@@ -61,8 +63,9 @@ class TestMoraleWarning:
 
         result = executor._execute_recruit({"marshal": marshal.name}, gs)
         assert result["success"] is True
-        assert "[WARNING]" not in result["message"]
-        assert "[DANGER]" not in result["message"]
+        assert ("Warning: morale dropped" not in result["message"]
+                and "Warning: morale is still low" not in result["message"])
+        assert "Warning: morale is critically low" not in result["message"]
 
     def test_warning_when_morale_drops_below_40(self):
         """[WARNING] shown when post-recruit morale is between 25-39%."""
@@ -80,8 +83,8 @@ class TestMoraleWarning:
 
         result = executor._execute_recruit({"marshal": marshal.name}, gs)
         assert result["success"] is True
-        assert "[WARNING]" in result["message"]
-        assert "[DANGER]" not in result["message"]
+        assert ("Warning: morale dropped" in result["message"] or "Warning: morale is still low" in result["message"])
+        assert "Warning: morale is critically low" not in result["message"]
 
     def test_danger_when_morale_drops_below_25(self):
         """[DANGER] shown when post-recruit morale drops below 25%."""
@@ -100,8 +103,9 @@ class TestMoraleWarning:
 
         result = executor._execute_recruit({"marshal": marshal.name}, gs)
         assert result["success"] is True
-        assert "[DANGER]" in result["message"]
-        assert "[WARNING]" not in result["message"]  # DANGER takes priority
+        assert "Warning: morale is critically low" in result["message"]   # FUN-5
+        assert ("Warning: morale dropped" not in result["message"]
+                and "Warning: morale is still low" not in result["message"])  # DANGER takes priority
 
     def test_morale_shown_in_message(self):
         """Morale transition is shown in result message."""
@@ -133,8 +137,9 @@ class TestMoraleWarning:
 
         result = executor._execute_recruit({"marshal": marshal.name}, gs)
         assert result["success"] is True
-        assert "[WARNING]" not in result["message"]
-        assert "[DANGER]" not in result["message"]
+        assert ("Warning: morale dropped" not in result["message"]
+                and "Warning: morale is still low" not in result["message"])
+        assert "Warning: morale is critically low" not in result["message"]
 
     def test_danger_not_triggered_at_exactly_25(self):
         """Morale of exactly 25% triggers WARNING not DANGER."""
@@ -155,5 +160,5 @@ class TestMoraleWarning:
         result = executor._execute_recruit({"marshal": marshal.name}, gs)
         assert result["success"] is True
         # At exactly 25, < 25 is False, so [DANGER] not triggered but < 40 is True
-        assert "[WARNING]" in result["message"]
-        assert "[DANGER]" not in result["message"]
+        assert ("Warning: morale dropped" in result["message"] or "Warning: morale is still low" in result["message"])
+        assert "Warning: morale is critically low" not in result["message"]

@@ -1068,7 +1068,8 @@ class MovementExecutor:
                 # Turn 1: Can move but drill is cancelled
                 marshal.drilling = False
                 marshal.drill_complete_turn = -1
-                drill_cancelled_message = f"[!] DRILL CANCELLED: {marshal.name}'s drill was interrupted - troops dispersed before training completed.\n\n"
+                drill_cancelled_message = (f"Drill broken off: {marshal.name}'s men scattered "
+                                           f"before the drill was done.\n\n")
 
         if getattr(marshal, 'fortified', False):
             # CF-4: the remedy is one known verb — on the ↳ slot, and the
@@ -2154,7 +2155,8 @@ class MovementExecutor:
                                                marshal.location, stated_name)):
                     # DEF-5 §4.1 — the retreat SUBSTITUTES with the named
                     # naval reason (the IGR-A3 rule: never refuse).
-                    reason = "hostile sail command that crossing"
+                    # FUN5-61: the closed crossing in the map's words
+                    reason = "an enemy fleet holds that crossing"
                 else:
                     best_region = stated_name
             if reason:
@@ -2223,10 +2225,8 @@ class MovementExecutor:
 
             if threatening_enemies:
                 fighting_retreat_message = (
-                    f"\n========================================\n"
-                    f"  [!] FIGHTING RETREAT! (+10% bonus) [!]  \n"
-                    f"========================================\n"
-                    f"{marshal.name}'s cavalry refuses to flee quietly!\n"
+                    f"\nFighting Retreat: {marshal.name}'s cavalry will not go quietly — "
+                    f"it strikes as it falls back, 10% harder for it.\n"
                 )
 
                 # Group enemies by location, prioritize same tile
@@ -2255,7 +2255,7 @@ class MovementExecutor:
                     target_enemy.adjust_morale(-5)  # Minor morale hit
                     total_casualties += bonus_damage
 
-                    fighting_retreat_message += f"  -> Cavalry charges {target_enemy.name}! {bonus_damage:,} casualties inflicted.\n"
+                    fighting_retreat_message += f"  The cavalry charges {target_enemy.name}: {bonus_damage:,} of his men fall.\n"
 
                     fighting_retreat_events.append({
                         "type": "fighting_retreat",
@@ -2266,7 +2266,7 @@ class MovementExecutor:
                         "bonus": "+10% attack"
                     })
 
-                fighting_retreat_message += f"[FIGHTING RETREAT] Total enemy casualties: {total_casualties:,} (+10% cavalry bonus)\n"
+                fighting_retreat_message += f"In all the enemy loses {total_casualties:,} men to the Fighting Retreat.\n"
 
         # Execute retreat
         marshal.move_to(best_region)

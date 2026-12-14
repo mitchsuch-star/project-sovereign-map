@@ -46,7 +46,10 @@ SESSION = re.compile(r"\bS13[b-f]\b|\bS14[b-i]?\b|\bSF-RR[1-7]\b|\bUXR-4\b|\bS15
                      # and the three on the battle (FUN-B1 … FUN-B3: November 28, 2026, "Yes, start FUN-B1"),
                      # and FUN-B4, the hand on the defence (the user's "Marshal commands" in FUN-B2's Plan
                      # Mode the same day: the hand in a battle that starts while the turn turns — homed there)
-                     r"|\bFUN-(?:[1-5]b?|B[1-4])\b")
+                     r"|\bFUN-(?:[1-5]b?|B[1-4])\b"
+                     # S16 (the `main.gd` split — the plan's §2 row right after row FUN, before row TU and
+                     # the deploy): FUN5-39 (ships counted as "sail") homed at its head by FUN-5, December 13, 2026
+                     r"|\bS16\b")
 
 
 def _open_rows():

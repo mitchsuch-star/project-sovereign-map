@@ -421,7 +421,7 @@ class TestCavalryCounter:
             result = combat.resolve_battle(cav, art, terrain="plains")
 
         assert result.get("cavalry_counter_message") is not None
-        assert "+30%" in result["cavalry_counter_message"]
+        assert "adding 30% to his attack" in result["cavalry_counter_message"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the figure kept
 
     def test_cavalry_vs_infantry_no_bonus(self):
         """Cavalry attacking infantry should NOT get the counter bonus."""
@@ -477,7 +477,7 @@ class TestCavalryCounter:
             mock_random.choice.side_effect = lambda x: x[0]
             result = combat.resolve_battle(cav, art, terrain="plains")
 
-        assert "overruns" in result["description"].lower() or "gun line" in result["description"].lower()
+        assert "cavalry rides over art desc's guns" in result["description"].lower()  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
 
 # ════════════════════════════════════════════════════════════════════════════════

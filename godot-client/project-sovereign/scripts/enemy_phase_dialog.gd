@@ -1405,11 +1405,12 @@ func _format_berthier_report(report: Dictionary) -> String:
 	var def_name = str(casualty.get("defender_name", "Defender"))
 
 	var atk_mods = breakdown.get("attacker", [])
+	# Row FUN, FUN-5 (FUN5-27): the other side's square or guns named with its owner.
 	if atk_mods.size() > 0:
 		var parts: Array = []
 		for m in atk_mods:
 			var sign = "+" if m.get("type", "") == "bonus" else "-"
-			parts.append(str(m.get("label", "")) + " " + sign + str(int(m.get("value", 0))) + "%")
+			parts.append(Utils.battle_row_label(str(m.get("label", "")), def_name) + " " + sign + str(int(m.get("value", 0))) + "%")
 		result += "[color=#" + COLOR_RPT + "]    Attack: " + atk_name + " (" + ", ".join(PackedStringArray(parts)) + ")[/color]\n"
 
 	var def_mods = breakdown.get("defender", [])
@@ -1417,8 +1418,9 @@ func _format_berthier_report(report: Dictionary) -> String:
 		var parts: Array = []
 		for m in def_mods:
 			var sign = "+" if m.get("type", "") == "bonus" else "-"
-			parts.append(str(m.get("label", "")) + " " + sign + str(int(m.get("value", 0))) + "%")
-		result += "[color=#" + COLOR_RPT + "]    Defense: " + def_name + " (" + ", ".join(PackedStringArray(parts)) + ")[/color]\n"
+			parts.append(Utils.battle_row_label(str(m.get("label", "")), atk_name) + " " + sign + str(int(m.get("value", 0))) + "%")
+		# Row FUN, FUN-5 (FUN5-15): "defence", one spelling with the log's lines.
+		result += "[color=#" + COLOR_RPT + "]    Defence: " + def_name + " (" + ", ".join(PackedStringArray(parts)) + ")[/color]\n"
 
 	# IQ-5 / PR-X2: the Casualties line main.gd prints, with BOTH scope
 	# labels. This whitelist printed no casualty line at all, so on defence —

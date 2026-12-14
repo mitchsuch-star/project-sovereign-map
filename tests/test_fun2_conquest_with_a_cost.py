@@ -539,7 +539,8 @@ class TestTheSurfaces:
 
     def test_the_map_has_the_fear_mode(self):
         base = (CLIENT / "scenes" / "map_renderer_base.gd").read_text(encoding="utf-8")
-        assert 'MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear"]' in base
+        # Row FUN, FUN-5 (December 12, 2026): the sea mode follows the fear mode.
+        assert 'MAP_FILL_MODE_ORDER: Array = ["blended", "political", "terrain", "fear", "sea"]' in base
         assert "func update_court_fear(" in base and "func fear_color(" in base
 
     def test_the_province_window_and_the_ledger_say_it(self):

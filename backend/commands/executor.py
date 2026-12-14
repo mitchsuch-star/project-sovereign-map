@@ -2659,7 +2659,7 @@ class CommandExecutor:
                     if action != 'recruit':
                         return {
                             "success": False,
-                            "message": f"[BROKEN] {marshal_name}'s army is BROKEN and scattered! "
+                            "message": f"{marshal_name}'s army is Broken and scattered. "
                                       f"Only recruitment is possible while rebuilding. "
                                       f"Recovery: {_plural(int(turns_remaining), 'turn')} remaining.",
                             "broken": True,

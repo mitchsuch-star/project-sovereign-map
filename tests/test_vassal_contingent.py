@@ -754,7 +754,7 @@ class TestTheInstrumentReadsTheTick:
             {"kind": "turn", "turn": 7},
             {"kind": "popup", "key": "proposal_result",
              "summary": "Switzerland's tribute is remitted for 8 collections (1800g forgone). "
-                        "Loyalty +10 (83 → 93); bond 0 → 20 (+1 a turn). Cost: 1 DP."},
+                        "Switzerland's loyalty +10 (83 → 93); its bond with us 0 → 20 (+1 a turn). Cost: 1 DP."},
         ]
         if with_tick:
             records.append({"kind": "loyalty", "vassal": "Switzerland", "lord": "France",
@@ -798,7 +798,7 @@ class TestTheInstrumentReadsTheTick:
              "old": 88, "new": 86, "delta": -2},
             {"kind": "popup", "key": "proposal_result",
              "summary": "Switzerland's tribute is remitted for 8 collections (1800g forgone). "
-                        "Loyalty +10 (86 → 96); bond 0 → 20 (+1 a turn). Cost: 1 DP."},
+                        "Switzerland's loyalty +10 (86 → 96); its bond with us 0 → 20 (+1 a turn). Cost: 1 DP."},
             {"kind": "ledger", "vassals": {"Switzerland": 96}},
         ])
         verdict = P.vassals_c2_petition_quote({"CMD-H": arm}, {})

@@ -839,10 +839,11 @@ def road_verdict(world, marshal, destination: str, road) -> Dict:
     naval_leg = None
     naval_check = None
     if getattr(world, "fleets", None):
-        from backend.game_logic.naval import crossing_check, is_sea_link
+        # Row FUN, FUN-5: a strait is a crossing the gate judges too.
+        from backend.game_logic.naval import crossing_check, is_gated_crossing
         prev = here
         for step in road:
-            if is_sea_link(world, prev, step):
+            if is_gated_crossing(world, prev, step):
                 check = crossing_check(
                     world, nation, prev, step,
                     mover_strength=int(getattr(marshal, "strength", 0) or 0))
@@ -905,15 +906,19 @@ def issuance_road_refusal(world, marshal, destination: str, strategic_type: str,
         return {
             "success": False,
             "message": check.get("message") or (
-                f"The crossing from {leg[0]} to {leg[1]} is barred by "
-                f"hostile sail — the road to {destination} runs over water "
-                f"we do not command."),
+                # FUN5-61: the closed crossing in the map's words
+                f"The crossing from {leg[0]} to {leg[1]} is closed to our "
+                f"armies — an enemy fleet holds the water on the road to "
+                f"{destination}."),
             "blocked_naval": check.get("coverer"),
             "naval_ratio": check.get("ratio"),
             # Row FUN, FUN-1: the leg and its verdict, so the order card can
             # offer the landing that crosses it as a button.
             "naval_leg": [str(leg[0] or ""), str(leg[1] or "")],
             "naval_verdict": str(check.get("verdict") or ""),
+            # Row FUN, FUN-5: a strait is crossed like a river — its card
+            # offers no landing (`main.py`'s march quote reads this).
+            "naval_kind": str(check.get("kind") or ""),
             "variable_action_cost": 0,
         }
     return None
@@ -4060,7 +4065,7 @@ class StrategicOrderProcessor:
 
         if last_fail is not None and last_fail.get("blocked_naval"):
             reason = last_fail.get("message") or (
-                f"hostile sail command the crossing toward {toward}")
+                f"an enemy fleet holds the crossing toward {toward}")
             return self._break_order(
                 marshal, world,
                 f"{marshal.name}'s march halts at the water's edge — {reason}{lapse_note}")
@@ -4863,7 +4868,7 @@ class StrategicOrderProcessor:
         # honest reason (the quarry has the sea at its back).
         if last_fail is not None and last_fail.get("blocked_naval"):
             reason = last_fail.get("message") or (
-                f"hostile sail command the crossing toward {order_target_display(order.target)}")
+                f"an enemy fleet holds the crossing toward {order_target_display(order.target)}")
             return self._break_order(
                 marshal, world,
                 f"{marshal.name}'s pursuit halts at the water's edge — {reason}")
@@ -5037,8 +5042,8 @@ class StrategicOrderProcessor:
                 "action": "hold_immovable",
                 "location": marshal.location,
                 "order_status": "continues",
-                "message": f"{marshal.name} holds {marshal.location} with iron discipline. "
-                           f"[Immovable: +15% defense]"
+                "message": f"{marshal.name} holds {marshal.location} to the letter: "
+                           f"Immovable adds 15% to his defence while he holds."
             }
 
         elif personality == "cautious":

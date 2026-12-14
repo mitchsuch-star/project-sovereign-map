@@ -400,7 +400,10 @@ class TestLosingStillOutranksStuck:
 # THE COPY CONTRACT (§4 N-7) — name a surface, never a sentence to type
 # ═══════════════════════════════════════════════════════════════════════
 
-_SURFACES = ("Request Terms", "Cabinet")
+# CONSCIOUS RE-SEAT (row FUN, FUN-5, FUN5-44, December 12, 2026): the war
+# panel's button reads "Ask what they want" (row PW renamed it); the counsel
+# and Berthier's redirect now name it by that face.
+_SURFACES = ("Ask what they want", "Cabinet")
 
 
 def _rung1_texts(world):
@@ -444,10 +447,15 @@ class TestCopyNamesASurface:
         # box" passed all three copy pins. Verified against every
         # shipped arm (0 false positives — "press Request Terms" must
         # NOT trip it) and against four dictation shapes.
+        # CONSCIOUS RE-SEAT (FUN5-44, December 12, 2026): the button now
+        # reads "Ask what they want", and the counsel names it in quotes
+        # after "press" — a button pressed, not a sentence typed, as the
+        # note above already rules — so a quote right after "press " is
+        # not a dictation.
         forbidden = re.compile(
             r"\btype\b|\benter\b|\bcommand\b|\bwrite out\b|"
             r"\b(?:say|repeat|utter)\b|"
-            "[\"'\u2018\u201c]" r"\s*(?:propose|request|sue|make|declare|ask)\b|"
+            r"(?<!press )" "[\"'\u2018\u201c]" r"\s*(?:propose|request|sue|make|declare|ask)\b|"
             r"\b(?:propose|sue for) (?:peace|terms)\b", re.IGNORECASE)
         for text in _rung1_texts(world):
             assert not forbidden.search(text), text
@@ -458,10 +466,10 @@ class TestCopyNamesASurface:
         on the COMPOSED text, not the source — the strings wrap in code."""
         main_gd = (REPO / "godot-client" / "project-sovereign" / "scripts"
                    / "main.gd").read_text(encoding="utf-8", errors="replace")
-        assert "open the war banner and press [b]Request Terms[/b]" in main_gd
+        assert "open the war banner and press [b]Ask what they want[/b]" in main_gd   # FUN5-44 re-seat
         assert "Take your seat in the Cabinet" in main_gd
         composed = " || ".join(_rung1_texts(world))
-        assert "open the war banner and press Request Terms" in composed
+        assert "open the war banner and press \u201cAsk what they want\u201d" in composed   # FUN5-44 re-seat
         assert "take your seat in the Cabinet (F1)" in composed
 
     def test_the_counsel_still_ends_in_an_executable_option(self, world):

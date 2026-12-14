@@ -156,7 +156,8 @@ def can_walk_in(world, player: str, enemy, region) -> bool:
     screen shows the player an enemy's recovery, so the warning stands — it is
     the cautious reading, and it gives nothing away."""
     from backend.game_logic import naval
-    if naval.is_sea_link(world, str(enemy.location), str(region.name)) \
+    # Row FUN, FUN-5: a closed strait is no road either (`is_gated_crossing`).
+    if naval.is_gated_crossing(world, str(enemy.location), str(region.name)) \
             and not naval.crossing_allowed(world, str(enemy.nation), str(enemy.location), str(region.name)):
         return False
     from backend.models.intel import FULL

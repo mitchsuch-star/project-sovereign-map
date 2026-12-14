@@ -235,7 +235,7 @@ class TestTheCounterPunchRidesTheAssault:
         r = post(client, "Davout, attack Vienna")
         assert r.get("success"), r.get("message")
         assert not r.get("pending_objection"), r.get("message")
-        assert "COUNTER-PUNCH" in r.get("message", "")
+        assert "Counter-punch: Davout strikes back after holding his ground" in r.get("message", "")  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
         assert world.actions_remaining == ap
         assert davout.counter_punch_available is False
         assert vienna.garrison_strength < 25000
@@ -258,7 +258,7 @@ class TestTheCounterPunchRidesTheAssault:
     def test_the_insist_road_is_free_and_said(self, shipped, monkeypatch):
         client, world = shipped
         r, ap = self._insist(client, world, monkeypatch)
-        assert "COUNTER-PUNCH" in r.get("message", ""), r.get("message")
+        assert "Counter-punch: Davout strikes back after holding his ground" in r.get("message", ""), r.get("message")  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
         assert world.actions_remaining == ap
 
     def _ai_assault(self, world):

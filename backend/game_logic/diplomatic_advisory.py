@@ -516,8 +516,9 @@ def _build_situation_recommendation(world, player: str, war_rows: List[Dict],
                 "label": f"Seek terms with {display}",
                 "description": ("Ask their court to name settlement terms "
                                 f"(1 DP; you have {_dp_have})."),
+                # Row FUN, FUN-5 (FUN5-44): the button's own face.
                 "text": (f"{lead} Sire — take the counsel below, or open "
-                         f"the war banner and press Request Terms."),
+                         f"the war banner and press “Ask what they want”."),
             }
         # The stuck arm is ungated: `expand_options` re-routes as a vague
         # proposal at the named court and is reachable for any nation, which

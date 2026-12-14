@@ -109,30 +109,30 @@
     "Region_002": {
       "province_id": "prov_002",
       "anchor": [
-        1991,
-        1153
+        1980,
+        1148
       ],
       "unit_anchor": [
-        1991,
-        1153
+        1980,
+        1148
       ],
       "label_anchor": [
-        1991,
-        1153
+        1980,
+        1148
       ],
       "garrison_anchor": [
-        1991,
-        1153
+        1980,
+        1148
       ],
       "building_anchor": [
-        1991,
-        1153
+        1980,
+        1148
       ],
       "port_anchor": [
-        1952,
-        1033
+        1950,
+        1035
       ],
-      "radius": 145,
+      "radius": 152,
       "lookup_color": [
         147,
         198,
@@ -149,7 +149,8 @@
       "adjacent": [
         "Region_004",
         "Region_017",
-        "Region_083"
+        "Region_083",
+        "Region_105"
       ],
       "name": "Anatolia",
       "starting_controller": "Ottoman",
@@ -250,7 +251,8 @@
       "adjacent": [
         "Region_002",
         "Region_017",
-        "Region_025"
+        "Region_025",
+        "Region_111"
       ],
       "name": "Karaman",
       "starting_controller": "Ottoman",
@@ -908,8 +910,7 @@
       "interactive": true,
       "adjacent": [
         "Region_002",
-        "Region_004",
-        "Region_111"
+        "Region_004"
       ],
       "name": "Trebizond",
       "starting_controller": "Ottoman",
@@ -4218,30 +4219,30 @@
     "Region_083": {
       "province_id": "prov_083",
       "anchor": [
-        1877,
-        1107
+        1884,
+        1055
       ],
       "unit_anchor": [
-        1877,
-        1107
+        1884,
+        1055
       ],
       "label_anchor": [
-        1877,
-        1107
+        1884,
+        1055
       ],
       "garrison_anchor": [
-        1877,
-        1107
+        1884,
+        1055
       ],
       "building_anchor": [
-        1877,
-        1107
+        1884,
+        1055
       ],
       "port_anchor": [
-        1912,
-        1041
+        1898,
+        1040
       ],
-      "radius": 46,
+      "radius": 20,
       "lookup_color": [
         102,
         198,
@@ -5326,30 +5327,30 @@
     "Region_105": {
       "province_id": "prov_105",
       "anchor": [
-        1836,
-        1070
+        1823,
+        1074
       ],
       "unit_anchor": [
-        1836,
-        1070
+        1823,
+        1074
       ],
       "label_anchor": [
-        1836,
-        1070
+        1823,
+        1074
       ],
       "garrison_anchor": [
-        1836,
-        1070
+        1823,
+        1074
       ],
       "building_anchor": [
-        1836,
-        1070
+        1823,
+        1074
       ],
       "port_anchor": [
         1780,
         1114
       ],
-      "radius": 33,
+      "radius": 29,
       "lookup_color": [
         198,
         75,
@@ -5365,7 +5366,8 @@
       "interactive": true,
       "adjacent": [
         "Region_033",
-        "Region_083"
+        "Region_083",
+        "Region_002"
       ],
       "name": "Rumelia",
       "starting_controller": "Ottoman",
@@ -5664,7 +5666,7 @@
       "wired": true,
       "interactive": true,
       "adjacent": [
-        "Region_017"
+        "Region_004"
       ],
       "name": "Cyprus",
       "starting_controller": "Ottoman",
@@ -7095,16 +7097,14 @@
     "sea_candidates": 144,
     "def7_pass": "July 2, 2026 cross-Baltic mini-pass: 10 compressed land edges cut (Scania-Berlin/Brunswick/Jutland, EastPrussia-Finland, Posen-Finland/Livonia, Brandenburg-Livonia, Hanover-Oslo, Oldenburg-Oslo, Jutland-Brunswick), 4 demoted to sea links (Livonia-Pomerania, Livonia-Finland, Scania-Pomerania, Finland-Estonia), 2 connectivity sea links added (Oslo-Jutland, Scania-Gothland), Hanover-Jutland kept as the Holstein land bridge, Estonia-EastPrussia kept as the Courland stand-in; DEF-8: is_coastal corrected to false for Franche-Comte/Munich/Bern/Tyrol/Milan. adjacent edge count 258 -> 250; sea_links 12 -> 18.",
     "nui2_coast_pass": "Sept 24, 2026 NUI-2 coast audit (tools/gen_port_anchors.py --audit, the art's open sea = the >=5,000 px water bodies, a coast = >=100 px of province within 4 px of it): is_coastal corrected to false for Flanders, White Russia and Volhynia (drawn inland; Volhynia meets the Black Sea at one corner point). Recorded exceptions: the DEF-8 five (the stylised Adriatic reaches them; the flag follows the landlocked place) and Estonia (a DEF-7 sea-link end, kept coastal by rule G3; the art gives it a lake pocket). Every coastal province gained a port_anchor: the base of a fleet piece on open water off its own shore. Adjacency untouched.",
-    "def14_rename": "Sept 24, 2026 DEF-14 'The Names Match the Map': nine provinces renamed so each name sits where the art paints it — owners, shapes, adjacency, yards and capitals unchanged, only the names move. Scandinavia: the peninsula the art attaches to Germany is Denmark's (Bergen -> Jutland, Oslo -> Schleswig), the old 'Jutland' east of Hanover is Holstein (DEF-7 already called its Hanover edge 'the Holstein land bridge'), the Swedish land between that peninsula and Stockholm is Scania (was Dalarna), the Swedish province on the German Baltic coast is Stralsund, Swedish Pomerania (was Scania), Sweden's north-east coast is Norrland (was Gothland) and the north of the Finnish landmass is Uleaborg (was Norrland). Spain: the south-east-coast province is Cartagena (was Toledo; Spain's Mediterranean arsenal - named Cartagena, not Valencia, because 'Valencia' outranked Vienna as the suggestion for a mistyped 'Venetia') and the south-coast province is Andalusia (was La Mancha). The DEF-7 notes above use the OLD names: Scania = Stralsund, Oslo = Schleswig, Jutland = Holstein, Gothland = Norrland. Old saves are renamed on load (world_state.RENAMED_PROVINCES)."
+    "def14_rename": "Sept 24, 2026 DEF-14 'The Names Match the Map': nine provinces renamed so each name sits where the art paints it — owners, shapes, adjacency, yards and capitals unchanged, only the names move. Scandinavia: the peninsula the art attaches to Germany is Denmark's (Bergen -> Jutland, Oslo -> Schleswig), the old 'Jutland' east of Hanover is Holstein (DEF-7 already called its Hanover edge 'the Holstein land bridge'), the Swedish land between that peninsula and Stockholm is Scania (was Dalarna), the Swedish province on the German Baltic coast is Stralsund, Swedish Pomerania (was Scania), Sweden's north-east coast is Norrland (was Gothland) and the north of the Finnish landmass is Uleaborg (was Norrland). Spain: the south-east-coast province is Cartagena (was Toledo; Spain's Mediterranean arsenal - named Cartagena, not Valencia, because 'Valencia' outranked Vienna as the suggestion for a mistyped 'Venetia') and the south-coast province is Andalusia (was La Mancha). The DEF-7 notes above use the OLD names: Scania = Stralsund, Oslo = Schleswig, Jutland = Holstein, Gothland = Norrland. Old saves are renamed on load (world_state.RENAMED_PROVINCES).",
+    "fun5_redraw": "Dec 12, 2026 FUN-5 'the sea made plain' (the user's ruling: 'Redraw the city into Europe'): Rumelia's tip east of x=1870 on the Bosphorus's European shore became Constantinople; the old Asian Constantinople and its border line joined Anatolia (tools/fun5_redraw_constantinople.py). Land links: Rumelia {Croatia, Constantinople, Anatolia}, Constantinople {Rumelia, Anatolia}, Anatolia {Karaman, Trebizond, Constantinople, Rumelia}; sea link Constantinople-Rumelia removed. Anchors and radius by the build rule (centroid; max(20, sqrt(area/pi))).",
+    "fun5_sea_pass": "December 12, 2026 (Row FUN, FUN-5): Cyprus - Trebizond re-pointed to Cyprus - Karaman (the voyage crossed no one sea); Corsica - Cagliari left the voyages (the Strait of Bonifacio); Stralsund - Pomerania left the voyages (a plain road)."
   },
   "sea_links": [
     [
       47,
       70
-    ],
-    [
-      86,
-      115
     ],
     [
       115,
@@ -7136,11 +7136,7 @@
     ],
     [
       111,
-      17
-    ],
-    [
-      83,
-      105
+      4
     ],
     [
       77,
@@ -7149,10 +7145,6 @@
     [
       77,
       54
-    ],
-    [
-      95,
-      82
     ],
     [
       54,
@@ -7170,5 +7162,545 @@
       116,
       94
     ]
+  ],
+  "seas": [
+    {
+      "id": "atlantic",
+      "name": "the Atlantic and the North Sea",
+      "seed": [
+        200,
+        700
+      ],
+      "plate": [
+        480,
+        880
+      ],
+      "plates": [
+        [
+          480,
+          880
+        ],
+        [
+          360,
+          800
+        ],
+        [
+          270,
+          880
+        ],
+        [
+          400,
+          580
+        ],
+        [
+          480,
+          150
+        ],
+        [
+          900,
+          390
+        ],
+        [
+          84,
+          1516
+        ],
+        [
+          1044,
+          20
+        ],
+        [
+          92,
+          1172
+        ],
+        [
+          724,
+          668
+        ],
+        [
+          204,
+          332
+        ],
+        [
+          748,
+          36
+        ]
+      ],
+      "area_px": 742060
+    },
+    {
+      "id": "baltic",
+      "name": "the Baltic",
+      "seed": [
+        1520,
+        380
+      ],
+      "plate": [
+        1400,
+        380
+      ],
+      "plates": [
+        [
+          1400,
+          380
+        ],
+        [
+          1520,
+          380
+        ],
+        [
+          1500,
+          250
+        ],
+        [
+          1240,
+          430
+        ],
+        [
+          1630,
+          150
+        ],
+        [
+          1460,
+          20
+        ],
+        [
+          1180,
+          300
+        ]
+      ],
+      "area_px": 101565
+    },
+    {
+      "id": "mediterranean",
+      "name": "the Mediterranean",
+      "seed": [
+        1000,
+        1330
+      ],
+      "plate": [
+        1000,
+        1330
+      ],
+      "plates": [
+        [
+          1000,
+          1330
+        ],
+        [
+          1420,
+          1390
+        ],
+        [
+          1010,
+          1270
+        ],
+        [
+          710,
+          1300
+        ],
+        [
+          1720,
+          1480
+        ],
+        [
+          2030,
+          1440
+        ],
+        [
+          1316,
+          932
+        ],
+        [
+          364,
+          1356
+        ],
+        [
+          836,
+          1020
+        ],
+        [
+          1188,
+          1516
+        ],
+        [
+          1260,
+          1188
+        ],
+        [
+          1068,
+          988
+        ]
+      ],
+      "area_px": 603142
+    },
+    {
+      "id": "black_sea",
+      "name": "the Black Sea",
+      "seed": [
+        2080,
+        860
+      ],
+      "plate": [
+        2080,
+        860
+      ],
+      "plates": [
+        [
+          2080,
+          860
+        ],
+        [
+          2070,
+          910
+        ],
+        [
+          2316,
+          940
+        ],
+        [
+          1876,
+          1012
+        ],
+        [
+          1924,
+          860
+        ],
+        [
+          2188,
+          964
+        ]
+      ],
+      "area_px": 95112
+    }
+  ],
+  "province_seas": {
+    "Region_001": [
+      "baltic"
+    ],
+    "Region_002": [
+      "mediterranean",
+      "black_sea"
+    ],
+    "Region_004": [
+      "mediterranean"
+    ],
+    "Region_005": [
+      "atlantic",
+      "mediterranean"
+    ],
+    "Region_006": [
+      "atlantic",
+      "baltic"
+    ],
+    "Region_009": [
+      "mediterranean"
+    ],
+    "Region_013": [
+      "baltic"
+    ],
+    "Region_016": [
+      "mediterranean"
+    ],
+    "Region_017": [
+      "black_sea"
+    ],
+    "Region_018": [
+      "mediterranean"
+    ],
+    "Region_020": [
+      "atlantic"
+    ],
+    "Region_021": [
+      "mediterranean"
+    ],
+    "Region_022": [
+      "mediterranean"
+    ],
+    "Region_025": [
+      "mediterranean"
+    ],
+    "Region_027": [
+      "black_sea"
+    ],
+    "Region_028": [
+      "black_sea"
+    ],
+    "Region_029": [
+      "atlantic"
+    ],
+    "Region_032": [
+      "atlantic"
+    ],
+    "Region_033": [
+      "mediterranean",
+      "black_sea"
+    ],
+    "Region_035": [
+      "mediterranean"
+    ],
+    "Region_036": [
+      "mediterranean"
+    ],
+    "Region_039": [
+      "black_sea"
+    ],
+    "Region_040": [
+      "atlantic"
+    ],
+    "Region_041": [
+      "baltic"
+    ],
+    "Region_044": [
+      "atlantic"
+    ],
+    "Region_046": [
+      "mediterranean"
+    ],
+    "Region_047": [
+      "atlantic"
+    ],
+    "Region_048": [
+      "atlantic"
+    ],
+    "Region_049": [
+      "mediterranean"
+    ],
+    "Region_051": [
+      "atlantic"
+    ],
+    "Region_053": [
+      "baltic"
+    ],
+    "Region_054": [
+      "baltic"
+    ],
+    "Region_055": [
+      "atlantic"
+    ],
+    "Region_056": [
+      "atlantic"
+    ],
+    "Region_058": [
+      "mediterranean"
+    ],
+    "Region_059": [
+      "atlantic"
+    ],
+    "Region_061": [
+      "atlantic"
+    ],
+    "Region_062": [
+      "mediterranean"
+    ],
+    "Region_063": [
+      "atlantic"
+    ],
+    "Region_064": [
+      "black_sea"
+    ],
+    "Region_065": [
+      "mediterranean"
+    ],
+    "Region_067": [
+      "atlantic"
+    ],
+    "Region_070": [
+      "atlantic"
+    ],
+    "Region_071": [
+      "mediterranean"
+    ],
+    "Region_072": [
+      "atlantic",
+      "baltic"
+    ],
+    "Region_073": [
+      "mediterranean"
+    ],
+    "Region_074": [
+      "atlantic"
+    ],
+    "Region_075": [
+      "atlantic"
+    ],
+    "Region_076": [
+      "atlantic"
+    ],
+    "Region_077": [
+      "baltic"
+    ],
+    "Region_078": [
+      "atlantic"
+    ],
+    "Region_080": [
+      "mediterranean"
+    ],
+    "Region_082": [
+      "baltic"
+    ],
+    "Region_083": [
+      "black_sea"
+    ],
+    "Region_084": [
+      "atlantic"
+    ],
+    "Region_085": [
+      "atlantic"
+    ],
+    "Region_086": [
+      "mediterranean"
+    ],
+    "Region_088": [
+      "baltic"
+    ],
+    "Region_094": [
+      "atlantic"
+    ],
+    "Region_095": [
+      "baltic"
+    ],
+    "Region_096": [
+      "baltic"
+    ],
+    "Region_097": [
+      "atlantic",
+      "baltic"
+    ],
+    "Region_101": [
+      "mediterranean"
+    ],
+    "Region_102": [
+      "baltic"
+    ],
+    "Region_103": [
+      "atlantic"
+    ],
+    "Region_105": [
+      "mediterranean",
+      "black_sea"
+    ],
+    "Region_107": [
+      "atlantic"
+    ],
+    "Region_111": [
+      "mediterranean"
+    ],
+    "Region_113": [
+      "baltic"
+    ],
+    "Region_114": [
+      "atlantic"
+    ],
+    "Region_115": [
+      "mediterranean"
+    ],
+    "Region_116": [
+      "atlantic"
+    ],
+    "Region_117": [
+      "mediterranean"
+    ],
+    "Region_120": [
+      "atlantic",
+      "mediterranean"
+    ],
+    "Region_122": [
+      "mediterranean"
+    ],
+    "Region_123": [
+      "baltic"
+    ],
+    "Region_124": [
+      "mediterranean"
+    ],
+    "Region_125": [
+      "baltic"
+    ]
+  },
+  "straits": [
+    {
+      "name": "the Bosphorus",
+      "between": [
+        "Region_083",
+        "Region_002"
+      ],
+      "sea": "black_sea",
+      "icon": [
+        1909,
+        1050
+      ]
+    },
+    {
+      "name": "the Dardanelles",
+      "between": [
+        "Region_105",
+        "Region_002"
+      ],
+      "sea": "mediterranean",
+      "icon": [
+        1790,
+        1128
+      ]
+    },
+    {
+      "name": "the Strait of Messina",
+      "between": [
+        "Region_036",
+        "Region_073"
+      ],
+      "sea": "mediterranean",
+      "icon": [
+        1321,
+        1266
+      ]
+    },
+    {
+      "name": "the Strait of Gibraltar",
+      "between": [
+        "Region_120",
+        "Region_005"
+      ],
+      "sea": "mediterranean",
+      "icon": [
+        317,
+        1336
+      ]
+    },
+    {
+      "name": "the Strait of Bonifacio",
+      "between": [
+        "Region_115",
+        "Region_086"
+      ],
+      "sea": "mediterranean",
+      "icon": [
+        1045,
+        1102
+      ]
+    },
+    {
+      "name": "the Sound",
+      "between": [
+        "Region_072",
+        "Region_113"
+      ],
+      "sea": "baltic",
+      "icon": [
+        1152,
+        372
+      ]
+    },
+    {
+      "name": "the Belt",
+      "between": [
+        "Region_097",
+        "Region_113"
+      ],
+      "sea": "baltic",
+      "icon": [
+        1158,
+        438
+      ]
+    }
   ]
 }

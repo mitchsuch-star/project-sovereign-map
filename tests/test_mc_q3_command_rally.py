@@ -380,8 +380,8 @@ class TestReviewPassSurfaces:
     def test_shattered_message_command_aware(self):
         """The surrounded/shattered arm of the SAME function agrees."""
         executor = CommandExecutor()
-        for command, expected in ((5, "recruit for 4 turns"),
-                                  (9, "recruit for 2 turns")):
+        for command, expected in ((5, "for 4 turns it can only recruit"),  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
+                                  (9, "for 2 turns it can only recruit")):
             m = make_marshal(name=f"Shattered {command}", location="Paris",
                              command=command)
             enemy = make_marshal(name=f"Trap {command}", location="Paris",

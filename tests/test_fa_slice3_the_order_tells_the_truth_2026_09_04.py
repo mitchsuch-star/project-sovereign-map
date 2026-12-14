@@ -284,7 +284,7 @@ class TestNoQuestionIsAskedAboutABarredShore:
         davout = M.world.get_marshal("Davout")
         assert reply.get("success") is False, reply.get("message")
         assert reply.get("pending_interrupt") in (None, {}, False)
-        assert "barred" in (reply.get("message") or "")
+        assert "closed" in (reply.get("message") or "")  # FUN-5 (Dec 12, 2026): plain words
         assert davout.strategic_order is None, "no phantom order (FA-20)"
         assert davout.pending_interrupt is None
         assert M.world.actions_remaining == ap
@@ -302,7 +302,7 @@ class TestNoQuestionIsAskedAboutABarredShore:
         assert reply.get("success") is False, reply.get("message")
         # (`order_cleared` / `blocked_naval` are not `/command` wire fields —
         # the main path's allowlist drops them; the WORLD is the contract.)
-        assert "barred" in (reply.get("message") or "")
+        assert "closed" in (reply.get("message") or "")  # FUN-5 (Dec 12, 2026): plain words
         assert ney.strategic_order is None, "no phantom order (FA-20)"
         assert M.world.actions_remaining == ap
         assert "Engaging" not in (reply.get("message") or "")

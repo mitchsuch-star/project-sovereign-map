@@ -383,7 +383,8 @@ def _standing_quote(world, marshal, dest: str, order_type: str, target: str,
         leg = refusal.get("naval_leg")
         if leg and len(leg) == 2 and leg[1]:
             q["crossing"] = {"from": str(leg[0]), "to": str(leg[1]),
-                             "verdict": str(refusal.get("naval_verdict") or "")}
+                             "verdict": str(refusal.get("naval_verdict") or ""),
+                             "kind": str(refusal.get("naval_kind") or "")}
         return q
     road = list(road or [])
     q.update(

@@ -50,12 +50,12 @@ class TestPL1EmojiEscapeRegression:
             terrain_defense_message="Mountain terrain",
             cavalry_terrain_message="Cavalry penalty",
         )
-        # Should contain text markers
-        assert "[Combat]" in prefix
-        assert "[Shield]" in prefix
-        assert "[Fort]" in prefix
-        assert "[Terrain]" in prefix
-        assert "[Cavalry]" in prefix
+        # FUN-5 (FUN4-60): each line is its own plain sentence — no bracketed
+        # tag before it (the tags were the text markers that replaced emoji).
+        for line in ("Aggressive stance", "Cautious defense", "Fortified position",
+                     "Mountain terrain", "Cavalry penalty"):
+            assert f"\n{line}" in prefix
+        assert "[" not in prefix
         # Should NOT contain any emoji
         import re
         emoji_pattern = re.compile(
@@ -80,8 +80,9 @@ class TestPL1EmojiEscapeRegression:
         atk._display_adjacent_atk = 0.05
 
         prefix = _build_tactical_prefix(atk, defn)
-        assert "[Combat]" in prefix
-        assert "[Shield]" in prefix
+        # FUN-5 (FUN4-60): plain sentences, no tags.
+        assert "Ney's combined arms" in prefix and "Wellington's combined arms" in prefix
+        assert "[" not in prefix
         # No emoji
         assert "\u2694" not in prefix
         assert "\U0001f6e1" not in prefix

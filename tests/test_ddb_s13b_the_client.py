@@ -106,6 +106,10 @@ class TestDDB56:
 
 class TestDDB57:
     def test_a_notch_moves_three_whole_lines(self, driven):
+        # FUN-5 (FUN4-59): a notch ends on the paragraph start nearest three
+        # lines' travel — three lines exactly here, where each line of the
+        # reply is a paragraph of its own (tests/test_fun5_the_log_never_
+        # starts_mid_sentence.py drives the wrapped ones).
         assert driven["57_line_px"] > 0
         assert driven["57_wheel_moved"] == int(3 * driven["57_line_px"])
         assert driven["57_wheel_up_moved"] == int(3 * driven["57_line_px"])

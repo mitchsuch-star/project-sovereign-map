@@ -2341,7 +2341,9 @@ class TestTheCoalitionsShape:
         row = CG.answer(w, "Britain")
         assert row["stance"] == CG.SHUT_OUT and w.is_at_war("France", "Britain")
         price = CG.price(w, "Britain", row)
-        assert "accept her letter when it comes, or Request Terms" in price["text"]
+        # CONSCIOUS RE-SEAT (FUN5-44, December 12, 2026): the war panel's button
+        # by its own face.
+        assert "accept her letter when it comes, or press \u201cAsk what they want\u201d" in price["text"]
         assert price["levers"] and price["levers"][0]["key"] == "request_terms"
 
     def test_f80_a_signed_court_at_war_again_recognizes_nothing_and_no_proclamation_under_a_new_league(self):

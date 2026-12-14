@@ -184,7 +184,7 @@ def _r1_sources(world, nation: str = "France") -> list:
 class TestS14G1:
     """The defect on the shipped board. The old reading, reproduced before the
     fix: Ney destroys Mack at Munich; Munich went to France; the reply read
-    "[Alarm] Europe's alarm rises +20 - Conquered territory +2, Won a battle
+    "Europe's alarm rises +20 - Conquered territory +2, Won a battle
     +3, Captured an enemy capital +15." and "Your forces have taken Munich.
     Plunder it for 1,200 gold ..."; `pending_capture_choice` stood."""
 
@@ -314,7 +314,7 @@ class TestS14G1:
             add_threat(world, amount, key, target="France")
         line = CombatExecutor._alarm_line(world, 0)
         assert line == (
-            "\n[Alarm] Europe's alarm rises +16 — Conquered territory +2, Won a battle +3, "
+            "\nEurope's alarm rises +16 — Conquered territory +2, Won a battle +3, "
             "Won a decisive battle +5, Captured an enemy capital +15 (+6 counted) "
             "(capped at 100).")
         assert int(world.threat_by_target["France"]) == 100
@@ -327,12 +327,12 @@ class TestS14G1:
         world.threat_sources_this_turn = []
         add_threat(world, 3, "battle_win", target="France")
         assert (CombatExecutor._alarm_line(world, 0)
-                == "\n[Alarm] Europe's alarm rises +3 — Won a battle +3.")
+                == "\nEurope's alarm rises +3 — Won a battle +3.")
         world.threat_by_target["France"] = 100
         world.threat_sources_this_turn = []
         add_threat(world, 3, "battle_win", target="France")
         assert (CombatExecutor._alarm_line(world, 0)
-                == "\n[Alarm] Europe's alarm holds at 100 — Won a battle +3 (+0 counted) "
+                == "\nEurope's alarm holds at 100 — Won a battle +3 (+0 counted) "
                    "(capped at 100).")
 
 
@@ -7510,11 +7510,11 @@ class TestS14GX12:
         assert result["success"] is True
         msg = result["message"]
         assert world.get_region("Vienna").controller == "France"
-        assert ("\n[Alarm] Europe's alarm rises +20 — Won a battle +3, Captured an enemy "
+        assert ("\nEurope's alarm rises +20 — Won a battle +3, Captured an enemy "
                 "capital +15, Conquered territory +2.") in msg
         assert _r13_alarm_text(world) in msg          # shown == written
         # after the capture's words, before the plunder question
-        assert msg.index("Captured: Austria → France") < msg.index("[Alarm]") < msg.index("Plunder it")
+        assert msg.index("Captured: Austria → France") < msg.index("Europe's alarm") < msg.index("Plunder it")
 
     def test_a_liberation_assault_prints_only_what_it_scored(self, _r13_boot):
         """Munich's garrison, retaken for Bavaria: the win alone - no +15, no
@@ -7529,8 +7529,8 @@ class TestS14GX12:
         world.calculate_visibility()
         result = _r13_command(_r13_executor(), world, "Ney, attack Munich", "Ney", "attack", "Munich")
         assert _R13_MUNICH_LINE in result["message"]
-        assert "\n[Alarm] Europe's alarm rises +3 — Won a battle +3." in result["message"]
-        assert "capital" not in result["message"].split("[Alarm]")[1].split("\n")[0]
+        assert "\nEurope's alarm rises +3 — Won a battle +3." in result["message"]
+        assert "capital" not in result["message"].split("Europe's alarm")[1].split("\n")[0]
 
     def test_the_cap_at_100_is_said_on_the_assault_too(self, _r13_boot):
         world = _r13_vienna_board(_r13_boot)
@@ -7555,10 +7555,10 @@ class TestS14GX12:
             result = _r13_executor()._combat._execute_glorious_charge(
                 murat, "Mack", world, {"world": world})
         msg = result["message"]
-        assert ("\n[Alarm] Europe's alarm rises +20 — Conquered territory +2, Won a battle +3, "
+        assert ("\nEurope's alarm rises +20 — Conquered territory +2, Won a battle +3, "
                 "Captured an enemy capital +15.") in msg
         assert _r13_alarm_text(world) in msg
-        assert msg.index("[Alarm]") < msg.index("Recklessness reset")
+        assert msg.index("Europe's alarm") < msg.index("Recklessness reset")
 
     def test_the_unopposed_attack_march_prints_the_alarm(self, _r13_boot):
         world = _r13_vienna_board(_r13_boot)
@@ -7566,8 +7566,8 @@ class TestS14GX12:
         result = _r13_command(_r13_executor(), world, "Ney, attack Hungary", "Ney", "attack", "Hungary", seed=3)
         msg = result["message"]
         assert "Ney marches from Moravia into Hungary unopposed!" in msg
-        assert "\n[Alarm] Europe's alarm rises +2 — Conquered territory +2." in msg
-        assert msg.index("Captured: Austria → France") < msg.index("[Alarm]") < msg.index("Plunder it")
+        assert "\nEurope's alarm rises +2 — Conquered territory +2." in msg
+        assert msg.index("Captured: Austria → France") < msg.index("Europe's alarm") < msg.index("Plunder it")
 
     def test_the_plain_march_prints_the_alarm_after_its_own_figures(self, _r13_boot):
         world = _r13_vienna_board(_r13_boot)
@@ -7576,7 +7576,7 @@ class TestS14GX12:
         assert "Hungary falls to France! (was Austria)" in msg
         # the alarm closes the capture's sentence AFTER the march's attrition,
         # never inside it
-        assert re.search(r"lost to march\)\n\[Alarm\] Europe's alarm rises \+2 — "
+        assert re.search(r"lost to march\)\nEurope's alarm rises \+2 — "   # FUN-5: no tag
                          r"Conquered territory \+2\.", msg), msg
         assert _r13_alarm_text(world) in msg
 
@@ -7584,7 +7584,7 @@ class TestS14GX12:
         world = _r13_copy(_r13_boot)
         world.get_marshal("Ney").location = "Rhineland"
         result = _r13_command(_r13_executor(), world, "Ney, move to Lorraine", "Ney", "move", "Lorraine")
-        assert "[Alarm]" not in result["message"]
+        assert "Europe's alarm" not in result["message"]
 
     def test_the_auto_bombardment_advance_prints_the_alarm(self, _r13_boot):
         from backend.commands.combat_executor import CombatExecutor
@@ -7618,7 +7618,7 @@ class TestS14GX12:
         assert result.get("auto_bombardment") is True
         msg = result["message"]
         assert "The preparatory bombardment destroyed Mack." in msg
-        assert ("\n[Alarm] Europe's alarm rises +20 — Conquered territory +2, Won a battle +3, "
+        assert ("\nEurope's alarm rises +20 — Conquered territory +2, Won a battle +3, "
                 "Captured an enemy capital +15.") in msg
         assert _r13_alarm_text(world) in msg
 
@@ -7635,8 +7635,8 @@ class TestS14GX12:
                  "raw_command": "land Soult in Munster confirmed"}, {"world": world})
         assert result["landed"] is True
         msg = result["message"]
-        assert "\n[Alarm] Europe's alarm rises +2 — Conquered territory +2." in msg
-        assert msg.index("THE LANDING") < msg.index("[Alarm]") < msg.index("Plunder it")
+        assert "\nEurope's alarm rises +2 — Conquered territory +2." in msg
+        assert msg.index("THE LANDING") < msg.index("Europe's alarm") < msg.index("Plunder it")
 
     def test_the_reckless_auto_charge_prints_the_alarm(self, _r13_boot):
         world = _r13_copy(_r13_boot)
@@ -7656,11 +7656,11 @@ class TestS14GX12:
         assert "Vienna captured by France!" in text
         # FUN-2 (row FUN, Nov 26, 2026; FUN2-1): on the armed 1805 board the charge's capture
         # takes the province as the chokepoint does — "Conquered territory +2" with it (was +18).
-        assert ("\n[Alarm] Europe's alarm rises +20 — Conquered territory +2, Won a battle +3, "
+        assert ("\nEurope's alarm rises +20 — Conquered territory +2, Won a battle +3, "
                 "Captured an enemy "
                 "capital +15.") in text
         assert _r13_alarm_text(world) in text
-        assert text.index("[Alarm]") < text.index("FREE ACTION")
+        assert text.index("Europe's alarm") < text.index("This charge costs you no actions")   # FUN-5
 
     def test_the_sieges_completion_prints_the_alarm(self, _r13_boot):
         """The fortress that completes at the turn's tick (a sibling the sweep
@@ -7678,7 +7678,7 @@ class TestS14GX12:
             events = world._process_tactical_states()
         (done,) = [e for e in events if e.get("type") == "occupation_complete"]
         assert done["message"].startswith("Ney has secured the fortress at Hungary!")
-        assert "\n[Alarm] Europe's alarm rises +2 — Conquered territory +2." in done["message"]
+        assert "\nEurope's alarm rises +2 — Conquered territory +2." in done["message"]
         assert _r13_alarm_text(world) in done["message"]
         # a liberation (Swabia, retaken for Bavaria) writes no row and prints none
         world = _r13_copy(_r13_boot)
@@ -7706,7 +7706,7 @@ class TestS14GX12:
         add_threat(world, 3, "battle_win", target="France")
         assert mark == 0
         assert CombatExecutor._alarm_rider(world, world.get_marshal("Ney"), mark) == (
-            "\n[Alarm] Europe's alarm rises +3 — Won a battle +3.")
+            "\nEurope's alarm rises +3 — Won a battle +3.")
         assert CombatExecutor._alarm_rider(world, world.get_marshal("Kutuzov"), mark) == ""
         assert CombatExecutor._alarm_rider(world, world.get_marshal("Ney"), None) == ""
 
@@ -7721,7 +7721,7 @@ class TestS14GX12:
         assert CombatExecutor._alarm_rider(world, world.get_marshal("Ney"), mark) == ""
         add_threat(world, 3, "battle_win", target="France")
         assert CombatExecutor._alarm_rider(world, world.get_marshal("Ney"), mark) == (
-            "\n[Alarm] Europe's alarm rises +3 — Won a battle +3.")
+            "\nEurope's alarm rises +3 — Won a battle +3.")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -7877,9 +7877,10 @@ class TestS14GX29:
         with _r13_quiet():
             events = world._process_reckless_cavalry_turn_start()
         (ride,) = [e for e in events if e["type"] == "reckless_move"]
-        assert "Auto-moved: Rhineland → Swabia" in ride["message"]
+        assert "He rides without your order from Rhineland to Swabia" in ride["message"]   # FUN-5 (FUN5-75)
         _r13_assert_pay_then_front(ride["message"])
-        assert ride["message"].index(_R13_SWABIA_FRONT) < ride["message"].index("FREE ACTION")
+        assert (ride["message"].index(_R13_SWABIA_FRONT)
+                < ride["message"].index("It costs you no actions"))   # FUN-5
 
     def test_the_reckless_auto_charges_advance(self, _r13_boot):
         world = _r13_front_world(_r13_boot)
@@ -9768,7 +9769,8 @@ class TestS14G14:
         lines = text.split("\n")
         at = lines.index(f"  {_P2R14_NOTE}")
         assert lines[at + 1] == f"  {_P2R14_IN_VIEW}"
-        assert lines[at + 2].startswith("  Standing modifiers")
+        # Row FUN, FUN-5 (FUN5-41, December 12, 2026): the heading in plain words
+        assert lines[at + 2].startswith("  Already counted in these odds")
         assert "the balance of force looks unfavorable" in lines[0]
 
     def test_at_full_sight_the_foe_is_figured_exactly(self, _p2r14_w):
@@ -11149,6 +11151,13 @@ class TestS14GX75:
 # rung (`find_ai_expedition`) skips the same man.
 #
 # Sibling pins below are `TestS14GX17_<k>`; the orchestrator renumbers them.
+#
+# Row FUN, FUN-5 (December 12, 2026): a fleet sails only the seas of its own
+# yards and stations, and its transports with it (`naval.fleet_reaches_shore`),
+# so a corps boards only on a shore of a sea our ships sail. On this map
+# Moravia is a shore of the Black Sea, which no French ship sails: the pins'
+# shore moved to Carniola, an Adriatic shore of the Mediterranean, set allied
+# the same way; the sighting's own words above are its history.
 
 _R17_SCENARIO = (Path(__file__).resolve().parents[1] / "godot-client" / "project-sovereign"
                  / "assets" / "maps" / "europe_1805.json")
@@ -11196,7 +11205,7 @@ def _r17_only(world, *keep, strength=9000):
             m.strength = 30000
 
 
-def _r17_ally_shore(world, region="Moravia"):
+def _r17_ally_shore(world, region="Carniola"):
     """The sighting's shore: coastal, an ally's (Bavaria, France's ALLIANCE)."""
     assert world.get_diplomatic_state("France", "Bavaria") == "ALLIANCE"
     world.regions[region].controller = "Bavaria"
@@ -11245,15 +11254,15 @@ class TestS14G17:
     def test_an_allied_shore_reads_why_it_qualifies(self, _r17_world):
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        davout = _r17_put(_r17_world, "Davout", "Moravia")
+        davout = _r17_put(_r17_world, "Davout", "Carniola")
         _r17_only(_r17_world, "Davout")
         assert naval.embark_position_ok(_r17_world, davout) is True
         assert naval.embark_reason(_r17_world, davout) == "an allied shore"
         term = _r17_term(_r17_world)
         assert term["met"] is True
-        assert term["detail"].startswith("ready: Davout (9,000 at Moravia — an allied shore)")
+        assert term["detail"].startswith("ready: Davout (9,000 at Carniola — an allied shore)")
         ready = naval.build_admiralty_report(_r17_world)["embark_ready"]
-        assert ready == [{"marshal": "Davout", "strength": 9000, "location": "Moravia",
+        assert ready == [{"marshal": "Davout", "strength": 9000, "location": "Carniola",
                           "reason": "an allied shore"}]
 
     def test_the_corps_carried_inland_reads_the_distance_to_the_shore(self, _r17_world):
@@ -11281,8 +11290,8 @@ class TestS14G17:
         the map payload."""
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        _r17_put(_r17_world, "Davout", "Moravia")
-        nap = _r17_put(_r17_world, "Napoleon", "Moravia", 10000)
+        _r17_put(_r17_world, "Davout", "Carniola")
+        nap = _r17_put(_r17_world, "Napoleon", "Carniola", 10000)
         _r17_only(_r17_world, "Davout", "Napoleon")
         assert nap.is_sovereign is True and naval.embark_position_ok(_r17_world, nap)
         report = naval.build_admiralty_report(_r17_world)
@@ -11299,8 +11308,8 @@ class TestS14G17:
     def test_the_sentence_is_said_once(self, _r17_world):
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        _r17_put(_r17_world, "Davout", "Moravia")
-        _r17_put(_r17_world, "Napoleon", "Moravia", 10000)
+        _r17_put(_r17_world, "Davout", "Carniola")
+        _r17_put(_r17_world, "Napoleon", "Carniola", 10000)
         _r17_only(_r17_world, "Davout", "Napoleon")
         detail = _r17_term(_r17_world)["detail"]
         assert detail.count("does not sail") == 1
@@ -11321,9 +11330,9 @@ class TestS14G17:
         Emperor: Ney is the one left out, Napoleon is offered."""
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        _r17_put(_r17_world, "Ney", "Moravia")
-        _r17_put(_r17_world, "Davout", "Moravia")
-        _r17_put(_r17_world, "Napoleon", "Moravia", 10000)
+        _r17_put(_r17_world, "Ney", "Carniola")
+        _r17_put(_r17_world, "Davout", "Carniola")
+        _r17_put(_r17_world, "Napoleon", "Carniola", 10000)
         _r17_only(_r17_world, "Ney", "Davout", "Napoleon")
         monkeypatch.setattr(naval, "sovereign_stays", lambda m: m.name == "Ney")
         report = naval.build_admiralty_report(_r17_world)
@@ -11353,13 +11362,13 @@ class TestS14GX79:
     def test_the_landing_rows_carry_the_reason(self, _r17_world):
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        _r17_put(_r17_world, "Davout", "Moravia")
+        _r17_put(_r17_world, "Davout", "Carniola")
         _r17_only(_r17_world, "Davout")
         options = naval.expedition_landing_options(_r17_world, "France")
         assert options
         for rows in options.values():
             for row in rows:
-                assert row["from"] == "Moravia"
+                assert row["from"] == "Carniola"
                 assert row["from_reason"] == "an allied shore"
         overlay = naval.map_naval_overlay(_r17_world)["expedition_landings"]
         assert all(row["from_reason"] == "an allied shore"
@@ -11368,13 +11377,13 @@ class TestS14GX79:
     def test_the_land_chip_note_names_it(self, _r17_world):
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
-        _r17_put(_r17_world, "Davout", "Moravia")
+        _r17_put(_r17_world, "Davout", "Carniola")
         _r17_only(_r17_world, "Davout")
         chips = naval.build_admiralty_report(_r17_world)["expedition_chips"]
         assert chips
         for chip in chips:
             assert chip["label"].startswith("Land Davout in ")
-            assert "9,000 men from Moravia (an allied shore)" in chip["note"], chip["note"]
+            assert "9,000 men from Carniola (an allied shore)" in chip["note"], chip["note"]
 
 
 class TestS14GX80:
@@ -11400,7 +11409,7 @@ class TestS14GX80:
         from backend.game_logic import naval
         _r17_ally_shore(_r17_world)
         _r17_put(_r17_world, "Ney", "Dresden")
-        _r17_put(_r17_world, "Napoleon", "Moravia", 10000)
+        _r17_put(_r17_world, "Napoleon", "Carniola", 10000)
         _r17_only(_r17_world, "Ney", "Napoleon")
         blocked = naval.expedition_blocked_reasons(_r17_world, "France")
         reason = next(r for region, r in blocked.items()
@@ -11456,14 +11465,18 @@ class TestS14GX83:
             ok = naval.embark_position_ok(_r17_world, probe, yards)
             why = naval.embark_reason(_r17_world, probe, yards)
             assert why, region
-            assert ok == (not why.startswith(("inland", "home soil"))), (region, ok, why)
+            # Row FUN, FUN-5: "a shore of the Black Sea, which our ships do not
+            # sail" is the third may-not reason (`naval.fleet_reaches_shore`).
+            assert ok == (not why.startswith(("inland", "home soil", "a shore of"))), (region, ok, why)
             seen.add(why.split(";")[0] if not ok else why)
-        assert {"a dockyard of ours", "an enemy shore", "inland", "home soil, not a yard"} <= seen, seen
+        assert {"a dockyard of ours", "an enemy shore", "inland", "home soil, not a yard",
+                "a shore of the Black Sea, which our ships do not sail",
+                "a shore of the Baltic, which our ships do not sail"} <= seen, seen
 
     def test_each_holder_has_its_phrase(self, _r17_world):
         from backend.game_logic import naval
         w = _r17_world
-        _r17_ally_shore(w, "Moravia")                         # Bavaria: an ally
+        _r17_ally_shore(w, "Carniola")                        # Bavaria: an ally
         w.regions["Croatia"].controller = "Austria"           # at war with France
         w.regions["Munster"].controller = "France"            # ours, across the water (DDB-21)
         w._evac_direction_cache = None
@@ -11473,7 +11486,7 @@ class TestS14GX83:
                        and w.get_diplomatic_state("France", r.controller)
                        not in ("ALLIANCE", "DEFENSIVE_ALLIANCE")
                        and not (w.vassals or {}).get(r.controller, {}).get("lord") == "France")
-        m = SimpleNamespace(nation="France", location="Moravia")
+        m = SimpleNamespace(nation="France", location="Carniola")
         assert naval.embark_reason(w, m) == "an allied shore"
         m.location = "Croatia"
         assert naval.embark_reason(w, m) == "an enemy shore"
@@ -11570,7 +11583,7 @@ class TestS14GX85:
     def test_a_marshal_still_quotes(self, _r17_boot):
         world = _r17_copy(_r17_boot)
         _r17_ally_shore(world)
-        _r17_put(world, "Davout", "Moravia")
+        _r17_put(world, "Davout", "Carniola")
         mil = int(world.actions_remaining)
         with _r17_served(world) as client:
             data = client.post("/command", json={"command": "land Davout in Ulster"}).json()
@@ -15610,8 +15623,10 @@ def _r29_stage_march(world):
 
 
 def _r29_stage_land(world):
+    # Row FUN, FUN-5 (December 12, 2026): Carniola, not Moravia — a shore of the
+    # Black Sea on this map, which no French ship sails (`naval.fleet_reaches_shore`).
     d = world.get_marshal("Davout")
-    d.strength, d.location = 9000, "Moravia"
+    d.strength, d.location = 9000, "Carniola"
     if hasattr(world, "_build_marshal_index"):
         world._build_marshal_index()
 
@@ -17060,7 +17075,7 @@ class TestS14GX147:
         _r32_tick(w)
         [note] = _r32_notices(w)
         assert note["message"].startswith(
-            "The Strait window has closed, and Britain's squadrons, no longer held "
+            "The diversion's window has closed, and Britain's squadrons, no longer held "  # FUN5-60: "the Strait" is the seven straits' word now (the Channel's window)
             "home to guard against the crossing, are back on the blockade. "), note["message"]
 
     def test_a_plain_beginning_has_no_cause(self, _r32_boot):
@@ -19617,7 +19632,7 @@ class TestS14GM3:
         assert rows["battle_win"] == BATTLE_WIN_ALARM       # the muster's figure, applied
         if "decisive_victory" in rows:
             assert rows["decisive_victory"] == DECISIVE_VICTORY_ALARM
-        assert "[Alarm] Europe's alarm rises +" in attack["message"]
+        assert "Europe's alarm rises +" in attack["message"]
         assert "Won a battle +3" in attack["message"]
 
     def test_the_morning_reads_the_delta_and_its_cause(self, _r35_boot):
@@ -19693,7 +19708,12 @@ class TestS14GM3:
         for name in ("dispatch_view.gd", "main.gd"):
             src = _r35_src(name)
             assert 'coalition_status.get("threat_delta_line", "")' in src, name
-            assert '"/100 [" + tier + "]" + threat_tail' in src, name
+            # Re-seated Dec 12, 2026 (row FUN, FUN-5, FUN5-25): the tier reads
+            # in words beside its name ("— Murmurs: the courts talk of a
+            # coalition"), never in square brackets; the delta line still
+            # follows it.
+            assert '"/100" + tier_part + threat_tail' in src, name
+            assert "Utils.coalition_tier_words(tier)" in src, name
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -20759,7 +20779,7 @@ class TestS14GX153:
         old = (f"The camp, Sire: {int(DESCENT_CAMP_MIN_TROOPS):,} men on the Channel "
                f"coast, {int(DESCENT_CAMP_STAGED_TURNS)} turns at war with Britain, "
                "stage a descent — no order; a march out resets the count. Her "
-               "blockade on you lifts; a won Diversion can open the Strait for up to "
+               "blockade on you lifts; a won Diversion can open the Channel for up to "  # FUN5-60: "the Strait" is the seven straits' word now (the Channel's window)
                f"{int(WINDOW_TURNS)} turns.")
         assert FO._line_admiralty_camp(None, None) == old            # no world
         assert FO._line_admiralty_camp(_r36_copy(_r36_boot), None) == old      # the camp not staged

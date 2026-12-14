@@ -140,7 +140,7 @@ class TestARefusedAttackSpendsNothing:
         _d, res, ex = self._refused(world)
         assert davout.square_formation is True and davout.ai_square_cooldown == 0
         assert getattr(ex, "_pending_square_break", None) is None, "no notice of a square that was never broken"
-        assert "Square broken" not in str(res.get("message") or "")
+        assert "no longer in square" not in str(res.get("message") or "")   # FUN-5: the notice's new words
 
     def test_seam_down_the_old_road_spends_them(self, world, monkeypatch):
         monkeypatch.setattr(ce, "a_refused_attack_spends_nothing", lambda: False)

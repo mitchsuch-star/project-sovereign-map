@@ -192,10 +192,16 @@ func set_ui_avoid_rects(global_ui_rects: Array) -> void:
 # BOTH tiers dodge them, as they dodge a UI panel: the plate names a province
 # the player must find, and a nation's name drawn under it hid half of both.
 var _mark_boxes: Array = []
+# Row FUN, FUN-5 (FUN5-28, FUN5-29): the furniture dodges the marks too (see
+# `_lay_out_furniture`), so new marks lay it out again.
+var _marks_version: int = 0
 
 
 func set_mark_boxes(boxes: Array) -> void:
+	if boxes == _mark_boxes:
+		return
 	_mark_boxes = boxes.duplicate()
+	_marks_version += 1
 	queue_redraw()
 
 
@@ -273,7 +279,7 @@ func _tier(logical_zoom: float) -> Dictionary:
 
 func _layout_key(proj: Dictionary) -> Array:
 	var zoom: float = proj["zoom"]
-	return [_tier(zoom)["tier"], zoom, proj["vp"], _labels_version, _furniture_version]
+	return [_tier(zoom)["tier"], zoom, proj["vp"], _labels_version, _furniture_version, _marks_version]
 
 
 func _label_size(font: Font, text: String, font_screen_px: float) -> Vector2:
@@ -361,6 +367,7 @@ func _lay_out_furniture(xform: Transform2D, obstacles: Array, pieces: Array) -> 
 	# crowded name plates gather into their lead's plate (`_gather_names`);
 	# the rest stand hidden until the next zoom splits them.
 	var gathered := _gather_names(xform)
+	var laid: Array = []   # what stands, for the marks' pass below
 	for item in _ordered_furniture():
 		var nodes: Array = item.get("nodes", [])
 		if not _item_alive(nodes):
@@ -398,8 +405,11 @@ func _lay_out_furniture(xform: Transform2D, obstacles: Array, pieces: Array) -> 
 			for n in nodes:
 				(n as Control).position += dw
 			moved += 1
+		laid.append({"nodes": nodes, "r": r, "d": d, "kind": kind, "reach": Vector2(reach_x, reach_y),
+			"x_cost": x_cost, "at": obstacles.size(), "world": world, "wi": _furniture_world_rects.size()})
 		obstacles.append(Rect2(r.position + d, r.size))
 		_furniture_world_rects.append(Rect2(world.position + dw, world.size))
+	moved += _clear_of_the_marks(laid, obstacles, pieces, _mark_rects(xform), inv, hidden)
 	_furniture_report = {"moved": moved, "hidden": hidden, "items": count, "gathered": gathered}
 	# S14G-19 (Pre-Deploy S14h part 2, October 26, 2026): the names and chips
 	# above were just moved, nudged or hidden - their click boxes follow them
@@ -407,6 +417,68 @@ func _lay_out_furniture(xform: Transform2D, obstacles: Array, pieces: Array) -> 
 	# "Ney +4" was not what a click on it reached).
 	if _renderer != null and _renderer.has_method("sync_label_hitboxes"):
 		_renderer.sync_label_hitboxes()
+
+
+func _clear_of_the_marks(laid: Array, obstacles: Array, pieces: Array, marks: Array,
+		inv: Transform2D, hidden: Array = []) -> int:
+	"""Row FUN, FUN-5 (FUN5-28, FUN5-29): a name or chip that stands under one
+	of the map's marks — a strait's, a turn's, a danger ring and its plate, a
+	goal's, a sea's plate — steps to a place within its reach clear of the
+	marks AND of everything already laid out (a chip clear of the pieces too
+	when it can be). When there is no such place a name keeps its place, and
+	a chip hides at this zoom, as the layout's own chips do (FUN5-35, below).
+	A pass after the layout, so a mark never costs a name its place; a mark
+	picks its own spot from where the pieces were built, never from here, so
+	the two never chase. The press at the player's setup read "7k" for
+	Constantinople's "17k" (the Bosphorus's mark on the garrison chip) and
+	"M⊛T" for Murat (the Ottoman envoy's mark on his name). Returns how
+	many items moved that had stood at their own place.
+
+	FUN5-35 (Dec 12): at 1600 x 900, zoomed out in the sea map, Naples's
+	fleet count "5" stood between the Strait of Bonifacio's label and the
+	Strait of Messina's, eleven pixels apart, a chip twenty-four tall: left
+	where it was, half of it under a label, it reads wrong (the "7k" again),
+	and moved further than its reach it reads as the next mark's. It hides
+	(`hidden`, the furniture report's list) and comes back with the zoom."""
+	if marks.is_empty():
+		return 0
+	var moved := 0
+	for row in laid:
+		var at: int = row["at"]
+		if not _hits_any(obstacles[at], marks):
+			continue
+		var others: Array = obstacles.duplicate()
+		others.remove_at(at)
+		var r: Rect2 = row["r"]
+		var reach: Vector2 = row["reach"]
+		var off = null
+		if not (str(row["kind"]) in FURNITURE_NAME_KINDS):
+			off = _free_offset(r, others + marks + pieces, reach.x, reach.y, row["x_cost"])
+		if off == null:
+			off = _free_offset(r, others + marks, reach.x, reach.y, row["x_cost"])
+		if off == null and not (str(row["kind"]) in FURNITURE_NAME_KINDS):
+			# FUN5-35: a chip with no room hides at this zoom
+			for n in row["nodes"]:
+				(n as CanvasItem).visible = false
+			hidden.append("%s:%s" % [str(row["kind"]), _item_text(row["nodes"])])
+			# gone from the layout: an empty rect far off, which no box meets (an
+			# empty Rect2() sits at the world's origin, and the place names grow
+			# each guard by their padding)
+			obstacles[at] = Rect2(Vector2(-1.0e9, -1.0e9), Vector2.ZERO)
+			_furniture_world_rects[row["wi"]] = Rect2(Vector2(-1.0e9, -1.0e9), Vector2.ZERO)
+			continue
+		if off == null:
+			continue
+		var was: Vector2 = row["d"]
+		var step: Vector2 = inv.basis_xform(off - was)
+		for n in row["nodes"]:
+			(n as Control).position += step
+		if was == Vector2.ZERO and off != Vector2.ZERO:
+			moved += 1
+		obstacles[at] = Rect2(r.position + off, r.size)
+		var world: Rect2 = row["world"]
+		_furniture_world_rects[row["wi"]] = Rect2(world.position + inv.basis_xform(off), world.size)
+	return moved
 
 
 # Session UI-3: a gathered plate's words — the lead's name and how many more

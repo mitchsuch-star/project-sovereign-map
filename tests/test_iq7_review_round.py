@@ -298,7 +298,7 @@ def _figures(text):
     — the three figures the modal exists to state."""
     forgone = re.search(r"\((\d+)g forgone\)", text)
     gain = re.search(r"[Ll]oyalty \+(\d+)", text)
-    bond = re.search(r"bond(?: with us rises)? (-?\d+) → (-?\d+)", text)
+    bond = re.search(r"bond(?: with us(?: rises)?)? (-?\d+) → (-?\d+)", text)
     return (int(forgone.group(1)) if forgone else None,
             int(gain.group(1)) if gain else None,
             int(bond.group(2)) if bond else None)
@@ -1058,8 +1058,9 @@ class TestR4OneRepricerOnTheStoredSubject:
         r = _respond(client, "accept", dlg["dialogue_id"])
         assert r.get("success") is True, r.get("message")
         assert w.vassals[SWISS]["loyalty"] == loyalty + gain
-        expected = (f"Loyalty +0 ({loyalty} → {loyalty}, already full)" if loyalty == 100
-                    else f"Loyalty +{gain} ({loyalty} → {loyalty + gain})")
+        # FUN-5 (FUN4-59's sibling): the figure names its owner.
+        expected = (f"Switzerland's loyalty +0 ({loyalty} → {loyalty}, already full)" if loyalty == 100
+                    else f"Switzerland's loyalty +{gain} ({loyalty} → {loyalty + gain})")
         assert expected in str(r.get("message"))
         assert _logged(w, "granted")[0]["loyalty_after"] == loyalty + gain
 
@@ -1186,7 +1187,8 @@ class TestR6TheRefuseLineQuotesTheAppliedFigures:
         loy0 = w.vassals[SWISS]["loyalty"]
         res = V.refuse_petition(w, SWISS, PLAYER, terms, how="refused")
         assert _rel(w, SWISS, PLAYER) == -100 and w.vassals[SWISS]["loyalty"] == loy0 - 10
-        assert "bond -90 → -100 (-5 a turn)" in res["message"]
+        # FUN5-33 (Dec 12, 2026): the bond's worth names what it counts — loyalty a turn.
+        assert "its bond with us -90 → -100 (-5 loyalty a turn)" in res["message"]
         assert V.forecast_vassal_loyalty(w, PLAYER, SWISS)["relation_modifier"] == terms["standing_after_refusal"]
 
     def test_at_the_loyalty_floor_the_loss_is_what_is_left(self):
@@ -1214,7 +1216,9 @@ class TestR6TheRefuseLineQuotesTheAppliedFigures:
         r = _respond(client, "reject", pet["dialogue_id"])
         assert r.get("success") is True, r.get("message")
         loy1, rel1 = w.vassals[SWISS]["loyalty"], _rel(w, SWISS, PLAYER)
-        assert f"loyalty −{loy0 - loy1} ({loy0} → {loy1}); bond {rel0} → {rel1} ({V._standing(rel1):+d} a turn)" in str(r.get("message"))
+        # FUN5-33 (Dec 12, 2026): the bond's worth names what it counts — loyalty a turn.
+        assert (f"Switzerland's loyalty −{loy0 - loy1} ({loy0} → {loy1}); its bond with us {rel0} → {rel1} "
+                f"({V._standing(rel1):+d} loyalty a turn)") in str(r.get("message"))
         assert (loy1, rel1) == (loy0 - 10, rel0 - 20)
 
 
@@ -1440,14 +1444,16 @@ class TestR8TheLapseIsPricedAloud:
         lb, la, rb, ra = (rows[0]["loyalty_before"], rows[0]["loyalty_after"],
                           rows[0]["relation_before"], rows[0]["relation_after"])
         assert (la, ra) == (lb - 10, rb - 20)
-        price = f"loyalty −10 ({lb} → {la})"
-        bond = f"bond {rb} → {ra}"
+        # FUN-5 (FUN4-59's sibling): each figure names its owner.
+        price = f"Switzerland's loyalty −10 ({lb} → {la})"
+        bond = f"its bond with us {rb} → {ra}"
         # (b) the receipt on the end-turn events, in refuse_petition's own words
         receipt = [e for e in r["events"] if e.get("type") == "client_petition_answered"]
         assert len(receipt) == 1 and receipt[0]["nation"] == PLAYER
         assert receipt[0]["message"] == (
             f"Switzerland's petition for relief went unanswered and lapses as a refusal: "
-            f"{price}; {bond} ({V._standing(ra):+d} a turn). Nothing is charged.")
+            f"{price}; {bond} ({V._standing(ra):+d} loyalty a turn). Nothing is charged.")
+        # FUN5-33 (Dec 12, 2026): the bond's worth names what it counts — loyalty a turn.
         # (c) the loyalty tick reports the WHOLE move and names the refusal first
         tick = [e for e in r["events"] if e.get("type") == "vassal_loyalty" and e.get("vassal") == SWISS]
         assert len(tick) == 1
@@ -1466,8 +1472,10 @@ class TestR8TheLapseIsPricedAloud:
         assert price in turn_receipt[0]["message"]
         # (e) the campaign log, both rows priced; the copy clean
         blob = _campaign_log_blob(client)
-        assert f"Switzerland's petition lapsed unanswered — refused: loyalty {lb} → {la}, bond {rb} → {ra}" in blob
-        assert f"Switzerland's petition for relief from tribute — left unanswered, refused: loyalty {lb} → {la}, bond {rb} → {ra}." in blob
+        assert (f"Switzerland's petition lapsed unanswered — refused: its loyalty {lb} → {la}, "
+                f"its bond with us {rb} → {ra}") in blob
+        assert (f"Switzerland's petition for relief from tribute — left unanswered, refused: its loyalty "
+                f"{lb} → {la}, its bond with us {rb} → {ra}.") in blob
         assert "An envoy from Switzerland has arrived with a petition" in blob
         assert "an a " not in blob and "(Client Petition)" not in blob
 
@@ -1699,7 +1707,8 @@ class TestR10Copy:
         assert CL.format_event_oneliner({**base, "petition": {
             "outcome": "unanswered", "penalty": True, "loyalty_before": 84, "loyalty_after": 74,
             "relation_before": 0, "relation_after": -20}}) == (
-            "The Kingdom of Italy's petition lapsed unanswered — refused: loyalty 84 → 74, bond 0 → -20")
+            "The Kingdom of Italy's petition lapsed unanswered — refused: its loyalty 84 → 74, "
+            "its bond with us 0 → -20")
         assert CL.format_event_oneliner({**base, "petition": {"outcome": "unanswered", "penalty": False}}) == (
             "The Kingdom of Italy's petition lapsed unanswered — nothing charged")
         answered = {"type": "client_petition_answered", "vassal": KOI, "lord": PLAYER,
@@ -1709,7 +1718,8 @@ class TestR10Copy:
         assert CL.format_event_oneliner({**answered, "outcome": "refused", "penalty": True,
                                          "loyalty_before": 100, "loyalty_after": 90,
                                          "relation_before": 0, "relation_after": -20}) == (
-            "The Kingdom of Italy's petition for Tyrol — refused: loyalty 100 → 90, bond 0 → -20.")
+            "The Kingdom of Italy's petition for Tyrol — refused: its loyalty 100 → 90, "
+            "its bond with us 0 → -20.")
         assert _format_dispatch_event_text("diplomatic_ai_proposal", {
             "nation": KOI, "proposal_type": "client_petition"}) == (
             "An envoy from the Kingdom of Italy has arrived with a petition.")
@@ -1775,7 +1785,7 @@ class TestR10Copy:
         assert V.garrison_result_line(w, KOI, 5, 15).endswith(
             "No corps moves — our corps already standing in Milan adds +2 a turn.")
         assert V.garrison_result_line(w, SWISS, 9, 19) == (
-            "Switzerland shown the flag: loyalty 9 → 19 (2 actions spent). No corps moves — "
+            "Switzerland is shown the flag: its loyalty 9 → 19 (2 actions spent). No corps moves — "
             "station one in Bern for +2 a turn.")
         assert V.garrison_refusal_line(w, KOI, 1) == (
             "Showing the flag in the Kingdom of Italy costs 2 actions — you have 1. No corps moves either way.")
@@ -1800,7 +1810,7 @@ class TestR10Copy:
             r = M.executor.handle_diplomatic_dialogue_response(
                 "garrison_vassal_rebellion", {"world": w}, dialogue_id=dlg["dialogue_id"])
         assert r["success"] is True
-        assert r["message"] == (f"The flag is shown in Switzerland: loyalty {old} → {old + 10} "
+        assert r["message"] == (f"The flag is shown in Switzerland: its loyalty {old} → {old + 10} "
                                 f"(2 actions spent). No corps moves — station one in Bern for a standing +2 a turn.")
         assert w.actions_remaining == 2 and w.vassals[SWISS]["loyalty"] == old + 10
         assert not V.lord_garrison_present(w, PLAYER, "Bern")

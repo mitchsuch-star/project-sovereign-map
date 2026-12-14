@@ -174,8 +174,9 @@ class TestTerrainCombatMessages:
         d = Marshal("D", "Y", 50000, "cautious", "Britain")
         result = self.combat.resolve_battle(a, d, terrain="mountains")
         assert result.get("terrain_defense_message") is not None
-        assert "Mountains" in result["terrain_defense_message"]
-        assert "+25%" in result["terrain_defense_message"]
+        # FUN-5 (FUN4-60): the tag is gone; the line says it in plain words.
+        assert "in the mountains" in result["terrain_defense_message"]
+        assert "adds 25% to his defence" in result["terrain_defense_message"]
         assert d.name in result["terrain_defense_message"]
 
     def test_no_terrain_message_on_plains(self):
@@ -190,14 +191,16 @@ class TestTerrainCombatMessages:
         a = Marshal("A", "X", 50000, "aggressive", "France")
         d = Marshal("D", "Y", 50000, "cautious", "Britain")
         result = self.combat.resolve_battle(a, d, terrain="urban")
-        assert "Urban" in result["description"]
+        assert "in the streets of a town" in result["description"]   # FUN-5
 
     @pytest.mark.parametrize("terrain,expected_name", [
-        ("forest", "Forest"),
-        ("hills", "Hills"),
-        ("mountains", "Mountains"),
-        ("urban", "Urban"),
-        ("river_crossing", "River Crossing"),
+        # FUN-5 (FUN4-60): where the battle is, in plain words
+        # (`display_names.terrain_where`), not the key title-cased.
+        ("forest", "in the woods"),
+        ("hills", "in the hills"),
+        ("mountains", "in the mountains"),
+        ("urban", "in the streets of a town"),
+        ("river_crossing", "across a river"),
     ])
     def test_terrain_name_formatting(self, terrain, expected_name):
         a = Marshal("A", "X", 50000, "aggressive", "France")
@@ -223,7 +226,7 @@ class TestCavalryTerrainScaling:
         defender = Marshal("D", "Y", 50000, "cautious", "Britain")
         result = self.combat.resolve_battle(attacker, defender, terrain="mountains")
         assert result.get("cavalry_terrain_message") is not None
-        assert "hampered" in result["cavalry_terrain_message"]
+        assert "is slowed in the mountains" in result["cavalry_terrain_message"]   # FUN-5
 
     def test_cavalry_terrain_message_on_plains(self):
         """Cavalry on plains terrain should get positive message."""
@@ -231,7 +234,7 @@ class TestCavalryTerrainScaling:
         defender = Marshal("D", "Y", 50000, "cautious", "Britain")
         result = self.combat.resolve_battle(attacker, defender, terrain="plains")
         assert result.get("cavalry_terrain_message") is not None
-        assert "thrives" in result["cavalry_terrain_message"]
+        assert "rides well on open ground" in result["cavalry_terrain_message"]   # FUN-5
 
     def test_no_cavalry_message_without_recklessness(self):
         """Cavalry at recklessness 0 has no bonus to scale, so no message."""
@@ -333,7 +336,8 @@ class TestGloriousChargeTerrainBlocking:
 
         # Should succeed as a normal attack (fallthrough), not fail
         assert result.get("charge_blocked_by_terrain") is True
-        terrain_name = terrain.replace("_", " ").title()
+        from backend.display_names import terrain_where   # FUN-5: the ground in plain words
+        terrain_name = terrain_where(terrain)
         assert terrain_name in result["message"]
         assert "cannot charge" in result["message"]
 
@@ -392,9 +396,9 @@ class TestGloriousChargeTerrainBlocking:
         result = self.executor._execute_glorious_charge(
             ney, "Wellington", self.world, self.game_state
         )
-        assert "Forest" in result["message"]
+        assert "in the woods" in result["message"]   # FUN-5: the ground in plain words
         assert "cannot charge" in result["message"]
-        assert "without charge bonus" in result["message"]
+        assert "without the charge's bonus" in result["message"]   # FUN-5
 
 
 # ============================================================================
@@ -663,7 +667,8 @@ class TestAutoChargeTerrain:
         assert len(charge_events) == 1, f"Expected 1 auto-charge event, got {len(charge_events)}"
 
         msg = charge_events[0]["message"]
-        terrain_name = terrain.replace("_", " ").title()
+        from backend.display_names import terrain_where   # FUN-5: the ground in plain words
+        terrain_name = terrain_where(terrain)
         assert terrain_name in msg, (
             f"Auto-charge into {terrain} should mention '{terrain_name}' in message"
         )

@@ -2236,7 +2236,8 @@ def _answer_fleet(world) -> str:
     # line — which restated the sentence above with no stop after it).
     shut, window = int(summary.get("shut") or 0), int(summary.get("window") or 0)
     if shut or window:
-        line += (f" {_plural(shut, 'crossing')} shut to us"
+        # FUN5-61: "closed", the chip's and the map's word
+        line += (f" {_plural(shut, 'crossing')} closed to us"
                  + (f", {_plural(window, 'window')} open" if window else "") + ".")
     # DDB-60 (Pre-Deploy S13b part 4): asked what postures she can take,
     # Berthier named only the present one (the sea #6). Both, what each
@@ -2309,6 +2310,10 @@ def _answer_landing_odds(world, place: str) -> str:
         return "France keeps no fleet to carry a landing, Sire."
     if not place:
         return "Name the shore, Sire — the odds are read against a province."
+    # Row FUN, FUN-5: no odds for a shore our ships never reach.
+    _far = naval.shore_out_of_reach_reason(world, player, place)
+    if _far:
+        return f"No landing can be made at {place}, Sire: {_far}."
     troops = 5000
     try:
         odds = naval.expedition_slip_odds(world, player, place, troops) or {}

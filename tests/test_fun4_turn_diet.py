@@ -939,7 +939,8 @@ class TestTheirOwnBattlesAreTold:
         assert marshal and marshal[0]["text"] == (
             "Ney, hungry for glory, has attacked Mack without waiting for orders."), lines
         for row in lines + rest:
-            assert "[Combat]" not in row["text"] and "(Bold:" not in row["text"], row
+            # FUN-5 (FUN4-60): the combat text lost its tag; it is known by its words.
+            assert "being Bold" not in row["text"] and "(Bold:" not in row["text"], row
         assert not (reply.get("while_you_waited") or {}).get("quiet")
         mark = next(m for m in turn_marks.marks(board) if m["kind"] == "battle")
         assert mark["region"] == "Rhineland" and len(mark["lines"]) >= 1, mark   # the report is found
@@ -954,7 +955,7 @@ class TestTheirOwnBattlesAreTold:
         reply = self._end_turn(board, 3)
         row = next(r for r in reply.get("strategic_reports") or [] if r.get("marshal") == "Ney")
         assert row["message"].startswith("Ney catches up with Mack at Bavaria and attacks!"), row["message"]
-        assert "[Combat]" not in row["message"]
+        assert "being Bold" not in row["message"]   # FUN-5: the combat text, by its new words
         assert row["battle_message"] and row["battle_report"]
         assert [e for e in row["battle_details"]["events"] if e.get("type") == "battle"]
         lines, _ = self._rows(reply)

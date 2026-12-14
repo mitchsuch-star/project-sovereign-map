@@ -2557,7 +2557,7 @@ class StrategicExecutor:
                 if ctx.marshal.personality == "literal":
                     ctx.marshal.holding_position = True
                     ctx.marshal.hold_region = ctx.marshal.location
-                    ctx.first_step_msg = " [Immovable: +15% defense]"
+                    ctx.first_step_msg = " He holds to the letter: Immovable adds 15% to his defence."
                 else:
                     ctx.first_step_msg = " Holding position."
             elif ctx.path:

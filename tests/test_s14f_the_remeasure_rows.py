@@ -5042,8 +5042,11 @@ _R14_SCENARIO = (_R14_REPO / "godot-client" / "project-sovereign" / "assets"
                  / "maps" / "europe_1805.json")
 _R14_SCRIPTS = _R14_REPO / "godot-client" / "project-sovereign" / "scripts"
 
+# Row FUN, FUN-5 (December 12, 2026): 110 -> 100. A sea battle counts the
+# squadrons of the seas both fleets sail (`naval._battle_seas`): Russia's
+# sails the Baltic and no longer fights off the Channel.
 _R14_BOOT_CLAUSE = (
-    "If she is caught she meets Britain's 110 effective against our 49 — a "
+    "If she is caught she meets Britain's 100 effective against our 49 — a "
     "decisive defeat is the likely result: about half of every pooled fleet "
     "(France 45→~20, Spain 30→~14, Holland 12→~5) is lost; Britain's side "
     "loses ~4%.")
@@ -5111,7 +5114,7 @@ class TestS14E14:
         f = NV.diversion_failure_forecast(_r14_world, "France")
         assert f["attacker_readiness"] == 60
         assert f["loser"] == "France" and f["decisive"] is True
-        assert (f["attacker_effective"], f["defender_effective"]) == (49, 110)
+        assert (f["attacker_effective"], f["defender_effective"]) == (49, 100)   # FUN-5: Britain alone
         # PURE: the record kept its readiness.
         assert NV.get_fleet(_r14_world, "France")["readiness"] == 70
 
@@ -6218,7 +6221,7 @@ class TestS14EX58:
         line = FO._line_admiralty_camp(None, None)
         assert len(line) <= FO.LINE_CAP
         assert "a march out resets the count" in line
-        assert "can open the Strait for up to" in line and "blockade on you" in line
+        assert "can open the Channel for up to" in line and "blockade on you" in line  # FUN5-60: "the Strait" is the seven straits' word now (the Channel's window)
 
 
 class TestS14EX60:
@@ -11066,7 +11069,10 @@ class TestS14E17:
         assert lines[at].startswith("  ")                      # a line of the muster block
         # under the band: after the rows, ahead of the standing modifiers
         assert any("WILL NOT — Bernadotte" in ln for ln in lines[:at])
-        later = next(i for i, ln in enumerate(lines) if "Standing modifiers" in ln)
+        # Row FUN, FUN-5 (FUN5-41, December 12, 2026): the heading in plain words —
+        # "Already counted in these odds:" / "The odds read worse than the numbers, because:"
+        later = next(i for i, ln in enumerate(lines) if "Already counted in these odds" in ln
+                     or "The odds read worse than the numbers" in ln)
         assert at < later
 
     def test_the_line_names_the_gap_never_who_or_how_many(self, _r17_w):
@@ -11128,12 +11134,13 @@ class TestS14E17:
                        "reinforcement_note": "Mack does not stand alone: at least 1 enemy corps.",
                        "unscouted_note": _R17_LINE},
             "odds_band": "unfavorable", "rows": [], "shared_casualty_note": "",
-            "posture_note": "Standing modifiers, already in the band: x.",
+            # FUN5-41 (December 12, 2026): the heading the game prints now
+            "posture_note": "Already counted in these odds: x.",
         }
         lines = combat._format_muster_lines(preview).split("\n")
         i = lines.index("  Mack does not stand alone: at least 1 enemy corps.")
         assert lines[i + 1] == f"  {_R17_LINE}"
-        assert lines[i + 2].startswith("  Standing modifiers")
+        assert lines[i + 2].startswith("  Already counted in these odds")
 
     def test_it_is_the_players_line_only(self, _r17_w):
         """The fog is the player's: an Austrian lead's preview, and the note's
@@ -23997,7 +24004,9 @@ class TestS14EX152:
         msg = str(rides[0]["message"])
         hit = _W8_PAY.search(msg)
         assert hit, msg
-        assert msg.index("Auto-moved: Rhineland → Swabia (toward Mack)") < hit.start() < msg.index("[FREE ACTION")
+        # FUN-5 (FUN4-60): the ride and its price in plain words.
+        assert (msg.index("He rides without your order from Rhineland to Swabia, toward Mack") < hit.start()
+                < msg.index("It costs you no actions"))
         after = _w8_pay(w)
         murat.location = "Rhineland"
         assert after - _w8_pay(w) == _w8_figure(hit.group(0)) > 0

@@ -270,6 +270,15 @@ ENGINE_LANES = {
         # Row FUN, FUN-4: FUN4-51, the strip of what is coming fitted after every
         # sort of its chips — two short headless runs (tools/fun4_strip_probe.gd)
         "test_fun4_the_strip_settles",
+        # Row FUN, FUN-5: FUN4-59, the log never starts mid-sentence — the real
+        # `main.tscn` behind an API stub, four short headless runs
+        # (tools/fun5_log_probe.gd)
+        "test_fun5_the_log_never_starts_mid_sentence",
+        # Row FUN, FUN-5: the sea map and the straits' marks — the real map
+        # (`scenes/map.gd`) fed the boot board's own payloads, every mark and
+        # plate hovered, a press, a world without the sea rows; two short
+        # headless runs (tools/fun5_sea_probe.gd)
+        "test_fun5_the_sea_map",
         # four 40-turn driver children at once and no engine: it rode the one
         # lane, and it stays in one so its load never lands on all three
         "test_sf_page_the_front_page_of_the_peace",

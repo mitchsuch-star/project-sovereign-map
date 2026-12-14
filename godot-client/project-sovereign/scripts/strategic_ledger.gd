@@ -1557,7 +1557,7 @@ func _render_admiralty_block(adm: Dictionary) -> String:
 		var phrase = str(fleet.get("posture_phrase", ""))
 		if phrase != "":
 			posture_line = phrase
-		bbcode += "  " + Utils.bb_glyph("fleet", 18, Utils.COLOR_GOLD) + " Fleet: " + str(int(fleet.get("ships", 0))) + " sail of the line — readiness " + str(int(fleet.get("readiness", 0)))
+		bbcode += "  " + Utils.bb_glyph("fleet", 18, Utils.COLOR_GOLD) + " Fleet: " + str(int(fleet.get("ships", 0))) + " ships of the line — readiness " + str(int(fleet.get("readiness", 0)))
 		var admiral = str(fleet.get("admiral", ""))
 		if admiral != "":
 			bbcode += "  (Adm. " + admiral + ")"
@@ -1582,7 +1582,9 @@ func _render_admiralty_block(adm: Dictionary) -> String:
 			bbcode += "  Yards: " + ", ".join(PackedStringArray(yards)) + "  (" + str(laid) + "/" + str(rate) + " keels this turn)\n"
 		var window = int(fleet.get("window_turns", 0))
 		if window > 0:
-			bbcode += "  [color=#" + Utils.COLOR_SUCCESS + "]THE STRAIT LIES OPEN — " + Utils.plural(int(window), "turn") + (" remains" if int(window) == 1 else " remain") + "[/color]\n"
+			# Row FUN, FUN-5 (FUN5-60, FUN5-61): the diversion's window opens the
+			# crossings its fleet covered; the word strait now names the seven straits.
+			bbcode += "  [color=#" + Utils.COLOR_SUCCESS + "]THE CROSSINGS LIE OPEN — " + Utils.plural(int(window), "turn") + (" remains" if int(window) == 1 else " remain") + "[/color]\n"
 		# DDB-59 (Pre-Deploy S13b part 4): the camp is a state the turn's
 		# end counts — the backend's line says the count and why, no order.
 		# S14D-X26 (October 23, 2026): the two client fallbacks that stood

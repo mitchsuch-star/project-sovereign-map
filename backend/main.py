@@ -8809,7 +8809,10 @@ def get_march_quotes_endpoint(region: str = "", marshal: str = "", dest: str = "
                 # crossing offers the landing that crosses it, as a button on
                 # the card (the refused card already draws `alts`).
                 _crossing = _dest_quote.get("crossing") if not _dest_quote.get("ok") else None
-                if isinstance(_crossing, dict) and _crossing.get("to"):
+                # Row FUN, FUN-5: a closed strait offers no landing — its
+                # refusal names the ways through (`seas.strait_ways_through`).
+                if (isinstance(_crossing, dict) and _crossing.get("to")
+                        and _crossing.get("kind") != "strait"):
                     from backend.commands.order_quotes import landing_alts
                     _dest_quote["alts"] = _quote_alternatives(
                         lambda read: landing_alts(world, subject, str(_crossing["to"]), read))

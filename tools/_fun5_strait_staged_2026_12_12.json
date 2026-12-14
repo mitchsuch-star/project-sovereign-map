@@ -1,0 +1,4900 @@
+{
+ "_note": "Row FUN, Session FUN-5 — measure M1, its STAGED ARM: the enemy at a strait.\n\nWhy: M1's ten forty-turn campaigns (`tools/_fun5_strait_audit.py`) saw 552\nclosed verdicts and no breach, but only three armies crossed a strait at\nall — a thin reading of \"the enemy follows the same rule\" (golden rule 5).\nThis arm stages the board where the enemy most wants to cross: the Porte has\nlost Constantinople (its capital and its one dockyard) and Rumelia to France,\nand Abdurrahman's corps stands in Anatolia across the Bosphorus and the\nDardanelles. The Porte's own AI turn is run on twenty seeds in two arms:\n\n  CLOSED  France's fleet (45 ships, 70% ready) sails the Black Sea from the\n          taken yard and the Mediterranean from its own: both straits are\n          closed to the Porte (its fleet sails no sea without its yard);\n  OPEN    the same board with France's fleet sunk (0 ships): both are open.",
+ "arms": {
+  "closed": [
+   {
+    "seed": 1,
+    "staged": {
+     "abd_strength": 22000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "staged": {
+     "abd_strength": 19000,
+     "constantinople_garrison": 3000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "staged": {
+     "abd_strength": 37000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 5000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 6,
+    "staged": {
+     "abd_strength": 36000,
+     "constantinople_garrison": 15000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 7,
+    "staged": {
+     "abd_strength": 28000,
+     "constantinople_garrison": 4000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 8,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 7000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 9,
+    "staged": {
+     "abd_strength": 32000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 5000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 10,
+    "staged": {
+     "abd_strength": 36000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 11,
+    "staged": {
+     "abd_strength": 32000,
+     "constantinople_garrison": 15000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 12,
+    "staged": {
+     "abd_strength": 33000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 13,
+    "staged": {
+     "abd_strength": 26000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 2000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 14,
+    "staged": {
+     "abd_strength": 21000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 15,
+    "staged": {
+     "abd_strength": 24000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 16,
+    "staged": {
+     "abd_strength": 29000,
+     "constantinople_garrison": 9000,
+     "rumelia_garrison": 7000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 17,
+    "staged": {
+     "abd_strength": 34000,
+     "constantinople_garrison": 8000,
+     "rumelia_garrison": 4000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 18,
+    "staged": {
+     "abd_strength": 23000,
+     "constantinople_garrison": 3000,
+     "rumelia_garrison": 7000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 19,
+    "staged": {
+     "abd_strength": 39000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   },
+   {
+    "seed": 20,
+    "staged": {
+     "abd_strength": 39000,
+     "constantinople_garrison": 14000,
+     "rumelia_garrison": 2000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": true,
+      "commander": "France"
+     },
+     "the Dardanelles": {
+      "closed": true,
+      "commander": "France"
+     }
+    },
+    "crossings": [],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": false,
+      "commander": "France"
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Rumelia"
+      ],
+      "allowed": false,
+      "commander": "France"
+     }
+    ],
+    "ended_in": "Anatolia",
+    "orders": [
+     {
+      "action": "stance_change",
+      "marshal": "Abdurrahman",
+      "target": "defensive",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman shifts from NEUTRAL to DEFENSIVE stance. Effect: -10% attack, +15% defense."
+     },
+     {
+      "action": "fortify",
+      "marshal": "Abdurrahman",
+      "target": null,
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman fortifies position at Anatolia. Defense bonus: +7% now, 12% at dawn (the max) (Careful: +5% instant, +3%/turn, max 12%). Cannot move or attack while"
+     }
+    ]
+   }
+  ],
+  "open": [
+   {
+    "seed": 1,
+    "staged": {
+     "abd_strength": 22000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 1,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (202 lost to march) Captured: France → Ottom"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "staged": {
+     "abd_strength": 19000,
+     "constantinople_garrison": 3000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 3,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (228 lost to march) Captured: France",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 3,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (228 lost to march) Captured: France"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 1,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (225 lost to march) Captured: France → Ottom"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (222 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,875 troops in the assault. Abdurrahman marches into Rumelia! (20"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 1,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (427 lost to march) Captured: France → Ottom"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (396 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "staged": {
+     "abd_strength": 37000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 5000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (5,000 -> 0). Abdurrahman loses 1,597 troops in the assault. Abdurrahman marches into Rumelia! (1,"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (1,124 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 6,
+    "staged": {
+     "abd_strength": 36000,
+     "constantinople_garrison": 15000,
+     "rumelia_garrison": 1000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 15,000 -> 7,500 (-7,500). Abdurrahman loses 4,312 troops. Garrison holds — 7,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,500 -> 0). Abdurrahman loses 2,395 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 15,000 -> 7,500 (-7,500). Abdurrahman loses 4,312 troops. Garrison holds — 7,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,500 -> 0). Abdurrahman loses 2,395 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 1,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (902 lost to march) Captured: France → Ottom"
+     }
+    ]
+   },
+   {
+    "seed": 7,
+    "staged": {
+     "abd_strength": 28000,
+     "constantinople_garrison": 4000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 4,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (873 lost to march) Captured: France",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 4,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (873 lost to march) Captured: France"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Rumelia! (63"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (580 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 8,
+    "staged": {
+     "abd_strength": 25000,
+     "constantinople_garrison": 7000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,012 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,012 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,916 troops in the assault. Abdurrahman marches into Rumelia! (27"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (261 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 9,
+    "staged": {
+     "abd_strength": 32000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 5000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (5,000 -> 0). Abdurrahman loses 1,796 troops in the assault. Abdurrahman marches into Rumelia! (55"
+     }
+    ]
+   },
+   {
+    "seed": 10,
+    "staged": {
+     "abd_strength": 36000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 6000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (1,296 lost to march) Captured: Fran",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (1,296 lost to march) Captured: Fran"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Rumelia! (1,"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (1,144 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 11,
+    "staged": {
+     "abd_strength": 32000,
+     "constantinople_garrison": 15000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 15,000 -> 7,500 (-7,500). Abdurrahman loses 4,312 troops. Garrison holds — 7,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,500 -> 0). Abdurrahman loses 2,395 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 15,000 -> 7,500 (-7,500). Abdurrahman loses 4,312 troops. Garrison holds — 7,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,500 -> 0). Abdurrahman loses 2,395 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,875 troops in the assault. Abdurrahman marches into Rumelia! (35"
+     }
+    ]
+   },
+   {
+    "seed": 12,
+    "staged": {
+     "abd_strength": 33000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,555 troops in the assault. Abdurrahman marches into Rumelia! (83"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (755 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 13,
+    "staged": {
+     "abd_strength": 26000,
+     "constantinople_garrison": 6000,
+     "rumelia_garrison": 2000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (6,000 -> 0). Abdurrahman loses 1,724 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 2,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (497 lost to march) Captured: France → Ottom"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (459 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 14,
+    "staged": {
+     "abd_strength": 21000,
+     "constantinople_garrison": 11000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 11,000 -> 5,500 (-5,500). Abdurrahman loses 3,162 troops. Garrison holds — 5,500 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (5,500 -> 0). Abdurrahman loses 1,756 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,875 troops in the assault. Abdurrahman marches into Rumelia! (15"
+     }
+    ]
+   },
+   {
+    "seed": 15,
+    "staged": {
+     "abd_strength": 24000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (518 lost to march) Captured: France",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (518 lost to march) Captured: France"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,300 troops in the assault. Abdurrahman marches into Rumelia! (31"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (293 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 16,
+    "staged": {
+     "abd_strength": 29000,
+     "constantinople_garrison": 9000,
+     "rumelia_garrison": 7000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (9,000 -> 0). Abdurrahman loses 2,587 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (9,000 -> 0). Abdurrahman loses 2,587 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,235 troops in the assault. Abdurrahman marches into Rumelia! (47"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (440 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 17,
+    "staged": {
+     "abd_strength": 34000,
+     "constantinople_garrison": 8000,
+     "rumelia_garrison": 4000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,300 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,300 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 4,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (1,100 lost to march) Captured: France → Ott"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (1,022 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 18,
+    "staged": {
+     "abd_strength": 23000,
+     "constantinople_garrison": 3000,
+     "rumelia_garrison": 7000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 3,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (441 lost to march) Captured: France",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 3,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (441 lost to march) Captured: France"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,012 troops in the assault. Abdurrahman marches into Rumelia! (27"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (256 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 19,
+    "staged": {
+     "abd_strength": 39000,
+     "constantinople_garrison": 2000,
+     "rumelia_garrison": 8000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (1,404 lost to march) Captured: Fran",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Croatia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "The last 2,000 of the garrison at Constantinople give way. Abdurrahman marches from Anatolia into Constantinople unopposed! (1,404 lost to march) Captured: Fran"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "Abdurrahman assaults the Rumelia garrison! Garrison collapses (8,000 -> 0). Abdurrahman loses 2,300 troops in the assault. Abdurrahman marches into Rumelia! (1,"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Croatia",
+      "stood": "Rumelia",
+      "after": "Croatia",
+      "success": true,
+      "message": "Abdurrahman marches from Rumelia into Croatia unopposed! (1,224 lost to march) Captured: France → Ottoman"
+     }
+    ]
+   },
+   {
+    "seed": 20,
+    "staged": {
+     "abd_strength": 39000,
+     "constantinople_garrison": 14000,
+     "rumelia_garrison": 2000
+    },
+    "rule": {
+     "the Bosphorus": {
+      "closed": false,
+      "commander": null
+     },
+     "the Dardanelles": {
+      "closed": false,
+      "commander": null
+     }
+    },
+    "crossings": [
+     {
+      "how": "attack",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 14,000 -> 7,000 (-7,000). Abdurrahman loses 4,024 troops. Garrison holds — 7,000 defenders remain.\nG",
+      "rule_closed": false
+     },
+     {
+      "how": "march",
+      "from": "Anatolia",
+      "to": "Constantinople",
+      "strait": "the Bosphorus",
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,235 troops in the assault. Abdurrahman marches into Const",
+      "rule_closed": false
+     }
+    ],
+    "gate_asked": [
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     },
+     {
+      "pair": [
+       "Anatolia",
+       "Constantinople"
+      ],
+      "allowed": true,
+      "commander": null
+     }
+    ],
+    "ended_in": "Rumelia",
+    "orders": [
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Anatolia",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison: 14,000 -> 7,000 (-7,000). Abdurrahman loses 4,024 troops. Garrison holds — 7,000 defenders remain.\nG"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Constantinople",
+      "stood": "Anatolia",
+      "after": "Constantinople",
+      "success": true,
+      "message": "Abdurrahman assaults the Constantinople garrison! Garrison collapses (7,000 -> 0). Abdurrahman loses 2,235 troops in the assault. Abdurrahman marches into Const"
+     },
+     {
+      "action": "attack",
+      "marshal": "Abdurrahman",
+      "target": "Rumelia",
+      "stood": "Constantinople",
+      "after": "Rumelia",
+      "success": true,
+      "message": "The last 2,000 of the garrison at Rumelia give way. Abdurrahman marches from Constantinople into Rumelia unopposed! (1,136 lost to march) Captured: France → Ott"
+     }
+    ]
+   }
+  ]
+ },
+ "_totals": {
+  "closed_arm_crossings": 0,
+  "closed_arm_strait_verdicts_asked": 294,
+  "closed_arm_refusals": 294,
+  "closed_arm_refusals_not_by_france": 0,
+  "open_arm_seeds_with_a_crossing": 20,
+  "open_arm_crossings": 27,
+  "crossings_the_rule_calls_closed": 0,
+  "the_staged_rule_reads_closed_then_open": true
+ },
+ "_bar_met": true
+}

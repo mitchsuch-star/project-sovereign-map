@@ -3389,3 +3389,25 @@ def authority_cause(key: str, **fields) -> str:
     shown = {k: (display_nation(v) if isinstance(v, str) and v in NATION_DISPLAY else v)
              for k, v in fields.items()}
     return template.format_map(_CauseFields(shown))
+
+
+# Row FUN, FUN-5 (December 12, 2026) — FUN4-60: where a battle is fought, in
+# plain words, for every line that names the ground ("Kutuzov holds in the
+# mountains: the ground adds 25% to his defence"). Before it each line wrote
+# the key title-cased with "ground" after it — "The Mountains ground", "the
+# River Crossing ground". Keys from `region.TERRAIN_DEFENSE_BONUS`; an unknown
+# key reads as "on <key> ground", so a line is never lost to its wording.
+TERRAIN_WHERE = {
+    "plains": "on open ground",
+    "forest": "in the woods",
+    "hills": "in the hills",
+    "mountains": "in the mountains",
+    "urban": "in the streets of a town",
+    "river_crossing": "across a river",
+}
+
+
+def terrain_where(terrain) -> str:
+    """Where a battle is fought, in plain words: "in the mountains"."""
+    key = str(terrain or "plains")
+    return TERRAIN_WHERE.get(key, f"on {key.replace('_', ' ')} ground")

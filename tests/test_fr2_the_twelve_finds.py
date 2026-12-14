@@ -503,15 +503,15 @@ class TestWSR3TheReportReadsWhatWasApplied:
         with _quiet(), patch("random.randint", return_value=4), \
                 patch("random.uniform", return_value=1.0):
             result = CombatResolver().resolve_battle(atk, dfn, terrain="plains")
-        assert "Bold: +27% total" in str(result)
+        assert "being Bold adds 27% to his attack, all told" in str(result)  # FUN-5 (Dec 12, 2026): plain words (FUN4-60)
         atk2, dfn2 = _report_marshals()
         atk2.ability, atk2.iron_resolve_stacks = {"name": "Iron Resolve"}, 3
         atk2.stance = Stance.DEFENSIVE
         with _quiet(), patch("random.randint", return_value=4), \
                 patch("random.uniform", return_value=1.0):
             result2 = CombatResolver().resolve_battle(atk2, dfn2, terrain="plains")
-        assert "hampers offensive operations" not in str(result2)
-        assert "Iron Resolve: +24% attack" in str(result2)
+        assert "Defensive stance takes" not in str(result2)  # FUN-5 (FUN4-60, Dec 12, 2026): plain words (the stance's line)
+        assert "Iron Resolve adds 24% to his attack" in str(result2)  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
 
 # ════════════════ WS-R1 — a barred crossing names no unseen man's place ═════════

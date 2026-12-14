@@ -32,6 +32,7 @@ from backend.commands.strategic import clear_order_bound_interrupt  # NPC-2
 # One name now; objection_v2 has no imports back into commands (safe).
 from backend.commands.objection_v2 import REGION_FORTIFICATION_DEFENSE_BONUS
 from backend.display_names import marshal_title  # SF5-X3: the ONE style for a marshal in prose
+from backend.display_names import terrain_where  # FUN-5 (FUN4-60): the ground in plain words
 from backend.game_logic.intel_surfaces import whither as _whither  # UI6-X35: a foreign commander's place is the fog's
 from backend.display_names import humanize_entity_name as _shown_name  # NPC-12: an enemy marshal's display name in prose
 from backend import errors as _errors
@@ -3231,8 +3232,10 @@ class CombatExecutor:
         # DDB-36 (Pre-Deploy S13b part 2): the header claims the band reads
         # WORSE than the men only when it does — beside a favourable band it
         # read as a contradiction (conquest #3).
-        lead = ("The band weighs more than the men: " if band_hurts
-                else "Standing modifiers, already in the band: ")
+        # Row FUN, FUN-5 (FUN5-41): in plain words — "the band" and "standing
+        # modifiers" were the odds engine's words, not a reader's.
+        lead = ("The odds read worse than the numbers, because: " if band_hurts
+                else "Already counted in these odds: ")
         return lead + "; ".join(parts) + "."
 
     def muster_odds(self, marshal, enemy_marshal, world) -> dict:
@@ -3852,11 +3855,13 @@ class CombatExecutor:
         # on the page.
         _apart = any(r.get("reason") == "shares_the_field_apart"
                      for r in rows)
+        # Row FUN, FUN-5 (FUN5-41): what the rule does, in plain words — "that
+        # is the design" was a builder's note.
         _design_clause = (
-            "that is the design, and the quarrel above is its one "
+            "all of them fight, save for the quarrel above, its one "
             "exception: no order holds a corps out of its own province, "
             "but a feud does"
-            if _apart else "that is the design"
+            if _apart else "all of them fight"
         )
         # DDB-40 (Pre-Deploy S13b part 2): fortify priced from the stance,
         # as the counsel prices it — from NEUTRAL it shifts to DEFENSIVE
@@ -7371,7 +7376,7 @@ class CombatExecutor:
                     battle_region=battle_region,
                 )
                 if vindication_result:
-                    pipeline_out['vindication_msg'] = f"\n\n[Vindication] {vindication_result['message']}"
+                    pipeline_out['vindication_msg'] = f"\n\n{vindication_result['message']}"
                     pipeline_out['vindication_result'] = vindication_result
 
         # ── 12. Authority: major victory / defeat ──
@@ -7424,8 +7429,8 @@ class CombatExecutor:
                         # exactly like one of Ney's — "mechanically yes,
                         # experientially no" (review lens 7).
                         pipeline_out['sovereign_prestige_msg'] = (
-                            "\n\n[The Emperor] He commanded in person, "
-                            "and Europe saw it. (Authority +2)")
+                            "\n\nThe Emperor commanded in person, "
+                            "and Europe saw it: Authority +2.")
                     # AU-2b (§5.5): a laurel victory's Bulletin and the honour's
                     # payback (inert until AU-3a writes the mark), on the throne's line
                     _ours, _theirs = ((atk_casualties, def_casualties) if player_is_attacker
@@ -7463,9 +7468,9 @@ class CombatExecutor:
                                  " Europe has begun to notice that he can "
                                  "be beaten.")
                         pipeline_out['sovereign_prestige_msg'] = (
-                            "\n\n[The Emperor] He commanded in person, "
+                            "\n\nThe Emperor commanded in person, "
                             "and the field was lost. The court will hear "
-                            f"of it. (Authority −5){_tail}")
+                            f"of it: Authority −5.{_tail}")
             # AU-4 (§5.7): each court's side of the field — the player's rules, AI
             # against AI included; behind `standing.courts_move()` (arm AUC)
             from backend.game_logic import standing as _court_standing
@@ -7637,7 +7642,7 @@ class CombatExecutor:
                             f"{formed_display_name(world, m_nation)} -{bill}g")
                 if materiel_parts:
                     pipeline_out['materiel_msg'] = (
-                        "\n[Materiel] Guns, horses and stores lost with the "
+                        "\nGuns, horses and stores lost with the "
                         "fallen: " + ", ".join(materiel_parts) + ".")
                     # DDB-13: the player's own chest after the bill, said
                     # where the bill is charged.
@@ -8514,10 +8519,10 @@ class CombatExecutor:
                 except Exception as exc:
                     _errors.report(exc, "combat_executor.CombatExecutor._check_marshal_fate: import backend.notifications")
                 if _guard_spent:
-                    return (f"[!] {marshal.name}'s Guard is SPENT at "
+                    return (f"Urgent: {marshal.name}'s Guard is SPENT at "
                             f"{marshal.location} — awaiting your word: fight "
                             f"to the last, or cut our way out.")
-                return (f"[!] {marshal.name} is ENCIRCLED at "
+                return (f"Urgent: {marshal.name} is ENCIRCLED at "
                         f"{marshal.location} — awaiting your word: fight "
                         f"to the last, or cut our way out.")
             # An AI sovereign encircled fights the last stand — the
@@ -8579,7 +8584,7 @@ class CombatExecutor:
                 ))
             except Exception as exc:
                 _errors.report(exc, "combat_executor.CombatExecutor._check_marshal_fate: import backend.notifications #2")
-            return (f"[!] {marshal.name} is CORNERED at {marshal.location} "
+            return (f"Urgent: {marshal.name} is CORNERED at {marshal.location} "
                     f"— awaiting your word: fight to the last, or attempt "
                     f"a breakout.")
 
@@ -8640,7 +8645,7 @@ class CombatExecutor:
             parts.append(text)
         total = sum(int(r.get("applied", r.get("amount", 0)) or 0) for r in rows)
         head = f"rises +{total}" if total > 0 else "holds at 100"
-        return (f"\n[Alarm] Europe's alarm {head} — {', '.join(parts)}"
+        return (f"\nEurope's alarm {head} — {', '.join(parts)}"
                 f"{' (capped at 100)' if capped else ''}.")
 
     @staticmethod
@@ -8708,7 +8713,7 @@ class CombatExecutor:
         import random
 
         self._retire_standing_ask(marshal, world)
-        no_word = (f"[!] No word came for {marshal.name}, cornered at "
+        no_word = (f"No word came for {marshal.name}, cornered at "
                    f"{marshal.location} — the enemy did not wait. ")
         if getattr(marshal, "is_sovereign", False):
             if not encircled:
@@ -8771,7 +8776,7 @@ class CombatExecutor:
         capture_msg = self._capture_marshal(
             marshal, getattr(enemy, "nation", ""), world,
             context="last_stand")
-        return (f"[!] LAST STAND — {_shown_name(marshal.name)} turns at bay at "
+        return (f"LAST STAND — {_shown_name(marshal.name)} turns at bay at "
                 f"{field}! {damage:,} enemy casualties; the "
                 f"pursuit is halted. {capture_msg}")
 
@@ -9119,8 +9124,8 @@ class CombatExecutor:
             # NP-4: the Guard's blood price leads the sentence — the toll
             # note only ever rides THIS branch (the sovereign escape arm
             # fires only when a retreat destination exists).
-            _toll_prefix = f"[!] {_toll_note} " if _toll_note else ""
-            _fate_prefix = f"[!] {_fate_note} " if _fate_note else ""
+            _toll_prefix = f"{_toll_note} " if _toll_note else ""
+            _fate_prefix = f"{_fate_note} " if _fate_note else ""
             # S14E-X89: a rout onto allied or neutral soil puts the corps on
             # campaign pay from the next bill - said after the step (the
             # plain move's own line), '' for the AI and for home soil.
@@ -9128,7 +9133,7 @@ class CombatExecutor:
             _pay_note = campaign_pay_note(world, marshal, retreat_to, old_loc)
             # S14G-X29: ... and the front the rout lands on (the pay's sibling).
             _pay_note += front_note(world, marshal, retreat_to)
-            return f"{_fate_prefix}{_toll_prefix}[!] {_shown_name(marshal.name)}'s broken army flees{_whither(world, marshal, retreat_to)}!{strategic_msg}{attrition_note} (recovering for {recovery_turns} turns){_pay_note}"
+            return f"{_fate_prefix}{_toll_prefix}{_shown_name(marshal.name)}'s broken army flees{_whither(world, marshal, retreat_to)}!{strategic_msg}{attrition_note} (recovering for {recovery_turns} turns){_pay_note}"
         else:
             # ════════════════════════════════════════════════════════════
             # SURROUNDED - ARMY BROKEN: No safe retreat possible
@@ -9218,9 +9223,9 @@ class CombatExecutor:
             # high-command marshal who rallies 2 stages/turn.
             broken_turns = -(-4 // marshal.get_rally_stages_per_turn())
             return (
-                f"[BROKEN] {_shown_name(marshal.name)}'s army is SURROUNDED and SHATTERED at {old_loc}! "
+                f"{_shown_name(marshal.name)}'s army is surrounded and shattered at {old_loc}. "
                 f"Only {survivors:,} survivors ({survival_percent}%) escape to {spawn_loc}.{strategic_msg} "
-                f"Army is BROKEN - can only recruit for {broken_turns} turns!"
+                f"The army is Broken: for {broken_turns} turns it can only recruit."
             )
 
     def _execute_bombardment(self, marshal, defender, world: WorldState, game_state,
@@ -9919,11 +9924,8 @@ class CombatExecutor:
             ctx.marshal.counter_punch_available = False  # Consume the counter-punch
             ctx.marshal.counter_punch_turns = 0  # Clear the turns counter
             ctx.counter_punch_message = (
-                f"========================================\n"
-                f"  [!] COUNTER-PUNCH! (FREE ACTION) [!]  \n"
-                f"========================================\n"
-                f"{ctx.marshal.name} strikes back after successfully defending!\n"
-                f"This attack costs NO actions.\n\n"
+                f"Counter-punch: {ctx.marshal.name} strikes back after holding his ground. "
+                f"This attack costs no actions.\n\n"
             )
             print(f"  [COUNTER-PUNCH] {ctx.marshal.name} uses counter-punch (free attack)")
 
@@ -9943,7 +9945,8 @@ class CombatExecutor:
                 # Turn 1: Can attack but drill is cancelled
                 ctx.marshal.drilling = False
                 ctx.marshal.drill_complete_turn = -1
-                ctx.drill_cancelled_message = f"[!] DRILL CANCELLED: {ctx.marshal.name}'s drill was interrupted - troops dispersed before training completed.\n\n"
+                ctx.drill_cancelled_message = (f"Drill broken off: {ctx.marshal.name}'s men scattered "
+                                               f"before the drill was done.\n\n")
 
         # ════════════════════════════════════════════════════════════
         # ARTILLERY MOVEMENT CHECK: Can't attack on the turn artillery moved
@@ -10131,7 +10134,7 @@ class CombatExecutor:
                                 "blocked_target": ctx.resolved_target,
                                 "blocked_terrain": blocked_terrain_name,
                                 "message": (
-                                    f"[Cavalry][Blocked] {ctx.marshal.name}'s blood is up (Recklessness: {recklessness}) "
+                                    f"{ctx.marshal.name}'s blood is up (recklessness {recklessness}) "
                                     f"but {blocked_terrain_name} terrain at {charge_target_marshal.location} "
                                     f"blocks the cavalry charge!\n\n"
                                     f"Alternative targets on open ground:\n{alt_text}\n\n"
@@ -10169,7 +10172,7 @@ class CombatExecutor:
                                 "marshal": ctx.marshal.name,
                                 "target": ctx.resolved_target,
                                 "recklessness": recklessness,
-                                "message": f"[Cavalry] {ctx.marshal.name}'s blood is up! (Recklessness: {recklessness})\n\n"
+                                "message": f"{ctx.marshal.name}'s blood is up! (recklessness {recklessness})\n\n"
                                           f"Choose:\n"
                                           f"• CHARGE: Execute Glorious Charge (2x damage dealt AND taken, resets recklessness)\n"
                                           f"• RESTRAIN: Normal attack (marshal may object next time)",
@@ -11492,15 +11495,15 @@ class CombatExecutor:
                 _cover_name = humanize_entity_name(_cover.name)
                 _covered_name = humanize_entity_name(original_target.name)
                 ctx.covering_message = (
-                    f"[Shield] {_cover_name} steps forward to cover {_covered_name}'s retreat! "
+                    f"{_cover_name} steps forward to cover {_covered_name}'s retreat. "
                     f"\"{_covered_name} is in no condition to fight - I'll handle this!\"\n\n"
                 )
                 print(f"  [ALLY COVER] {_cover.name} covers for retreating {original_target.name}")
             else:
                 # No covering ally - target is EXPOSED
                 ctx.covering_message = (
-                    f"[!] {humanize_entity_name(ctx.enemy_marshal.name)} is EXPOSED! "
-                    f"(Just retreated, no ally to cover)\n\n"
+                    f"{humanize_entity_name(ctx.enemy_marshal.name)} is exposed: he has just "
+                    f"fallen back and no friend covers him.\n\n"
                 )
                 print(f"  [EXPOSED] {ctx.enemy_marshal.name} retreated and has no cover!")
 
@@ -11580,9 +11583,11 @@ class CombatExecutor:
                 # Transit intel: cavalry charging through middle region gets PARTIAL snapshot
                 if ctx.marshal.nation == ctx.world.player_nation:
                     ctx.world.update_intel_from_transit(middle, ctx.world.current_turn)
-                ctx.cavalry_charge_message = f"[Cavalry] {ctx.marshal.name}'s cavalry thunders across {middle} to strike! (Cavalry Charge: 2-region attack)\n"
+                ctx.cavalry_charge_message = (f"{ctx.marshal.name}'s cavalry rides through {middle} to strike "
+                                              f"two provinces away (a cavalry charge).\n")
             else:
-                ctx.cavalry_charge_message = f"[Cavalry] {ctx.marshal.name}'s cavalry charges across the battlefield! (Cavalry Charge: 2-region attack)\n"
+                ctx.cavalry_charge_message = (f"{ctx.marshal.name}'s cavalry charges two provinces "
+                                              f"to strike (a cavalry charge).\n")
 
         # Read terrain from defender's region (defender chose this ground)
         defender_region = ctx.world.get_region(ctx.enemy_marshal.location)
@@ -12498,20 +12503,20 @@ class CombatExecutor:
                     # message and every casualty total carry the ACTUAL figure).
                     pursuit_damage = min(pursuit_damage, ctx.enemy_marshal.strength - 1000)
                     ctx.enemy_marshal.strength -= pursuit_damage
-                    if attacker_ability_name == "First Horseman of Europe":
+                    if attacker_ability_name == "First Horseman of Europe":  # FUN5-57: the beaten man's men, by name
                         pursuit_message = (
-                            f"[Cavalry] {_pursuer.name}'s '{_pursuer.ability['name']}' — "
-                            f"the cavalry turns the rout into annihilation! (+{pursuit_damage:,} pursuit casualties)"
+                            f"{_pursuer.name}'s {_pursuer.ability['name']}: his cavalry turns the rout into a "
+                            f"massacre — {pursuit_damage:,} more of {ctx.enemy_marshal.name}'s men fall in the chase."
                         )
                     elif attacker_ability_name == "Pursuit Master":
                         pursuit_message = (
-                            f"[Cavalry] {_pursuer.name}'s '{_pursuer.ability['name']}' — "
-                            f"cavalry runs down the retreating enemy! (+{pursuit_damage:,} pursuit casualties)"
+                            f"{_pursuer.name}'s {_pursuer.ability['name']}: his cavalry runs down "
+                            f"{ctx.enemy_marshal.name}'s retreating men — {pursuit_damage:,} more fall in the chase."
                         )
-                    else:  # Vorwärts!
+                    else:  # Vorwärts! (its "!" takes no colon after it)
                         pursuit_message = (
-                            f"[Combat] {_pursuer.name}'s '{_pursuer.ability['name']}' — "
-                            f"relentless pursuit inflicts extra casualties! (+{pursuit_damage:,} pursuit casualties)"
+                            f"{_pursuer.name}'s {_pursuer.ability['name']} — a relentless chase: "
+                            f"{pursuit_damage:,} more of {ctx.enemy_marshal.name}'s men fall."
                         )
                     if old_fox_screens:
                         pursuit_message += (
@@ -12572,7 +12577,7 @@ class CombatExecutor:
                         "side": _side, "men": int(_men), "points": int(_points)}
                     ctx.battle_result["description"] = (
                         ctx.battle_result.get("description", "")
-                        + f"\n\n[Combat] The reserve pursues {_beaten.name}: +{_men:,} casualties.")
+                        + f"\n\nThe reserve chases {_beaten.name}: {_men:,} more of his men fall.")
                     ctx.battle_result[_side]["remaining"] = int(_beaten.strength)
                     ctx.battle_result[_side]["casualties"] = (
                         int(ctx.battle_result[_side].get("casualties", 0)) + int(_men))
@@ -13654,12 +13659,13 @@ class CombatExecutor:
                     # NV-9: the ADVANCE is a move, and a move across water
                     # the enemy commands is the one thing the whole naval
                     # phase exists to refuse. The victor holds the field
-                    # and stays on his own shore — the same shape as the
+                    # and halts at the water's edge — the same shape as the
                     # PT-F1 frontier halt directly above.
                     pursuit_halted = True
+                    # FUN5-61: the closed crossing in the map's words
                     movement_msg = (
-                        f" {ctx.marshal.name} holds the shore — the enemy's "
-                        f"sail still command the water between him and "
+                        f" {ctx.marshal.name} halts at the water's edge — an "
+                        f"enemy fleet holds the water between him and "
                         f"{ctx.target_location}, and no victory ashore puts "
                         f"boats under an army.")
                     print(f"[ATTACK MOVEMENT] NV-9 naval halt: {ctx.marshal.name} stays at {ctx.marshal.location}")
@@ -15124,8 +15130,8 @@ class CombatExecutor:
                 result["terrain"] = charge_region.terrain
             if result.get("success"):
                 result["message"] = (
-                    f"[Cavalry][Blocked] {marshal.name}'s cavalry cannot charge in {terrain_name} terrain! "
-                    f"Attacking without charge bonus.\n\n{result.get('message', '')}"
+                    f"{marshal.name}'s cavalry cannot charge {terrain_where(charge_region.terrain)}: "
+                    f"it attacks without the charge's bonus.\n\n{result.get('message', '')}"
                 )
             return result
 
@@ -15457,7 +15463,7 @@ class CombatExecutor:
         # over a charge that was thrown back.
         _charge_lead = ("leads a devastating cavalry assault!" if charge_atk_won
                         else "leads the cavalry in!")
-        charge_message = f"[Cavalry][Combat] GLORIOUS CHARGE! {marshal.name} {_charge_lead}\n\n"
+        charge_message = f"GLORIOUS CHARGE! {marshal.name} {_charge_lead}\n\n"
         charge_message += combat_result.get("description", "")
         charge_message += enemy_destroyed_msg + movement_msg
         if forced_retreat_msg:
@@ -16096,7 +16102,7 @@ class CombatExecutor:
             # Build explanation if others were filtered
             explanation = ""
             if filtered_out:
-                explanation = f"[NOTE: {', '.join(filtered_out)}]\n"
+                explanation = f"Not sent: {', '.join(filtered_out)}.\n"
             explanation += f"{best_marshal.name} ({best_marshal.strength:,} troops) attacks!\n\n"
 
             # Execute the attack (rest of original logic follows below)
@@ -16196,7 +16202,7 @@ class CombatExecutor:
                 message += front_note(world, closest_marshal, next_region)
 
                 if filtered_out:
-                    message = f"[NOTE: {', '.join(filtered_out)}]\n\n" + message
+                    message = f"Not sent: {', '.join(filtered_out)}.\n\n" + message
 
                 return {
                     "success": True,
@@ -16532,7 +16538,7 @@ class CombatExecutor:
             best_marshal, best_enemy, _d = pool[0]
             explanation = ""
             if filtered_out:
-                explanation = f"[NOTE: {', '.join(filtered_out)}]\n"
+                explanation = f"Not sent: {', '.join(filtered_out)}.\n"
             explanation += (f"{best_marshal.name} "
                             f"({best_marshal.strength:,} troops) attacks!\n\n")
             return {"kind": "named", "marshal": best_marshal.name,

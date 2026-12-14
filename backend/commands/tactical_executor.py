@@ -540,7 +540,8 @@ class TacticalExecutor:
             # Turn 1: Can defend but drill is cancelled
             marshal.drilling = False
             marshal.drill_complete_turn = -1
-            drill_cancelled_message = f"[!] DRILL CANCELLED: {marshal.name}'s drill was interrupted - troops dispersed before training completed.\n\n"
+            drill_cancelled_message = (f"Drill broken off: {marshal.name}'s men scattered "
+                                       f"before the drill was done.\n\n")
 
         # ════════════════════════════════════════════════════════════
         # SMART DEFEND: Context-aware routing based on stance
@@ -798,8 +799,8 @@ class TacticalExecutor:
 
             # Execute stance change first
             marshal.stance = Stance.DEFENSIVE
-            stance_message = ("[Shifted to DEFENSIVE stance first] " if _carried else
-                              "[Auto-shifted to DEFENSIVE stance first — cost 2 actions: 1 for stance change + 1 for fortify] ")
+            stance_message = ("He took the Defensive stance first. " if _carried else
+                              "He took the Defensive stance first — 2 actions: 1 for the stance, 1 to fortify. ")
 
         # ════════════════════════════════════════════════════════════
         # PERSONALITY-SPECIFIC FORTIFY (Phase 2.8)
@@ -911,9 +912,9 @@ class TacticalExecutor:
             # [7A-6] Clear holding state when square break cancels strategic order
             marshal.holding_position = False
             marshal.hold_region = ""
-        msg = (f"\n[Square broken — "
-               f"{humanize_entity_name(marshal.name)} breaks formation "
-               f"{_square_break_infinitive(action_name)}]")
+        # FUN-5 (FUN4-60): plain words, no bracketed tag.
+        msg = (f"\n{humanize_entity_name(marshal.name)} breaks formation "
+               f"{_square_break_infinitive(action_name)}: his men are no longer in square.")
         # Store for execute() to prepend to result message
         # FA-N47: keyed to the MARSHAL, not parked as a bare string on
         # the shared executor. The enemy AI runs NESTED inside the

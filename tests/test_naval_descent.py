@@ -124,7 +124,13 @@ class TestA4WorkedExample:
     alliance, both at war with France, same guard mode): coverage is
     ~110 → windowed ~55, so the measured ratios are 0.53 shut / 1.07
     window-open / 0.74 no-Spain-shut. The 1805 conclusion is unchanged —
-    it needed Spain, and Trafalgar ended it."""
+    it needed Spain, and Trafalgar ended it.
+
+    Row FUN, FUN-5 (December 12, 2026): a fleet counts only in the seas it
+    sails (`seas.fleet_seas`), and Russia's squadron sails the Baltic — so the
+    Channel's coverage is Britain's alone, the spec's own §5.3.4 table (100,
+    windowed 50), and the ratios are 0.59 shut / 1.18 window-open / 0.82
+    no-Spain-shut. The shape is unchanged."""
 
     def test_without_a_window_the_strait_is_hopeless(self, world):
         _at_drill_ceiling(world)
@@ -132,7 +138,7 @@ class TestA4WorkedExample:
         assert not verdict["allowed"]
         # ≈59 pooled effective — the spec's mover-side arithmetic exactly.
         assert verdict["mover_effective"] == pytest.approx(59.0, abs=1.0)
-        assert verdict["ratio"] == pytest.approx(0.53, abs=0.02)
+        assert verdict["ratio"] == pytest.approx(0.59, abs=0.02)   # FUN-5: Britain alone
 
     def test_the_combined_fleet_with_a_window_opens_it(self, world):
         """France 33.75 + Spain 18.0 + Batavia 7.2 ≈ 59 vs the halved
@@ -142,7 +148,7 @@ class TestA4WorkedExample:
         verdict = naval.crossing_check(world, "France", "Normandy", "London")
         assert verdict["allowed"], verdict
         assert verdict["verdict"] == "window"
-        assert verdict["ratio"] == pytest.approx(1.07, abs=0.03)
+        assert verdict["ratio"] == pytest.approx(1.18, abs=0.03)   # FUN-5: Britain alone
         assert verdict["ratio"] >= naval.WINDOW_CROSSING_FLOOR
 
     def test_no_proper_subset_opens_it(self, world):
@@ -153,7 +159,7 @@ class TestA4WorkedExample:
         world.fleets["Spain"]["ships"] = 0
         verdict = naval.crossing_check(world, "France", "Normandy", "London")
         assert not verdict["allowed"]
-        assert verdict["ratio"] == pytest.approx(0.74, abs=0.03)
+        assert verdict["ratio"] == pytest.approx(0.82, abs=0.03)   # FUN-5: Britain alone
         assert verdict["ratio"] < naval.WINDOW_CROSSING_FLOOR
 
     def test_the_landing_is_the_existing_land_game(self, world):

@@ -41,6 +41,8 @@ const ENTRIES := [
 	["THE SEA", "sail", "A fleet, and how many ships of the line it has. Hover it for what it is doing."],
 	["THE SEA", "port", "A red anchor: a port under blockade."],
 	["THE SEA", "sea", "A sea crossing. Grey: an army can cross. Red: an enemy fleet has closed it. Amber: only a landing can cross. Gold: open for a short time."],
+	# Row FUN, FUN-5: the strait's mark (`map_order_layer.draw_strait_mark`).
+	["THE SEA", "strait", "A strait: while it is open, an army crosses it like a river. Green, the road whole: open to your armies. Red, the road cut: an enemy fleet holds its sea. The Sea map view (the view button under the map, or M, until it says Sea) shows which sea each strait lies on, and who holds it."],
 	["THE LAND", "land", "A province's colour is the nation that holds it. A gold border marks a capital."],
 	["THE LAND", "flash", "A province that has just changed hands."],
 	["THE LAND", "danger", "A province of yours with nothing strong enough to hold it, and an enemy you can see one march away. March a corps in, or have a corps there leave a garrison."],
@@ -191,6 +193,7 @@ class MapKeySample extends Control:
 	const FLASH := Color(1.0, 0.86, 0.42, 1.0)
 	const SHADOW := Color(0.08, 0.06, 0.04, 0.75)
 	const PORT_RED := Color(0.85, 0.25, 0.25, 0.95)
+	const OrderLayer = preload("res://scenes/map_order_layer.gd")   # row FUN, FUN-5
 	const DANGER := Color(0.93, 0.36, 0.28, 0.98)       # row IC: `map_order_layer.DANGER_COLOR`
 	const GOAL := Color(0.96, 0.80, 0.36, 1.0)          # row IC, directives: `map_order_layer.GOAL_COLOR`
 	const GOAL_SHADE := Color(0.08, 0.06, 0.04, 0.78)   # … and `GOAL_SHADOW`
@@ -252,6 +255,12 @@ class MapKeySample extends Control:
 		var w := size.x
 		var h := size.y
 		match kind:
+			"strait":
+				# the order layer's own mark (`map_order_layer.draw_strait_mark`)
+				OrderLayer.draw_strait_mark(self, Vector2(w / 2.0 - 15.0, h / 2.0), 11.0,
+					Utils.cv(OrderLayer.STRAIT_TONES["open"]), true)
+				OrderLayer.draw_strait_mark(self, Vector2(w / 2.0 + 15.0, h / 2.0), 11.0,
+					Utils.cv(OrderLayer.STRAIT_TONES["closed"]), false)
 			"port":
 				# the map's own drawing (`map_connection_layer.draw_anchor`)
 				ConnectionLayer.draw_anchor(self, Vector2(w / 2.0, h / 2.0 + 1.0), 7.0, PORT_RED)

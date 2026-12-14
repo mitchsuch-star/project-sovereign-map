@@ -1242,6 +1242,7 @@ func _on_connection_test(response):
 			print("⚠️  MAIN: Connection test - NO map_data in response!")
 
 		# Show instructions
+		_boot_board = response.game_state if response.get("game_state") is Dictionary else {}   # FUN5-71
 		_print_boot_help()
 		_ic_say_first_line()   # row IC: the desk's once-per-campaign line, under the help
 		# PB-4 (the release build): the war office's build stamp, for the
@@ -1268,6 +1269,28 @@ func _on_connection_test(response):
 
 
 const BOOT_HELP_META := "help:boot"
+
+
+var _boot_board: Dictionary = {}   # FUN5-71: the board the boot help is printed with
+
+
+func _boot_view_shown(view: String) -> bool:
+	"""Row FUN, FUN-5 (FUN5-71): whether the M key reaches `view` on this
+	world — the map's own rule (`map_fill_mode_available`: the fear view
+	needs `court_fear`, the sea view the overlay's `seas`). The first board
+	may not have reached the map when the help prints (it waits for the
+	map's topology), so the board the help is printed with is read too."""
+	if view != "fear" and view != "sea":
+		return true
+	if map_area != null and map_area.has_method("map_fill_mode_available") \
+			and map_area.map_fill_mode_available(view):
+		return true
+	if view == "fear":
+		var fear = _boot_board.get("court_fear", {})
+		return fear is Dictionary and not (fear as Dictionary).is_empty()
+	var overlay = _boot_board.get("naval_overlay", {})
+	var seas = (overlay as Dictionary).get("seas", []) if overlay is Dictionary else []
+	return seas is Array and not (seas as Array).is_empty()
 
 
 func _print_boot_help(full: bool = false) -> void:
@@ -1312,9 +1335,22 @@ func _print_boot_help(full: bool = false) -> void:
 	# SR Chunk 3 reserve (the boot help's own line, AAR-17's first half): the
 	# desk answers questions, free — the first thing a new player wants to ask.
 	add_output("[color=#" + Utils.COLOR_INFO + "]  • Ask Berthier: \"who am I fighting\", \"is Paris safe\", \"what happened last turn\" — an answer costs no action[/color]")
-	add_output("[color=#" + Utils.COLOR_INFO + "]  • Diplomacy: click [b][Diplomacy][/b] (or press F1) to treat with ANY nation — allies, neutrals, or enemies, not only those you fight[/color]")
+	# Row FUN, FUN-5 (FUN5-43): the button is named by the face it wears —
+	# "click Diplomacy" named the top bar's "Diplomacy (D)", the Diplomatic
+	# Ledger, while F1 opens "⚖ The Cabinet" (the press's log frames).
+	add_output("[color=#" + Utils.COLOR_INFO + "]  • Diplomacy: click [b]⚖ The Cabinet[/b] (or press F1) to treat with ANY nation — allies, neutrals, or enemies, not only those you fight[/color]")
 	add_output("[color=#" + Utils.COLOR_INFO + "]  • Generals: press [b]G[/b] (Alt+G while you type) to review your marshals — their loyalty, rewards (duchies & rentes), and grievances[/color]")
-	add_output("[color=#" + Utils.COLOR_INFO + "]  • Map: Alt+M cycles view (blended / political / terrain), Alt +/- zoom, Alt+Home recenters; Alt+` hides the terminal — the bare keys work whenever the line is empty and you are not typing — Alt+key while you type[/color]")
+	# Row FUN, FUN-5 (FUN5-45): the views by the names their button shows,
+	# every one of them — the line said "blended / political / terrain" (the
+	# code's keys) and named neither "Who fears you" nor "Sea".
+	# FUN5-71 (the review of December 12): only those the M key reaches on
+	# this world (`_boot_view_shown`) — on the 19-province rollback it skips
+	# "Who fears you" and "Sea", and the help named them.
+	var view_names := PackedStringArray()
+	for view in UI5_MAP_MODE_NAMES:
+		if _boot_view_shown(str(view)):
+			view_names.append(str(UI5_MAP_MODE_NAMES[view]))
+	add_output("[color=#" + Utils.COLOR_INFO + "]  • Map: Alt+M changes the view (" + " / ".join(view_names) + "), Alt +/- zoom, Alt+Home recenters; Alt+` hides the terminal — the bare keys work whenever the line is empty and you are not typing — Alt+key while you type[/color]")
 	# CC-3: the map's order gesture, taught where the orders are.
 	# Session UI-6: the gestures as they now stand — a click on another of ours
 	# selects him; support is a right click or a drag; his card's orders are 1-7.
@@ -2193,7 +2229,7 @@ func _scroll_output_to_end() -> void:
 	for _i in range(5):
 		await get_tree().process_frame
 	if output_scroll != null and bottom_left_ui.visible:
-		output_scroll.scroll_vertical = int(output_scroll.get_v_scroll_bar().max_value)
+		output_scroll.scroll_vertical = roundi(_output_follow_px())   # FUN-5
 
 # ═══════════════════════════════════════════════════════════════════════════
 # UI-2: Expandable command window + terminal text scale (DEF-13 fold)
@@ -2222,6 +2258,12 @@ func _setup_scalable_terminal() -> void:
 	# DDB-57: a wheel notch over the command window moves three whole lines.
 	if output_scroll and not output_scroll.gui_input.is_connected(_on_output_wheel):
 		output_scroll.gui_input.connect(_on_output_wheel)
+	# Row FUN, FUN-5 (FUN5-24): a long paragraph's head, drawn over the log's
+	# top line and redrawn wherever the scroll stops.
+	if output_display and not output_display.draw.is_connected(_draw_output_head):
+		output_display.draw.connect(_draw_output_head)
+	if output_scroll and not output_scroll.get_v_scroll_bar().value_changed.is_connected(_on_output_scrolled):
+		output_scroll.get_v_scroll_bar().value_changed.connect(_on_output_scrolled)
 	# Session UI-6 (the interim blind reading, November 13): on 32:9 the log's
 	# top line stood half cut under the marshal row ("clipped scrolling text") —
 	# the column's relayout changed the log's height and the whole-line snap
@@ -2270,22 +2312,137 @@ func _output_line_px() -> float:
 
 
 func _on_output_wheel(event: InputEvent) -> void:
-	"""DDB-57: a wheel notch is three whole lines (the signal runs before the
-	ScrollContainer's own handling, which accepting the event skips)."""
+	"""DDB-57: a wheel notch travels three lines (the signal runs before the
+	ScrollContainer's own handling, which accepting the event skips).
+
+	Row FUN, FUN-5 (FUN4-59): the notch stops on the paragraph start nearest
+	that travel, so the top edge never stands inside a sentence — a line's
+	start only inside a paragraph taller than the window
+	(`Utils.log_wheel_stop`)."""
 	if not (event is InputEventMouseButton) or not event.pressed:
 		return
 	var up: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
 	if not up and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
 		return
 	var notches: float = event.factor if event.factor > 0.0 else 1.0
-	var step := _output_line_px() * OUTPUT_WHEEL_LINES * notches
-	output_scroll.scroll_vertical = int(output_scroll.scroll_vertical + (-step if up else step))
+	var notch_px := _output_line_px() * OUTPUT_WHEEL_LINES
+	var step := notch_px * notches
+	# FUN5-65 (the review of December 12): a touchpad sends a stream of small
+	# steps (a factor under 1, the fraction of a notch each moves), and each
+	# one moved the top edge a whole paragraph — the stop nearest a tiny
+	# travel is the next paragraph's start. They are summed until together
+	# they travel a notch, then move as one; a turn of the other way starts
+	# the sum again. A mouse's notch (factor 1) moves at once, as before.
+	var travel: float = -step if up else step
+	if travel * _output_wheel_sum < 0.0:
+		_output_wheel_sum = 0.0
+	_output_wheel_sum += travel
+	if absf(_output_wheel_sum) < notch_px - Utils.LOG_EDGE:
+		output_scroll.accept_event()
+		return
+	travel = _output_wheel_sum
+	_output_wheel_sum = 0.0
+	output_scroll.scroll_vertical = roundi(Utils.log_wheel_stop(output_display,
+		float(output_scroll.scroll_vertical), travel,
+		output_scroll.size.y, _output_end_px()))
 	output_scroll.accept_event()
 
 
+var _output_wheel_sum := 0.0   # FUN5-65: a touchpad's small steps, summed to a notch
+
+
+# Row FUN, FUN-5 (FUN5-24): the press at 1600 x 900 — a log three lines
+# tall, so most of a turn's paragraphs outgrow it, and a wheel stop inside one
+# opened the window mid-sentence ("of France. The nearest host is Davout at
+# Rhineland."). Whenever the top edge stands inside a paragraph, a band over
+# the top line shows that paragraph's opening words, cut at a word with an
+# ellipsis; the wheel never moves past a line the band covers
+# (`Utils.log_wheel_stop`).
+var _output_head_text := ""                 # the head last drawn, "" = none
+var _output_parsed_key := -1
+var _output_version := 0   # FUN5-70: one more at every write to the log (add, trim, clear)
+var _output_parsed := PackedStringArray()
+
+
+func _output_head() -> String:
+	"""The words of the paragraph the log's top edge stands inside, "" when
+	it stands on a paragraph's start."""
+	if output_display == null or output_scroll == null:
+		return ""
+	var para := Utils.log_head_paragraph(output_display, float(output_scroll.scroll_vertical))
+	if para < 0:
+		return ""
+	# FUN5-70 (the review of December 12): keyed on the log's own count of
+	# writes, not its characters and paragraphs — a trim that cut as many as
+	# an append added left the old parse, and the head read another line.
+	var key: int = _output_version
+	if key != _output_parsed_key:
+		_output_parsed_key = key
+		_output_parsed = output_display.get_parsed_text().split("\n")
+	return _output_parsed[para].strip_edges() if para < _output_parsed.size() else ""
+
+
+func _on_output_scrolled(_value: float) -> void:
+	if output_display != null:
+		output_display.queue_redraw()
+
+
+func _draw_output_head() -> void:
+	"""Over the log's text, after it is drawn: the head of the paragraph the
+	top edge stands inside, on a band over the line it covers."""
+	_output_head_text = _output_head()
+	if _output_head_text == "":
+		return
+	var top := float(output_scroll.scroll_vertical)
+	var cover := Utils.log_head_px(output_display, top)
+	var font: Font = output_display.get_theme_font("normal_font")
+	var font_size: int = output_display.get_theme_font_size("normal_font_size")
+	if cover <= 0.0 or font == null:
+		return
+	var pad: StyleBox = output_display.get_theme_stylebox("normal")
+	var left: float = pad.get_margin(SIDE_LEFT) if pad != null else 0.0
+	var right: float = pad.get_margin(SIDE_RIGHT) if pad != null else 0.0
+	var w: float = output_display.size.x
+	output_display.draw_rect(Rect2(0.0, top, w, cover), Utils.UI_LOG_HEAD_BAND)
+	output_display.draw_line(Vector2(0.0, top + cover - 0.5), Vector2(w, top + cover - 0.5),
+		Utils.UI_LOG_HEAD_RULE, 1.0)
+	var room := maxf(w - left - right, 1.0)
+	var sep := float(output_display.get_theme_constant("line_separation"))
+	var baseline := top + cover - font.get_descent(font_size) - sep
+	output_display.draw_string(font, Vector2(left, baseline),
+		Utils.fit_words(font, font_size, _output_head_text, room),
+		HORIZONTAL_ALIGNMENT_LEFT, room, font_size, Utils.UI_TEXT_DIM)
+
+
+func _output_end_px() -> float:
+	"""The end of the log's scroll, in px (its top edge at the end)."""
+	var bar: VScrollBar = output_scroll.get_v_scroll_bar()
+	return maxf(0.0, float(bar.max_value - bar.page))
+
+
+func _output_follow_px() -> float:
+	"""Row FUN, FUN-5: where the log stands when it follows its newest line —
+	the end, or the newest paragraph's start when it alone is taller than the
+	window (`Utils.log_follow_stop`).
+
+	FUN5-64 (the review of December 12): UI6-X32's rule — a hidden log is
+	never measured (a hidden label keeps a 1-px width, every character its
+	own line, and reading its layout lays all of it out again); it follows
+	to the plain end, and opening it re-snaps it (`_resnap_output`)."""
+	if output_display == null or output_scroll == null:
+		return 0.0
+	if not output_scroll.is_visible_in_tree():
+		return _output_end_px()
+	return Utils.log_follow_stop(output_display, output_scroll.size.y, _output_end_px())
+
+
 func _begin_reply() -> void:
-	"""DDB-57: a typed order's reply opens here — after the echo, at the send."""
-	_reply_from_paragraph = output_display.get_paragraph_count() if output_display else -1
+	"""DDB-57: a typed order's reply opens here — after the echo, at the send.
+
+	Row FUN, FUN-5 (FUN5-1): the reply's first line lands in the empty
+	paragraph after the log's last newline — count − 1. Counted as `count`,
+	a tall reply opened on its SECOND line (the FUN-5 probe, both setups)."""
+	_reply_from_paragraph = maxi(0, output_display.get_paragraph_count() - 1) if output_display else -1
 	_reply_line_count = 0   # Session UI-6: the bar counts the reply's lines
 
 
@@ -2617,8 +2774,8 @@ func _resnap_output() -> void:
 	the log kept on its newest line when it stood there."""
 	if output_scroll == null or output_display == null:
 		return
-	var bar: VScrollBar = output_scroll.get_v_scroll_bar()
-	var at_end: bool = output_scroll.scroll_vertical >= int(bar.max_value - bar.page) - 2
+	# Row FUN, FUN-5: "at the end" is where the log follows its newest line.
+	var at_end: bool = output_scroll.scroll_vertical >= int(_output_follow_px()) - 2
 	# Measured from no pad: the old one was the old width's.
 	if _output_pad != null and _output_pad.content_margin_bottom != 0.0:
 		_output_pad.content_margin_bottom = 0.0
@@ -2629,7 +2786,7 @@ func _resnap_output() -> void:
 	if _reply_raised or _reply_held:
 		output_scroll.scroll_vertical = int(_reply_top_px())   # DDB-57: the reply's first line
 	elif at_end:
-		output_scroll.scroll_vertical = int(bar.max_value)
+		output_scroll.scroll_vertical = roundi(_output_follow_px())
 
 
 # ── UXR-D3 (Pre-Deploy S9b): the map's own controls, [− ⌂ +] ──────────────
@@ -2949,6 +3106,11 @@ func _push_map_label_avoid_rects() -> void:
 	# Row FUN, FUN-4: and the strip of what is coming beside it.
 	if _coming_strip != null and is_instance_valid(_coming_strip) and _coming_strip.visible:
 		rects.append(_coming_strip.get_global_rect())
+	# Row FUN, FUN-5 (FUN5-18): the seas' plates stand clear of the top bar
+	# too — the map runs under it (the map's names keep their own rule).
+	if map_area.has_method("set_plate_extra_rects"):
+		map_area.set_plate_extra_rects([Rect2(Vector2.ZERO,
+			Vector2(size.x, TOP_BAR_RESERVED_PX + Utils.top_bar_growth()))])
 	map_area.set_ui_avoid_rects(rects)
 
 func _on_grip_gui_input(event: InputEvent) -> void:
@@ -4097,7 +4259,9 @@ func _redirect_diplomatic_command(command: String) -> bool:
 
 	for keyword in DIPLO_WAR_ROOM_KEYWORDS:
 		if keyword in lower:
-			add_output("[color=#" + Utils.COLOR_GOLD + "]Berthier: Terms are asked across the table, Sire — open the war banner and press [b]Request Terms[/b].[/color]")
+			# Row FUN, FUN-5 (FUN5-44): the button's own face — row PW renamed
+			# "Request Terms" to "Ask what they want" and left this line behind.
+			add_output("[color=#" + Utils.COLOR_GOLD + "]Berthier: Terms are asked across the table, Sire — open the war banner and press [b]Ask what they want[/b].[/color]")
 			command_input.grab_focus()
 			return true
 
@@ -7103,22 +7267,26 @@ func _display_berthier_report(report: Dictionary):
 	var atk_mods = breakdown.get("attacker", [])
 	var casualty = report.get("casualty_summary", {})
 	var atk_name = str(casualty.get("attacker_name", "Attacker"))
+	var def_name = str(casualty.get("defender_name", "Defender"))
+	# Row FUN, FUN-5 (FUN5-27): the other side's square or guns named with
+	# its owner ("Abdurrahman's square vs cavalry -40%" on Murat's line).
 	if atk_mods.size() > 0:
 		var atk_parts: Array = []
 		for m in atk_mods:
 			var sign = "+" if m.get("type", "") == "bonus" else "-"
-			atk_parts.append(str(m.get("label", "")) + " " + sign + str(int(m.get("value", 0))) + "%")
+			atk_parts.append(Utils.battle_row_label(str(m.get("label", "")), def_name) + " " + sign + str(int(m.get("value", 0))) + "%")
 		add_output("[color=#" + COLOR_REPORT + "]  Attack: " + atk_name + " (" + ", ".join(PackedStringArray(atk_parts)) + ")[/color]")
 
 	# Defender modifiers
 	var def_mods = breakdown.get("defender", [])
-	var def_name = str(casualty.get("defender_name", "Defender"))
 	if def_mods.size() > 0:
 		var def_parts: Array = []
 		for m in def_mods:
 			var sign = "+" if m.get("type", "") == "bonus" else "-"
-			def_parts.append(str(m.get("label", "")) + " " + sign + str(int(m.get("value", 0))) + "%")
-		add_output("[color=#" + COLOR_REPORT + "]  Defense: " + def_name + " (" + ", ".join(PackedStringArray(def_parts)) + ")[/color]")
+			def_parts.append(Utils.battle_row_label(str(m.get("label", "")), atk_name) + " " + sign + str(int(m.get("value", 0))) + "%")
+		# Row FUN, FUN-5 (FUN5-15): "defence", as the modifier lines above it
+		# spell it ("…adds 15% to his defence") — one word, one spelling.
+		add_output("[color=#" + COLOR_REPORT + "]  Defence: " + def_name + " (" + ", ".join(PackedStringArray(def_parts)) + ")[/color]")
 
 	# Casualty summary
 	var atk_cas = int(casualty.get("attacker_casualties", 0))
@@ -7989,7 +8157,10 @@ func _display_morning_dispatch(data: Dictionary):
 			# where yesterday's figure is unknown, and the line reads as before.
 			var threat_delta_line = str(coalition_status.get("threat_delta_line", ""))
 			var threat_tail = (" — " + threat_delta_line) if threat_delta_line != "" else ""
-			add_output("[color=#" + tier_color + "]  Threat: " + str(threat_level) + "/100 [" + tier + "]" + threat_tail + "[/color]")
+			# Row FUN, FUN-5 (FUN5-25): the tier in words, never "[Murmurs]".
+			var tier_words: String = Utils.coalition_tier_words(tier)
+			var tier_part: String = (" — " + tier_words) if tier_words != "" else ""
+			add_output("[color=#" + tier_color + "]  Threat: " + str(threat_level) + "/100" + tier_part + threat_tail + "[/color]")
 			var brewing = coalition_status.get("brewing", null)
 			if brewing != null and brewing is Dictionary:
 				var brew_turns = int(brewing.get("turns_remaining", 0))
@@ -8183,7 +8354,8 @@ func _show_action_cost(action_info: Dictionary):
 	var remaining = int(action_info.get("remaining", actions_remaining))
 	
 	if cost > 0:
-		add_output("[color=#" + Utils.COLOR_INFO + "]   [" + str(int(remaining)) + "/" + str(int(max_actions)) + " actions remaining][/color]")
+		# Row FUN, FUN-5 (FUN5-25): words, not "[3/4 actions remaining]".
+		add_output("[color=#" + Utils.COLOR_INFO + "]   " + str(int(remaining)) + " of " + str(int(max_actions)) + " actions left this turn[/color]")
 
 func _update_status(action_summary: Dictionary):
 	"""Update header status displays.
@@ -8604,6 +8776,7 @@ func add_output(text: String):
 	# here — the one place the terminal is written.
 	_output_messages.append(text)
 	output_display.append_text(text + "\n")
+	_output_version += 1   # FUN5-70
 	_ui6_note_log_line(text)   # Session UI-6: the bar's reply line reads the newest
 
 	# Ensure scroll to bottom
@@ -8619,7 +8792,8 @@ func add_output(text: String):
 		if _reply_raised or _reply_held:
 			output_scroll.scroll_vertical = int(_reply_top_px())
 		return
-	output_scroll.scroll_vertical = output_scroll.get_v_scroll_bar().max_value
+	# Row FUN, FUN-5: the newest paragraph's start when it alone outgrows the window.
+	output_scroll.scroll_vertical = roundi(_output_follow_px())
 
 
 # UXR3-F3 (Pre-Deploy S12 part 2): the log follows its newest line, and the
@@ -8645,17 +8819,13 @@ func _snap_output_to_a_whole_line() -> void:
 	if _output_pad == null:
 		_output_pad = StyleBoxEmpty.new()
 		output_display.add_theme_stylebox_override("normal", _output_pad)
-	var view_h: float = output_scroll.size.y
-	var text_h: float = float(output_display.get_content_height())
-	var top: float = text_h - view_h
-	var pad := 0.0
-	if top > 0.0:
-		var lines: int = output_display.get_line_count()
-		for i in range(lines):
-			var at: float = float(output_display.get_line_offset(i))
-			if at >= top - 0.5:
-				pad = at - top
-				break
+	# Row FUN, FUN-5 (FUN4-59): the end falls on a PARAGRAPH's start, not a
+	# visual line's — a line's start cut the paragraph above it, and the top
+	# edge stood mid-sentence ("lapses as a refusal: loyalty −10 …", its
+	# subject lost; a blind reader gave the figures to a marshal). The walk is
+	# a binary search over the paragraphs (the old one read every line's
+	# offset, each a walk of its own).
+	var pad := Utils.log_end_pad(output_display, output_scroll.size.y)
 	if not is_equal_approx(_output_pad.content_margin_bottom, pad):
 		_output_pad.content_margin_bottom = pad
 		# UI6-X40: a stylebox margin grows the label but never tells its parent a
@@ -8697,11 +8867,12 @@ func _trim_old_messages():
 	printed with it; seen twice in the Mode C session's five turns. The
 	messages are now kept as `add_output` appends them (BBCode intact, so
 	the battle links still click)."""
+	_output_version += 1   # FUN5-70: the trim rewrites the log
 	if THE_TRIM_KEEPS_THE_MESSAGES:
 		var keep_from := int(_output_messages.size() * 0.25)
 		_output_messages = _output_messages.slice(keep_from)
 		output_display.clear()
-		output_display.append_text("[color=#" + Utils.COLOR_INFO + "][...earlier messages trimmed...][/color]\n\n")
+		output_display.append_text("[color=#" + Utils.COLOR_INFO + "]Older lines were cleared from this window to make room.[/color]\n\n")
 		for kept in _output_messages:
 			output_display.append_text(str(kept) + "\n")
 		message_count = _output_messages.size()
@@ -8714,7 +8885,7 @@ func _trim_old_messages():
 	var new_lines = lines.slice(keep_from)
 
 	output_display.clear()
-	output_display.append_text("[color=#" + Utils.COLOR_INFO + "][...earlier messages trimmed...][/color]\n\n")
+	output_display.append_text("[color=#" + Utils.COLOR_INFO + "]Older lines were cleared from this window to make room.[/color]\n\n")
 	output_display.append_text("\n".join(new_lines))
 
 	message_count = new_lines.size()
@@ -10208,6 +10379,7 @@ func _reset_frontend_state_for_world_swap(clear_output: bool = true):
 
 	if clear_output:
 		output_display.clear()
+		_output_version += 1   # FUN5-70
 		message_count = 0
 		_output_messages.clear()
 
@@ -10258,6 +10430,7 @@ func _apply_world_swap_response(response: Dictionary, success_text: String):
 	var briefing = response.get("morning_dispatch")
 	if briefing is Dictionary and not briefing.is_empty():
 		_display_morning_dispatch(briefing)
+	_boot_board = response.game_state if response.get("game_state") is Dictionary else {}   # FUN5-71
 	_print_boot_help()
 
 	# WO-30: a save can carry an unanswered plunder/secure (or W6-8 estate)
@@ -10671,7 +10844,9 @@ func _show_interrupt_popup(interrupt_data: Dictionary):
 		return
 
 	var marshal_name = interrupt_data.get("marshal", "Marshal")
-	add_output("[color=#" + Utils.COLOR_BATTLE + "]" + marshal_name + " awaits your orders![/color]")
+	# Row FUN, FUN-5 (FUN5-42): the popup asks a question — "awaits your
+	# orders!" under the order just given read as the order lost.
+	add_output("[color=#" + Utils.COLOR_BATTLE + "]" + marshal_name + " waits for your answer.[/color]")
 
 	interrupt_popup.show_interrupt(interrupt_data)
 
@@ -14774,11 +14949,16 @@ func _link_id(a: String, b: String) -> String:
 
 func _closed_crossings() -> Dictionary:
 	"""The sea links the navy shuts to us — `naval_overlay.sea_link_verdicts`,
-	the crossing verdicts the map already tints (shown = applied)."""
+	the crossing verdicts the map already tints (shown = applied). Row FUN,
+	FUN-5: every crossing on the map — the straits too — from `crossings`
+	when the payload carries it; the tracked list otherwise."""
 	var closed := {}
 	var overlay = _last_game_state.get("naval_overlay", {})
 	if overlay is Dictionary:
-		for verdict in overlay.get("sea_link_verdicts", []):
+		var rows = overlay.get("crossings", [])
+		if not (rows is Array) or (rows as Array).is_empty():
+			rows = overlay.get("sea_link_verdicts", [])
+		for verdict in rows:
 			if verdict is Dictionary and not (str(verdict.get("verdict", "")) in _OPEN_CROSSINGS):
 				closed[_link_id(str(verdict.get("link_a", "")),
 					str(verdict.get("link_b", "")))] = true
@@ -15437,7 +15617,8 @@ var _map_mode_chip: Button = null
 var _ui5_quickload_pending := false
 
 const UI5_MAP_MODE_NAMES := {"blended": "Lands & rule", "political": "Political", "terrain": "Terrain",
-	"fear": "Who fears you"}   # row FUN, FUN-2: each court coloured by its fear of France
+	"fear": "Who fears you",   # row FUN, FUN-2: each court coloured by its fear of France
+	"sea": "Sea"}              # row FUN, FUN-5: who holds each sea, and the straits
 const UI5_VERB_WORDS := [
 	["unfortify", "unfortify"], ["fortify", "fortify"], ["drill", "drill"], ["train", "drill"],
 	["repair", "repair"], ["build", "build"], ["watchtower", "watchtower"],
@@ -15778,7 +15959,9 @@ func _ui5_build_map_mode_chip(row: HBoxContainer) -> void:
 		+ "Terrain: the land alone\n"
 		+ "Who fears you: each country by its fear of France — pale is calm, amber is "
 		+ "nearing the line, red is past it (it may join a coalition against you); "
-		+ "slate is France and its vassals") % Keys.key_name("map_mode")
+		+ "slate is France and its vassals\n"
+		+ "Sea: who holds each sea against you, and which straits your armies can cross") \
+		% Keys.key_name("map_mode")
 	_map_mode_chip.pressed.connect(_on_map_mode_chip_pressed)
 	row.add_child(_map_mode_chip)
 	_ui5_refresh_map_mode_chip(_ui5_current_map_mode())

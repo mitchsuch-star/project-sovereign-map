@@ -1319,8 +1319,10 @@ def process_vassal_loyalty(world) -> List[dict]:
                 wins += 1
             else:
                 losses += 1
-        _contribute("the lord's victories", min(wins, 3))       # +1 per win, max +3
-        _contribute("the lord's defeats", -min(losses, 3) * 2)  # -2 per loss, max -6
+        # Row FUN, FUN-5 (FUN5-33): plain words — the line is the lord's own
+        # (its dispatch is the only one that keeps it: `nation` = the lord).
+        _contribute("our victories", min(wins, 3))       # +1 per win, max +3
+        _contribute("our defeats", -min(losses, 3) * 2)  # -2 per loss, max -6
 
         # 5b. (VD-C, VASSAL_DEEPENING_SPEC.md §9.1 R5/R6) The satellite's
         # contingent: one point per 500 of its dead since the last tick
@@ -1339,7 +1341,9 @@ def process_vassal_loyalty(world) -> List[dict]:
         # 6. Relation modifier
         diplo_key = world._make_diplo_key(vassal_name, lord)
         relation = world.nation_relations.get(diplo_key, 0)
-        _contribute("relations with the lord", relation // 20)
+        # FUN5-33: the same words as the petition's bond line ("its bond
+        # with us 0 → −20"), so a reader can join the two lines.
+        _contribute("its bond with us", relation // 20)
 
         # 7. (VS-R) The Emperor's imperial grip. When the lord's grip spirals
         # (< 30), the whole satellite web loosens and only major concessions —
@@ -1386,6 +1390,7 @@ def process_vassal_loyalty(world) -> List[dict]:
                 key=lambda kv: abs(kv[1]), reverse=True,
             )[:2]
             reason = ", ".join(label for label, _ in dominant)
+            causes = [[label, int(value)] for label, value in dominant]
             delta_str = (f"+{applied_delta}" if applied_delta >= 0
                          else str(applied_delta))
 
@@ -1435,6 +1440,8 @@ def process_vassal_loyalty(world) -> List[dict]:
                 "new_loyalty": int(new_loyalty),
                 "delta": int(applied_delta),
                 "reason": reason,
+                # FUN5-33: each named cause and its size (display-only)
+                "causes": causes,
                 "recovery_hint": recovery_hint,
                 # FA-S17-D8: display-only; the tier itself is derived.
                 "tier_crossing": crossing,
@@ -1442,7 +1449,7 @@ def process_vassal_loyalty(world) -> List[dict]:
                     world, vassal_name),          # VS-4 single source
                 "message": (
                     f"{vassal_name} loyalty {int(new_loyalty)} ({delta_str})"
-                    + (f": {reason}" if reason else "")
+                    + (f": {loyalty_causes_words(causes, applied_delta)}" if reason else "")
                     + (f" — {recovery_hint}" if recovery_hint else "")
                     + (f" {crossing}" if crossing else "")
                 ),
@@ -2992,6 +2999,24 @@ def _lord_relation(world, vassal_name: str, lord: str) -> int:
         world._make_diplo_key(vassal_name, lord), 0) or 0)
 
 
+def loyalty_causes_words(causes, total: int) -> str:
+    """A loyalty tick's named causes, in words: "satellite drift −2, its
+    bond with us −1" when the named causes make the whole move and there is
+    more than one of them; the bare names otherwise ("satellite drift" for a
+    move of −2 says its size already; a split that did not add up to the
+    total would mislead).
+
+    Row FUN, FUN-5 (FUN5-33): M4's readers saw "−10 (100 → 90)" on the
+    petition's line and "87 (−13): refused petition, satellite drift,
+    relations with the lord" under it, and all three asked where the other
+    3 went."""
+    rows = [(str(label), int(value)) for label, value in (causes or []) if label]
+    if len(rows) > 1 and sum(value for _, value in rows) == int(total):
+        return ", ".join(f"{label} {'+' if value >= 0 else '\u2212'}{abs(value)}"
+                         for label, value in rows)
+    return ", ".join(label for label, _ in rows)
+
+
 def _standing(relation: int) -> int:
     """The loyalty a turn the relation is worth — step 6's own arithmetic."""
     return int(relation) // _RELATION_LOYALTY_DIVISOR
@@ -4116,9 +4141,15 @@ def _log_petition_answer(world, *, vassal_name: str, lord: str, subject: str,
     })
 
 
-def _bond_line(relation_before: int, relation_after: int) -> str:
-    return (f"bond {relation_before} → {relation_after} "
-            f"({_standing(relation_after):+d} a turn)")
+def _bond_line(relation_before: int, relation_after: int, owner: str = "") -> str:
+    # Row FUN, FUN-5 (Dec 12, 2026) — FUN4-59's sibling: the figure names
+    # whose bond it is; a bare "bond 0 → −20" was read as a marshal's.
+    # FUN5-33: "(−1 a turn)" read as the bond itself moving a point a turn;
+    # it is what the bond is worth in loyalty, each turn. FUN5-63: where no
+    # court stands just before it to be "its", the court is named (`owner`).
+    whose = f"{owner}'s" if owner else "its"
+    return (f"{whose} bond with us {relation_before} → {relation_after} "
+            f"({_standing(relation_after):+d} loyalty a turn)")
 
 
 def _honour_fulfilled(world, vassal_name: str, lord: str, petition: dict,
@@ -4141,7 +4172,7 @@ def _honour_fulfilled(world, vassal_name: str, lord: str, petition: dict,
     relation_after = _lord_relation(world, vassal_name, lord)
     vd = _court_name(world, vassal_name, article=True)
     message = (f"{region} has already passed to {vd} by our own hand — the "
-               f"petition is honoured: {_bond_line(relation_before, relation_after)}. "
+               f"petition is honoured: {_bond_line(relation_before, relation_after, owner=vd)}. "
                f"Nothing more is charged.")
     _log_petition_answer(
         world, vassal_name=vassal_name, lord=lord, subject="province",
@@ -4243,9 +4274,10 @@ def grant_petition(world, vassal_name: str, lord: str, petition: dict) -> dict:
     loyalty_after = int(row.get("loyalty", 0) or 0)
     gain = int(loyalty_after - loyalty_before)
     bond_line = _bond_line(relation_before, relation_after)
-    loyalty_line = f"Loyalty +{gain} ({loyalty_before} → {loyalty_after})"
+    loyalty_line = f"{vd_cap}'s loyalty +{gain} ({loyalty_before} → {loyalty_after})"
     if gain <= 0 and loyalty_before >= LOYALTY_MAX:
-        loyalty_line = f"Loyalty +0 ({loyalty_before} → {loyalty_after}, already full)"
+        loyalty_line = (f"{vd_cap}'s loyalty +0 ({loyalty_before} → {loyalty_after}, "
+                        f"already full)")
     if subject == "province":
         message = (f"{region} is ceded to {vd}. {loyalty_line}; {bond_line}. "
                    f"Cost: {dp_charged} DP. "
@@ -4355,7 +4387,7 @@ def refuse_petition(world, vassal_name: str, lord: str, petition: dict,
     else:
         verb = ("went unanswered and lapses as a refusal"
                 if how == "unanswered" else "is refused")
-        message = (f"{vd_cap}'s petition {ask} {verb}: loyalty "
+        message = (f"{vd_cap}'s petition {ask} {verb}: {vd}'s loyalty "
                    f"−{loyalty_before - loyalty_after} ({loyalty_before} → "
                    f"{loyalty_after}); {_bond_line(relation_before, relation_after)}. "
                    f"Nothing is charged.")
@@ -4795,7 +4827,7 @@ def garrison_result_line(world, vassal_name: str, loyalty_before: int,
     lord = lord or str(row.get("lord") or "")
     vd_cap = _court_name(world, vassal_name, article=True, capitalize=True)
     capital = world.get_nation_capital(vassal_name) or "their capital"
-    head = (f"{vd_cap} shown the flag: loyalty {int(loyalty_before)} → "
+    head = (f"{vd_cap} is shown the flag: its loyalty {int(loyalty_before)} → "
             f"{int(loyalty_after)} ({_actions(ap_spent)} spent).")
     if capital != "their capital" and lord and lord_garrison_present(world, lord, capital):
         return (f"{head} No corps moves — our corps already standing in {capital} "

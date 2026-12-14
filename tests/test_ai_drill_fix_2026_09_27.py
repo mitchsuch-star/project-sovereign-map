@@ -103,7 +103,7 @@ class TestTheDrillingPenaltyIsRead:
     def test_a_corps_caught_drilling_takes_the_printed_penalty(self):
         calm, _ = _battle(False)
         caught, _ = _battle(True)
-        assert caught["drilling_penalty_triggered"].endswith("(-25% defense)")
+        assert caught["drilling_penalty_triggered"].endswith("25% off his defence.")  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the figure kept
         # the defense modifier x0.75 divides into the casualty share: the
         # defender's loss is the undrilled loss / 0.75, to the man
         assert abs(caught["defender_raw_casualties"]

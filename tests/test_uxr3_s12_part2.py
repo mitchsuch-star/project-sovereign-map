@@ -648,7 +648,9 @@ class TestTheFoundRows:
     def test_f3_the_log_follows_onto_a_whole_line_and_the_harness_measures_cuts(self):
         main = _src("scripts/main.gd")
         snap = _func(main, "_snap_output_to_a_whole_line")
-        assert "output_display.get_line_offset(i)" in snap and "content_margin_bottom = pad" in snap
+        # FUN-5 (FUN4-59): the end falls on a PARAGRAPH's start (a line's start
+        # cut the paragraph above it), measured by `Utils.log_end_pad`.
+        assert "Utils.log_end_pad(output_display" in snap and "content_margin_bottom = pad" in snap
         assert "_snap_output_to_a_whole_line()" in _func(main, "add_output")
         gd = (TOOLS / "iq10_surface_screenshot.gd").read_text(encoding="utf-8")
         assert 'frame["cut_lines"] = _cut_lines()' in gd

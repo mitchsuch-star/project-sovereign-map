@@ -433,8 +433,11 @@ class TestTheMapsMark:
         key = _src(SCRIPTS / "map_key.gd")
         entries = re.findall(r'^\t\["([A-Z ]+)", "(\w+)", "', key, re.M)
         # Fourteen since row IC's directives: the war goal's gold ring ("goal", in ORDERS).
-        assert len(entries) == 14
+        # Fifteen since row FUN, FUN-5 (December 12, 2026): a strait's mark ("strait", in
+        # THE SEA) — the sea made plain.
+        assert len(entries) == 15
         assert ("ORDERS", "goal") in entries
+        assert ("THE SEA", "strait") in entries
         assert ("THE LAND", "danger") in entries
         assert '"danger":' in key.split("func _draw() -> void:")[1]
         words = next(line for line in key.split("\n") if '"danger", "' in line)

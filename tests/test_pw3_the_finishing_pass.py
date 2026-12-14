@@ -577,7 +577,9 @@ class TestTheMapHasAKey:
         kinds = [kind for _section, kind, _words in entries]
         # Thirteen since row IC's desk (November 19, 2026): the standing mark on a province
         # an enemy in sight can walk into (`tests/test_ic2_the_turns_end.py`).
-        assert kinds == ["piece", "name", "fog", "garrison", "sail", "port", "sea", "land", "flash",
+        # Row FUN, FUN-5 (December 12, 2026): the strait's mark joins THE SEA, after the
+        # sea crossing — a strait is crossed like a river while no enemy fleet holds its sea.
+        assert kinds == ["piece", "name", "fog", "garrison", "sail", "port", "sea", "strait", "land", "flash",
                          "danger", "reach", "arrow", "trail",
                          # Row IC, directives: the war goal's gold ring.
                          "goal"]

@@ -1,6 +1,62 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-5: the sea made plain, FUN4-59 and FUN4-60 at its head (read the first block); then S16, row TU, Session H
+# NEXT SESSION PROMPT — S16: FUN5-39 at its head, then the `main.gd` split (read the first block); then row TU, Session H
 
-## ▶ Row FUN, Session FUN-5: the sea made plain — FUN4-59 and FUN4-60 at its head (written December 8, 2026, after FUN-4)
+## ▶ S16 — FUN5-39 at its head, then the `main.gd` split (written December 13, 2026, after FUN-5)
+
+> **▶ NEXT: S16 — the `main.gd` split (CODE-6), with FUN5-39 at its head.** Its row is `docs/PRE_DEPLOY_PLAN.md`
+> §2's S16 (moved before the deploy, right after row FUN, in FUN-1's plan the user approved, November 25, 2026); its
+> contract is `docs/CODE_HEALTH_PLAN.md` §CODE-6: `main.gd` split by the surfaces into `command_road.gd` (input,
+> completer, send), `result_renderer.gd` (the `_display_*` family), `control_return.gd` (the one stash-and-raise
+> chain) and `screen_router.gd` (the top bar and the hotkeys). Done when the parse harness
+> (`tools/godot_parse_check.gd`), the driven harnesses (`tools/ep_f3_client_layout_harness.gd`,
+> `tools/mode_c_driven_session.py`) and the boot smoke read 0 `SCRIPT ERROR`, and `tests/test_code_health_ratchet.py`
+> gains a `main.gd` line cap. Nothing the player sees changes: the client's own pins and walks read the same frames
+> before and after. Open in Plan Mode (the user's standing preference).
+>
+> **Before it:** FUN-5's commit and push wait for the user's word, his game closed first (check `git log` for
+> "FUN-5"). His play of FUN-5 is owed — one question, with the steps: "Click the map-view button under the map until
+> it says Sea (or press Alt+M); hover a strait's mark and a sea's name; then march a corps across a strait. Can you
+> see where your army can cross the sea, and why a crossing is closed?" Anything his play reports is filed from
+> FUN5-80 on and fixed at S16's head, before FUN5-39.
+>
+> **At S16's head — FUN5-39 (`BUG_FIXES.md` §"Row FUN, Session FUN-5"):** 25 sentences a player reads still count
+> ships as "sail" ("45 sail", "{n} sail", "sail-effective", "under enemy sail") — the period's word outside a named
+> man's quoted line (golden rule 11); M3b's readers met it on the fleet's hover. Done when each says "ships" (or
+> "ships of the line", as FUN5-38 put it): `naval.py` (8), `dispatch.py` (3), `state_desk.py` (2), `affairs.py` (2),
+> `ledger.py` (2), `moments.py` (2), `campaign_log.py`, `naval_executor.py`, `naval_diorama.py`, `top_bar.gd` and
+> `battle_diorama.gd` (2). Row BA's walks of record fingerprint `battle_diorama.gd`'s frames: read
+> `tools/ba1_acts_walk.py` and `tools/_funb2_fingerprint.py` before touching it. The parser's words ("sail", "set
+> sail") are what a player may type and stay. The behaviour test is
+> `tests/test_fun5_the_sea_made_plain.py::test_no_naval_sentence_counts_ships_as_sail`, strict-xfail today — the day
+> it passes, its marker comes off. Sweep the class (golden rule 10): the Codex, the Map key, the help.
+>
+> **Read before the split:** the ~330 references across `main.gd` and the 14–20 test files that pin its text
+> (FUN-1's measure). Every test that reads `main.gd`'s source by a function's name follows its function to its new
+> file, re-pointed consciously with a dated note — FUN-5's own among them (`_gd_func` in
+> `tests/test_fun5_the_sea_map.py`; `_on_output_wheel`, `_output_follow_px`, `_output_head` and `_boot_view_shown`
+> in `tests/test_fun5_the_log_never_starts_mid_sentence.py`). `main.gd` is CRLF on disk: the Edit tool or
+> byte-level Python only. The window tests (`tests/conftest.py` `ENGINE_LANES` / `ENGINE_GROUP_MODULES`) run with
+> his game closed, never beside the suite or a press.
+>
+> **Traps FUN-5 learned (keep them):**
+> - THE HELP IS SPLICED AT ANCHORS (`meta_executor.py`: `_MISSIONS_HELP_ANCHOR`, `_PORTS_HELP_ANCHOR`,
+>   `_DIVERSION_HELP_ANCHOR`): a paragraph put between an anchor's line and the blank line after it drops a whole
+>   section of the help — put new help above the anchored paragraph.
+> - A WORD CENSUS READS COMMENTS TOO: FUN5-60's census caught a `.gd` comment quoting the old word; reword the
+>   comment, never narrow the census.
+> - A STAGE HAS A SIZE CAP: `_attack_resolve_combat` in `combat_executor.py` is capped at 500 lines
+>   (`tests/test_funb2_the_hand_on_the_field.py`); fold a change into the lines it touches instead of adding lines.
+> - PYTHON ROUNDS HALF TO EVEN (6.5 → "6"): a test of shown figures needs the half-unit tolerance.
+> - THE GODOT PARSE CHECK RUNS FROM THE REPO ROOT (`--path godot-client/project-sovereign --script
+>   ../../tools/godot_parse_check.gd`): from inside the project it cannot write its report.
+> - A MEASURE CAN MISS BY ITS OWN FAULT (M4's frames skipped the one notch where the line stands whole): say so,
+>   fix the measure, read again, and report both readings.
+> - PROVE EACH FIX RED: put the old code back, see its test fail, restore byte for byte.
+> - The heredoc into `python -` eats backslashes: write scripts with the Write tool.
+>
+> **Then** row TU (the tutorial brought up to date — its brief is kept below, "(kept) NEXT SESSION PROMPT — Row TU"),
+> then Session H, the deploy. The deploy waits until the user calls a FUN build fun.
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-5: the sea made plain — ✅ BUILT December 12–13, 2026, FUN4-59 and FUN4-60 closed at its head (the brief as it was decided, kept)
 
 > **▶ NEXT: row FUN, Session FUN-5 — the sea made plain.** Its brief is the November 25 review's FUN-5 row
 > (`docs/GAMEPLAY_REVIEW_2026_11_25.md` §5, and §1's "The real fix, FUN-5"): straits like EU4's — a short strait

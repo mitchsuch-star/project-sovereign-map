@@ -292,6 +292,11 @@ const TOOL_SCRIPTS = [
 	# was not named here until BA-4 named both (November 16, 2026).
 	"res://../../tools/ba3_mode_c_walk.gd",
 	"res://../../tools/ba4_mode_c_walk.gd",
+	# Row FUN, FUN-5 (December 12, 2026): the log's probe (FUN4-59, driven by
+	# tests/test_fun5_the_log_never_starts_mid_sentence.py) and the sea map's
+	# (driven by tests/test_fun5_the_sea_map.py).
+	"res://../../tools/fun5_log_probe.gd",
+	"res://../../tools/fun5_sea_probe.gd",
 ]
 
 const REPORT_PATH = "res://../../tools/godot_parse_report.json"

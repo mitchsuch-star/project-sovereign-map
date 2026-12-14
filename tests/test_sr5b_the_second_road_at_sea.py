@@ -252,22 +252,28 @@ class TestTheLevers:
                       "sail") is None
 
     def test_the_ally_lever_names_a_court_at_war_with_the_watcher(self):
+        # Row FUN, FUN-5 (December 12, 2026): a squadron counts only on the seas
+        # it sails, so Denmark's (the Baltic) is no lever for a landing in
+        # London; Portugal's (the Atlantic) is. The pin moved to Portugal.
         w = _boot()
         with _quiet():
             set_diplomatic_state(w, "Denmark", "Britain", "WAR")
+        assert _lever(N.expedition_odds_levers(w, "France", "London", 9000), "ally") is None
+        with _quiet():
+            set_diplomatic_state(w, "Portugal", "Britain", "WAR")
         levers = N.expedition_odds_levers(w, "France", "London", 9000)
         ally = _lever(levers, "ally")
-        denmark = N.get_fleet(w, "Denmark")
+        portugal = N.get_fleet(w, "Portugal")
         expected = N.expedition_slip_odds(
             w, "France", "London", 9000,
-            escort_extra=N.POOL_ALLIED * N.effective_strength(denmark))["odds"]
+            escort_extra=N.POOL_ALLIED * N.effective_strength(portugal))["odds"]
         assert ally is not None and ally["odds"] == expected
-        assert "Denmark" in ally["label"]
-        assert f"{int(denmark['ships'])} sail" in ally["label"]
+        assert "Portugal" in ally["label"]
+        assert f"{int(portugal['ships'])} sail" in ally["label"]
         # Allied, the squadron pools — the lever is spent and the base odds
         # are what the lever promised.
         with _quiet():
-            set_diplomatic_state(w, "France", "Denmark", "ALLIANCE")
+            set_diplomatic_state(w, "France", "Portugal", "ALLIANCE")
         assert N.expedition_slip_odds(w, "France", "London", 9000)["odds"] \
             == expected
         assert _lever(N.expedition_odds_levers(w, "France", "London", 9000),

@@ -79,8 +79,8 @@ class TestFortifyHint:
             game_state
         )
         msg = result.get("message", "")
-        assert "cost 2 actions" in msg
-        assert "1 for stance change + 1 for fortify" in msg
+        assert "He took the Defensive stance first" in msg  # FUN-5 (FUN4-60, Dec 12, 2026): plain words (the price)
+        assert "2 actions: 1 for the stance, 1 to fortify" in msg
 
     def test_fortify_from_defensive_no_hint(self):
         from backend.commands.executor import CommandExecutor
@@ -94,7 +94,7 @@ class TestFortifyHint:
             game_state
         )
         msg = result.get("message", "")
-        assert "cost 2 actions" not in msg
+        assert "He took the Defensive stance first" not in msg  # FUN-5 (FUN4-60, Dec 12, 2026): plain words
 
 
 # ════════════════════════════════════════════════════════════

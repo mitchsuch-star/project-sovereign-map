@@ -58,7 +58,7 @@ class TestCavalryTerrainMessagePassthrough:
         assert result.get("cavalry_terrain_message") is not None, (
             "cavalry_terrain_message should be set for reckless cavalry on plains"
         )
-        assert "plains" in result["cavalry_terrain_message"].lower() or "Plains" in result["cavalry_terrain_message"]
+        assert "rides well on open ground" in result["cavalry_terrain_message"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the ground named
 
     def test_combat_resolver_generates_cavalry_terrain_message_on_forest(self):
         """On forest (0.5x effectiveness), reckless cavalry should get a negative terrain message."""
@@ -70,7 +70,7 @@ class TestCavalryTerrainMessagePassthrough:
             result = combat.resolve_battle(attacker, defender, terrain="forest")
 
         assert result.get("cavalry_terrain_message") is not None
-        assert "hampered" in result["cavalry_terrain_message"].lower() or "Forest" in result["cavalry_terrain_message"]
+        assert "is slowed in the woods" in result["cavalry_terrain_message"]  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the ground named
 
     def test_no_cavalry_terrain_message_at_recklessness_zero(self):
         """At recklessness 0, no recklessness bonus means no cavalry terrain message."""
@@ -351,6 +351,6 @@ class TestRecklessnessResetOnBlockedCharge:
 
         assert len(events) > 0
         event_msg = events[0].get("message", "")
-        assert "terrain" in event_msg.lower() or "block" in event_msg.lower(), (
+        assert "cannot charge in the woods" in event_msg, (  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the ground named
             f"Blocked charge message should mention terrain: {event_msg}"
         )

@@ -1284,7 +1284,13 @@ class TestWhatTheArmsFound:
     def test_the_continent_is_the_mainland_france_can_march_to(self):
         w = _boot()
         land = congress.mainland(w)
-        assert len(land) == 92
+        # FUN-5 (Dec 12, 2026): 92 -> 99 — a strait is land for the Congress, the
+        # city was redrawn into Europe and Stralsund meets Pomerania by road, so
+        # Ottoman Asia, Syria, Egypt and Stralsund are mainland now.
+        assert len(land) == 99
+        for joined in ("Constantinople", "Anatolia", "Karaman", "Trebizond", "Syria",
+                       "Egypt", "Stralsund"):
+            assert joined in land, joined
         for inside in ("Paris", "Lisbon", "Vienna", "Flanders", "Holstein", "Naples"):
             assert inside in land, inside
         for outside in ("London", "Copenhagen", "Stockholm", "Corsica", "Cagliari"):

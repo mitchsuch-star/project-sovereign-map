@@ -325,7 +325,9 @@ DEF7_CUT_PAIRS = [
 DEF7_SEA_PAIRS = [
     ("Livonia", "Pomerania"),
     ("Livonia", "Finland"),
-    ("Stralsund", "Pomerania"),
+    # FUN-5 (Dec 12, 2026): Stralsund-Pomerania is a plain road now — the two
+    # touch along 69 px of painted land, and the French took Stralsund by land
+    # in 1807; pinned in tests/test_fun5_the_sea_made_plain.py.
     ("Finland", "Estonia"),
     # connectivity restorers added by the pass (Denmark/Sweden internal routes)
     ("Schleswig", "Holstein"),

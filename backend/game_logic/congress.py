@@ -1566,11 +1566,13 @@ def price(world, court: str, row: Optional[Dict[str, Any]] = None) -> Dict[str, 
         # proclaimed "Europe accepts the order" with Britain at war. The
         # working road is the war panel's: accept her letter when it comes,
         # or Request Terms (`request_terms_state` rides the war row).
+        # Row FUN, FUN-5 (FUN5-44): the war panel's button by its own face.
         out["text"] = ("shut out and still at war — her peace comes by the war panel: "
-                       "accept her letter when it comes, or Request Terms there; the "
-                       "Congress prices no lever for a court the Continent is closed to")
+                       "accept her letter when it comes, or press “Ask what they want” "
+                       "there; the Congress prices no lever for a court the Continent is "
+                       "closed to")
         out["levers"] = [{"key": "request_terms", "value": None,
-                          "text": "Request Terms (the war panel)", "command": ""}]
+                          "text": "Ask what they want (the war panel)", "command": ""}]
         return out
     if stance in SATISFIED:
         return out

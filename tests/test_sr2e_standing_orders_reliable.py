@@ -35,6 +35,14 @@ from backend.commands.parser import CommandParser
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
 
+# FUN-5 (FUN4-60): the verdict line lost its "[Vindication]" tag; it is known
+# by its own words (`commands/vindication.py`, every arm).
+_VERDICT_WORDS = ("judgment was vindicated", "alternative did not succeed",
+                  "judgment remains untested", "Your insistence paid off",
+                  "concerns were justified", "The battle proved nothing",
+                  "The compromise", "Your word held", "your word over")
+
+
 @pytest.fixture
 def shipped(monkeypatch):
     """A fresh SHIPPED 1805 world at all three seams with a mock parser (the
@@ -251,7 +259,7 @@ class TestTheVerdictIsBoundToItsOrder:
         massena.strength = 3000
         trust_before = massena.trust.value
         message = str(post(client, "Massena, attack Archduke John").get("message") or "")
-        assert "[Vindication]" not in message, message
+        assert not any(w in message for w in _VERDICT_WORDS), message   # FUN-5
         assert massena.trust.value == trust_before
 
     def test_an_insisted_attack_is_judged_by_its_own_battle(self, shipped, obedient):
@@ -265,7 +273,7 @@ class TestTheVerdictIsBoundToItsOrder:
         data = post(client, "Davout, attack Mack")
         assert data.get("objection") or data.get("pending_objection"), data.get("message")
         message = str(post(client, "insist").get("message") or "")
-        assert "[Vindication]" in message, message
+        assert any(w in message for w in _VERDICT_WORDS), message   # FUN-5
         assert "Davout" not in world.vindication_tracker.pending
 
     def test_a_new_order_expires_the_entry(self, shipped):

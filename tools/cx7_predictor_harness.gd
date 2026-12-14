@@ -452,7 +452,7 @@ func _frames_trim_read():
 	_out["trim_last_line_standing"] = text.find("TRIMTEST 129") >= 0
 	_out["trim_line_50_standing"] = text.find("TRIMTEST 50\n") >= 0
 	_out["trim_line_49_standing"] = text.find("TRIMTEST 49\n") >= 0
-	_out["trim_marker"] = text.find("earlier messages trimmed") >= 0
+	_out["trim_marker"] = text.find("Older lines were cleared from this window") >= 0   # FUN-5: plain words
 	_phase = "frames_hover"
 
 

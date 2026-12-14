@@ -144,7 +144,7 @@ def _line_admiralty_camp(world, ctx: Optional[Mapping[str, Any]]) -> str:
     return (f"The camp, Sire: {int(DESCENT_CAMP_MIN_TROOPS):,} men on the Channel "
             f"coast, {int(DESCENT_CAMP_STAGED_TURNS)} turns at war with Britain, "
             "stage a descent — no order; a march out resets the count. Her "
-            "blockade on you lifts; a won Diversion can open the Strait for up to "
+            "blockade on you lifts; a won Diversion can open the Channel for up to "
             f"{int(WINDOW_TURNS)} turns.")
 
 

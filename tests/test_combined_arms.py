@@ -458,7 +458,7 @@ class TestCombatDisplay:
         result = resolver.resolve_battle(attacker, defender, terrain="plains")
         desc = result["description"]
         assert "combined arms" in desc.lower()
-        assert "+10% attack" in desc
+        assert "add 10% to his attack" in desc  # FUN-5 (FUN4-60, Dec 12, 2026): plain words, the figure kept
 
     def test_no_combined_arms_message_for_solo(self):
         """1 type (no combined arms) shows no combined arms message."""

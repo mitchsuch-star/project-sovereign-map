@@ -539,8 +539,9 @@ class TestTheFoldedLogIsNeverMeasured:
     def test_the_snap_returns_while_the_log_is_hidden(self):
         snap = _func(MAIN, "_snap_output_to_a_whole_line")
         guard = snap.index("if not output_scroll.is_visible_in_tree():")
-        assert guard < snap.index("output_display.get_content_height()")
-        assert guard < snap.index("output_display.get_line_offset(i)")
+        # FUN-5 (FUN4-59): the measure is `Utils.log_end_pad` (paragraph starts,
+        # a binary search) — still after the guard.
+        assert guard < snap.index("Utils.log_end_pad(output_display, output_scroll.size.y)")
 
     def test_the_folded_bar_counts_lines_and_never_measures(self):
         hold = _func(MAIN, "_hold_tall_reply")
@@ -582,5 +583,7 @@ class TestTheLogsEndIsTheNewHeight:
     def test_add_output_scrolls_after_the_snaps_frame(self):
         add = _func(MAIN, "add_output")
         assert "await _snap_output_to_a_whole_line()" in add
+        # FUN-5 (FUN4-59): the log follows to `_output_follow_px()` — the end,
+        # or the newest paragraph's start when it alone outgrows the window.
         assert add.index("await _snap_output_to_a_whole_line()") < add.index(
-            "output_scroll.scroll_vertical = output_scroll.get_v_scroll_bar().max_value")
+            "output_scroll.scroll_vertical = roundi(_output_follow_px())")

@@ -135,9 +135,16 @@ def boot_payloads():
 # The payload — fleets on the map, public counts
 # ═══════════════════════════════════════════════════════════════════════════
 
+# Row FUN, FUN-5 (FUN5-37, Dec 12, 2026), CONSCIOUS RE-SEAT: `counts_line` —
+# the fleet's fighting strength and the seas it counts in, in words, for its
+# hover (M3's six readers could not make the sea plates' figures from the
+# fleets' ship counts). Public, like the counts beside it.
 FLEET_KEYS = {"nation", "label", "ships", "readiness", "posture", "admiral", "station",
               "is_player", "at_war_with_player", "blockaded_by", "blockading",
-              "island"}
+              "island", "counts_line",
+              # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — M3b): what a blockade
+              # on the fleet costs, in words ("" when none)
+              "blockade_line"}
 
 
 class TestTheOverlayCarriesTheFleets:
@@ -220,9 +227,16 @@ class TestThePlayerSummary:
         assert summary["shut"] >= 1
         for key in ("ships", "readiness", "window_turns", "shut", "landing", "window", "open"):
             assert isinstance(summary[key], int), key
-        assert "45 sail" in summary["line"]
-        assert "BLOCKADED by Britain" in summary["line"]
-        assert re.search(r"\d+ crossings? shut", summary["line"]), summary["line"]  # F2 LV-9
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-38): "ships of the line",
+        # the map key's words, not the period's "sail of the line"
+        assert "45 ships of the line" in summary["line"]
+        # Row FUN, FUN-5 (Dec 12, 2026), CONSCIOUS RE-SEAT: the line says it in
+        # plain words ("blockaded by Britain"); the wide chip keeps its own
+        # BLOCKADED status word (FUN-4's, pinned in test_sf_rr5_the_frames)
+        assert "blockaded by Britain" in summary["line"]
+        # F2 LV-9; FUN-5 (Dec 12): "closed to us" — the strait's own word, where
+        # the line said "shut"
+        assert re.search(r"\d+ crossings? closed to us", summary["line"]), summary["line"]
 
     def test_a_dormant_world_hides_the_chip(self):
         tw = WorldState.from_scenario(str(TUTORIAL))
@@ -251,15 +265,22 @@ class TestOneCrossingSentence:
 
     def test_the_sentence_is_one_function(self, world):
         verdicts = naval.link_verdicts(world)
-        key = sorted(verdicts)[0]
+        # FUN-5 (Dec 12, 2026): a voyage's line is "A–B: …"; a strait says its
+        # own sentence (the strait rule's), through the same one function.
+        key = sorted(k for k, v in verdicts.items() if v.get("kind") == "voyage")[0]
         a, b = key.split("|")
         line = naval.crossing_line(world, a, b, verdicts[key], "France")
         assert line.startswith(f"{a}–{b}: ")
+        strait = sorted(k for k, v in verdicts.items() if v.get("kind") == "strait")[0]
+        sa, sb = strait.split("|")
+        assert naval.crossing_line(world, sa, sb, verdicts[strait], "France") == \
+            verdicts[strait]["line"]
         shut = naval.crossing_line(world, "A", "B", {"verdict": "shut", "coverer": "Britain",
-                                                    "ratio": 0.5}, "France")
-        assert shut == "A–B: SHUT — the Royal Navy at 2.0×"
+                                                    "ratio": 0.5, "coverage": 100.0,
+                                                    "mover_effective": 50.0}, "France")
+        assert shut == "A–B: closed — the Royal Navy holds the water, fighting strength 100 to our 50"
         assert naval.crossing_line(world, "A", "B", {"verdict": "open"}, "France") == \
-            "A–B: OPEN — uncovered"
+            "A–B: open — no enemy fleet watches this crossing"
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -384,7 +405,7 @@ class TestTheTopBarFits:
         assert chip["visible"] is True
         assert "45" in chip["text"]
         assert "Villeneuve" in chip["tooltip"]
-        assert "BLOCKADED" in chip["tooltip"]
+        assert "blockaded by Britain" in chip["tooltip"]   # FUN-5: the line's plain words
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -429,7 +450,8 @@ class TestTheRegionPanelSpeaksOfTheSea:
         assert "THE SEA" in text
         assert "The French fleet" in text and "Villeneuve" in text
         assert "France fleet" not in text
-        assert "45 sail" in text and "readiness 70" in text
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-38): "ships", not "sail".
+        assert "45 ships" in text and "readiness 70" in text
         assert "blockaded by Britain" in text
         assert "THE ADMIRALTY" in text
 
@@ -454,7 +476,8 @@ class TestTheRegionPanelSpeaksOfTheSea:
 
     def test_the_enemy_yard_shows_the_royal_navy(self, driven_panel):
         text = driven_panel[driven_panel["_stations"]["Britain"]]
-        assert "The Royal Navy" in text and "Nelson" in text and "100 sail" in text
+        # CONSCIOUS RE-SEAT (FUN-5, Dec 12, 2026 — FUN5-38): "ships", not "sail".
+        assert "The Royal Navy" in text and "Nelson" in text and "100 ships" in text
 
 
 # ═══════════════════════════════════════════════════════════════════════════

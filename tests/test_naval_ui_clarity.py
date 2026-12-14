@@ -244,12 +244,16 @@ class TestCrossingsCopy:
         assert shut_lines
         for line in shut_lines:
             assert line.rstrip().endswith("SHUT") is False, line
-        assert any("commands the water unopposed" in line
+        # FUN-5 (Dec 12, 2026): plain words — the coverer named, and the sea
+        assert any("and we have no fleet there to meet it" in line
                    for line in shut_lines)
 
     def test_legend_names_all_three_tints_and_the_remedy(self, world):
         legend = naval.build_admiralty_report(world)["crossings_legend"]
-        for word in ("crimson", "amber", "gold", "expedition"):
+        # Row FUN, FUN-5 (December 12, 2026): "red", not "crimson" (plain words,
+        # rule 11); and a strait says when it closes.
+        assert "A strait is closed only while an enemy fleet holds its sea" in legend
+        for word in ("red", "amber", "gold", "expedition"):
             assert word in legend
 
 

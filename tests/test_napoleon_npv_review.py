@@ -512,7 +512,7 @@ class TestTheAuraOfInvincibilityDecays:
         w = make_world(nap, mack)
         result = attack(w, "Napoleon", "Mack")
         assert result.get("success")
-        assert "[The Emperor]" in result["message"], result["message"]
+        assert "The Emperor commanded in person" in result["message"], result["message"]   # FUN-5
         assert "the field was lost" in result["message"]
 
     def test_an_emperor_led_victory_is_said_out_loud(self, fixed_rng):
@@ -530,7 +530,7 @@ class TestTheAuraOfInvincibilityDecays:
                             nation="Austria")
         w = make_world(ney, mack)
         result = attack(w, "Ney", "Mack")
-        assert "[The Emperor]" not in result.get("message", "")
+        assert "The Emperor commanded in person" not in result.get("message", "")   # FUN-5
 
 
 class TestTheEmperorNeverAddressesThePlayer:

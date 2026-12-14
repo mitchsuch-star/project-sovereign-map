@@ -166,8 +166,8 @@ class TestTheBulletin:
         assert ST.bulletin(w, "France", "Austerlitz", 3000, 8000) == (0, 0)   # the ceiling
         assert ST.bulletin_line(0, 0, "Austerlitz") == ""
         assert ST.bulletin_line(4, 3, "Austerlitz") == (
-            "\n\n[The Bulletin of the Grande Armée] The field at Austerlitz is read in every church in "
-            "France. (Authority +4, and +3 of the field's dents repaid)")
+            "\n\nThe Bulletin of the Grande Armée tells all France of the field at Austerlitz, read out in "
+            "every church: Authority +4, and +3 of the field's dents repaid.")   # FUN-5
 
     def test_the_pipeline_reads_it_on_the_throne_s_line_and_never_on_a_garrison(self):
         from backend.commands.executor import CommandExecutor
@@ -176,7 +176,8 @@ class TestTheBulletin:
         world.authority_tracker.authority = 70
         out = CommandExecutor()._post_combat_pipeline(_make_basic_ctx(world), world)
         assert world.authority_tracker.authority == 74          # 3,000 against 8,000: a laurel, +4
-        assert "[The Bulletin of the Grande Armée] The field at Belgium" in out.get("sovereign_prestige_msg", "")
+        assert ("The Bulletin of the Grande Armée tells all France of the field at Belgium"
+                in out.get("sovereign_prestige_msg", ""))   # FUN-5
         world = _setup_war_world()
         world.authority_tracker.authority = 70
         CommandExecutor()._post_combat_pipeline(_make_basic_ctx(world, is_garrison=True), world)

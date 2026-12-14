@@ -249,16 +249,16 @@ class TestTacticalPrefixBuilder:
         attacker._display_combined_arms_atk = 0.15
         defender._display_combined_arms_def = 0.10
         result = _build_tactical_prefix(attacker, defender)
-        assert "+15% attack" in result
-        assert "+10% defense" in result
+        # FUN-5 (FUN4-60): who, which way and how much, in plain words.
+        assert "Ney's combined arms" in result and "add 15% to his attack" in result
+        assert "Wellington's combined arms" in result and "add 10% to his defence" in result
 
     def test_adjacent_support(self):
         attacker = self._make_mock_marshal("Ney")
         defender = self._make_mock_marshal("Wellington")
         attacker._display_adjacent_atk = 0.08
         result = _build_tactical_prefix(attacker, defender)
-        assert "Adjacent allies bolster" in result
-        assert "+8%" in result
+        assert "Friendly corps next door add 8% to Ney's attack." in result   # FUN-5
 
     def test_glorious_charge(self):
         attacker = self._make_mock_marshal("Murat")

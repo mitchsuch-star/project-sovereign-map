@@ -288,6 +288,9 @@ func report() -> Dictionary:
 		"goals": _goals.size(),          # row IC, directives: the war goals' gold rings
 		"dangers": _dangers.size(),      # row IC: the provinces marked as in danger
 		"turn_marks": _turn_marks.size(),   # row FUN, FUN-4: the turn told on the map
+		"straits": _straits.size(),         # row FUN, FUN-5: the straits' marks
+		"sea_plates": _sea_plates.size() if _sea_mode else 0,   # ... and the seas' plates (sea mode)
+		"sea_mode": _sea_mode,
 	}
 
 
@@ -610,8 +613,689 @@ func _draw_turn_marks(xform: Transform2D) -> void:
 
 func mark_boxes() -> Array:
 	"""Every standing mark's box (the dangers', the goals' and the turn's
-	marks') — ONE list for the label layer."""
-	return danger_mark_boxes() + goal_mark_boxes() + turn_mark_boxes()
+	marks, and row FUN, FUN-5: the straits' and the seas') — ONE list for the
+	label layer."""
+	return danger_mark_boxes() + goal_mark_boxes() + turn_mark_boxes() + sea_mark_boxes()
+
+
+# Row FUN, FUN-5 "the sea made plain" (December 12, 2026): the straits and the
+# seas. A strait wears a small mark on its narrows in every map mode — two
+# shores and the road between them, its ring green while our armies may cross
+# and red while an enemy fleet holds its sea; the road is then cut, so the mark
+# reads without its colour. In the sea mode (M) the mark grows and wears its
+# name, and each sea carries a plate: its name and who holds it against us.
+# Screen-fixed sizes, WORLD points (the registry's); the renderer resolves them
+# and asks `sea_mark_at` for the hover and the press.
+const STRAIT_R := 10.0           # the mark's radius, px
+const STRAIT_R_SEA := 14.0       # ... in the sea mode
+const STRAIT_TONES := {
+	"open": Color(0.52, 0.84, 0.50, 1.0),
+	"closed": Color(0.93, 0.40, 0.32, 1.0),
+}
+const STRAIT_SHORE := Color(0.86, 0.80, 0.64, 1.0)
+const STRAIT_NAME_PX := 12
+const SEA_PLATE_PX := 14
+const SEA_PLATE_BG := Color(0.06, 0.10, 0.16, 0.88)
+const SEA_PLATE_RIM := Color(0.62, 0.74, 0.90, 0.95)
+var _straits: Array = []         # [{at: WORLD point, label: String, open: bool, index: int}]
+var _sea_plates: Array = []      # [{at: WORLD point, ats: [WORLD points], text: String, closed: bool, index: int}]
+var _sea_mode := false
+var _sea_hover := ""             # "s<index>" a strait, "p<index>" a sea's plate, "" none
+# Row FUN, FUN-5 (FUN5-16): GLOBAL rects of the UI panels (the command window,
+# the desk's card, the map controls, the war list...) — the renderer passes on
+# what main.gd pushes for the map's names. A sea's plate stands at the first of
+# its points (`ats`, ranked, each on its own water) whose box is on screen and
+# clear of them and of the straits' marks; when none is clear, the least
+# covered. The press found the Atlantic's plate half under the desk card at
+# the player's setup, and under the command window at 1600 x 900.
+var _ui_avoid_global: Array = []
+
+
+func set_sea_marks(straits: Array, plates: Array, sea_mode: bool) -> void:
+	"""The straits (every mode) and the seas' plates (drawn in the sea mode
+	only), as the renderer resolved them; [] clears them."""
+	if straits == _straits and plates == _sea_plates and sea_mode == _sea_mode:
+		return
+	_straits = straits.duplicate(true)
+	_sea_plates = plates.duplicate(true)
+	_sea_mode = sea_mode
+	_sea_hover = ""
+	_sea_marks_version += 1   # FUN5-17: where the marks stand is read again
+	queue_redraw()
+
+
+func set_ui_avoid_rects(global_rects: Array) -> void:
+	"""The UI panels' GLOBAL rects a sea's plate must stand clear of (FUN5-16)."""
+	if global_rects == _ui_avoid_global:
+		return
+	_ui_avoid_global = global_rects.duplicate()
+	queue_redraw()
+
+
+func _local_ui_rects() -> Array:
+	var out: Array = []
+	var inv := get_global_transform().affine_inverse()
+	for rect in _ui_avoid_global:
+		# FUN5-68 (the review of December 12): a hidden panel's empty rect is
+		# no panel — the tooltip layer's own filter (`_local_panels`).
+		if rect is Rect2 and (rect as Rect2).has_area():
+			var a: Vector2 = inv * (rect as Rect2).position
+			var b: Vector2 = inv * (rect as Rect2).end
+			out.append(Rect2(a, b - a).abs())
+	return out
+
+
+const STRAIT_STEP_DIRS := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
+	Vector2(0.7071, 0.7071), Vector2(-0.7071, 0.7071), Vector2(0.7071, -0.7071), Vector2(-0.7071, -0.7071)]
+
+
+var _sea_marks_version := 0
+var _strait_spots := {}          # strait index -> WORLD point where its mark stands
+var _strait_spots_key: Array = []
+var _plate_spots := {}           # plate index -> WORLD point where it stands (FUN5-21)
+var _plate_spots_key: Array = []
+
+
+func _piece_rects_near(xform: Transform2D, c: Vector2, reach: float) -> Array:
+	"""Row FUN, FUN-5 (FUN5-17): the boxes of the pieces on the map — a
+	marshal's figure, a fleet's, and every piece's name, tag and chip — a
+	fleet's count too (FUN5-21: the counts live apart, in `_sail_items`, and
+	the Baltic's plate stood over Russia's "18") — where it is first placed
+	(the names' later nudges clear the place names, which clear these marks:
+	read where they settle, the two would chase) — within `reach` px of `c`,
+	in this layer's px."""
+	var out: Array = []
+	if _renderer == null:
+		return out
+	var near := Rect2(c - Vector2(reach, reach), Vector2(reach, reach) * 2.0)
+	var items: Array = []
+	var furniture = _renderer.get("_furniture_items")
+	if furniture is Array:
+		items.append_array(furniture)
+	var sails = _renderer.get("_sail_items")
+	if sails is Dictionary:
+		items.append_array(sails.values())
+	var origin: Vector2 = (_renderer.get("world_bounds") as Rect2).position
+	if not items.is_empty():
+		for item in items:
+			if not (item is Dictionary):
+				continue
+			var nodes: Array = item.get("nodes", [])
+			var bases: Array = item.get("base", [])
+			for j in range(mini(nodes.size(), bases.size())):
+				var node = nodes[j]
+				if node == null or not is_instance_valid(node) or not (node is Control):
+					continue
+				var at_world: Vector2 = (bases[j] as Vector2) + origin
+				if (xform * at_world).distance_to(c) > reach + 400.0:
+					continue
+				var ctl: Control = node
+				var minimum := ctl.get_combined_minimum_size()
+				var r := Rect2(at_world, Vector2(maxf(ctl.size.x, minimum.x), maxf(ctl.size.y, minimum.y)))
+				var a: Vector2 = xform * r.position
+				var b: Vector2 = xform * r.end
+				var box := Rect2(a, b - a).abs()
+				if box.intersects(near):
+					out.append(box)
+	for list_name in ["marshal_hitboxes", "fleet_hitboxes"]:
+		var rows = _renderer.get(list_name)
+		if not (rows is Array):
+			continue
+		for hb in rows:
+			if not (hb is Dictionary) or not (hb.get("rect", null) is Rect2):
+				continue
+			var r: Rect2 = hb["rect"]
+			var a: Vector2 = xform * r.position
+			var b: Vector2 = xform * r.end
+			var box := Rect2(a, b - a).abs()
+			if box.intersects(near):
+				out.append(box)
+	return out
+
+
+# Row FUN, FUN-5 (FUN5-34): the sides a strait's label may stand on, in turn.
+# Below first (as every label stood before); then above, right and left —
+# FUN5-32 gave each label a second line, and at 1600 x 900 the war list then
+# covered the Bosphorus's and the Dardanelles' second lines. The mark stays on
+# its strait; its words step round it.
+# FUN5-36: then the four corners — the sweep of views found the Bosphorus
+# at 1600 x 900 with a fleet over its mark's head, the Dardanelles' mark
+# under its feet and a panel at its right: its mark stepped off the strait.
+const STRAIT_LABEL_SIDES := ["below", "above", "right", "left",
+	"below-right", "below-left", "above-right", "above-left"]
+# Row FUN, FUN-5 (FUN5-36): how far a strait's name may stand off its mark
+# (px), nearest first; off it, a line joins the two. At 1600 x 900 the
+# Bosphorus's mark had stepped off its strait into the Black Sea, its name
+# over the Black Sea's plate: the name moves before the mark does.
+const STRAIT_LABEL_PUSHES := [0.0, 14.0, 28.0, 42.0, 56.0]
+
+
+func _strait_label_spot(c: Vector2, label: String, pieces: Array, pushes: Array = [0.0]) -> Dictionary:
+	"""Where the label of the mark at `c` stands: the first side, nearest
+	first (`pushes`, px off the mark), whose label stands clear of every box
+	in `pieces` and inside this layer — {side, push}; {} when the mark itself
+	meets a box, or no place is clear. Outside the sea mode a mark wears no
+	label: below, whenever the mark is clear."""
+	var r := _strait_r() + 3.0
+	var mark := Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)
+	if not _box_clear(mark, pieces):
+		return {}
+	if not _sea_mode:
+		return {"side": "below", "push": 0.0}
+	var view := Rect2(Vector2.ZERO, size)
+	for push in pushes:
+		for side in STRAIT_LABEL_SIDES:
+			var name_box := _strait_name_box(c, label, side, float(push))
+			if name_box.size.x <= 0.0:
+				return {"side": "below", "push": 0.0}
+			if size.x > 0.0 and not view.encloses(name_box):
+				continue
+			if _box_clear(name_box, pieces):
+				return {"side": side, "push": float(push)}
+	return {}
+
+
+var _spots_held := false   # FUN5-67: the spots stood still through a moving view
+
+
+func _view_moving() -> bool:
+	"""A pan held, or a zoom still easing."""
+	if _renderer == null:
+		return false
+	if bool(_renderer.get("is_panning")):
+		return true
+	return _renderer.has_method("is_zoom_settled") and not _renderer.is_zoom_settled()
+
+
+func _spots_key(xform: Transform2D, held: Array) -> Array:
+	"""Row FUN, FUN-5 (FUN5-67, the review of December 12): the key the
+	straits' marks and the seas' plates are placed under. Keyed on the view,
+	a pan searched every mark's and plate's spots again sixty times a second;
+	while the view moves (a pan, an easing zoom) the spots read last stand —
+	they are WORLD points, so they move with the map — and once it settles
+	they are read again (`_process` redraws then). A new board, mode or
+	panel still reads them at once."""
+	var view := xform
+	if _view_moving() and held.size() > 1 and held[1] is Transform2D:
+		view = held[1] as Transform2D
+		_spots_held = _spots_held or view != xform
+	return [int(_renderer.get("piece_layout_version")) if _renderer != null else 0,
+		view, _sea_mode, _sea_marks_version, _ui_avoid_global, size, get_global_transform()]
+
+
+func _strait_world(entry: Dictionary, xform: Transform2D) -> Vector2:
+	"""Where a strait's mark stands (WORLD): at its strait — or, where a piece
+	stands there, the nearest point beside it clear of every piece, on the
+	water first. Row FUN, FUN-5 (FUN5-17): the mark is drawn over the map, so
+	it took the click; at 1600 x 900 the Bosphorus's mark covered Murat in
+	Constantinople and a click on him opened THE ADMIRALTY. Read once per
+	board, view and mode — the drawing, the hover and the names all ask."""
+	var key: Array = _spots_key(xform, _strait_spots_key)
+	if key != _strait_spots_key:
+		_strait_spots = {}
+		_strait_spots_key = key
+	var idx := int(entry.get("index", -1))
+	if not _strait_spots.has(idx):
+		_strait_spots[idx] = _strait_spot(entry, xform)
+	return (_strait_spots[idx] as Dictionary)["w"] as Vector2
+
+
+func _strait_side_of(entry: Dictionary, xform: Transform2D) -> String:
+	"""Which side of its mark the strait's label stands on (FUN5-34)."""
+	_strait_world(entry, xform)
+	var spot = _strait_spots.get(int(entry.get("index", -1)), {})
+	return str((spot as Dictionary).get("side", "below")) if spot is Dictionary else "below"
+
+
+func _strait_push_of(entry: Dictionary, xform: Transform2D) -> float:
+	"""How far the strait's label stands off its mark, px (FUN5-36)."""
+	_strait_world(entry, xform)
+	var spot = _strait_spots.get(int(entry.get("index", -1)), {})
+	return float((spot as Dictionary).get("push", 0.0)) if spot is Dictionary else 0.0
+
+
+func _strait_label_box(entry: Dictionary, xform: Transform2D, c: Vector2) -> Rect2:
+	"""The strait's label as it is drawn round its mark at `c` (this layer's
+	px): its side and how far out — ONE box for the drawing, the plates, the
+	straits after it and the map's names; an empty box at `c` while it is
+	not drawn (FUN5-36)."""
+	if _strait_label_hidden(entry, xform):
+		return Rect2(c, Vector2.ZERO)
+	return _strait_name_box(c, _strait_text(entry), _strait_side_of(entry, xform),
+		_strait_push_of(entry, xform))
+
+
+func _strait_label_hidden(entry: Dictionary, xform: Transform2D) -> bool:
+	"""The strait's name has no room at this view and is not drawn (FUN5-36)."""
+	_strait_world(entry, xform)
+	var spot = _strait_spots.get(int(entry.get("index", -1)), {})
+	return bool((spot as Dictionary).get("hidden", false)) if spot is Dictionary else false
+
+
+func _strait_leader(c: Vector2, box: Rect2, side: String) -> PackedVector2Array:
+	"""The line from the mark at `c` to its label `box` standing off it
+	(FUN5-36): from the mark's rim to the label's near edge."""
+	var r := _strait_r()
+	var k := r * 0.7071
+	match side:
+		"below-right":
+			return PackedVector2Array([c + Vector2(k, k), box.position])
+		"below-left":
+			return PackedVector2Array([c + Vector2(-k, k), Vector2(box.end.x, box.position.y)])
+		"above-right":
+			return PackedVector2Array([c + Vector2(k, -k), Vector2(box.position.x, box.end.y)])
+		"above-left":
+			return PackedVector2Array([c + Vector2(-k, -k), box.end])
+		"above":
+			return PackedVector2Array([c - Vector2(0.0, r), Vector2(c.x, box.end.y)])
+		"right":
+			return PackedVector2Array([c + Vector2(r, 0.0), Vector2(box.position.x, c.y)])
+		"left":
+			return PackedVector2Array([c - Vector2(r, 0.0), Vector2(box.end.x, c.y)])
+	return PackedVector2Array([c + Vector2(0.0, r), Vector2(c.x, box.position.y)])
+
+
+func _plate_boxes(xform: Transform2D) -> Array:
+	"""The seas' plates where they stand (the sea mode only; they stand
+	before the straits' names, FUN5-36), in this layer's px."""
+	var out: Array = []
+	if not _sea_mode:
+		return out
+	for entry in _sea_plates:
+		var at := _plate_world(entry, xform)
+		if at != Vector2.INF:
+			out.append(_plate_box(xform * at, str(entry.get("text", ""))))
+	return out
+
+
+func _earlier_strait_boxes(entry: Dictionary, xform: Transform2D) -> Array:
+	"""Row FUN, FUN-5 (FUN5-20): the marks — and in the sea mode the names —
+	of the straits placed before `entry`, in this layer's px. At 1600 x 900,
+	zoomed out, the Sound's name covered the Belt's mark (the two stand some
+	sixty pixels apart there): a strait steps aside from those before it as
+	from a piece."""
+	var out: Array = []
+	var mine := int(entry.get("index", -1))
+	var r := _strait_r() + 3.0
+	for s in _straits:
+		if int(s.get("index", -1)) >= mine:
+			continue
+		var c: Vector2 = xform * _strait_world(s, xform)
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+		if _sea_mode and not _strait_label_hidden(s, xform):
+			var box := _strait_label_box(s, xform, c)
+			out.append(box)
+			if _strait_push_of(s, xform) > 0.0:
+				var line := _strait_leader(c, box, _strait_side_of(s, xform))
+				out.append(Rect2(line[0], line[1] - line[0]).abs().grow(2.0))
+	return out
+
+
+func _later_strait_marks(entry: Dictionary, xform: Transform2D) -> Array:
+	"""The marks of the straits placed after `entry`, on their straits, in
+	this layer's px (FUN5-36): no strait's name stands on another's mark."""
+	var out: Array = []
+	var mine := int(entry.get("index", -1))
+	var r := _strait_r() + 3.0
+	for s in _straits:
+		if int(s.get("index", -1)) <= mine:
+			continue
+		var c: Vector2 = xform * (s["at"] as Vector2)
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	return out
+
+
+func _strait_spot(entry: Dictionary, xform: Transform2D) -> Dictionary:
+	var at: Vector2 = entry["at"] as Vector2
+	var c0: Vector2 = xform * at
+	var label := _strait_text(entry)
+	var step := 2.0 * (_strait_r() + 3.0) + 2.0
+	var pieces := _piece_rects_near(xform, c0, 4.0 * step + 160.0)
+	pieces.append_array(_earlier_strait_boxes(entry, xform))
+	# FUN5-36: and the marks of the straits after it, on their straits — the
+	# sweep of views found the Bosphorus's name over the Dardanelles' mark,
+	# which then had nowhere to stand its own
+	var later := _later_strait_marks(entry, xform)
+	pieces.append_array(later)
+	# Row FUN, FUN-5 (FUN5-34): and the panels, as the seas' plates do
+	# (FUN5-16) — at 1600 x 900 the war list covered the second line of the
+	# Bosphorus's and the Dardanelles' labels ("Open: no enemy fleet sails
+	# the Black Sea" cut in half), once FUN5-32 gave each label its verdict.
+	var panels: Array = _local_ui_rects()
+	pieces.append_array(panels)
+	# FUN5-36: and the seas' plates, which stand first — at 1600 x 900 the
+	# Bosphorus's name stood over the Black Sea's plate (its fleets cut in
+	# half), and the Strait of Bonifacio's name took the Mediterranean's
+	# place, which then stood over Massena's name. The name moves before the
+	# mark: round the mark, then further out with a line to it.
+	var plates := _plate_boxes(xform)
+	pieces.append_array(plates)
+	var spot := _strait_label_spot(c0, label, pieces, STRAIT_LABEL_PUSHES)
+	if not spot.is_empty():
+		spot["w"] = at
+		return spot
+	var inv := xform.affine_inverse()
+	var land := {}
+	for k in [1, 2, 3, 4]:
+		for d in STRAIT_STEP_DIRS:
+			var c: Vector2 = c0 + (d as Vector2) * step * float(k) * 0.5
+			spot = _strait_label_spot(c, label, pieces)
+			if spot.is_empty():
+				continue
+			var w: Vector2 = inv * c
+			spot["w"] = w
+			if _renderer.has_method("_lookup_region_from_color_map") \
+					and str(_renderer._lookup_region_from_color_map(w)) == "":
+				return spot
+			if land.is_empty():
+				land = spot
+	if not land.is_empty():
+		return land
+	# nowhere clear of everything: on its strait, its label at least clear of
+	# the panels, the plates and the straits before it, where a place is (the
+	# label layer moves the names and chips under it); else, FUN5-36, the name
+	# is not drawn at this view, as the map's names hide where they have no
+	# room — the mark and its hover say it all. The sweep of views found the
+	# Sound, at the top of the screen between the Atlantic's plate and the
+	# Baltic's, written over the Baltic's "The Royal Navy holds it".
+	spot = _strait_label_spot(c0, label, panels + plates + _earlier_strait_boxes(entry, xform) + later,
+		STRAIT_LABEL_PUSHES)
+	if spot.is_empty():
+		spot = {"side": "below", "push": 0.0, "hidden": true}
+	spot["w"] = at
+	return spot
+
+
+func _plate_world(entry: Dictionary, xform: Transform2D) -> Vector2:
+	"""Where a sea's plate stands (WORLD), read once per board, view, mode
+	and panels — the drawing, the hover and the names all ask (FUN5-21: the
+	pieces are read now)."""
+	var key: Array = _spots_key(xform, _plate_spots_key)
+	if key != _plate_spots_key:
+		_plate_spots = {}
+		_plate_spots_key = key
+	var idx := int(entry.get("index", -1))
+	if not _plate_spots.has(idx):
+		_plate_spots[idx] = _plate_spot(entry, xform)
+	return _plate_spots[idx] as Vector2
+
+
+func _box_clear(box: Rect2, blocks: Array) -> bool:
+	for b in blocks:
+		if box.intersects(b as Rect2):
+			return false
+	return true
+
+
+func _plate_spot(entry: Dictionary, xform: Transform2D) -> Vector2:
+	"""The first of the plate's points whose box is wholly on screen and clear
+	of the UI panels, the straits' marks on their straits (FUN5-36: a strait's
+	name steps round the plates) and the pieces (FUN5-21) — else, of
+	those clear of the panels and the marks (FUN5-16), the one that covers
+	the least of the pieces — else the first whose box touches no panel, as
+	any name off the screen — else Vector2.INF: the plate is not drawn. FUN5-18: "the least covered" put the Baltic's plate
+	half under the top bar with the Belt's mark through it at the player's
+	setup; a plate cut in two reads as broken, a plate off the screen as the
+	sea's name up there. FUN5-19: at 1600 x 900, zoomed out, the desk card
+	covers all of the Baltic but a strip, and "its first point" left "o our
+	0" peeking from under the card — a plate cut by a panel is not drawn
+	until the view clears it. FUN5-21: there, the card put away, the
+	Baltic's plate stood over a fleet's "10" and a marshal's name — in the
+	sea mode the fleets are what a player reads; and where every point
+	covers some piece (Russia's "18" over the Gulf of Bothnia), the first
+	point covered the most."""
+	var points: Array = entry.get("ats", [])
+	if points.is_empty():
+		points = [entry["at"]]
+	var text := str(entry.get("text", ""))
+	var view := Rect2(Vector2.ZERO, size)
+	var panels: Array = _local_ui_rects()
+	var blocks: Array = panels.duplicate()
+	var r := _strait_r() + 3.0
+	# FUN5-36: the plates stand first, clear of each strait's mark on its
+	# strait; the straits' names then step round the plates (a name had
+	# taken the Mediterranean's place, and its plate stood over Massena)
+	for s in _straits:
+		var c: Vector2 = xform * (s["at"] as Vector2)
+		blocks.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	var fewest := Vector2.INF
+	var fewest_cover := INF
+	for p in points:
+		var box := _plate_box(xform * (p as Vector2), text)
+		if not (view.encloses(box) and _box_clear(box, blocks)):
+			continue
+		var cover := 0.0
+		for piece in _piece_rects_near(xform, box.get_center(), maxf(box.size.x, box.size.y) * 0.5 + 8.0):
+			cover += box.intersection(piece as Rect2).get_area()
+		if cover <= 0.0:
+			return p as Vector2
+		if cover < fewest_cover:
+			fewest_cover = cover
+			fewest = p as Vector2
+	if fewest != Vector2.INF:
+		return fewest
+	for p in points:
+		var box := _plate_box(xform * (p as Vector2), text)
+		var under := false
+		for b in panels:
+			if box.intersects(b as Rect2):
+				under = true
+				break
+		if not under:
+			return p as Vector2
+	return Vector2.INF
+
+
+func strait_tone(open: bool) -> Color:
+	"""A strait's ring colour (the hover box's border wears the same)."""
+	return Utils.cv(STRAIT_TONES["open" if open else "closed"])
+
+
+func set_sea_mark_hover(key: String) -> void:
+	"""The strait or plate under the cursor wears a thicker rim ("" for none)."""
+	if key == _sea_hover:
+		return
+	_sea_hover = key
+	queue_redraw()
+
+
+func _strait_r() -> float:
+	return STRAIT_R_SEA if _sea_mode else STRAIT_R
+
+
+func _plate_box(c: Vector2, text: String) -> Rect2:
+	"""A sea's plate, centred on its point: as wide as its widest line."""
+	var font: Font = ThemeDB.fallback_font
+	if font == null or text == "":
+		return Rect2(c, Vector2.ZERO)
+	var text_size := Vector2.ZERO
+	for line in text.split("\n"):
+		text_size.x = maxf(text_size.x, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SEA_PLATE_PX).x)
+		text_size.y += font.get_height(SEA_PLATE_PX)
+	var box_size := text_size + BADGE_PAD * 2.0
+	return Rect2(c - box_size * 0.5, box_size)
+
+
+func _strait_text(entry: Dictionary) -> String:
+	"""What the sea mode writes under a strait's mark: its name and, under
+	it, open or closed and why (FUN5-32: M3's blind readers had only the
+	ring's colour for a strait they could not hover, and no reason)."""
+	var label := str(entry.get("label", ""))
+	var short := str(entry.get("short", ""))
+	return label + ("\n" + short if short != "" and label != "" else "")
+
+
+func _strait_name_box(c: Vector2, label: String, side: String = "below", push: float = 0.0) -> Rect2:
+	"""A strait's name beside its mark (the sea mode) — every line of it, as
+	wide as the widest; under the mark unless `side` says above, right or
+	left (FUN5-34) or a corner, `push` px further out than beside it
+	(FUN5-36)."""
+	var font: Font = ThemeDB.fallback_font
+	if font == null or label == "":
+		return Rect2(c, Vector2.ZERO)
+	var text_size := Vector2.ZERO
+	for line in label.split("\n"):
+		text_size.x = maxf(text_size.x, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, STRAIT_NAME_PX).x)
+		text_size.y += font.get_height(STRAIT_NAME_PX)
+	var box_size := text_size + BADGE_PAD * 2.0
+	var gap := _strait_r() + 4.0 + push
+	var d := gap * 0.7071   # a corner: its near corner `gap` off the mark, aslant
+	match side:
+		"below-right":
+			return Rect2(c + Vector2(d, d), box_size)
+		"below-left":
+			return Rect2(c + Vector2(-d - box_size.x, d), box_size)
+		"above-right":
+			return Rect2(c + Vector2(d, -d - box_size.y), box_size)
+		"above-left":
+			return Rect2(c + Vector2(-d - box_size.x, -d - box_size.y), box_size)
+		"above":
+			return Rect2(c + Vector2(-box_size.x * 0.5, -gap - box_size.y), box_size)
+		"right":
+			return Rect2(c + Vector2(gap, -box_size.y * 0.5), box_size)
+		"left":
+			return Rect2(c + Vector2(-gap - box_size.x, -box_size.y * 0.5), box_size)
+	return Rect2(c + Vector2(-box_size.x * 0.5, gap), box_size)
+
+
+func sea_mark_at(local_point: Vector2) -> String:
+	"""The key of the strait or plate under `local_point` (this layer's px):
+	"s<index>", "p<index>", or "" — a strait first (it is drawn over a plate)."""
+	if _renderer == null or _renderer.map_viewport == null:
+		return ""
+	var xform := _projection()
+	for entry in _straits:
+		var c: Vector2 = xform * _strait_world(entry, xform)
+		if c.distance_to(local_point) <= _strait_r() + 3.0:
+			return "s" + str(int(entry.get("index", -1)))
+	if _sea_mode:
+		for entry in _sea_plates:
+			var at := _plate_world(entry, xform)
+			if at == Vector2.INF:
+				continue
+			var box := _plate_box(xform * at, str(entry.get("text", "")))
+			if box.has_point(local_point):
+				return "p" + str(int(entry.get("index", -1)))
+	return ""
+
+
+func sea_mark_point(key: String) -> Vector2:
+	"""Where the strait or plate `key` stands in this layer's px (the driven
+	tests hover it), or (-1, -1) when it is not drawn."""
+	if _renderer == null or _renderer.map_viewport == null or key.length() < 2:
+		return Vector2(-1, -1)
+	var rows: Array = _straits if key.begins_with("s") else (_sea_plates if _sea_mode else [])
+	var xform := _projection()
+	for entry in rows:
+		if "s" + str(int(entry.get("index", -1))) == key:
+			return xform * _strait_world(entry, xform)
+		if "p" + str(int(entry.get("index", -1))) == key:
+			var at := _plate_world(entry, xform)
+			return Vector2(-1, -1) if at == Vector2.INF else xform * at
+	return Vector2(-1, -1)
+
+
+func sea_mark_boxes() -> Array:
+	"""The straits' marks (and in the sea mode their names and the seas'
+	plates) for the map's names to dodge: [{at, rect}] as `turn_mark_boxes`."""
+	var out: Array = []
+	var r := _strait_r() + 3.0
+	var xform := Transform2D()
+	var projected := _renderer != null and _renderer.map_viewport != null
+	if projected:
+		xform = _projection()
+	for entry in _straits:
+		var rect := Rect2(-r, -r, r * 2.0, r * 2.0)
+		if _sea_mode:
+			if not projected:
+				rect = rect.merge(_strait_name_box(Vector2.ZERO, _strait_text(entry)))
+			elif not _strait_label_hidden(entry, xform):
+				rect = rect.merge(_strait_label_box(entry, xform, Vector2.ZERO))
+		out.append({"at": _strait_world(entry, xform) if projected else entry["at"], "rect": rect})
+	if _sea_mode:
+		for entry in _sea_plates:
+			var at := _plate_world(entry, xform)
+			if at == Vector2.INF:
+				continue
+			out.append({"at": at, "rect": _plate_box(Vector2.ZERO, str(entry.get("text", "")))})
+	return out
+
+
+static func draw_strait_mark(canvas: CanvasItem, c: Vector2, r: float, tone: Color, open: bool,
+		strong: bool = false) -> void:
+	"""The strait's mark (the map key draws the same): a dark disc, two shores
+	and the road across the narrows between them — whole while the strait is
+	open, cut in the middle while it is closed — ringed in `tone`."""
+	canvas.draw_circle(c + Vector2(1.0, 1.5), r + 2.0, RING_SHADOW)
+	canvas.draw_circle(c, r, BADGE_BG)
+	var u := r * 0.62
+	canvas.draw_colored_polygon(PackedVector2Array([
+		c + Vector2(-u, -u * 0.86), c + Vector2(-u * 0.30, -u * 0.86), c + Vector2(-u * 0.12, -u * 0.30),
+		c + Vector2(-u * 0.30, u * 0.30), c + Vector2(-u * 0.16, u * 0.86), c + Vector2(-u, u * 0.86)]),
+		STRAIT_SHORE)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		c + Vector2(u, -u * 0.86), c + Vector2(u, u * 0.86), c + Vector2(u * 0.30, u * 0.86),
+		c + Vector2(u * 0.12, u * 0.30), c + Vector2(u * 0.30, -u * 0.30), c + Vector2(u * 0.16, -u * 0.86)]),
+		STRAIT_SHORE)
+	var w := maxf(2.0, r * 0.2)
+	if open:
+		canvas.draw_line(c + Vector2(-u * 0.80, 0.0), c + Vector2(u * 0.80, 0.0), tone, w, true)
+	else:
+		canvas.draw_line(c + Vector2(-u * 0.80, 0.0), c + Vector2(-u * 0.30, 0.0), tone, w, true)
+		canvas.draw_line(c + Vector2(u * 0.30, 0.0), c + Vector2(u * 0.80, 0.0), tone, w, true)
+	canvas.draw_arc(c, r, 0.0, TAU, 28, tone, 3.0 if strong else 2.0, true)
+
+
+func _draw_sea_marks(xform: Transform2D) -> void:
+	if _sea_mode:
+		for entry in _sea_plates:
+			var key := "p" + str(int(entry.get("index", -1)))
+			var text := str(entry.get("text", ""))
+			var rim: Color = Utils.cv(STRAIT_TONES["closed"]) if bool(entry.get("closed", false)) \
+				else SEA_PLATE_RIM
+			var at := _plate_world(entry, xform)
+			if at == Vector2.INF:
+				continue
+			_draw_badge_in(_plate_box(xform * at, text), text, rim,
+				SEA_PLATE_PX, SEA_PLATE_BG, key == _sea_hover)
+	for entry in _straits:
+		var key := "s" + str(int(entry.get("index", -1)))
+		var c: Vector2 = xform * _strait_world(entry, xform)
+		var open: bool = bool(entry.get("open", true))
+		var hovered: bool = key == _sea_hover
+		draw_strait_mark(self, c, _strait_r() + (2.0 if hovered else 0.0), strait_tone(open), open, hovered)
+		if _sea_mode and not _strait_label_hidden(entry, xform):
+			var label := _strait_text(entry)
+			var box := _strait_label_box(entry, xform, c)
+			if _strait_push_of(entry, xform) > 0.0:
+				var line := _strait_leader(c, box, _strait_side_of(entry, xform))
+				draw_line(line[0], line[1], RING_SHADOW, 4.0, true)
+				draw_line(line[0], line[1], strait_tone(open), 2.0, true)
+			_draw_badge_in(box, label, strait_tone(open), STRAIT_NAME_PX, BADGE_BG, false)
+	_push_moved_mark_boxes()
+
+
+# Row FUN, FUN-5 (FUN5-30): the boxes the map's names and chips dodge are sent
+# again whenever a strait's mark or a sea's plate stands somewhere new — a
+# zoom, the panels, the pieces move them. At the player's setup the label
+# layer still held the boxes of the view before the whole sheet, and "The
+# Bosphorus" stood over the top of "OTTOMAN EMPIRE", the Baltic's plate over
+# "SWEDEN".
+var _pushed_spots: Array = []
+
+
+func _push_moved_mark_boxes() -> void:
+	if _renderer == null:
+		return
+	var labels = _renderer.get("map_label_layer")
+	if labels == null or not is_instance_valid(labels) or not labels.has_method("set_mark_boxes"):
+		return
+	var spots: Array = [_sea_mode, _strait_spots.keys(), _strait_spots.values(),
+		_plate_spots.keys(), _plate_spots.values()]
+	if spots == _pushed_spots:
+		return
+	_pushed_spots = spots
+	labels.set_mark_boxes(mark_boxes())
 
 
 func _draw_goals(xform: Transform2D) -> void:
@@ -736,9 +1420,14 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 	if _rings.is_empty() and _ghost_world.is_empty() and _arrows.is_empty() \
 			and _hover_ring.is_empty() and _dangers.is_empty() and _goals.is_empty() \
-			and _turn_marks.is_empty() and _tag_text == "":
+			and _turn_marks.is_empty() and _tag_text == "" \
+			and _straits.is_empty() and _sea_plates.is_empty():
 		return
 	if _projection() != _drawn_xform:
+		queue_redraw()
+	# FUN5-67: the view has settled on spots read for an earlier one — read them again
+	if _spots_held and not _view_moving():
+		_spots_held = false
 		queue_redraw()
 
 
@@ -752,6 +1441,7 @@ func _draw() -> void:
 	_draw_flashes(xform)     # row PW: the provinces that changed hands
 	_draw_dangers(xform)     # row IC: the provinces an enemy in sight can walk into
 	_draw_goals(xform)       # row IC, directives: the war goals' gold rings
+	_draw_sea_marks(xform)   # row FUN, FUN-5: the straits, and in the sea mode the seas
 	_draw_turn_marks(xform)  # row FUN, FUN-4: the turn told on the map
 	var zoom: float = xform.get_scale().x
 	if not _hover_ring.is_empty():

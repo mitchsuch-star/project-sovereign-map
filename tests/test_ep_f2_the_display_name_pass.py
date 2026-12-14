@@ -245,7 +245,8 @@ class TestTheCoveringLinesNameTheMen:
     def test_the_shield_line_names_both_men(self, payloads):
         msg = str(payloads["cover"]["message"])
         assert payloads["cover"].get("battle_report"), msg[:300]
-        shield = "[Shield] Archduke Charles steps forward to cover Archduke John's retreat!"
+        # FUN-5 (FUN4-60): the tag is gone; the line keeps both men.
+        shield = "Archduke Charles steps forward to cover Archduke John's retreat."
         assert shield in msg, msg[:400]
         # The line and the quoted words beside it name the men. (The battle
         # narration further down — "ArchdukeCharles holds the line", the
@@ -553,12 +554,14 @@ class TestTheCensus:
         start = src.index("ALLY COVERS RETREAT SYSTEM")
         end = src.index("_exp_wins_before = {", start)
         block = src[start:end]
-        assert "[Shield] {covering_ally.name}" not in block
-        assert "[Shield] {_cover_name} steps forward to cover {_covered_name}'s retreat!" in block
-        assert "{enemy_marshal.name} is EXPOSED" not in block
-        assert "{ctx.enemy_marshal.name} is EXPOSED" not in block
+        assert "{covering_ally.name} steps forward" not in block
+        assert "{_cover_name} steps forward to cover {_covered_name}'s retreat." in block   # FUN-5
+        assert "{enemy_marshal.name} is exposed" not in block
+        assert "{ctx.enemy_marshal.name} is exposed" not in block
         # CODE-2a: inside the stage the defender is `ctx.enemy_marshal`.
-        assert "{humanize_entity_name(ctx.enemy_marshal.name)} is EXPOSED" in block
+        # FUN-5 (FUN4-60): the line in plain words ("is exposed: he has just
+        # fallen back and no friend covers him").
+        assert "{humanize_entity_name(ctx.enemy_marshal.name)} is exposed: he has just " in block
 
     def test_no_plural_hedge_in_a_backend_player_string(self):
         offenders = []

@@ -836,7 +836,12 @@ func _render() -> void:
 	var sea_overlay = _map_node.naval_overlay if (_map_node != null and "naval_overlay" in _map_node) else {}
 	if sea_overlay is Dictionary and not sea_overlay.is_empty():
 		var sea_rows := []
-		var verdict_entries = sea_overlay.get("sea_link_verdicts", [])
+		# Row FUN, FUN-5: every crossing on the map (`crossings` — the straits
+		# too), so a province not on our shore says its own; the tracked list
+		# from a payload without it.
+		var verdict_entries = sea_overlay.get("crossings", [])
+		if not (verdict_entries is Array) or (verdict_entries as Array).is_empty():
+			verdict_entries = sea_overlay.get("sea_link_verdicts", [])
 		if verdict_entries is Array:
 			for entry in verdict_entries:
 				if not (entry is Dictionary):
@@ -878,7 +883,8 @@ func _render() -> void:
 				var row := "  [color=#" + f_color + "]" + Utils.humanize_nation_keys_in_text(f_label)
 				if admiral != "":
 					row += " (Adm. " + admiral + ")"
-				row += " — " + Utils.format_number(int(f.get("ships", 0))) + " sail, readiness " \
+				# FUN5-38: "ships", the map key's word, not the period's "sail"
+				row += " — " + Utils.format_number(int(f.get("ships", 0))) + " ships, readiness " \
 					+ str(int(f.get("readiness", 0))) + ", " + str(f.get("posture", "guard")) + "[/color]"
 				var blockaded_by := str(f.get("blockaded_by", ""))
 				if blockaded_by != "":

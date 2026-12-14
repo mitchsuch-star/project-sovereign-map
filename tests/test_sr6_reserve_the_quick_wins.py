@@ -276,7 +276,8 @@ class TestThePressedAttackPrintsItsMuster:
         assert "MUSTER — Davout (" in msg, msg
         assert "the balance of force looks" in msg, msg
         assert not _find(result, "muster_confirm"), "the confirm popup must stay off"
-        assert "[Combat]" in msg, "the attack still resolves behind the muster"
+        # FUN-5 (FUN4-60): the battle's own line, in plain words (no tag).
+        assert "Davout attacks warily at unfavorable odds" in msg, "the attack still resolves behind the muster"
 
     def test_lever_down_opens_straight_onto_the_lines(self, shipped, monkeypatch):
         client, world = shipped
@@ -284,7 +285,7 @@ class TestThePressedAttackPrintsItsMuster:
         self._object(client, world)
         result = M.executor._meta.handle_objection_response("insist", {"world": world})
         assert "MUSTER — Davout (" not in result.get("message", "")
-        assert "[Combat]" in result.get("message", "")
+        assert "Davout attacks warily at unfavorable odds" in result.get("message", "")   # FUN-5 (FUN5-76: the band's word)
 
 
 # ═══════════════════════════════════════════════════════════════════════════

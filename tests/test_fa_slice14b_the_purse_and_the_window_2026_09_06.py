@@ -280,6 +280,24 @@ class TestTheWarAgeIsReadable:
 # FA-31 — the Grand Diversion says what a won roll buys
 # ═══════════════════════════════════════════════════════════════════════════
 
+def _atlantic_squadron(world, ships=20):
+    """Row FUN, FUN-5 (December 12, 2026): a fleet counts only in the seas it
+    sails, so Russia's Baltic squadron no longer joins the Channel's watch on
+    the shipped board. These pins read a squadron that does — Portugal's, at
+    war with France and allied to Britain, at Russia's 20 sail."""
+    from backend.game_logic.diplomacy import set_diplomatic_state
+    _quiet(set_diplomatic_state, world, "France", "Portugal", "WAR", reason="FUN-5 pin")
+    _quiet(set_diplomatic_state, world, "Britain", "Portugal", "ALLIANCE", reason="FUN-5 pin")
+    N.get_fleet(world, "Portugal")["ships"] = ships
+
+
+def _the_old_watch(world):
+    """Row FUN, FUN-5: Britain at 112 sail — the Channel's watch these pins
+    were written against (Britain's 100 and Russia's Baltic squadron, which
+    no longer sails the Channel)."""
+    N.get_fleet(world, "Britain")["ships"] = 112
+
+
 def _diversion_chip(world):
     for chip in N.build_admiralty_report(world).get("chips", []):
         if chip["label"] == "The Grand Diversion":
@@ -363,10 +381,11 @@ class TestTheWindowIsTwoTurns:
         `blockaded_nations`, which reads postures, so derive must come first
         — this is literally steps 1 and 3 of `process_naval_turn`.
         """
+        _atlantic_squadron(boot)   # FUN-5: the squadron derive recruits (was Russia's)
         forecast = N.window_forecast(boot, "France")
         subject = forecast["subject"]
         t1, t2 = forecast["turn_1"][subject], forecast["turn_2"][subject]
-        assert t1["coverage"] == 50.0 and t2["coverage"] == 55.6
+        assert t1["coverage"] == 50.0 and t2["coverage"] == 56.0
         assert t1["mover_effective"] == 53.8 and t2["mover_effective"] == 57.8
 
     def test_the_two_turns_can_disagree_in_both_directions(self, boot):
@@ -379,6 +398,7 @@ class TestTheWindowIsTwoTurns:
         the shipped board.
         """
         seen = set()
+        _atlantic_squadron(boot)   # FUN-5: the squadron the derive step recruits
         for name in ("Soult", "Ney"):
             boot.get_marshal(name).location = "Normandy"
         for _ in range(5):
@@ -433,6 +453,7 @@ class TestTheChipTellsTheTruth:
         """`crossing_check` allows on `mover / coverage >= floor`, so the
         least sufficient mover is the CEILING of `coverage x floor`.
         Rounding is off by one on the states this clause is for."""
+        _the_old_watch(boot)   # FUN-5: 56 x 0.9 = 50.4, the case rounding gets wrong
         _rot(boot, 7, stage_at=5)
         note = _diversion_chip(boot)["note"]
         assert "43 effective against 56" in note
@@ -443,6 +464,7 @@ class TestTheChipTellsTheTruth:
         FA-31 again one layer down: a first cut told an already-staged
         player to stage the camp, and told a player whose blockade had
         already lifted that staging would lift it."""
+        _the_old_watch(boot)             # FUN-5: the watch these states were written against
         _rot(boot, 4)                    # blockaded, unstaged
         assert "staging the camp lifts the blockade" in _diversion_chip(boot)["note"]
         _rot(boot, 2, stage_at=1)        # blockaded, staged
@@ -520,20 +542,28 @@ class TestTheOutcomeIsReportedHonestly:
 
 
 class TestTheSubjectIsTheCrossingTheArmyMeans:
+    # Row FUN, FUN-5 (FUN5-74, December 12, 2026): Cagliari–Corsica is the strait
+    # of Bonifacio, and a strait is never the window's subject (the strait rule
+    # reads the fleets on its sea, not the watch a diversion halves). The pins
+    # rank two voyages, Cagliari–Rome and Corsica–Piedmont, so each still chooses.
 
     def test_the_camp_province_outranks_the_alphabet(self, boot):
-        keys = {"Cagliari|Corsica", "London|Normandy", "Corsica|Piedmont"}
+        keys = {"Cagliari|Rome", "London|Normandy", "Corsica|Piedmont"}
         assert N._rank_links(boot, "France", keys) == "London|Normandy"
 
     def test_army_mass_breaks_the_tie_when_no_camp_is_involved(self, boot):
         marshal = boot.get_marshal("Soult")
         marshal.location = "Piedmont"
-        keys = {"Cagliari|Corsica", "Corsica|Piedmont"}
+        keys = {"Cagliari|Rome", "Corsica|Piedmont"}
         assert N._rank_links(boot, "France", keys) == "Corsica|Piedmont"
 
     def test_the_ranking_is_deterministic_with_nothing_to_choose(self, boot):
+        keys = {"Cagliari|Rome", "Corsica|Piedmont"}
+        assert N._rank_links(boot, "Austria", keys) == "Cagliari|Rome"
+
+    def test_a_strait_is_never_the_subject(self, boot):
         keys = {"Cagliari|Corsica", "Corsica|Piedmont"}
-        assert N._rank_links(boot, "Austria", keys) == "Cagliari|Corsica"
+        assert N._rank_links(boot, "Austria", keys) == "Corsica|Piedmont"
 
 
 class TestTheMirrorAnswersForAnyCourt:
