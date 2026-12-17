@@ -147,7 +147,8 @@ class TestW1TheDeskAnswers:
         as an unknown name; they are game terms the desk owns."""
         client, _ = shipped
         assert "laws of state" in post(client, "what does the Staff cost")["message"].lower()
-        assert "100 sail" in post(client, "how strong is the Royal Navy")["message"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "100 ships" in post(client, "how strong is the Royal Navy")["message"]
         assert "standing order" in post(client, "how much AP does a march cost")["message"]
 
     def test_a_question_is_never_split_on_a_second_name(self, shipped):
@@ -161,7 +162,8 @@ class TestW1TheDeskAnswers:
     def test_a_hedge_is_left_to_the_router(self, shipped):
         client, _ = shipped
         msg = post(client, "perhaps build ships")["message"]
-        assert "45 sail" not in msg
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "45 ships" not in msg and "The fleet musters" not in msg
 
     def test_the_lever_restores_the_shrug(self, shipped, monkeypatch):
         client, _ = shipped

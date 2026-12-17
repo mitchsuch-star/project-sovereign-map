@@ -9625,6 +9625,985 @@
       },
       "source": "Row IC, Session 3b (November 21, 2026; SYSTEMS_REFERENCE.md §234; tests/test_ic12_an_armys_task.py)",
       "notes": "An army's task is read only for an army that EXISTS (armies.address_of, tried in /command before the parse). On a board with none the line is no order at all, as before this row — the task (its commander on his own, the rest following him) is pinned on a board with the army formed, in tests/test_ic12_an_armys_task.py."
+    },
+    {
+      "id": "s16-how-do-you-move-navy-to-strait",
+      "utterance": "how do you move navy to strait",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "His own words at play. A fleet is never moved: the sea desk (ai/sea_desk.py, first-contact kind the_sea) answers free with the rule, where ours sails and which straits are closed. It opened the whole Admiralty reference."
+    },
+    {
+      "id": "s16-move-the-fleet-to-a-sea-is-answered",
+      "utterance": "move the fleet to the mediterranean",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help",
+        "not_action": "move"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "It was read as a march and refused \"Region 'Mediterranean' not found\". No order moves a fleet; the answer says who holds that sea and what would open it."
+    },
+    {
+      "id": "s16-why-is-a-strait-closed",
+      "utterance": "why is the strait of messina closed",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "A strait asked by name answers with its hover's own words (its line, and its ways while it is closed). It drew Berthier's shrug."
+    },
+    {
+      "id": "s16-open-a-strait-is-asked-not-ordered",
+      "utterance": "open the strait of messina",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "No order opens a strait; the line is answered with what would."
+    },
+    {
+      "id": "s16-station-the-fleet-stays-the-admiraltys",
+      "utterance": "station the fleet in the channel",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "The Admiralty's own reader has the first word (naval.derive_posture: 'station' is a guard word): the sea desk leaves the line to it."
+    },
+    {
+      "id": "s16-bring-the-fleet-home-stays-an-order",
+      "utterance": "bring the fleet home",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "A recall typed with a verb of carrying stays the Admiralty's order."
+    },
+    {
+      "id": "s16-can-i-cross-to-naples",
+      "utterance": "can I cross to Naples",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "Naples is a province as well as a court, and 'I' is no court: the line is OUR crossing (state_desk._OUR_OWN_CROSSING_RE), answered with the Strait of Messina's line and ways and the far shore's closed border. It shrugged."
+    },
+    {
+      "id": "s16-which-crossings-are-open",
+      "utterance": "which crossings are open",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "Every crossing of ours and every strait, gathered by what each says (state_desk._every_crossing). It shrugged."
+    },
+    {
+      "id": "s16-attack-with-the-fleet-is-no-corps",
+      "utterance": "attack Swabia with the fleet",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": false,
+        "error_contains": "Unknown action"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "DD0-19's sibling: the fleet as the INSTRUMENT of an attack. It opened a pitched battle's card for Soult's corps; now the fleet_is_no_corps refusal, nothing relayed (llm_client.fleet_is_told_to_attack)."
+    },
+    {
+      "id": "s16-my-fleet-attacks-is-no-corps",
+      "utterance": "have my fleet attack Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": false,
+        "error_contains": "Unknown action"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "DD0-19's sibling: 'my fleet' is the fleet. It opened a pitched battle's card for Soult's corps."
+    },
+    {
+      "id": "s16-use-the-fleet-to-attack-is-no-corps",
+      "utterance": "use the fleet to attack Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": false,
+        "error_contains": "Unknown action"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "DD0-19's sibling: the fleet behind another verb ('use', 'move', 'sail', 'deploy')."
+    },
+    {
+      "id": "s16-a-marshal-with-everything-is-still-his-attack",
+      "utterance": "Soult, attack Swabia with everything",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "marshal": "Soult",
+        "action": "attack",
+        "target": "Swabia"
+      },
+      "source": "Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: \"how do you move navy to strait\"; tests/test_s16_the_sea_answers.py)",
+      "notes": "The control: 'with …' that names no fleet stays the marshal's attack."
+    },
+    {
+      "id": "s16-bring-the-navy-home",
+      "utterance": "bring the navy home",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture",
+        "not_action": "move"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was read as a march. 'Bring ... home' said of the fleet is the Admiralty's recall (llm_client.fleet_is_brought_home)."
+    },
+    {
+      "id": "s16-bring-the-fleet-back-to-port-is-no-march-to-porto",
+      "utterance": "bring the fleet back to port",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture",
+        "marshal": null
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It marched a marshal to Porto: 'port' matched the province by its first letters. The fleet's recall is read before a destination is looked for."
+    },
+    {
+      "id": "s16-call-the-fleet-home",
+      "utterance": "call the fleet home",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was refused as 'intelligence, not an order': the Admiralty's order test wanted the verb first in the sentence and knew no 'call'. A clause that begins with a verb of command and the fleet is an order (naval._POSTURE_VERB_RE)."
+    },
+    {
+      "id": "s16-a-march-to-porto-is-still-a-march",
+      "utterance": "Ney, march to Porto",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Ney",
+        "action": "move",
+        "target": "Porto"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control for the two rows above: Porto is a province, and a marshal named for it marches."
+    },
+    {
+      "id": "s16-build-some-warships",
+      "utterance": "build some warships",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "build_fleet",
+        "not_action": "build"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It asked 'Specify a region' as a building work: 'warships' was no ship word."
+    },
+    {
+      "id": "s16-navy-blockade-britain",
+      "utterance": "Navy, blockade Britain",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "set_fleet_posture",
+        "marshal": null
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It asked 'did you mean Ney?': the addressee rule took 'Navy' for a mistyped marshal (parser.FLEET_ADDRESS_WORDS)."
+    },
+    {
+      "id": "s16-navy-move-to-a-strait-is-answered",
+      "utterance": "Navy, move to the Strait of Messina",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help",
+        "not_action": "move"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was refused \"Region ... not found\". No order moves a fleet: the sea desk answers with the rule and the strait's own line."
+    },
+    {
+      "id": "s16-build-ships-at-brest",
+      "utterance": "build ships at Brest",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "build_fleet"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A port named by its city: the keel is laid, and the reply says the province the port lies in (naval_executor.PORT_CITIES)."
+    },
+    {
+      "id": "s16-how-strong-is-britain",
+      "utterance": "how strong is Britain",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A sea power's strength is its fleet too: the answer names the Royal Navy after the corps (question_desk._fleet_clause)."
+    },
+    {
+      "id": "s16-what-is-my-goal",
+      "utterance": "what is my goal",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. The goal ladder's answer (first_contact._GOAL_RE)."
+    },
+    {
+      "id": "s16-how-am-i-doing",
+      "utterance": "how am I doing",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. The 'am I winning' answer (question_desk._WIDE_KINDS winning)."
+    },
+    {
+      "id": "s16-am-i-going-to-lose",
+      "utterance": "am I going to lose",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The worried side of 'am I winning': the same answer."
+    },
+    {
+      "id": "s16-is-austria-weak",
+      "utterance": "is Austria weak",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. The 'how strong is Austria' answer (state_desk._NATION_ARMY_WORDS)."
+    },
+    {
+      "id": "s16-what-is-ap",
+      "utterance": "what is AP",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A two-letter short name was refused by the rule gate. The glossary's answer with today's count (state_desk._short_name_key)."
+    },
+    {
+      "id": "s16-what-is-dp",
+      "utterance": "what is DP",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. A new entry beside AP, its figures the diplomacy code's own."
+    },
+    {
+      "id": "s16-what-are-diplomatic-points-opens-no-dialogue",
+      "utterance": "what are diplomatic points",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It opened Talleyrand's assessment (diplomatic_advisory) - a dialogue on the board - because 'diplomatic' holds 'diplomat'. A short name asked for is answered before the cabinet's step. Pinned positively, as srx0928-points-dp is: a `not_action: diplomatic*` row means a NEGATED DIPLOMATIC ORDER to the Cabinet-door census (test_wo_slice7_cabinet_door), which this is not."
+    },
+    {
+      "id": "s16-thanks",
+      "utterance": "thanks",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was a failed parse. One line from Berthier, free (first-contact kind thanks)."
+    },
+    {
+      "id": "s16-thank-you-that-will-be-all",
+      "utterance": "thank you, that will be all",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The same, said at length."
+    },
+    {
+      "id": "s16-an-order-with-thanks-is-an-order",
+      "utterance": "Ney, scout Swabia, thank you",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Ney",
+        "action": "scout",
+        "target": "Swabia"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control: an order that ends in thanks is still the order."
+    },
+    {
+      "id": "s16-who-is-ney",
+      "utterance": "who is Ney",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. One of our own marshals asked of as a man: his Generals card in a few sentences (state_desk kind marshal_card)."
+    },
+    {
+      "id": "s16-tell-me-about-ney",
+      "utterance": "tell me about Ney",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status",
+        "not_action": "attack"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "'Tell me about <a known name>' is a question (clause_guards._TELL_ME_ABOUT_RE); it was read as an order with no verb."
+    },
+    {
+      "id": "s16-tell-ney-to-attack-is-an-order",
+      "utterance": "tell Ney to attack Mack",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Ney",
+        "action": "attack",
+        "target": "Mack"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control for the row above: 'tell <a marshal> to ...' stays an order."
+    },
+    {
+      "id": "s16-how-is-davout",
+      "utterance": "how is Davout",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It shrugged. His condition first: men, where, morale, then trust and nature."
+    },
+    {
+      "id": "s16-is-davout-ok",
+      "utterance": "is Davout ok",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A plain Yes or No, then why."
+    },
+    {
+      "id": "s16-tell-me-about-austria",
+      "utterance": "tell me about Austria",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A court by its bare name: how it stands with us and what it fields (state_desk kind court_card)."
+    },
+    {
+      "id": "s16-tell-me-about-swabia",
+      "utterance": "tell me about Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "A province by its bare name: what stands in it (the what_is_in answer)."
+    },
+    {
+      "id": "s16-what-about-austria",
+      "utterance": "what about Austria",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "'What about <a known name>' and nothing else is no musing about an order (state_desk._what_about_a_name)."
+    },
+    {
+      "id": "s16-what-about-an-order-is-still-a-musing",
+      "utterance": "what about attack Mack",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "not_action": "attack"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control: 'what about <an order>' keeps the what-if - nothing is fought."
+    },
+    {
+      "id": "s16-head-for-bern-asap",
+      "utterance": "murat should head for Bern asap",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Murat",
+        "target": "Bern"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was carried out - and printed - as a march 'to Bern Asap'. A word of haste is never part of a place's name (dd0_rewrites._URGENCY_TAIL_RE, strategic_parser._HASTE_TAIL_RE)."
+    },
+    {
+      "id": "s16-head-for-bern-right-away",
+      "utterance": "murat should head for Bern right away",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Murat",
+        "target": "Bern"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The haste is cut before the particle cut, which would leave 'Bern Right'."
+    },
+    {
+      "id": "s16-send-ney-to-have-a-look",
+      "utterance": "send Ney to have a look at Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Ney",
+        "action": "scout",
+        "target": "Swabia"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was restated as a march and refused as a move onto the enemy. A look is a reconnaissance (dd0_rewrites.rewrite_send_to_look)."
+    },
+    {
+      "id": "s16-send-ney-there-is-still-a-march",
+      "utterance": "send Ney to Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Ney",
+        "action": "move",
+        "target": "Swabia"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control for the row above."
+    },
+    {
+      "id": "s16-send-someone-to-look",
+      "utterance": "send someone to look at Tyrol",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "action": "scout",
+        "target": "Tyrol"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It asked 'which marshal should act?' and offered a march and an attack. Nobody named is the bare scout order, which picks its own man."
+    },
+    {
+      "id": "s16-get-lannes-some-more-men",
+      "utterance": "get Lannes some more men",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Lannes",
+        "action": "recruit"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "It was a failed parse: the levy wording read only 'get me ...'. Men asked for a named marshal are a levy for him (llm_client._gets_a_marshal_troops)."
+    },
+    {
+      "id": "s16-get-lannes-to-bern-is-a-march",
+      "utterance": "get Lannes to Bern",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "marshal": "Lannes",
+        "action": "move",
+        "target": "Bern"
+      },
+      "source": "Row FUN, S16 (December 15-16, 2026 — the typed line answers; tests/test_s16_the_typed_line_answers.py)",
+      "notes": "The control for the row above: a place after his name is a march."
+    },
+    {
+      "id": "s16-blind-whats-my-first-goal",
+      "utterance": "whats my first goal",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged: 'whats' without its apostrophe. A question's apostrophes are put back before any desk reads it (dd0_rewrites.repair_question_contractions)."
+    },
+    {
+      "id": "s16-blind-wheres-ney",
+      "utterance": "wheres Ney",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'where's Ney' was answered."
+    },
+    {
+      "id": "s16-blind-why-cant-i-attack",
+      "utterance": "why cant I attack Bernadotte is at 0 ap",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged: 'cant'. With the apostrophe back it is the per-verb verdict for the man named."
+    },
+    {
+      "id": "s16-blind-what-just-happened",
+      "utterance": "what just happened",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "A failed parse. The last turn's news, as 'what happened' is (dd0_rewrites.rewrite_plain_question)."
+    },
+    {
+      "id": "s16-blind-which-marshals-are-idle",
+      "utterance": "which marshals are idle",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'who is idle' was answered."
+    },
+    {
+      "id": "s16-blind-do-i-have-enough-money",
+      "utterance": "do I have enough money",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The treasury's answer."
+    },
+    {
+      "id": "s16-blind-how-much-gold-each-turn",
+      "utterance": "how much gold do I make each turn",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The income's answer."
+    },
+    {
+      "id": "s16-blind-can-i-see-any-enemies",
+      "utterance": "can I see any enemies right now",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'where is the enemy' was answered."
+    },
+    {
+      "id": "s16-blind-anyone-angry-at-me",
+      "utterance": "anyone angry at me?",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The marshals' grievances, as 'is anyone unhappy' is."
+    },
+    {
+      "id": "s16-blind-best-for-attacking-mack",
+      "utterance": "which marshal is best for attacking Mack",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status",
+        "not_action": "attack"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The best attacker's answer — and never an attack on Mack."
+    },
+    {
+      "id": "s16-blind-has-britain-blockaded-my-ports",
+      "utterance": "has Britain blockaded any of my ports",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The blockade and what it costs, as 'is there a blockade' is."
+    },
+    {
+      "id": "s16-blind-lannes-strength",
+      "utterance": "Lannes strength?",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "A failed parse ('I cannot determine the order'). A marshal and one word of what is asked of him."
+    },
+    {
+      "id": "s16-blind-ney-morale",
+      "utterance": "Ney morale",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "A failed parse. The terse form without a question mark is still nobody's order."
+    },
+    {
+      "id": "s16-blind-massena-doing-in-italy",
+      "utterance": "what's Massena doing in Italy",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged: the place after him. 'What is Massena doing' is the question."
+    },
+    {
+      "id": "s16-blind-enemy-near-lorraine",
+      "utterance": "do I see any enemy near Lorraine",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged. The corps in view beside the province."
+    },
+    {
+      "id": "s16-blind-what-threatens-paris",
+      "utterance": "what threatens Paris",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'who is threatening Paris' was answered."
+    },
+    {
+      "id": "s16-blind-dangerous-near-paris",
+      "utterance": "is anything dangerous near Paris",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'is Paris safe' was answered."
+    },
+    {
+      "id": "s16-blind-how-close-is-vienna",
+      "utterance": "how close is Vienna",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'how far is Vienna' was answered."
+    },
+    {
+      "id": "s16-blind-how-close-is-vienna-to-paris-is-left-alone",
+      "utterance": "how close is Vienna to Paris",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help",
+        "not_action": "move"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "The control: the WHOLE line must be the question a row knows. More than it is left as typed — still the desk's 'I cannot answer that', and never a march to Paris."
+    },
+    {
+      "id": "s16-blind-whats-a-coalition",
+      "utterance": "what's a coalition",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'what is a coalition' was answered (state_desk._RULE_ASK_RE)."
+    },
+    {
+      "id": "s16-blind-why-wont-ney-listen",
+      "utterance": "why won't Ney listen to me",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged, where 'why won't Ney obey' was answered."
+    },
+    {
+      "id": "s16-blind-why-wont-my-marshal-obey",
+      "utterance": "why wont my marshal obey me",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the blind set's wordings; tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings)",
+      "notes": "It shrugged: no man named. Every marshal's trust, the lowest first."
+    },
+    {
+      "id": "s16-ships-raise-a-naval-yard",
+      "utterance": "raise a naval yard at Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The Admiralty button's own label, typed back. It was read as a levy of troops ('No marshal is available to receive reinforcements at Corsica'): the naval yard was not among the works the build idiom knew (dd0_rewrites._BUILDING_RX)."
+    },
+    {
+      "id": "s16-ships-raise-another-naval-yard",
+      "utterance": "raise another naval yard at Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The work after the first: 'another', 'a second', 'one more', 'a new'."
+    },
+    {
+      "id": "s16-ships-establish-a-naval-yard",
+      "utterance": "establish a naval yard at Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "It shrugged ('I note the reference to Corsica — but no corps of ours can march there today'). The verbs a work is begun with: establish, found, create, make, open."
+    },
+    {
+      "id": "s16-ships-found-a-dockyard",
+      "utterance": "found a dockyard at Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "As above — and a dockyard is the yard."
+    },
+    {
+      "id": "s16-ships-build-a-navy-yard",
+      "utterance": "build a navy yard in Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica",
+        "not_action": "build_fleet"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "It laid a keel at Bordelais for 400 gold: 'navy' is a ship word, and a yard is a work. The keel's pattern stops at 'yard' and 'base' (llm_client)."
+    },
+    {
+      "id": "s16-ships-build-a-ship-yard",
+      "utterance": "build a ship yard in Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica",
+        "not_action": "build_fleet"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The two-word spelling laid a keel as 'navy yard' did."
+    },
+    {
+      "id": "s16-ships-build-a-port",
+      "utterance": "build a port in Corsica",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build",
+        "target": "Corsica"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "It was refused with the machine's own names ('Valid types: supply_depot, fortification, …'). A port, a harbour and a naval base are the yard (economy_executor._extract_building_type)."
+    },
+    {
+      "id": "s16-ships-raise-infantry-stays-a-levy",
+      "utterance": "raise infantry in Paris",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "recruit",
+        "not_action": "build"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The control: a levy is still a levy."
+    },
+    {
+      "id": "s16-ships-build-ships-stays-a-keel",
+      "utterance": "build the navy",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build_fleet"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The control: with no yard named the ship words still lay a keel."
+    },
+    {
+      "id": "s16-ships-napoleon-blockade-britain",
+      "utterance": "Napoleon, blockade Britain",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "set_fleet_posture"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "The Emperor is the Admiralty's master: it was refused as an order 'from a marshal in the field' (naval_executor._execute_set_fleet_posture)."
+    },
+    {
+      "id": "s16-ships-napoleon-build-ships",
+      "utterance": "Napoleon, build ships",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "build_fleet"
+      },
+      "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
+      "notes": "Typed, the command window held it as a marshal's tail (task_line.FORBIDDEN_ACTIONS now holds the keel as an administrative act of its own line)."
     }
   ]
 }

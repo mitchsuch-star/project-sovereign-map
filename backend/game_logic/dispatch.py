@@ -13,7 +13,13 @@ from typing import Dict, List, Optional, Any, Tuple
 from backend.display_names import (
     humanize_entity_name, marshal_honorific, with_definite_article,
 )
+from backend.display_names import plural as _count_of
 from backend.nation_config import get_player_nation
+
+
+def _ship_count(n) -> str:
+    """"1 ship" / "22 ships" (S16, FUN5-39: never "22 sail")."""
+    return _count_of(int(n or 0), "ship")
 from backend.models.intel import (
     FULL, PARTIAL, STALE, LAST_KNOWN, UNKNOWN,
     get_strength_band,
@@ -2941,7 +2947,7 @@ def _build_headline(world, player_nation: str,
                 _add("fleet_triumph", f"fleet_action:{_fa_name}",
                      line=(f"The fleet wins its action with {_fa_foe} — "
                            f"{losses_sentence(e, e.get('loser', ''))}; we lose "
-                           f"{_fa_ours} sail."))
+                           f"{_ship_count(_fa_ours)}."))
         elif etype in ("marshal_broken", "retreat"):
             # ────────────────────────────────────────────────────────────
             # CA8-5 (creative audit, Aug 4 2026): `own_broken` carries the
@@ -8785,12 +8791,12 @@ _DIPLOMATIC_EVENT_TEMPLATES = {
     ),
     "trafalgar": (
         "{banner}: {winner_admiral}'s line has shattered the {loser_adjective} "
-        "fleet — {loser_ships_lost} sail lost in a decisive action. "
+        "fleet — {ships_lost_words} lost in a decisive action. "
         "{winner} commands the sea."
     ),
     "fleet_action": (
         "ACTION AT SEA: {winner}'s squadrons under {winner_admiral} get "
-        "the better of {loser} — {loser_ships_lost} sail lost."
+        "the better of {loser} — {ships_lost_words} lost."
     ),
     "expedition_landed": (
         "THE LANDING: {marshal} has put {troops} men ashore at {target}."
@@ -9381,6 +9387,12 @@ def _format_dispatch_event_text(event_type: str, template_vars: dict) -> str:
     if event_type == "trafalgar" and "banner" not in template_vars:
         # SFR-B8: a beat queued before the banner was named reads as it did.
         template_vars = dict(template_vars, banner="TRAFALGAR")
+    if event_type in ("trafalgar", "fleet_action"):
+        # S16, FUN5-39: "22 ships lost", "1 ship lost" — never "22 sail lost".
+        # The payload keeps its count (`loser_ships_lost`, an int a saved
+        # beat already carries); the words are made here, at the telling.
+        template_vars = dict(template_vars, ships_lost_words=_ship_count(
+            template_vars.get("loser_ships_lost")))
     if event_type == "cs_tier_shift" and "ports_line" not in template_vars:
         # VP1-X5's sibling: "11 of 26 (42%)" — a beat queued before the ports
         # were counted reads its percentage alone.

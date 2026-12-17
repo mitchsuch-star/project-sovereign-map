@@ -2641,7 +2641,11 @@ class EconomyExecutor:
         # SR-5b / NV-D9: the yard reads first — "naval yard", "dockyard",
         # "shipyard" (none of the words below appear in it, but a sentence
         # such as "a naval yard by the fort" must not become a fortification).
-        if re.search(r"\b(?:naval\s+yard|dock\s*yards?|ship\s*yards?)\b", raw):
+        # Row FUN, S16: and the words a player has for it — "a navy yard",
+        # "a naval base", "a harbour", "a port" (with its article: "a depot
+        # at the port of Brest" stays a depot).
+        if re.search(r"\b(?:nav(?:al|y)\s+(?:yards?|base)|dock\s*yards?|ship\s*yards?|harbou?rs?"
+                     r"|(?:a|an|new|another|second)\s+(?:sea\s*)?port)\b", raw):
             return "naval_yard"
         if "supply" in raw or "depot" in raw:
             return "supply_depot"
@@ -3406,7 +3410,7 @@ class EconomyExecutor:
         Phase 6.2.E: supply_depot (300g/2t), fortification (400g/3t), training_ground (250g/2t).
         Phase 6 Fog: watchtower (250g/2t) — dedicated field, bypasses slot system.
         """
-        from backend.models.region import BUILDING_TYPES
+        from backend.models.region import BUILDING_TYPES, unknown_work_line
 
         world: WorldState = game_state.get("world")
         if not world:
@@ -3443,7 +3447,9 @@ class EconomyExecutor:
         if not building_type or building_type not in BUILDING_TYPES:
             return {
                 "success": False,
-                "message": f"Unknown building type. Valid types: {', '.join(BUILDING_TYPES.keys())}, watchtower"
+                # Row FUN, S16: it listed the machine's names
+                # ("supply_depot, …, naval_yard"); the works, in words.
+                "message": unknown_work_line(),
             }
 
         region = world.get_region(region_name)

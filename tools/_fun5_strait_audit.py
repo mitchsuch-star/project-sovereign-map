@@ -165,8 +165,9 @@ def _child(events_path: pathlib.Path, driver_argv: list) -> int:
                 events.append({"kind": "crossing", **row})
         original_set(self, name, value)
 
-    def recording_cc(world, mover_nation, from_region, to_region, mover_strength=None):
-        verdict = original_cc(world, mover_nation, from_region, to_region, mover_strength)
+    def recording_cc(world, mover_nation, from_region, to_region, mover_strength=None, **kw):
+        # S16 (FUN5-81): the gate's keyword `words` rides through
+        verdict = original_cc(world, mover_nation, from_region, to_region, mover_strength, **kw)
         try:
             if verdict.get("kind") == "strait" and not verdict.get("allowed", True):
                 turn = int(getattr(world, "current_turn", 0) or 0)

@@ -123,16 +123,19 @@ class TestTheLossFigureNamesWhoseItIs:
 
     def test_the_allies_are_named_not_absorbed(self):
         assert naval.losses_sentence(ACTION, "France") == (
-            "France loses 25 sail; Spain 17 and Holland 7 beside her")
+            # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+            "France loses 25 ships; Spain 17 and Holland 7 beside her")
 
     def test_a_lone_fleet_says_only_its_own(self):
         solo = {"losses": {"France": {"France": 9}, "Britain": {"Britain": 2}}}
-        assert naval.losses_sentence(solo, "France") == "France loses 9 sail"
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert naval.losses_sentence(solo, "France") == "France loses 9 ships"
 
     def test_an_unknown_court_reads_zero_not_a_crash(self):
         assert naval.own_ships_lost(ACTION, "Sweden") == 0
         assert naval.allied_ships_lost(ACTION, "Sweden") == {}
-        assert naval.losses_sentence({}, "France") == "France loses 0 sail"
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert naval.losses_sentence({}, "France") == "France loses 0 ships"
 
     def test_the_dispatch_beat_carries_the_own_figure(self, world):
         """The beat said "49 sail lost" while France held 45."""

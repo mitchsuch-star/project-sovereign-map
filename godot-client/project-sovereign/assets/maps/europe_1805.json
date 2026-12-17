@@ -3342,7 +3342,7 @@
                             "requires": "hunter_at_sea",
                             "title": "The Squadron for Santo Domingo",
                             "line": "Sire, Ferrand wrote {wrote} that he had bread for twenty days and no credit; Your Majesty called it shameful to abandon these brave men. Brest can put five of the line to sea in a month.",
-                            "counsel": "Berthier — Five sail are five sail, Sire; Boulogne counts them too.",
+                            "counsel": "Berthier — Five ships are five ships, Sire; Boulogne counts them too.",
                             "accept": {
                                 "caption": "Send five of the line",
                                 "button_line": "−500 gold · 1 action · {odds} in 100 home",
@@ -3367,7 +3367,7 @@
                                 "remember": "In {month} you sent five of the line; Decrès writes again of Santo Domingo.",
                                 "outcome": {
                                     "home": {
-                                        "line": "The squadron is home from Santo Domingo, all five sail; Ferrand has his men, his flour and his muskets.",
+                                        "line": "The squadron is home from Santo Domingo, all five ships; Ferrand has his men, his flour and his muskets.",
                                         "press": "SANTO DOMINGO — The Emperor's squadron is home; the garrison is relieved."
                                     },
                                     "caught": {

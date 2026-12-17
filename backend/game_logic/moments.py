@@ -922,8 +922,11 @@ _NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
 
 
 def sail_words(n: int) -> str:
-    """"five of the line" — the squadron's size in words (1–8), else digits."""
-    return f"{_NUMBER_WORDS.get(int(n), str(int(n)))} of the line"
+    """"five ships of the line" — the squadron's size in words (1–8), else
+    digits. S16, FUN5-39: the ships are named ("five of the line sail" counted
+    ships as sail and named none)."""
+    count = int(n)
+    return f"{_NUMBER_WORDS.get(count, str(count))} ship{'' if count == 1 else 's'} of the line"
 
 
 def _plan_squadron(world, lord, op) -> Dict[str, Any]:
@@ -942,7 +945,7 @@ def _plan_squadron(world, lord, op) -> Dict[str, Any]:
            "home_by": int(q["home_by"]), "tag": str(op.get("tag") or ""), "refusal": str(q["refusal"]),
            "line": ""}
     if not row["refusal"]:
-        row["line"] = (f"{sail_words(ships)} sail ({row['before']} → {row['after']} in port until "
+        row["line"] = (f"{sail_words(ships)} put to sea ({row['before']} → {row['after']} in port until "
                        f"{_dateline(world, row['home_by'])}) — {row['odds']} in 100 they come home whole; "
                        f"caught, the {_NUMBER_WORDS.get(ships, str(ships))} are lost and the men are ashore")
     return row
@@ -1099,7 +1102,7 @@ def _derived_button_line(world, lord: str, rows: List[Dict[str, Any]]) -> str:
             parts.append(f"{_court(world, str(row.get('court') or ''), capitalize=True)}: "
                          f"{AUTONOMY_NAMES.get(int(row.get('level', 0) or 0), '')}")
         elif op == "squadron" and not row.get("refusal"):
-            parts.append(f"{int(row.get('ships', 0) or 0)} sail at {int(row.get('odds', 0) or 0)} in 100")
+            parts.append(f"{int(row.get('ships', 0) or 0)} ships at {int(row.get('odds', 0) or 0)} in 100")
         elif op == "edict" and not row.get("refusal") and row.get("currency") == "authority":
             parts.append(f"authority {int(row.get('before', 0) or 0)} → {int(row.get('after', 0) or 0)} · "
                          f"{int(row.get('term', 0) or 0)} turns")   # AU-3a: the Decree

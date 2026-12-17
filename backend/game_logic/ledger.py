@@ -973,7 +973,7 @@ def _move_cause(key: str, prev: dict, now: dict) -> str:
     if key in ("admiralty", "blockade"):
         a, b = prev.get("fleet"), now.get("fleet")
         if a is not None and b is not None and a != b:
-            return f"our fleet {b} sail (was {a})"
+            return f"our fleet {_plural(int(b), 'ship')} (was {int(a)})"
         return ""
     if key == "admin_bonus":
         left = int(now.get("admin_left", 0) or 0)
@@ -1247,7 +1247,8 @@ def _build_economy(world, player: str, income_data: dict = None, *,
     blockade_note = ""
     if rows and getattr(world, "fleets", None):
         from backend.game_logic.naval import blockade_trade_words
-        blockade_note = f"trade {blockade_trade_words(world, player)} under enemy sail"
+        # S16, FUN5-39: "by enemy ships" (it read "under enemy sail").
+        blockade_note = f"trade {blockade_trade_words(world, player)} by enemy ships"
     # EC-U2 (Combat Overhaul Phase 4): per-turn maintenance of built
     # structures — its own signed Net component, rendered as an
     # "Infrastructure" line (same SC-33 contract; NET_GOLD_COMPONENTS-guarded).

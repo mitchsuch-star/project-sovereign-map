@@ -3308,7 +3308,7 @@ def _oneliner_the_sea(ctx: OnelinerContext):
     if ctx.event_type == "fleet_laid_down":
         nation = display_nation(ctx.event.get("nation", "Unknown"))
         return (f"{nation} lays down a ship of the line "
-                f"({int(ctx.event.get('ships', 0))} sail, readiness "
+                f"({_plural(int(ctx.event.get('ships', 0)), 'ship')}, readiness "
                 f"{int(ctx.event.get('readiness', 0))})")
 
     if ctx.event_type == "fleet_posture":

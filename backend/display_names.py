@@ -1047,7 +1047,7 @@ MUSTER_REASON_DISPLAY = {
     # VS-4: assimilated ex-vassal contingent whose homeland wavers
     "vassal_wavering": "will not march — his homeland's loyalty wavers",
     # NV-9: reinforcement Rule 2b — the sea between him and the guns
-    "sea_barred": "cannot reach the guns — the enemy's sail lie between",
+    "sea_barred": "cannot reach the guns — the enemy's ships lie between",
     # CA9-F13 (review round): the field is on a court we are at peace
     # with, so no order can send him there. shown = applied — the
     # relocation guard turns him back, and the preview must say so
@@ -1982,6 +1982,13 @@ def plural(n, noun: str) -> str:
     if count == 1:
         return f"{count} {noun}"
     word = _PLURAL_IRREGULAR.get(noun)
+    if word is None and " " in noun:
+        # Row FUN, S16: the irregular is the noun's LAST word — "2 enemy
+        # corps", never "2 enemy corpses" (the desk's own count of the corps
+        # beside a province said so).
+        head, _, last = noun.rpartition(" ")
+        if last in _PLURAL_IRREGULAR:
+            word = f"{head} {_PLURAL_IRREGULAR[last]}"
     if word is None:
         if noun.endswith(("s", "x", "ch", "sh")):
             word = noun + "es"

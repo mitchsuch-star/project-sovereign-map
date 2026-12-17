@@ -12,6 +12,7 @@ from typing import Dict, Optional
 
 from backend.game_logic import naval
 from backend.display_names import nation_adjective  # AAR-22
+from backend.display_names import plural as _plural  # S16, FUN5-39: "46 ships", never "46 sail"
 from backend.display_names import marshal_title  # SF5-X3: the ONE style for a marshal in prose
 
 
@@ -207,23 +208,49 @@ def _blockade_rot_clause(world, actor: str) -> str:
             f"{naval.window_remedy(world, actor)}")
 
 
-def _named_yard_clause(command: Dict, world, yards) -> str:
+#: The great naval ports of 1805 a player may name, by the province they lie in
+#: on this map. Only the keel's receipt reads it (`_named_yard_clause`): a ship
+#: built at any yard joins the one fleet, so the town changes no rule.
+PORT_CITIES = {
+    "brest": "Brittany", "lorient": "Brittany",
+    "toulon": "Provence", "marseille": "Provence", "marseilles": "Provence",
+    "bordeaux": "Bordelais",
+    "cherbourg": "Normandy", "le havre": "Normandy",
+}
+
+
+def _named_yard_clause(command: Dict, world, yards, keel_at: str = "") -> str:
     """DDB-62 (Pre-Deploy S13b part 4): the yard the line names, when it is
     one of ours — "lay down a ship at Normandy" was receipted at Bordelais,
     the first yard alphabetically, and the typed yard was read by nothing
     (the sea #11). A keel joins the ONE fleet whichever yard lays it, and the
-    receipt says so; a province that is no yard of ours is named as such."""
+    receipt says so; a province that is no yard of ours is named as such.
+
+    Row FUN, S16 (FUN5-81): the yard named when the line names none is
+    `naval.keel_yard`'s — the Admiralty button's and a closed strait's."""
     raw = str((command or {}).get("raw_input") or (command or {}).get("original_command")
               or (command or {}).get("raw_command") or "")
     target = str((command or {}).get("target") or "")
+    keel_at = keel_at or yards[0]
     for yard in yards:
         if target.lower() == yard.lower() or re.search(
                 r"\b" + re.escape(yard) + r"\b", raw, re.IGNORECASE):
             return f"{yard} — one fleet, whichever yard lays her keel"
+    # Row FUN, S16 (December 15, 2026): "build ships at Brest" was receipted "A
+    # keel is laid at Bordelais" and not a word about Brest. The map has
+    # provinces, not towns; the great naval ports are known by their province.
+    for city, province in PORT_CITIES.items():
+        if re.search(r"\b" + re.escape(city) + r"\b", raw, re.IGNORECASE):
+            shown = city.title()
+            if province in yards:
+                return (f"{province}, where {shown} lies — one fleet, whichever "
+                        f"yard lays her keel")
+            return (f"{keel_at} — {shown} lies in {province}, which is no yard of "
+                    f"ours, and the fleet is one whichever yard lays her keel")
     if target and target in (getattr(world, "regions", {}) or {}):
-        return (f"{yards[0]} — {target} is no yard of ours, and the fleet is "
+        return (f"{keel_at} — {target} is no yard of ours, and the fleet is "
                 f"one whichever yard lays her keel")
-    return yards[0]
+    return keel_at
 
 
 def _detachment_echo(command: Dict) -> str:
@@ -343,7 +370,7 @@ class NavalExecutor:
         rate = naval.build_rate(world, actor)
         laid = int(rec.get("built_this_turn", 0) or 0)
         crews = dict(outcome, readiness_before=first_outcome.get("readiness_before"))
-        yard = _named_yard_clause(command, world, yards)
+        yard = _named_yard_clause(command, world, yards, naval.keel_yard(world, actor))
         if keels == 1:
             laid_line = f"A keel is laid at {yard} ({naval.SHIP_COST}g)."
         else:
@@ -369,7 +396,7 @@ class NavalExecutor:
             "success": True,
             "message": (
                 f"{short}{laid_line} The fleet "
-                f"stands at {outcome['ships']} sail — readiness "
+                f"stands at {_plural(outcome['ships'], 'ship')} — readiness "
                 f"{outcome['readiness']}{_green_crew_clause(crews, keels)}"
                 f"{_blockade_rot_clause(world, actor)}. "
                 f"{rate - laid} more keel{'s' if rate - laid != 1 else ''} "
@@ -428,7 +455,10 @@ class NavalExecutor:
             target = command.get("target")
             regions = getattr(world, "regions", {}) or {}
             marshals = getattr(world, "marshals", {}) or {}
-            misaddressed = command.get("marshal") or (
+            # Row FUN, S16: the Emperor is the Admiralty's master (SF7-X16's
+            # rule, the diversion's and the keel's own predicate) — "Napoleon,
+            # blockade Britain" was refused as "not from a marshal in the field".
+            misaddressed = _admiralty_misaddressed(command, world, actor, "") is not None or (
                 isinstance(target, str)
                 and (target in regions or target in marshals))
             # (b) A REPORT IS NOT AN ORDER. The only guard that catches the
@@ -442,16 +472,18 @@ class NavalExecutor:
                     "waters; to invest a place, march on it.")}
             if not naval.sentence_is_an_order(raw):
                 return {"success": False, "message": (
+                    # FUN5-81's sweep (S16): "To move the fleet, use the
+                    # posture buttons" — a fleet is never moved
                     "I have noted it, Sire, but that is intelligence, not an "
-                    "order — nothing has gone to the Admiralty. To move the "
-                    "fleet, use the posture buttons on "
+                    "order — nothing has gone to the Admiralty. To give the "
+                    "fleet an order, use the posture buttons on "
                     f"{_admiralty_pointer()}.")}
             posture = naval.derive_posture(raw) or ""
         if posture not in naval.POSTURES:
             return {"success": False, "message": (
                 "Give the Admiralty a posture, Sire, from its buttons on "
                 f"{_admiralty_pointer()}: Blockade the enemy (close the ports of every "
-                "at-war enemy our sail can outmatch) or Recall to home "
+                "at-war enemy our ships can outmatch) or Recall to home "
                 "waters.")}
 
         previous = rec.get("posture", "guard")
@@ -1010,7 +1042,11 @@ class NavalExecutor:
                 if not rec or int(rec.get("ships", 0) or 0) <= 0:
                     return {"success": False,
                             "message": "We have no fleet to sail, Sire."}
-                if naval.diversion_wait(world, actor) > 0:
+                # Row FUN, S16: with no hostile fleet the card quoted its
+                # odds, then refused on "Order the diversion" — it refuses
+                # here, in the resolver's own sentence, before any question.
+                if (naval.diversion_wait(world, actor) > 0
+                        or naval.diversion_hostile(world, actor) is None):
                     # SR-5c: the refusal names the wait, from the resolver's
                     # own sentence (one source).
                     return naval.resolve_diversion(world, actor)

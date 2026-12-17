@@ -988,12 +988,40 @@ def named_ground_phrase(command_lower: str,
 # cavalry in franche-comte" shrugged. The object must be troops; "get me a
 # report" is no levy. Flip lever: False restores the shrug.
 A_GET_ME_TROOPS_IS_A_LEVY = True
-_GET_ME_TROOPS_RE = re.compile(
-    r"\b(?:get|send|find|fetch)\s+(?:me|us)\s+(?:some\s+|more\s+|a\s+few\s+"
-    r"|fresh\s+|a\s+(?:few|couple\s+of)\s+)?(?:(?:\d[\d,]*|thousand|hundred)\s+)?"
+# (row FUN, S16: the quantity words may stack — "get me some more men" read
+# no levy while "get me more men" did.)
+_TROOPS_QUANTITY_SRC = (
+    r"(?:(?:some|more|a\s+few|fresh|extra|additional|new|a\s+couple\s+of)\s+){0,3}"
+    r"(?:(?:\d[\d,]*|thousand|hundred)\s+)?")
+_TROOPS_NOUN_SRC = (
     r"(?:infantry|cavalry|horse|horsemen|artillery|guns|men|troops|soldiers"
-    r"|recruits|foot|battalions?|squadrons?|batteries)\b",
-    re.IGNORECASE)
+    r"|recruits|foot|battalions?|squadrons?|batteries)")
+def _troops_levy_re(head: str):
+    """`head` (the verb and who the troops are for), then the troops asked
+    for. The two fragments are joined HERE, in locals: the addressee rule's
+    word list (`tools/gen_routed_order_words`) reads the verb-position words
+    of every pattern a routing branch names, and joined at the call sites it
+    took "some", "more", "cavalry" and "guns" for words an order begins on —
+    so "the cavalry, attack Mack" named nobody and a marshal nobody chose
+    fought (S16, found by the wider run of December 16)."""
+    asked = _TROOPS_QUANTITY_SRC + _TROOPS_NOUN_SRC + r"\b"
+    return re.compile(head + asked, re.IGNORECASE)
+
+
+_GET_ME_TROOPS_RE = _troops_levy_re(r"\b(?:get|send|find|fetch)\s+(?:me|us)\s+")
+
+
+def _gets_a_marshal_troops(command_lower: str, player_marshals) -> bool:
+    """Row FUN, S16 (December 16, 2026): "get Lannes some more men" — the same
+    levy, asked for one of OUR marshals by name — drew "I cannot parse this
+    order". The object is the man, then troops: "get Lannes to Bern" is a
+    march and "send Lannes a letter" no levy."""
+    alternation = _roster_alternation(player_marshals)
+    if not alternation:
+        return False
+    return bool(_troops_levy_re(
+        r"\b(?:get|send|find|fetch|give|bring)\s+(?:" + HONORIFIC + r")?(?:" + alternation + r")"
+        r"(?:['’]s\s+(?:corps|men|army|command|division))?\s+").search(command_lower))
 
 
 # SF-V9 (Score Finish Step 7 slice 5b): "get / have a <work> built" is the
@@ -1913,8 +1941,48 @@ THE_CABINET_VERBS_NEED_NO_ADDRESS = True
 # to attack Swabia", "the navy is to attack …" — the Admiralty's, never a
 # corps' attack (`_chain_read_action`).
 _FLEET_SUBJECT_RE = re.compile(
-    r"^\s*(?:(?:send|order|have|let|get|tell|direct|dispatch)\s+)?(?:the\s+|our\s+)?"
+    r"^\s*(?:(?:send|order|have|let|get|tell|direct|dispatch|use|command|instruct|move|sail|deploy)\s+)?"
+    r"(?:the\s+|our\s+|my\s+)?"
     r"(?:fleet|navy|ships|squadron|flotilla|admiralty|men-of-war|frigates)\b", re.IGNORECASE)
+# Row FUN, S16 (December 14, 2026 — DD0-19's siblings, found by FUN5-81's
+# sweep): the fleet as the INSTRUMENT of an attack — "attack Swabia with the
+# fleet" opened a pitched battle's card for Soult's corps, as did "use the
+# fleet to attack Swabia", "have my fleet attack Swabia" and "order my navy to
+# attack Mack" (the lead verbs and "my" above). One reader for the rule and
+# for the sea desk that stands in front of it (`fleet_is_told_to_attack`).
+_FLEET_INSTRUMENT_RE = re.compile(
+    r"\b(?:with|using)\s+(?:the\s+|our\s+|my\s+)?"
+    r"(?:fleet|navy|ships|squadron|flotilla|men-of-war|frigates)\b", re.IGNORECASE)
+
+
+def fleet_is_told_to_attack(command_lower: str) -> bool:
+    """DD0-19's rule, asked in one place: the line's subject (or the
+    instrument of its attack) is the FLEET, and it carries a verb of attack.
+    A fleet does not attack a province — the Admiralty's, never a corps'."""
+    return bool((_FLEET_SUBJECT_RE.match(command_lower)
+                 or _FLEET_INSTRUMENT_RE.search(command_lower))
+                and mentions_attack(command_lower))
+
+
+# Row FUN, S16 (December 15, 2026): "bring the fleet back to port" is the guard
+# posture in the player's own words (SF-CMD-1 W8, October 3) — and a week later
+# the march idiom "bring … back to …" (DD0-9) claimed it first: the reply was
+# "Which marshal shall march to Porto, Sire?". No pin held the line. A fleet
+# brought HOME or to PORT is the Admiralty's order, read before the march.
+_FLEET_HOME_RE = re.compile(
+    r"\b(?:fleet|navy|squadron|warships)\b.{0,24}"
+    r"\b(?:home|(?:back\s+)?(?:to|into|in)\s+(?:its\s+|their\s+|our\s+)?ports?)\b")
+_FLEET_OTHER_ERRAND_RE = re.compile(
+    r"\b(?:diversion|expedition|embark\w*|landing|feint|sortie|blockade)\b")
+
+
+def fleet_is_brought_home(command_lower: str) -> bool:
+    """The line brings the FLEET home or to port ("bring the navy back to
+    port", "call the fleet home") and names none of its other errands."""
+    return bool(_FLEET_HOME_RE.search(command_lower)
+                and not _FLEET_OTHER_ERRAND_RE.search(command_lower))
+
+
 _BARE_CABINET_VERB_RE = re.compile(
     r"^\s*(?:so\s+|and\s+|then\s+|now\s+|please\s+|let(?:'s| us)\s+)?"
     r"(?:propose|offer|suggest|negotiate|seek|request|ask|demand|insist\s+on|"
@@ -3662,6 +3730,29 @@ class LLMClient:
                 raw_command=original_text,
                 question=_points_question,
             )
+        # Row FUN, S16 (December 16, 2026): the same trap, one question on.
+        # "what are diplomatic points" — the bare name, no count asked —
+        # opened Talleyrand's assessment and moved the board. The glossary's
+        # (`state_desk`, the rule "dp"; "what is AP" is its twin).
+        from .state_desk import _norm as _desk_norm, _short_name_key
+        _short_name = _short_name_key(_desk_norm(original_text))
+        if _short_name:
+            return ParseResult(
+                matched=True,
+                command_type="tactical",
+                marshals=[],
+                action="status",
+                target=None,
+                ambiguity=5,
+                strategic_score=0,
+                interpretation=f"Question — what {_short_name.upper()} is",
+                confidence=0.9,
+                mode="mock",
+                key_source=self.key_source,
+                raw_command=original_text,
+                question={"kind": "rule", "subject": _short_name,
+                          "subject_type": "rule", "named": True},
+            )
 
         # SF-CMD-1 W3 (Oct 3, 2026): "reward Lannes" / "reward Marshal Ney"
         # — the Reward desk: the man's expectation and each instrument's
@@ -4122,8 +4213,7 @@ class LLMClient:
         # Soult's corps (the sixth blind set's real execution). A line whose
         # subject is the FLEET is the Admiralty's; a fleet does not attack a
         # province. Refused in words, nothing relayed.
-        if (not st.marshal and _FLEET_SUBJECT_RE.match(command_lower)
-                and mentions_attack(command_lower)):
+        if not st.marshal and fleet_is_told_to_attack(command_lower):
             return self._refusal_result(
                 original_text, "fleet_is_no_corps", "the fleet is not a corps",
                 detail={"clause": original_text.strip()})
@@ -4371,6 +4461,11 @@ class LLMClient:
               or _retreat_is_carried_on(command_lower)):
             action = "retreat"
         # Strategic MOVE_TO keywords → base action "move" (strategic parser upgrades)
+        # S16: a fleet brought home or to port is the Admiralty's order — read
+        # BEFORE the march, whose idiom "bring … back to …" took it for a
+        # march to Porto (`fleet_is_brought_home`).
+        elif fleet_is_brought_home(command_lower):
+            action = "set_fleet_posture"
         elif any(kw in command_lower for kw in [
             "fall back to",  # 6D-2: "fall back to Paris" is a move, not retreat
             "withdraw to",  # P8-3 FIX: "withdraw to Paris" is a move, not retreat
@@ -4460,7 +4555,12 @@ class LLMClient:
         # FA slice 7 (FA-N8 / FA-N24): both verbs anchor to the fleet — see
         # _lays_down_a_keel / _orders_the_diversion.
         elif (_lays_down_a_keel(command_lower)
-              or re.search(r'\b(build|raise|construct|launch|expand)\b.{0,20}\b(ship|ships|fleet|navy|sail|keel|keels)\b', command_lower)
+              # S16 (December 15, 2026): "build some warships" was answered
+              # "Specify a region. Example: 'build supply depot at Paris'" —
+              # the everyday words for a ship were not on the list.
+              # (S16, the yard: "build a navy yard in Corsica" and "a ship
+              # yard" laid a keel at Bordelais — a yard is a work, not a ship.)
+              or re.search(r'\b(build|raise|construct|launch|expand)\b.{0,20}\b(ship|ships|warship|warships|frigate|frigates|fleet|navy|sail|keel|keels)\b(?!\s*(?:yards?|base)\b)', command_lower)
               or "build the fleet" in command_lower):
             action = "build_fleet"
         elif (_orders_the_diversion(command_lower)
@@ -4503,7 +4603,11 @@ class LLMClient:
               or "home waters" in command_lower
               # DD0-9: "the navy should sortie"
               or _idioms.fleet_sortie(command_lower)
-              or (re.search(r'\bfleet\b', command_lower)
+              # S16 (December 15, 2026): the same order with the fleet's other
+              # everyday names. "bring the navy home" was not understood, and
+              # "Bring the navy back to port" asked "Which marshal shall march
+              # to Porto, Sire?".
+              or (re.search(r'\b(?:fleet|navy|squadron|warships)\b', command_lower)
                   # SF-CMD-1 W8 (Oct 3, 2026): "bring the fleet home" /
                   # "bring the fleet back to port" — the guard posture.
                   and re.search(r'\b(guard|recall|port|station|home|back)\b', command_lower))):
@@ -4586,7 +4690,9 @@ class LLMClient:
                            command_lower)
               # SF-V9 (Score Finish Step 7 slice 5b): "get me some cavalry in
               # franche-comte" — the levy asked for in plain words.
-              or (A_GET_ME_TROOPS_IS_A_LEVY and _GET_ME_TROOPS_RE.search(command_lower))):
+              or (A_GET_ME_TROOPS_IS_A_LEVY and _GET_ME_TROOPS_RE.search(command_lower))
+              # Row FUN, S16: "get Lannes some more men" — the levy for a named man.
+              or (A_GET_ME_TROOPS_IS_A_LEVY and _gets_a_marshal_troops(command_lower, player_marshals))):
             action = "recruit"
             # What arm the player ASKED for (feeds the soft-correction message
             # in _execute_recruit). Single-sourced in backend/ai/recruit_arm.py

@@ -223,19 +223,24 @@ def sails(world, nation: str, sea: SeaArg, seas_map: Optional[dict] = None) -> b
 
 
 def sea_strength(world, nation: str, sea: SeaArg, against: str,
-                 seas_map: Optional[dict] = None) -> float:
+                 seas_map: Optional[dict] = None, leaving: Iterable[str] = ()) -> float:
     """`nation`'s side's fighting strength in `sea` against `against`: its own
     fleet if it sails that sea, each co-belligerent ally or vassal that does
-    at 0.8 (`naval.combined_effective`, read sea by sea)."""
+    at 0.8 (`naval.combined_effective`, read sea by sea). `leaving`: courts
+    read as if at peace with `against` (`peace_that_opens`)."""
     from backend.game_logic import naval
-    return naval.combined_effective(world, nation, against, sea=sea, seas_map=seas_map)
+    return naval.combined_effective(world, nation, against, sea=sea, seas_map=seas_map,
+                                    leaving=leaving)
 
 
 def commander_of(world, sea: Optional[str], against: str,
-                 seas_map: Optional[dict] = None) -> Tuple[Optional[str], float]:
+                 seas_map: Optional[dict] = None,
+                 leaving: Iterable[str] = ()) -> Tuple[Optional[str], float]:
     """The enemy of `against` with the most fighting strength in `sea` (its
     side pooled), and that figure; (None, 0.0) when no enemy sails it. A tie
-    goes to the name first in the alphabet (a stable reading)."""
+    goes to the name first in the alphabet (a stable reading). `leaving`:
+    courts read as if they had made peace with `against` — none holds the
+    sea, none pools beside another (`peace_that_opens`)."""
     from backend.game_logic import naval
     seas_map = seas_map if seas_map is not None else fleet_seas_map(world)
     best: Optional[str] = None
@@ -243,14 +248,150 @@ def commander_of(world, sea: Optional[str], against: str,
     for nation, _rec in naval.iter_fleets(world):
         if nation == against or not against or not world.is_at_war(nation, against):
             continue
+        if leaving and nation in leaving:
+            continue
         if not sails(world, nation, sea, seas_map):
             continue
-        value = sea_strength(world, nation, sea, against, seas_map)
+        value = sea_strength(world, nation, sea, against, seas_map, leaving)
         if value <= 0:
             continue
         if value > best_v or (value == best_v and best is not None and nation < best):
             best, best_v = nation, value
     return best, best_v
+
+
+# ── FUN5-81: what opens a closed sea — peace, and how far building is ────────
+# The user's play of FUN-5 (December 14, 2026): over a closed strait he asked
+# "how do you move navy to strait". Nothing on the board moves a fleet: the
+# hover now says so, names the peace that opens the sea, and says how many
+# ships building alone would take.
+
+_KEELS_CAP = 5000   # a guard on the count's loop; no board comes near it
+
+
+def peace_that_opens(world, mover: str, sea: Optional[str],
+                     seas_map: Optional[dict] = None) -> List[str]:
+    """The courts whose peace with `mover` opens `sea`'s straits, in order:
+    the court that holds it, then whoever would hold it once that court had
+    made peace, until `mover`'s side is no longer the weaker there. The
+    strait rule's own figures with the courts named counted out (`leaving`)
+    — the board is not touched. Empty when no enemy holds the sea."""
+    seas_map = seas_map if seas_map is not None else fleet_seas_map(world)
+    gone: List[str] = []
+    while len(gone) < 64:
+        commander, theirs = commander_of(world, sea, mover, seas_map, leaving=gone)
+        if commander is None:
+            break
+        if theirs <= sea_strength(world, mover, sea, commander, seas_map) + _TIE:
+            break
+        gone.append(commander)
+    return gone
+
+
+def building_to_open(world, mover: str, sea: Optional[str], commander: Optional[str],
+                     seas_map: Optional[dict] = None,
+                     watch: Optional[float] = None) -> Optional[Tuple[int, int]]:
+    """How far building is: (ships, turns) — the new ships `mover` must lay
+    down, at the most its yards build a turn, before its side matches the
+    holder's fighting strength in `sea` (a tie is open), and the turns that
+    takes. Played out by the yards' and the crews' own rules, turn by turn:
+    the turn's keels, each come aboard green (`naval.keel_fold`; one a turn
+    while a blockade holds, else two), then the turn's change to the crews'
+    readiness (`naval.readiness_step` — a blockade wears them down to 50;
+    free of it they drill up to `naval.readiness_ceiling`). The blockade is
+    asked each turn of the fleet as it then stands (`naval.blockade_holds`):
+    a fleet built large enough is no longer blockaded.
+
+    What is read as it stands today and held so: every OTHER fleet — the
+    holder's, our allies', the watch on our ports.
+
+    None when no keel of `mover`'s counts in `sea`: it keeps no navy, or its
+    fleet does not sail that sea. (0, 0) when its side is not the weaker.
+    `watch`: a caller that has read `naval.blockade_watch` already hands it
+    in (a pass over the fleets)."""
+    from backend.game_logic import naval
+    own = naval.get_fleet(world, mover)
+    if own is None or not commander or not sails(world, mover, sea, seas_map):
+        return None
+    theirs = sea_strength(world, commander, sea, mover, seas_map)
+    allies = (sea_strength(world, mover, sea, commander, seas_map)
+              - naval.effective_strength(own))
+    ships, readiness = int(own.get("ships", 0) or 0), int(own.get("readiness", 0) or 0)
+
+    def strength() -> float:
+        return ships * readiness / 100.0
+
+    def short() -> bool:
+        return theirs > allies + strength() + _TIE
+
+    if not short():
+        return 0, 0
+    watch = float(naval.blockade_watch(world, mover) if watch is None else watch)
+    others: Optional[Dict[str, float]] = None   # the fleets' strengths, read once if needed
+    laid = turns = 0
+    while laid < _KEELS_CAP:
+        turns += 1
+        built = 0
+        while built < (naval.SHIP_BUILD_RATE_BLOCKADED
+                       if naval.blockade_holds(watch, strength())
+                       else naval.SHIP_BUILD_RATE):
+            ships, readiness = naval.keel_fold(ships, readiness)
+            laid += 1
+            built += 1
+            if not short():
+                return laid, turns
+        if naval.blockade_holds(watch, strength()):
+            readiness = naval.readiness_step(readiness, True, 0)
+        else:
+            if others is None:
+                others = {n: naval.effective_strength(r) for n, r in naval.iter_fleets(world)}
+            others[mover] = strength()
+            readiness = naval.readiness_step(
+                readiness, False, naval.readiness_ceiling(world, mover, others))
+        if not short():
+            return laid, turns
+    return laid, turns
+
+
+def _courts(names: List[str]) -> str:
+    """'Britain', 'Britain and Russia', 'Britain, Russia and the Ottoman
+    Empire' — each court as it stands inside a sentence."""
+    from backend.display_names import display_nation_in_sentence
+    shown = [display_nation_in_sentence(n) for n in names]
+    if len(shown) <= 1:
+        return "".join(shown)
+    return ", ".join(shown[:-1]) + " and " + shown[-1]
+
+
+def building_words(world, mover: str, sea: Optional[str], commander: Optional[str],
+                   seas_map: Optional[dict] = None) -> str:
+    """How far building is, in words — "about 116 more ships to match them —
+    about 116 turns, as our yards build 1 a turn while we are blockaded (a
+    blockade also wears our crews down to 50% ready)". "" when no keel of
+    ours counts in `sea` (`building_to_open` is None) or none is needed."""
+    from backend.game_logic import naval
+    own = naval.get_fleet(world, mover)
+    if own is None or not commander or not sails(world, mover, sea, seas_map):
+        return ""
+    watch = naval.blockade_watch(world, mover)
+    found = building_to_open(world, mover, sea, commander, seas_map, watch)
+    if not found or not found[0]:
+        return ""
+    need, turns = found
+    # "about" once it takes more than a turn: the board moves while the keels
+    # are laid, and the count holds today's (the docstring above)
+    about = "about " if turns > 1 else ""
+    blockaded = naval.blockade_holds(watch, naval.effective_strength(own))
+    rate = int(naval.SHIP_BUILD_RATE_BLOCKADED if blockaded else naval.SHIP_BUILD_RATE)
+    pace = f"our yards build {rate} a turn"
+    if blockaded:
+        pace += " while we are blockaded"
+        floor = int(naval.READINESS_BLOCKADE_FLOOR)
+        if int(own.get("readiness", 0) or 0) > floor:
+            # the count above holds it: the rot to the floor is played out
+            pace += f" (a blockade also wears our crews down to {floor}% ready)"
+    return (f"{about}{need} more ship{'' if need == 1 else 's'} to match them — "
+            f"{about}{turns} turn{'' if turns == 1 else 's'}, as {pace}")
 
 
 def _fleet_words(nation: Optional[str]) -> str:
@@ -401,6 +542,17 @@ def _pooled_seas(world, nation: str, player: Optional[str],
     return out
 
 
+def seas_listed(sailed: Iterable[str]) -> str:
+    """'the Atlantic and the North Sea, and the Mediterranean' — the seas in
+    `sailed`, in the map's order, a comma before the last "and" (one sea's own
+    name holds an "and"). '' for none."""
+    wanted = {str(s) for s in sailed}
+    names = [sea_name(s) for s in ALL_SEAS if s in wanted]
+    if not names:
+        return ""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + ", and " + names[-1]
+
+
 def fleet_counts_line(world, nation: str, rec: dict,
                       seas_map: Optional[dict] = None, player: Optional[str] = None) -> str:
     """A fleet's hover: its fighting strength (ships times readiness, the
@@ -434,26 +586,31 @@ def fleet_counts_line(world, nation: str, rec: dict,
     if not sailed:
         return head + " It counts in no sea: it holds no dockyard."
     names = [sea_name(s) for s in ALL_SEAS if s in sailed]
-    # a comma before the last "and": "the Atlantic and the North Sea, and the
-    # Mediterranean" — one sea's own name holds an "and"
-    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + ", and " + names[-1]
+    listed = seas_listed(sailed)
     stations = any(str(s) in ALL_SEAS for s in (rec.get("stations") or []))
     whose = "the seas of its dockyards and its stations" if stations else "the seas of its dockyards"
     # the reason first, then the list (the press: "…and the Black Sea, the
     # seas of its dockyards" read as a fourth sea)
-    return f"{head} It counts only in {whose}: {listed}."
+    # Row FUN, S16 (FUN5-81): the piece stands at one yard and its hover
+    # named a "Station" — the user asked how to move it to a strait. It is
+    # never moved: it counts whole in each of its seas, all at once.
+    never = (" A fleet is never moved: it counts there in full." if len(names) == 1
+             else " A fleet is never moved: it counts in full in each of them at once.")
+    return f"{head} It counts only in {whose}: {listed}.{never}"
 
 
 # ── the strait rule ───────────────────────────────────────────────────────
 
 def strait_verdict(world, mover: str, from_region: str, to_region: str,
-                   base: dict, seas_map: Optional[dict] = None) -> dict:
+                   base: dict, seas_map: Optional[dict] = None,
+                   words: bool = True) -> dict:
     """The strait rule: closed to `mover` while its enemies have more
     fighting strength in the strait's sea than its side does. The result
     keeps every key of `naval.crossing_check`'s (`allowed` the only one a
     gate reads) and adds `kind`, `sea`, `sea_name`, `strait`, `commander`,
     `ours` and `theirs`; `line` says the verdict in plain words, open or
-    closed (the hover); `message` is the refusal, with the ways through."""
+    closed (the hover); `message` is the refusal, with the ways through
+    (`words=False`, a gate that reads `allowed` alone: the line only)."""
     strait = strait_at(world, from_region, to_region) or {}
     sea = str(strait.get("sea") or "") or None
     name = str(strait.get("name") or "the strait")
@@ -478,8 +635,9 @@ def strait_verdict(world, mover: str, from_region: str, to_region: str,
         return out
     out.update({"allowed": False, "verdict": "shut"})
     out["line"] = strait_closed_line(name, sea, commander, theirs, ours)
-    out["message"] = (out["line"] + " "
-                      + strait_ways_through(world, mover, name, sea, commander, seas_map))
+    out["message"] = out["line"]
+    if words:
+        out["message"] += " " + strait_ways_through(world, mover, name, sea, commander, seas_map)
     return out
 
 
@@ -522,46 +680,108 @@ def strait_short(open_: bool, sea: Optional[str], commander: Optional[str]) -> s
 
 
 def strait_ways_through(world, mover: str, name: str, sea: Optional[str],
-                        commander: Optional[str], seas_map: dict) -> str:
-    """The closed strait's ways through, each one true on this board: take
-    their yards on that sea (when yards, not a station, put them there),
-    build at our own yard on it, win an ally whose fleet sails it."""
+                        commander: Optional[str], seas_map: dict,
+                        by_sea: Optional[dict] = None) -> str:
+    """The closed strait's ways through, each one true on this board: make
+    peace with the court (or courts) whose fleet holds the sea, take their
+    yards on it (when yards, not a station, put them there), build — at the
+    yard THE ADMIRALTY's button names — or take a yard on it, win an ally
+    whose fleet sails it.
+
+    Row FUN, S16 (FUN5-81, December 14, 2026 — the user's play: "how do you
+    move navy to strait"): it says first that a fleet is never moved and
+    whether ours sails this sea already; it names ONE yard, the keel
+    button's (`naval.keel_yard` — it named the yards on the strait's own sea,
+    Provence, while the button said Bordelais); it names the peace that
+    opens it (`peace_that_opens`); and it ends on how far building is
+    (`building_words`: the ships to match them, the yards' rate).
+
+    Everything after the first sentence is the SEA's, not the strait's
+    (`_sea_ways`); `by_sea` is a caller's memo for it — the four straits of
+    the Mediterranean read it once (`strait_rows`)."""
+    key = (sea, commander)
+    if by_sea is not None and key in by_sea:
+        tail = by_sea[key]
+    else:
+        tail = _sea_ways(world, mover, sea, commander, seas_map)
+        if by_sea is not None:
+            by_sea[key] = tail
+    return f"An army crosses {name} only while no enemy fleet holds its sea. {tail}"
+
+
+def _sea_ways(world, mover: str, sea: Optional[str], commander: Optional[str],
+              seas_map: Optional[dict]) -> str:
+    """`strait_ways_through` after its first sentence: the ways to open the
+    straits of `sea`, held against `mover` by `commander`."""
     from backend.game_logic import naval
     yards = naval.all_dockyard_provinces(world)
+    peace = peace_that_opens(world, mover, sea, seas_map)
+    keel_at = naval.keel_yard(world, mover)
+    one_fleet = "a ship built at any of our dockyards joins the one fleet"
+    building = building_words(world, mover, sea, commander, seas_map)
     ways: List[str] = []
     if _counts_everywhere(world):
         # FUN5-72 (the review of December 12): the seam down, every fleet
         # counts in every sea — a yard taken stops no fleet sailing anywhere,
         # and any yard of ours builds for this sea (`naval._shut_remedy`'s rule).
-        ours = sorted(y for y in yards if naval._controller(world, y) == mover)
-        if ours:
-            shown = " or ".join(ours) if len(ours) <= 3 else ", ".join(ours[:3]) + " or another of our yards"
-            ways.append(f"build warships at {shown} ({naval.SHIP_COST} gold a ship)")
+        if keel_at:
+            ways.append(f"build warships at {keel_at} ({naval.SHIP_COST} gold a ship) — "
+                        f"{one_fleet}" + (f": {building}" if building else ""))
         else:
             ways.append("take a dockyard, to build warships at")
+        if peace:
+            ways.append(f"make peace with {_courts(peace)}")
         ways.append("win an ally with a fleet")
-        return (f"An army crosses {name} only while no enemy fleet holds its sea. To open it, "
-                + "; or ".join(ways) + ".")
+        return "To open it, " + "; or ".join(ways) + "."
+    own = naval.get_fleet(world, mover)
+    ours_sail = own is not None and sails(world, mover, sea, seas_map)
+    own_strength = naval.effective_strength(own) if own else 0.0
+    never = "A fleet is never moved: it sails every sea where its country holds a dockyard"
+    if own is None:
+        moved = f"{never}, and we keep no navy."
+    elif not ours_sail:
+        moved = f"{never}, and we hold none on {sea_name(sea)}."
+    elif own_strength <= 0:
+        moved = f"{never}, and ours would sail {sea_name(sea)}, but we have no ships."
+    else:
+        moved = f"{never}, and ours sails {sea_name(sea)} already."
+    if peace:
+        ways.append(f"make peace with {_courts(peace)}")
     theirs = sorted(y for y in yards if naval._controller(world, y) == commander
                     and sea in seas_of_province(world, y))
     stationed = sea in {str(s) for s in ((naval.get_fleet(world, commander or "") or {})
                                          .get("stations") or [])}
-    ours = sorted(y for y in yards if naval._controller(world, y) == mover
-                  and sea in seas_of_province(world, y))
     if theirs and not stationed:
         names = " and ".join(theirs) if len(theirs) <= 2 else ", ".join(theirs)
         ways.append(f"take {names} — {'its dockyard' if len(theirs) == 1 else 'their dockyards'} "
                     f"on {sea_name(sea)} — and that fleet no longer sails there")
-    if ours:
+    last = ""
+    if ours_sail and keel_at:
         # FUN5-37: the price beside the way (M3's reader: "build warships
         # at Provence" said nothing of what it costs)
-        ways.append(f"build warships at {' or '.join(ours)} ({naval.SHIP_COST} gold a ship)")
-    else:
-        ways.append(f"take a dockyard on {sea_name(sea)}: our ships count only in the "
-                    f"seas of our own dockyards")
+        ways.append(f"build warships at {keel_at} ({naval.SHIP_COST} gold a ship) — {one_fleet}")
+        if building:
+            last = f" Building alone needs {building}."
+    elif own is not None and not ours_sail:
+        ways.append(f"take a dockyard on {sea_name(sea)}, and our fleet sails it too")
+        # Row FUN, S16 (the user: "assure ships have ui for all actions"): the
+        # yard of our own first — raised, rising or to repair — where a
+        # province of ours lies on that sea (`naval.yard_way_on`). "Take" one
+        # was the only way named; THE ADMIRALTY's button raises it.
+        yard = naval.yard_way_on(world, mover, sea)
+        if yard:
+            ways[-1] = f"{yard}, or {ways[-1]}"
+        last = (f" Building {'warships ' if yard else ''}alone will not open it: our "
+                f"ships count on {sea_name(sea)} "
+                f"only once we hold a dockyard there")
+        if own_strength > 0 and commander:
+            held = sea_strength(world, commander, sea, mover, seas_map)
+            would = sea_strength(world, mover, sea, commander, seas_map) + own_strength
+            t, o = _figures(held, would)
+            last += f" (they would count {o} to their {t} today)"
+        last += "."
     ways.append(f"win an ally whose fleet sails {sea_name(sea)}")
-    return (f"An army crosses {name} only while no enemy fleet holds its sea. To open it, "
-            + "; or ".join(ways) + ".")
+    return f"{moved} To open it, " + "; or ".join(ways) + "." + last
 
 
 def strait_rows(world, nation: str, seas_map: Optional[dict] = None) -> List[dict]:
@@ -572,13 +792,15 @@ def strait_rows(world, nation: str, seas_map: Optional[dict] = None) -> List[dic
     from backend.game_logic import naval
     seas_map = seas_map if seas_map is not None else fleet_seas_map(world)
     rows: List[dict] = []
+    by_sea: dict = {}   # FUN5-81: a sea's ways, read once for all its straits
     for strait in all_straits(world):
         a, b = strait["between"]
         base = {"allowed": True, "verdict": "open", "coverer": None, "coverage": 0.0,
                 "mover_effective": 0.0, "ratio": None, "floor": 1.0, "window": False,
                 "message": ""}
         if naval.has_naval_layer(world) and the_straits_are_crossed_like_rivers():
-            v = strait_verdict(world, nation, a, b, base, seas_map)
+            # the row carries its ways apart (below): the verdict's words once
+            v = strait_verdict(world, nation, a, b, base, seas_map, words=False)
         else:
             v = naval.crossing_check(world, nation, a, b)
             v.setdefault("line", "")
@@ -588,7 +810,7 @@ def strait_rows(world, nation: str, seas_map: Optional[dict] = None) -> List[dic
         ways = ""
         if not open_ and naval.has_naval_layer(world) and the_straits_are_crossed_like_rivers():
             ways = strait_ways_through(world, nation, strait["name"], strait["sea"],
-                                       commander or None, seas_map)
+                                       commander or None, seas_map, by_sea)
         rows.append({"name": strait["name"], "link_a": a, "link_b": b,
                      "sea": strait["sea"], "sea_name": sea_name(strait["sea"]),
                      "icon": list(strait["icon"]), "verdict": verdict, "open": open_,

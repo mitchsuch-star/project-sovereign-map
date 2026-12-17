@@ -106,7 +106,7 @@ def _observation(result: dict, player_side: Optional[str]) -> str:
     """The Admiralty's verdict, typed last like Berthier's. States what the
     action COST in the currency the player spends — hulls and the sea."""
     winner, loser = result["winner"], result["loser"]
-    from backend.display_names import display_nation, nation_adjective
+    from backend.display_names import display_nation, nation_adjective, plural
     w_lost = sum((result["losses"].get(winner) or {}).values())
     l_lost = sum((result["losses"].get(loser) or {}).values())
     if result["decisive"]:
@@ -115,7 +115,7 @@ def _observation(result: dict, player_side: Optional[str]) -> str:
     else:
         head = (f"{display_nation(winner)} has the better of it, but the "
                 f"{nation_adjective(loser)} squadrons draw off in order")
-    tail = f" — {l_lost} sail lost against {w_lost}."
+    tail = f" — {plural(int(l_lost), 'ship')} lost against {int(w_lost)}."
     if player_side is None:
         return head + tail
     if (player_side == "winner"):

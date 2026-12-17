@@ -1926,6 +1926,11 @@ def _reading_of(out, world, parsed: Dict, text: str, reading: str, unbound_addre
             report(exc, "parse_preview._reading_of: the unbound addressee")
         if phrase:
             return _unknown_reading(out, str(phrase), text, view)
+    # Row FUN, S16: an order to the Admiralty is the fleet's, no marshal's.
+    if action in _ADMIRALTY_ORDERS:
+        fleets = _admiralty_reading(out, world, command, text, marshal_name)
+        if fleets is not None:
+            return fleets
     # A typed attack's object is read off the raw words, as the executor's
     # seam reads it, before its parsed target ("Ney, attack Kutuzoq": the
     # parse corrects the slip, the seam asks in his word).
@@ -2036,6 +2041,78 @@ def _reading_of(out, world, parsed: Dict, text: str, reading: str, unbound_addre
         with _day.quoting_a_word():
             return _order_reading(out, world, view, parsed, reading if reading != text else text)
     return _order_reading(out, world, view, parsed, reading if reading != text else text)
+
+
+# ── the Admiralty's orders ──────────────────────────────────────────────────
+# Row FUN, S16 (the user's "assure ships have ui for all actions"): the typed
+# "blockade the enemy", "bring the navy home" and "order the diversion" read
+# "No marshal named — Berthier picks or asks", and "Ney, blockade Britain"
+# read "Ney · set the fleet's posture Britain · 1 action" where `/command`
+# refuses it. No marshal carries an order to the fleet: the reading says what
+# the fleet will do and its price, or the free refusal `/command` gives — the
+# `naval_executor`'s own gates in its own order (the census in
+# `tests/test_s16_every_ship_action_has_a_button.py` holds the two together).
+_ADMIRALTY_ORDERS = frozenset({"set_fleet_posture", "naval_diversion", "build_fleet"})
+_FLEET_POSTURE_HEADS = {"blockade": "The fleet · blockade the enemy",
+                        "guard": "The fleet · back to home waters"}
+_FLEET_ALREADY = {"blockade": "The fleet is on blockade already",
+                  "guard": "The fleet is in home waters already"}
+
+
+def _admiralty_reading(out: Dict[str, Any], world, command: Dict, text: str,
+                       marshal_name: str) -> Optional[Dict[str, Any]]:
+    """The reading of an order to the Admiralty, or None where the older
+    reading stands (a keel is an administrative act: its row is the admin
+    reading's, and the Emperor's own when he is named). Nothing is written."""
+    from backend.commands import naval_executor as _ne
+    from backend.game_logic import naval
+    action = str(command.get("action") or "")
+    player = getattr(world, "player_nation", "France")
+    if marshal_name and _ne._admiralty_misaddressed(command, world, player, "") is not None:
+        return _refusal_reading(
+            out, f"The fleet takes its orders from you, not from {humanize_entity_name(marshal_name)}")
+    if action == "build_fleet":
+        return None
+    if action == "naval_diversion" and not naval.has_naval_layer(world):
+        return _refusal_reading(out, "This campaign has no fleets")
+    fleet = naval.get_fleet(world, player)
+    if not fleet or int(fleet.get("ships", 0) or 0) <= 0:
+        return _refusal_reading(out, "We keep no fleet to give orders to")
+    ap = int(world.get_action_cost(action))
+    priced = dict(ap=ap, pool="military", ap_left=int(getattr(world, "actions_remaining", 0) or 0))
+    if action == "naval_diversion":
+        wait = naval.diversion_wait_sentence(world, player)
+        if wait:
+            return _refusal_reading(out, wait[:1].upper() + wait[1:])
+        if naval.diversion_hostile(world, player) is None:
+            return _refusal_reading(out, "There is no enemy fleet to draw away")
+        out.update(priced)
+        return _simple(out, "order", ("head", "The fleet · the Grand Diversion"),
+                       ("warn", "asks first — with its odds and what a failure costs"),
+                       ("cost", f"{_cost_text(ap, 'military', False)} if confirmed"))
+    # The posture: the structured field first, then the words — the executor's
+    # own readers (`naval.sentence_is_an_order`, `naval.derive_posture`).
+    raw = str(command.get("raw_input") or command.get("original_command")
+              or command.get("raw_command") or text or "")
+    posture = str(command.get("posture") or "").strip().lower()
+    worded = posture not in naval.POSTURES and bool(raw.strip())
+    if worded:
+        target = command.get("target")
+        if isinstance(target, str) and target and (
+                target in (getattr(world, "regions", {}) or {})
+                or target in (getattr(world, "marshals", {}) or {})):
+            return _refusal_reading(
+                out, f"A fleet cannot invest {humanize_entity_name(target)} — to take a place, march on it")
+        if not naval.sentence_is_an_order(raw):
+            return _refusal_reading(out, "That is a report, not an order — nothing goes to the fleet")
+        posture = naval.derive_posture(raw) or ""
+    if posture not in naval.POSTURES:
+        return _refusal_reading(out, "Name the fleet’s station — blockade the enemy, or home waters")
+    if worded and posture == str(fleet.get("posture", "guard")):
+        return _refusal_reading(out, _FLEET_ALREADY[posture])
+    out.update(priced)
+    return _simple(out, "order", ("head", _FLEET_POSTURE_HEADS[posture]),
+                   ("cost", _cost_text(ap, "military", ap == 0)))
 
 
 def _staff_book_reading(out: Dict[str, Any], world, action: str, text: str) -> Dict[str, Any]:

@@ -56,7 +56,11 @@ _FORBIDDEN_TAIL_RE = re.compile(
     r"(?:\s*[,;]\s*(?:and\s+)?(?:then\s+)?|\s+and\s+(?:then\s+)?|\s+then\s+)"
     r"(?P<verb>recruit|raise\s+(?:\d|troops|men|infantry|cavalry|levies|a\s+levy)|levy|conscript|"
     r"build|construct|repair|buy|purchase|spend|negotiate)\b[^.;!?]*", re.IGNORECASE)
-FORBIDDEN_ACTIONS = frozenset({"recruit", "build", "repair", "purchase_levy", "recruit_marshal"})
+# (Row FUN, S16: `build_fleet` — "Napoleon, build ships" is the keel itself,
+# no tail; the typed line was held with "'build ships' — a marshal's order
+# marches…" though the Emperor is the Admiralty's master.)
+FORBIDDEN_ACTIONS = frozenset({"recruit", "build", "repair", "purchase_levy", "recruit_marshal",
+                               "build_fleet"})
 WHY_NOT_A_MARSHALS = ("a marshal's order marches, holds, chases or supports; "
                       "give that order by itself")
 

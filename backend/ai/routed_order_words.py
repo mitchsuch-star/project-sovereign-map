@@ -387,6 +387,7 @@ ROUTED_ORDER_WORDS = frozenset({
     'wait',
     'want',
     'war',
+    'warships',
     'what',
     'where',
     'wipe',

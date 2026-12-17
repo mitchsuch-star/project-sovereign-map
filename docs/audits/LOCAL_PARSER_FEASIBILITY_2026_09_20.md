@@ -440,3 +440,98 @@ The done-when above is MET and exceeded: same utterance, boards one battle apart
 ### §8 L-D LANDING RECORD ✅ LANDED September 26, 2026 (Score Mandate Chunk 3's remaining slice — approved by the user September 26, 2026 (evening))
 
 The §6.4 `done_when` is MET on all four: (1) under LLM_MODE=mock the seven rows produce aggressive / cautious / ask per the authored personality (and the two untested verbs, `do something about` and `attend to`, too); (2) `Soult, deal with Mack` still asks and `Ney, attack Mack` is identical lever up and down; (3) the docstring's own incidental example, `Ney, deal with the attack on Mack`, still asks — `test_keyword_bearing_delegation_still_degrades_to_ask_in_mock` stayed green, so the DelegationMatch was the right witness; (4) four pins flipped consciously and named in the commit. `test_mock_mode_parse_is_never_resolved` and `test_router_and_guardrail_e_untouched` stayed green — the fix went in at the witness, not the predicate. The local model's single justification (§6.1) is closed without a model; L-0 + L-2 stay conditional on a played gap. Full record `docs/COMMAND_ROBUSTNESS_SPEC.md` §12.14; rules `docs/SYSTEMS_REFERENCE.md` §72.6.
+
+
+### §9 THE DECEMBER 2026 MEASURES (row FUN, S16) — a local model on this machine, for orders and for plain questions
+
+Two measures, each with its bar written before any line was run. Both used
+qwen3:8b through Ollama on the user's own PC (an RTX 3060 with 12 GB). The raw
+lines, scripts, replies and the judges' sheets are outside git, in the project
+folder `.claude/s16_notes/`. **Neither measure recommends a build.**
+
+**§9.1 Orders (December 15).** 126 blind lines, 70 of them orders. The bar and
+the full figures are in `docs/audits/FUN_DOORS_2026_12_15.md` (Part 3 and the
+close of Part 2). In short: with a short prompt and a closed list of 13 orders
+the model read 70 of 70 (middle 0.56 s, slow tail 0.64 s, no question turned
+into an order). The game's own keyless reader read 61 of 70. The bar asked for
+the game's reader to fail at least 15 in 100 before a build is worth it; it
+failed 12.9 in 100, so **the bar was MISSED**, and four of its nine misses were
+navy wordings that S16 then fixed in the reader itself. Dropped into the game's
+own prompt unchanged the model did badly (29 of 70, and 35 lines that were not
+orders became orders): a local mode would be a build with its own prompt, not a
+switch.
+
+**§9.2 Plain questions (December 16).** The bar is
+`.claude/s16_notes/local_model_questions_bar.md`, written before the set
+existed.
+
+*The set.* 100 lines written blind by two helpers who saw only a description of
+the game and the names on the opening board: 60 questions about the board, 25
+"how do I" / "what is" questions, 15 controls (jokes, chat, things the game has
+no answer for). Three lines are the two writers' own repeats; none was dropped.
+
+*The two arms.* TODAY: every line said to the real game (the shipped 1805
+opening, the keyless reader, the real `/command` road). THE MODEL: asked only
+for the lines today's reader shrugged. It was given the line, the names on the
+board and a closed menu of the answers the game already has, each a plain
+question with a blank ("how strong is <court>", "where is <marshal>"); it
+returned one entry with its blank filled, or "none", and the game then answered
+that question itself — the model never wrote a fact. The menu was checked
+first: of 39 entries the game answered 37; "who threatens me" and "what is fog
+of war" were taken off the menu because the game itself shrugs at them. Two
+readers who saw only a line and a reply, never which arm it came from, judged
+each reply ANSWERED, PARTLY or NOT (they agreed on 70 of 73).
+
+| Count | What it is | Result | Bar | |
+|---|---|---|---|---|
+| Q0 | today's reader on the 85 real questions | answered 43, partly 6, judged NOT 3, shrugged 33 | — | |
+| (e) | it must matter: real questions left without an answer | 36 of 85 = 42 in 100 | at least 20 in 100 | MET |
+| Q1 | rescue: shrugged real questions the model's route answered | 7 of 33 = 21 in 100 (partly 10, wrong 2, left as a shrug 14) | at least 50 in 100 | **MISSED** |
+| Q2 | harm: lines routed to an answer to a question nobody asked | 3 of 47 = 6 in 100 | at most 10 in 100 | MET |
+| Q3 | controls routed to an answer | 1 of 14 | at most 2 | MET |
+| Q4 | the clock, warm | middle 0.31 s, slow tail 0.39 s | 3.0 s / 5.0 s | MET |
+
+Answered in full: today 43 of 85 (51 in 100); with the model 50 of 85 (59 in
+100). The three harms: "any forts in rhineland" answered as "what is a fort",
+"give me infinite gold" answered with the treasury, "how close is vienna"
+answered as "what is in Vienna".
+
+**The verdict, by the bar's own rule: the rescue bar is missed, so a local model
+is not recommended for questions on this evidence.** It is quick and it does
+little harm, but a menu of the game's present answers cannot rescue a question
+the game has no answer for, and most of the rest needed no model at all.
+
+**§9.3 What the measure really found, and what S16 did with it.** The finding
+is about the game's own reader: it answered in full only half of 85 fresh plain
+questions. The 33 it shrugged at were sorted by hand:
+
+- **For most a desk already had the answer under another wording** — a missing
+  apostrophe ("whats my goal", "why cant I attack"), a place after a name
+  ("what's Massena doing in Italy"), a terse form ("Lannes strength?"), an
+  everyday phrasing ("which marshals are idle", "what threatens Paris", "how
+  close is Vienna", "do I have enough money", "anyone angry at me?"). These
+  were wired in S16 with no model: `backend/ai/dd0_rewrites.py`
+  (`repair_question_contractions`, `rewrite_plain_question`) and three small
+  widenings in `backend/ai/state_desk.py`; the pins are
+  `tests/test_s16_the_typed_line_answers.py::TestTheBlindSetsWordings`.
+  The same 33 lines said to the game again after the fix
+  (`.claude/s16_notes/q_resay.py`): 22 now get an answer and 11 do not (10 a
+  shrug, 1 a failed reading) — and those 11 are exactly the lines of the rows
+  filed below. That count is NOT a measure — the lines were used to make the
+  fix, so the set is no longer blind for today's reader, and nobody judged
+  the new replies. A new measure needs fresh lines; it is Session FUN-6's
+  done-when.
+- **The rest need an answer WRITTEN**, and are filed at Session FUN-6 as
+  S16-10 … S16-16 (`docs/BUG_FIXES.md`), each with a strict-xfail test: what
+  fog of war is, what a marshal's nature means, whether the army is fed, the
+  weakest and the most worn, a court weighed against us, whether a province
+  has a fort, and "who threatens me" with no place named (the menu check's
+  own find). Three "how do I" answers the judges marked down (a menu of the
+  manual's sections for "how do I get more soldiers"; "how do I end my turn"
+  and "how do I make peace" only partly) are evidence for S16-6.
+
+**§9.4 What this does not show.** 100 lines by two writers, not real players.
+It scores whether a question was answered, not whether the game is fun. A pass
+on the clock is for qwen3:8b on a 12 GB card; most players have less. Every
+line fixed in the game's own reader helps every player at once, with nothing
+to install.

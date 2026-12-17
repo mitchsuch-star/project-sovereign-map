@@ -138,8 +138,10 @@ class TestTheForecastIsTheOneSource:
             world, "France", "Britain", match_posture="blockade")
         unfiltered = naval.combined_effective(world, "France", "Britain")
         assert round(filtered) != round(unfiltered), (filtered, unfiltered)
-        assert f"{filtered:.0f} sail-effective" in msg, msg
-        assert f"{unfiltered:.0f} sail-effective" not in msg, msg
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert f"a fighting strength of {filtered:.0f} against her" in msg, msg
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert f"a fighting strength of {unfiltered:.0f} against her" not in msg, msg
 
     def test_a_refusal_never_sits_beside_two_identical_numbers(self, world):
         """Reachable at 26 sail / readiness 97 against our 31.5: the row
@@ -153,7 +155,8 @@ class TestTheForecastIsTheOneSource:
         # simply took that branch and the pin proved nothing. This case
         # (31.5 against 31.525) IS separable — at two decimals — and the
         # copy must separate it rather than retreat to the fallback.
-        m = re.search(r"([\d.]+) sail-effective against her, where "
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        m = re.search(r"a fighting strength of ([\d.]+) against her, where "
                       r"([\d.]+) is needed", msg)
         assert m, msg
         assert m.group(1) != m.group(2), msg
@@ -179,7 +182,8 @@ class TestTheOrderTellsTheTruth:
         msg = self._order(world)
         assert "Austria and Russia are closed" in msg, msg
         assert "Britain is beyond our reach" in msg, msg
-        assert "125" in msg and "sail-effective" in msg, msg
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "125" in msg and "a fighting strength of" in msg, msg
 
     def test_a_single_closed_court_takes_a_singular_possessive(self, world):
         """The boot board closes TWO courts, so "their" is correct there
@@ -579,7 +583,8 @@ class TestTheRetiredAdviceIsGoneFromEverySurface:
             {"action": "set_fleet_posture"}, {"world": world})
         assert res["success"] is False, res
         assert "every at-war enemy's ports" not in res["message"], res
-        assert "our sail can outmatch" in res["message"], res
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "our ships can outmatch" in res["message"], res
 
     def test_no_surface_promises_to_close_every_at_war_enemy(self):
         """The census the first cut greped only for `while ours drill`."""

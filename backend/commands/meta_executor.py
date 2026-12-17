@@ -212,7 +212,36 @@ _STRAITS_HELP = (
     "    it is closed. Ships count only in the seas of their court's\n"
     "    own dockyards and stations - the Sea map view shows who holds\n"
     "    each sea against us.\n"
+    # Row FUN, S16 (FUN5-81, December 14, 2026 - the user's play: "how do
+    # you move navy to strait"; that question opens this section).
+    "  - A FLEET IS NEVER MOVED: it sails every sea where its country\n"
+    "    holds a dockyard, in full in each of them at once - its piece\n"
+    "    on the map only marks its first dockyard. A ship built at any\n"
+    "    of our dockyards joins the one fleet. A closed strait opens by\n"
+    "    peace with the court whose fleet holds its sea, by more ships\n"
+    "    (its hover on the map says how many), by a dockyard raised or\n"
+    "    taken on that sea, or by an ally whose fleet sails it.\n"
 )
+
+
+def _yard_help_block(world) -> str:
+    """Row FUN, S16 (December 16, 2026 — the user: "assure ships have ui for
+    all actions"): the reference named every order of THE ADMIRALTY but the
+    naval yard, the one way short of conquest to put the fleet on a new sea.
+    Its figures are the building's own (shown = applied). An entry of two
+    lines, spliced after the Grand Diversion's: `_execute_help` stands at the
+    ratchet's 500 lines, and "how do I build ships" is answered with this
+    whole section, which an older pin keeps under 4,500 characters
+    (`test_s14f_the_remeasure_rows.py`, S14E-X142)."""
+    from backend.game_logic import naval as N
+    from backend.models.region import BUILDING_TYPES
+    spec = BUILDING_TYPES[N.NAVAL_YARD_BUILDING]
+    price = N.ap_price_words(world, "build") if world is not None else "1 admin action"
+    return (
+        f"  naval yard - Raise a naval yard ({price} + {int(spec['gold_cost']):,}g, "
+        f"{int(spec['build_time'])} turns;\n"
+        f"               {int(N.NAVAL_YARD_MAX_PER_NATION)} a court at most): "
+        f"our fleet sails that sea too.\n")
 
 
 def _diversion_help_block(world) -> str:
@@ -254,10 +283,10 @@ def _ports_help_block() -> str:
         "  postures   - the fleet keeps ONE of two, each an order of 1 action:\n"
         "               guard home waters - she covers every crossing that\n"
         "               touches our own coast; blockade the enemy - she\n"
-        "               closes an at-war court's ports where our sail\n"
-        f"               outmatches hers {N.BLOCKADE_RATIO:g} to 1, and our own coast goes\n"
+        "               closes an at-war court's ports where our ships\n"
+        f"               outmatch hers {N.BLOCKADE_RATIO:g} to 1, and our own coast goes\n"
         "               unguarded.\n"
-        "  readiness  - a fleet's effective strength is sail x readiness.\n"
+        "  readiness  - a fleet's fighting strength is ships x readiness.\n"
         f"               On blockade at war she rises +{N.READINESS_TICK} a turn to "
         f"{N.READINESS_MAX};\n"
         f"               blockaded by the enemy she ROTS -{N.READINESS_TICK} a turn to "
@@ -1387,8 +1416,8 @@ with its terms, so none of it need be typed; press ⟨KEY_T_7⟩):
                New crews come aboard GREEN; only sea-time drills
                a navy. Ships are laid down in a yard we control.
   blockade   - Blockade the enemy (1 action) - the fleet closes an
-               at-war enemy's ports where our sail outmatches
-               hers (1.25x her effective strength): her trade
+               at-war enemy's ports where our ships outmatch
+               hers (1.25x her fighting strength): her trade
                halves and her crews rot at anchor. A court we
                cannot outmatch is not closed, and a fleet that is
                itself blockaded does not drill. The Admiralty
@@ -1579,7 +1608,7 @@ RETREAT RECOVERY (2-4 turns - command skill drives The Rally):
         # S14E-14: the Grand Diversion's price in ships.
         help_text = help_text.replace(
             _DIVERSION_HELP_ANCHOR,
-            _DIVERSION_HELP_ANCHOR + _diversion_help_block(_world) + _STRAITS_HELP, 1)
+            _DIVERSION_HELP_ANCHOR + _diversion_help_block(_world) + _yard_help_block(_world) + _STRAITS_HELP, 1)
 
         # DDB-48: "how do I build ships?" / "help navy" — the ONE section the
         # line names. S14E-D17 / S14E-X142 (S14f p3): a "how do I …" line that

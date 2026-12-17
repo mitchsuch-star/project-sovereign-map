@@ -556,7 +556,8 @@ class TestTheOrdersInCouncil:
         enact(world, "Britain", "orders_in_council")
         econ = _build_economy(world, "France")
         assert econ["blockade"] == 219
-        assert econ["blockade_note"] == "trade cut by 62% (the Orders in Council) under enemy sail"
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert econ["blockade_note"] == "trade cut by 62% (the Orders in Council) by enemy ships"
 
     def test_the_board_says_it(self, world):
         enact(world, "Britain", "orders_in_council")

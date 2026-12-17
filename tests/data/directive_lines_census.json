@@ -1,10 +1,10 @@
 {
  "_note": "Row IC, the directive — step 0. Every line to several corps in the committed playtest scripts and the golden corpus, with how backend/commands/directive.py reads it on the shipped 1805 board. Written by tools/_ic_directive_census.py; compared by tests/test_ic4_the_directive.py::TestTheCensus.",
  "counts": {
-  "lines": 270,
+  "lines": 272,
   "by_takes": {
    "fan_out": 23,
-   "none": 238,
+   "none": 240,
    "one_order": 9
   }
  },
@@ -791,6 +791,16 @@
   },
   {
    "source": "parser_golden_corpus.json",
+   "line": "thank you, that will be all",
+   "kind": null,
+   "names": [],
+   "rest": "",
+   "takes": "none",
+   "action": "",
+   "strategic": ""
+  },
+  {
+   "source": "parser_golden_corpus.json",
    "line": "the army marches on Swabia",
    "kind": "everyone",
    "names": [],
@@ -798,6 +808,16 @@
    "takes": "fan_out",
    "action": "move",
    "strategic": "MOVE_TO"
+  },
+  {
+   "source": "parser_golden_corpus.json",
+   "line": "which marshals are idle",
+   "kind": null,
+   "names": [],
+   "rest": "",
+   "takes": "none",
+   "action": "",
+   "strategic": ""
   },
   {
    "source": "score_docked_lines.json",

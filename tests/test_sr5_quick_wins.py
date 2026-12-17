@@ -162,7 +162,8 @@ class TestTheFleetActionLeads:
                      {"France": {"France": 6}, "Britain": {"Britain": 2}})
         head = D._build_headline(w, "France")
         assert head["class"] == "fleet_beaten"
-        assert "France loses 6 sail" in head["text"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "France loses 6 ships" in head["text"]
 
     def test_a_decisive_victory_is_a_triumph(self):
         w = _boot()
@@ -173,7 +174,8 @@ class TestTheFleetActionLeads:
         assert head["class"] == "fleet_triumph"
         assert head["text"] == (
             "Sire — The fleet wins its action with Britain — Britain loses "
-            "40 sail; Portugal 2 beside her; we lose 3 sail.")
+            # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+            "40 ships; Portugal 2 beside her; we lose 3 ships.")
 
     def test_an_indecisive_win_is_no_triumph(self):
         w = _boot()

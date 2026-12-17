@@ -1,0 +1,674 @@
+[
+ {
+  "id": "S16 FUN5-81 — the strait's yard is the keel button's (it named the yards on its own sea)",
+  "file": "backend/game_logic/seas.py",
+  "old": "    keel_at = naval.keel_yard(world, mover)\n    one_fleet = ",
+  "new": "    keel_at = next((y for y in naval.controlled_dockyards(world, mover)\n                    if sea in seas_of_province(world, y)), \"\")\n    one_fleet = ",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_names_the_keel_yard"
+ },
+ {
+  "id": "S16 FUN5-81 — a closed strait's ways name the peace",
+  "file": "backend/game_logic/seas.py",
+  "old": "        moved = f\"{never}, and ours sails {sea_name(sea)} already.\"\n    if peace:\n        ways.append(f\"make peace with {_courts(peace)}\")",
+  "new": "        moved = f\"{never}, and ours sails {sea_name(sea)} already.\"\n    if False:\n        ways.append(f\"make peace with {_courts(peace)}\")",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_a_closed_strait_names_the_peace_that_opens_it"
+ },
+ {
+  "id": "S16 FUN5-81 — the peace counts every court that would hold the sea in turn",
+  "file": "backend/game_logic/seas.py",
+  "old": "    gone: List[str] = []\n    while len(gone) < 64:\n        commander, theirs = commander_of(world, sea, mover, seas_map, leaving=gone)",
+  "new": "    gone: List[str] = []\n    while len(gone) < 1:\n        commander, theirs = commander_of(world, sea, mover, seas_map, leaving=gone)",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_a_closed_strait_names_the_peace_that_opens_it"
+ },
+ {
+  "id": "S16 FUN5-81 — the peace stops once our side is no longer the weaker",
+  "file": "backend/game_logic/seas.py",
+  "old": "        if theirs <= sea_strength(world, mover, sea, commander, seas_map) + _TIE:\n            break\n        gone.append(commander)",
+  "new": "        if theirs <= 0:\n            break\n        gone.append(commander)",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_the_peace_stops_at_the_court_that_tips_the_sea"
+ },
+ {
+  "id": "S16 FUN5-81 — the ways say a fleet is never moved",
+  "file": "backend/game_logic/seas.py",
+  "old": "    return f\"{moved} To open it, \" + \"; or \".join(ways) + \".\" + last",
+  "new": "    return \"To open it, \" + \"; or \".join(ways) + \".\" + last",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_the_ways_say_a_fleet_is_never_moved_and_whether_ours_sails_there"
+ },
+ {
+  "id": "S16 FUN5-81 — the ways say whether ours sails that sea",
+  "file": "backend/game_logic/seas.py",
+  "old": "    elif not ours_sail:\n        moved = f\"{never}, and we hold none on {sea_name(sea)}.\"",
+  "new": "    elif False:\n        moved = f\"{never}, and we hold none on {sea_name(sea)}.\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_the_ways_say_a_fleet_is_never_moved_and_whether_ours_sails_there"
+ },
+ {
+  "id": "S16 FUN5-81 — a sea ours does not sail says take a dockyard, never build",
+  "file": "backend/game_logic/seas.py",
+  "old": "    elif own is not None and not ours_sail:\n        ways.append(f\"take a dockyard on {sea_name(sea)}, and our fleet sails it too\")",
+  "new": "    elif own is not None and not ours_sail:\n        ways.append(f\"build warships at a dockyard on {sea_name(sea)}\")",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_the_ways_say_a_fleet_is_never_moved_and_whether_ours_sails_there"
+ },
+ {
+  "id": "S16 FUN5-81 — what a dockyard there would count is the rule's own figure",
+  "file": "backend/game_logic/seas.py",
+  "old": "            would = sea_strength(world, mover, sea, commander, seas_map) + own_strength",
+  "new": "            would = own_strength * 2",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_what_a_dockyard_on_that_sea_would_count_is_what_it_then_counts"
+ },
+ {
+  "id": "S16 FUN5-81 — a court with no navy is not told to build",
+  "file": "backend/game_logic/seas.py",
+  "old": "    if own is None:\n        moved = f\"{never}, and we keep no navy.\"",
+  "new": "    if False:\n        moved = f\"{never}, and we keep no navy.\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_a_court_with_no_navy_is_not_told_to_build"
+ },
+ {
+  "id": "S16 FUN5-81 — the seam down keeps the old rule's words",
+  "file": "backend/game_logic/seas.py",
+  "old": "    if _counts_everywhere(world):\n        # FUN5-72 (the review of December 12): the seam down, every fleet",
+  "new": "    if False:\n        # FUN5-72 (the review of December 12): the seam down, every fleet",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheHoverSaysWhatOpensIt::test_the_seam_down_keeps_the_old_rule_in_plain_words"
+ },
+ {
+  "id": "S16 FUN5-81 — no count where no keel of ours counts",
+  "file": "backend/game_logic/seas.py",
+  "old": "    if own is None or not commander or not sails(world, mover, sea, seas_map):\n        return None\n    theirs = ",
+  "new": "    if own is None or not commander:\n        return None\n    theirs = ",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_no_count_where_no_keel_of_ours_counts"
+ },
+ {
+  "id": "S16 FUN5-81 — the count: a keel comes aboard green",
+  "file": "backend/game_logic/seas.py",
+  "old": "            ships, readiness = naval.keel_fold(ships, readiness)\n            laid += 1",
+  "new": "            ships, readiness = ships + 1, readiness\n            laid += 1",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_count_is_the_play"
+ },
+ {
+  "id": "S16 FUN5-81 — the count: a blockade wears the crews down",
+  "file": "backend/game_logic/seas.py",
+  "old": "            readiness = naval.readiness_step(readiness, True, 0)",
+  "new": "            readiness = readiness + 0",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_count_is_the_play tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_hover_says_the_plays_figures"
+ },
+ {
+  "id": "S16 FUN5-81 — the count: free of the blockade the crews drill",
+  "file": "backend/game_logic/seas.py",
+  "old": "            readiness = naval.readiness_step(\n                readiness, False, naval.readiness_ceiling(world, mover, others))",
+  "new": "            readiness = readiness + 0",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_count_is_the_play"
+ },
+ {
+  "id": "S16 FUN5-81 — the count: the blockade is asked each turn of the fleet as it then stands",
+  "file": "backend/game_logic/seas.py",
+  "old": "        while built < (naval.SHIP_BUILD_RATE_BLOCKADED\n                       if naval.blockade_holds(watch, strength())\n                       else naval.SHIP_BUILD_RATE):",
+  "new": "        while built < (naval.SHIP_BUILD_RATE_BLOCKADED\n                       if watch > 0\n                       else naval.SHIP_BUILD_RATE):",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_a_lifting_blockade_is_counted"
+ },
+ {
+  "id": "S16 FUN5-81 — the count stops at the keel that matches them",
+  "file": "backend/game_logic/seas.py",
+  "old": "            built += 1\n            if not short():\n                return laid, turns",
+  "new": "            built += 1\n            if False:\n                return laid, turns",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_count_is_the_play"
+ },
+ {
+  "id": "S16 FUN5-81 — the count: our allies in that sea are counted beside us",
+  "file": "backend/game_logic/seas.py",
+  "old": "    allies = (sea_strength(world, mover, sea, commander, seas_map)\n              - naval.effective_strength(own))",
+  "new": "    allies = 0.0 * (sea_strength(world, mover, sea, commander, seas_map)\n              - naval.effective_strength(own))",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_count_is_the_play"
+ },
+ {
+  "id": "S16 FUN5-81 — none needed when we are not the weaker",
+  "file": "backend/game_logic/seas.py",
+  "old": "    if not short():\n        return 0, 0\n    watch = ",
+  "new": "    if False:\n        return 0, 0\n    watch = ",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_none_needed_when_we_are_not_the_weaker"
+ },
+ {
+  "id": "S16 FUN5-81 — the count's words: the ships",
+  "file": "backend/game_logic/seas.py",
+  "old": "    return (f\"{about}{need} more ship{'' if need == 1 else 's'} to match them — \"",
+  "new": "    return (f\"{about}{need + 1} more ship{'' if need == 1 else 's'} to match them — \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_hover_says_the_plays_figures"
+ },
+ {
+  "id": "S16 FUN5-81 — the count's words: the turns",
+  "file": "backend/game_logic/seas.py",
+  "old": "            f\"{about}{turns} turn{'' if turns == 1 else 's'}, as {pace}\")",
+  "new": "            f\"{about}{need} turn{'' if turns == 1 else 's'}, as {pace}\")",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_a_green_keel_thins_a_drilled_fleet"
+ },
+ {
+  "id": "S16 FUN5-81 — the count's words: the yards' rate under a blockade",
+  "file": "backend/game_logic/seas.py",
+  "old": "    rate = int(naval.SHIP_BUILD_RATE_BLOCKADED if blockaded else naval.SHIP_BUILD_RATE)\n",
+  "new": "    rate = int(naval.SHIP_BUILD_RATE)\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_hover_says_the_plays_figures"
+ },
+ {
+  "id": "S16 FUN5-81 — the count's words: the crews' wearing down is said",
+  "file": "backend/game_logic/seas.py",
+  "old": "        if int(own.get(\"readiness\", 0) or 0) > floor:\n",
+  "new": "        if False:\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_hover_says_the_plays_figures"
+ },
+ {
+  "id": "S16 FUN5-81 — the hover ends on how far building is",
+  "file": "backend/game_logic/seas.py",
+  "old": "        if building:\n            last = f\" Building alone needs {building}.\"",
+  "new": "        if False:\n            last = f\" Building alone needs {building}.\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_the_hover_says_the_plays_figures"
+ },
+ {
+  "id": "S16 FUN5-81 — blockade_holds is the game's own ratio",
+  "file": "backend/game_logic/naval.py",
+  "old": "    return watch > 0 and watch >= BLOCKADE_RATIO * own_effective",
+  "new": "    return watch > 0 and watch >= own_effective",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_blockade_holds_is_the_games_own_blockade"
+ },
+ {
+  "id": "S16 FUN5-81 — the watch counts only a fleet in blockade posture",
+  "file": "backend/game_logic/naval.py",
+  "old": "        if nation == target or rec.get(\"posture\") != \"blockade\":\n            continue\n        if not world.is_at_war(nation, target):\n            continue\n        best = max(best, combined_effective(world, nation, target,",
+  "new": "        if nation == target:\n            continue\n        if not world.is_at_war(nation, target):\n            continue\n        best = max(best, combined_effective(world, nation, target,",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHowFarBuildingIs::test_blockade_holds_is_the_games_own_blockade"
+ },
+ {
+  "id": "S16 FUN5-81 — the keel yard is the first by the alphabet",
+  "file": "backend/game_logic/naval.py",
+  "old": "    return str(yards[0]) if yards else \"\"",
+  "new": "    return str(yards[-1]) if yards else \"\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_the_keel_yard_is_the_first_we_hold_by_the_alphabet"
+ },
+ {
+  "id": "S16 FUN5-81 — the keel button reads the one rule",
+  "file": "backend/game_logic/naval.py",
+  "old": "    keel_at = keel_yard(world, player)\n    build_label = ",
+  "new": "    keel_at = (controlled_dockyards(world, player) or [\"\"])[0]\n    build_label = ",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_reads_the_one_rule"
+ },
+ {
+  "id": "S16 FUN5-81 — the fleet's piece reads the one rule",
+  "file": "backend/game_logic/naval.py",
+  "old": "            \"station\": keel_yard(world, nation),   # FUN5-81: the ONE rule",
+  "new": "            \"station\": (controlled_dockyards(world, nation) or [\"\"])[0],",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_reads_the_one_rule"
+ },
+ {
+  "id": "S16 FUN5-81 — the map's payload carries the keel yard",
+  "file": "backend/game_logic/naval.py",
+  "old": "            \"keel_yard\": keel_yard(world, player) if player else \"\",",
+  "new": "            \"keel_yard\": \"\",",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_names_the_keel_yard"
+ },
+ {
+  "id": "S16 FUN5-81 — the order's receipt reads the one rule",
+  "file": "backend/commands/naval_executor.py",
+  "old": "        yard = _named_yard_clause(command, world, yards, naval.keel_yard(world, actor))",
+  "new": "        yard = _named_yard_clause(command, world, yards, yards[0])",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_reads_the_one_rule"
+ },
+ {
+  "id": "S16 FUN5-81 — a voyage's gate builds no words",
+  "file": "backend/game_logic/naval.py",
+  "old": "    return crossing_check(world, mover_nation, from_region,\n                          to_region, words=False)[\"allowed\"]",
+  "new": "    return crossing_check(world, mover_nation, from_region,\n                          to_region, words=True)[\"allowed\"]",
+  "tests": "tests/test_s16_the_sea_answers.py::TestWordsAreForReaders::test_a_gate_builds_no_words"
+ },
+ {
+  "id": "S16 FUN5-81 — a closed voyage carries its ways apart, for a reader",
+  "file": "backend/game_logic/naval.py",
+  "old": "        if words:\n            # the ways through alone, for an answer that has already said the",
+  "new": "        if False:\n            # the ways through alone, for an answer that has already said the",
+  "tests": "tests/test_s16_the_sea_answers.py::TestWordsAreForReaders::test_words_change_no_verdict"
+ },
+ {
+  "id": "S16 FUN5-81 — a closed voyage names the peace that lifts it",
+  "file": "backend/game_logic/naval.py",
+  "old": "        base = f\"To cross, make peace with {_seas._courts(list(peace))}; or {base[0].lower()}{base[1:]}\"",
+  "new": "        base = f\"{base}\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestWordsAreForReaders::test_a_closed_voyage_names_the_peace_that_lifts_it"
+ },
+ {
+  "id": "S16 FUN5-81 — the voyage's peace is read off the gate's own figures",
+  "file": "backend/game_logic/naval.py",
+  "old": "        if coverage <= 0 or ours / coverage >= floor:\n            break\n        gone.append(coverer)\n    return gone",
+  "new": "        if coverage <= 0 or ours / coverage >= floor:\n            break\n        gone.append(coverer)\n    return gone[:0]",
+  "tests": "tests/test_s16_the_sea_answers.py::TestWordsAreForReaders::test_a_closed_voyage_names_the_peace_that_lifts_it"
+ },
+ {
+  "id": "S16 FUN5-81 — a voyage on a sea ours does not sail says take a dockyard",
+  "file": "backend/game_logic/naval.py",
+  "old": "        if ours_sail is False:\n            base = (f\"Take a dockyard on {_seas.sea_name(sea)} (a fleet is never \"",
+  "new": "        if ours_sail is None:\n            base = (f\"Take a dockyard on {_seas.sea_name(sea)} (a fleet is never \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestWordsAreForReaders::test_a_voyage_on_a_sea_ours_does_not_sail_says_take_a_dockyard"
+ },
+ {
+  "id": "S16 FUN5-81 — the crossings legend says a fleet is never moved",
+  "file": "backend/game_logic/naval.py",
+  "old": "        \"(stronger there than ours and our allies'). A fleet is never moved: it \"\n        \"sails every sea where its country holds a dockyard. A closed crossing \"",
+  "new": "        \"(stronger there than ours and our allies'). \"\n        \"A closed crossing \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_crossings_legend"
+ },
+ {
+  "id": "S16 FUN5-81 — the crossings legend names peace",
+  "file": "backend/game_logic/naval.py",
+  "old": "        \"opens by peace with the court whose fleet holds its sea, or by building \"",
+  "new": "        \"opens by building \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_crossings_legend"
+ },
+ {
+  "id": "S16 FUN5-81 — the fleet's hover says it is never moved",
+  "file": "backend/game_logic/seas.py",
+  "old": "    never = (\" A fleet is never moved: it counts there in full.\" if len(names) == 1\n             else \" A fleet is never moved: it counts in full in each of them at once.\")",
+  "new": "    never = (\"\" if len(names) == 1\n             else \"\")",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_fleets_hover"
+ },
+ {
+  "id": "S16 FUN5-81 — a report is not told to move the fleet",
+  "file": "backend/commands/naval_executor.py",
+  "old": "                    \"order — nothing has gone to the Admiralty. To give the \"\n                    \"fleet an order, use the posture buttons on \"",
+  "new": "                    \"order — nothing has gone to the Admiralty. To move the \"\n                    \"fleet, use the posture buttons on \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_a_report_is_not_told_to_move_the_fleet"
+ },
+ {
+  "id": "S16 FUN5-81 — the navy help says a fleet is never moved",
+  "file": "backend/commands/meta_executor.py",
+  "old": "    \"  - A FLEET IS NEVER MOVED: it sails every sea where its country\\n\"",
+  "new": "    \"  - A fleet sails every sea where its country\\n\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_the_help_says_it"
+ },
+ {
+  "id": "S16 FUN5-81 — the Codex says a fleet is never moved",
+  "file": "godot-client/project-sovereign/scripts/codex_terms.gd",
+  "old": "A fleet is never moved: it sails every sea where its court holds a dockyard",
+  "new": "A fleet sails every sea where its court holds a dockyard",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_client_says_a_fleet_is_never_moved"
+ },
+ {
+  "id": "S16 FUN5-81 — the Map key says a fleet is never moved",
+  "file": "godot-client/project-sovereign/scripts/map_key.gd",
+  "old": "It is never moved: it counts in every sea where its country holds a dockyard",
+  "new": "It counts in every sea where its country holds a dockyard",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_client_says_a_fleet_is_never_moved"
+ },
+ {
+  "id": "S16 FUN5-81 — the fleet piece's hover marks a dockyard, not a station",
+  "file": "godot-client/project-sovereign/scenes/map_renderer_base.gd",
+  "old": "\"Shown at \" + shown_at + \", its first dockyard\"",
+  "new": "\"Station: \" + shown_at",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_pieces_hover_marks_a_dockyard_and_names_no_station"
+ },
+ {
+  "id": "S16 FUN5-81 — the dockyard chip reads the payload's keel yard",
+  "file": "godot-client/project-sovereign/scripts/region_panel.gd",
+  "old": "var keel_at := str(overlay.get(\"keel_yard\", \"\"))",
+  "new": "var keel_at := \"\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_dockyard_chip_reads_the_one_rule"
+ },
+ {
+  "id": "S16 FUN5-81 — a line that would move a fleet reaches the desk",
+  "file": "backend/ai/first_contact.py",
+  "old": "    if sea_desk.route(line) is not None:\n        return {\"kind\": \"the_sea\", \"asked\": raw}",
+  "new": "    if False:\n        return {\"kind\": \"the_sea\", \"asked\": raw}",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_a_line_that_would_move_a_fleet_reaches_the_desk"
+ },
+ {
+  "id": "S16 FUN5-81 — the desk's kind is answered by the desk",
+  "file": "backend/ai/first_contact.py",
+  "old": "    if str(kind or \"\") == \"the_sea\":\n        from backend.ai import sea_desk",
+  "new": "    if str(kind or \"\") == \"the_sea_\":\n        from backend.ai import sea_desk",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_how_do_you_move_navy_to_strait"
+ },
+ {
+  "id": "S16 FUN5-81 — the desk's kind is a help kind (free, nothing relayed)",
+  "file": "backend/ai/first_contact.py",
+  "old": "\"congress\", \"laws\", \"designs\", \"the_sea\",",
+  "new": "\"congress\", \"laws\", \"designs\",",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_how_do_you_move_navy_to_strait"
+ },
+ {
+  "id": "S16 FUN5-81 — the Admiralty's own reader has the first word",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        if naval.derive_posture(line) is None and not naval._OTHER_NAVAL_ERRAND_RE.search(line):",
+  "new": "        if True:",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_admiraltys_own_orders_stay_its_own"
+ },
+ {
+  "id": "S16 FUN5-81 — a posture word keeps a fleet line the Admiralty's",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        if naval.derive_posture(line) is None and not naval._OTHER_NAVAL_ERRAND_RE.search(line):",
+  "new": "        if not naval._OTHER_NAVAL_ERRAND_RE.search(line):",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_admiraltys_reader_has_the_first_word"
+ },
+ {
+  "id": "S16 FUN5-81 — the Admiralty's other errands keep a fleet line its own",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        if naval.derive_posture(line) is None and not naval._OTHER_NAVAL_ERRAND_RE.search(line):",
+  "new": "        if naval.derive_posture(line) is None:",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_admiraltys_reader_has_the_first_word"
+ },
+ {
+  "id": "S16 FUN5-81 — carrying men, building and a ship's price are not a fleet moved",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if any(rx.match(line) for rx in _FLEET_MOVE_RES) and not _NOT_A_MOVE_RE.search(line):",
+  "new": "    if any(rx.match(line) for rx in _FLEET_MOVE_RES):",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_admiraltys_own_orders_stay_its_own"
+ },
+ {
+  "id": "S16 FUN5-81 — the Sound and the Belt need a word of crossing",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        if re.search(lead + re.escape(typed) + r\"\\b\", line) and (\n                not everyday or _OF_CROSSING_RE.search(line)):",
+  "new": "        if re.search(lead + re.escape(typed) + r\"\\b\", line) and (\n                True):",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_sound_and_the_belt_need_a_word_of_crossing"
+ },
+ {
+  "id": "S16 FUN5-81 — the Sound and the Belt need their article",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        lead = r\"\\bthe\\s+(?:straits?\\s+of\\s+)?\" if everyday else r\"\\b\"",
+  "new": "        lead = r\"\\b\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_the_sound_and_the_belt_need_a_word_of_crossing"
+ },
+ {
+  "id": "S16 FUN5-81 — a strait question must be a question (no order to a marshal reaches the desk)",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if any_strait and (_QUESTION_RE.match(line) or _OPEN_IT_RE.match(line)):",
+  "new": "    if any_strait:",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_a_line_that_is_not_the_seas_is_left_alone"
+ },
+ {
+  "id": "S16 FUN5-81 — a strait asked by name says what would open it",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if not row.get(\"open\") and row.get(\"ways\"):\n        said += \" \" + str(row[\"ways\"])",
+  "new": "    if False:\n        said += \" \" + str(row[\"ways\"])",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_a_strait_asked_by_name_answers_with_its_hover"
+ },
+ {
+  "id": "S16 FUN5-81 — the answer says where ours sails",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    line = f\"Ours sails {listed}.\"\n",
+  "new": "    line = \"\"\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_how_do_you_move_navy_to_strait"
+ },
+ {
+  "id": "S16 FUN5-81 — the answer says what the map's piece is",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if yard and int(own.get(\"ships\", 0) or 0) > 0:\n",
+  "new": "    if False:\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_how_do_you_move_navy_to_strait"
+ },
+ {
+  "id": "S16 FUN5-81 — a fleet sent to a sea hears who holds it and what opens it",
+  "file": "backend/ai/sea_desk.py",
+  "old": "            if plate[\"closed\"] and plate[\"commander\"]:\n",
+  "new": "            if False:\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_a_fleet_sent_to_a_sea_hears_who_holds_it_and_what_opens_it"
+ },
+ {
+  "id": "S16 FUN5-81 — a fleet sent to a strait hears that strait's hover",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if row is not None:\n        # a closed strait's ways say the rule themselves\n",
+  "new": "    if False:\n        # a closed strait's ways say the rule themselves\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_a_fleet_sent_to_a_strait_hears_that_straits_hover"
+ },
+ {
+  "id": "S16 FUN5-81 — what is a strait is defined",
+  "file": "backend/ai/sea_desk.py",
+  "old": "        return f\"{_A_STRAIT_IS} {said}\" if found.get(\"define\") else said",
+  "new": "        return said",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_the_straits_asked_all_at_once"
+ },
+ {
+  "id": "S16 FUN5-81 — a board with no fleets says so",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if not naval.has_naval_layer(world) or not seas._on_europe(world) or not player:",
+  "new": "    if not seas._on_europe(world) or not player:",
+  "tests": "tests/test_s16_the_sea_answers.py::TestBoardsWithNoSea::test_a_board_with_no_fleets_says_so"
+ },
+ {
+  "id": "S16 FUN5-81 — the seam down: a fleet counts in every sea",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    rule = (\"A fleet is never moved: it counts in every sea at once.\" if everywhere\n            else _RULE + \".\")",
+  "new": "    rule = _RULE + \".\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestBoardsWithNoSea::test_the_fleet_seam_down"
+ },
+ {
+  "id": "S16 FUN5-81 — 'can I cross to Naples' is our own crossing",
+  "file": "backend/ai/state_desk.py",
+  "old": "            and not _OUR_OWN_CROSSING_RE.match(norm)):",
+  "new": "            and True):",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_naples_names_the_strait_of_messina"
+ },
+ {
+  "id": "S16 FUN5-81 — every crossing at once",
+  "file": "backend/ai/state_desk.py",
+  "old": "    if not first_place and _EVERY_CROSSING_RE.search(norm):\n        return \"\", False",
+  "new": "    if False:\n        return \"\", False",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_every_crossing_at_once"
+ },
+ {
+  "id": "S16 FUN5-81 — a strait is a crossing too",
+  "file": "backend/ai/state_desk.py",
+  "old": "               if not question.get(\"channel\") else {})\n    if not verdicts and not straits:",
+  "new": "               if False else {})\n    if not verdicts and not straits:",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_naples_names_the_strait_of_messina"
+ },
+ {
+  "id": "S16 FUN5-81 — a closed voyage's row says what would open it",
+  "file": "backend/ai/state_desk.py",
+  "old": "                if ways:\n                    row = f\"{row}. {ways}\"",
+  "new": "                if False:\n                    row = f\"{row}. {ways}\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_a_closed_voyage_says_what_would_open_it"
+ },
+ {
+  "id": "S16 FUN5-81 — the far shore's closed border is said",
+  "file": "backend/ai/state_desk.py",
+  "old": "    if may:\n        return \"\"\n    from backend.commands.strategic import closed_border_sentence",
+  "new": "    if True:\n        return \"\"\n    from backend.commands.strategic import closed_border_sentence",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_naples_names_the_strait_of_messina"
+ },
+ {
+  "id": "S16 FUN5-81 — the far shore: our own soil and an unheld shore have no border to close",
+  "file": "backend/ai/state_desk.py",
+  "old": "    if not holder or holder in (player, \"Neutral\"):\n        return \"\"\n    from backend.game_logic.diplomacy import can_enter_territory",
+  "new": "    if not holder:\n        return \"\"\n    from backend.game_logic.diplomacy import can_enter_territory",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_an_unheld_shore_has_no_border_to_close"
+ },
+ {
+  "id": "S16 FUN5-81 — the desk leaves a fleet told to attack to the older rule",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    return fleet_is_told_to_attack(line)",
+  "new": "    return False",
+  "tests": "tests/test_s16_the_sea_answers.py::TestTheDeskReadsOnlyItsOwn::test_a_fleet_told_to_attack_is_the_older_rules"
+ },
+ {
+  "id": "S16 FUN5-81 — the fleet as the instrument of an attack ('with the fleet')",
+  "file": "backend/ai/llm_client.py",
+  "old": "    return bool((_FLEET_SUBJECT_RE.match(command_lower)\n                 or _FLEET_INSTRUMENT_RE.search(command_lower))\n",
+  "new": "    return bool((_FLEET_SUBJECT_RE.match(command_lower))\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestAFleetIsNoCorps::test_it_is_refused_in_words_and_nothing_is_relayed"
+ },
+ {
+  "id": "S16 FUN5-81 — 'my fleet' is the fleet",
+  "file": "backend/ai/llm_client.py",
+  "old": "    r\"(?:the\\s+|our\\s+|my\\s+)?\"\n    r\"(?:fleet|navy|ships|squadron|flotilla|admiralty|men-of-war|frigates)\\b\", re.IGNORECASE)",
+  "new": "    r\"(?:the\\s+|our\\s+)?\"\n    r\"(?:fleet|navy|ships|squadron|flotilla|admiralty|men-of-war|frigates)\\b\", re.IGNORECASE)",
+  "tests": "tests/test_s16_the_sea_answers.py::TestAFleetIsNoCorps::test_it_is_refused_in_words_and_nothing_is_relayed"
+ },
+ {
+  "id": "S16 FUN5-81 — 'use / move / sail / deploy the fleet to attack' is the fleet's",
+  "file": "backend/ai/llm_client.py",
+  "old": "|dispatch|use|command|instruct|move|sail|deploy)\\s+)?\"",
+  "new": "|dispatch)\\s+)?\"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestAFleetIsNoCorps::test_it_is_refused_in_words_and_nothing_is_relayed"
+ },
+ {
+  "id": "S16 FUN5-81 — a fleet's blockade is no attack",
+  "file": "backend/ai/llm_client.py",
+  "old": "                and mentions_attack(command_lower))",
+  "new": "                and True)",
+  "tests": "tests/test_s16_the_sea_answers.py::TestAFleetIsNoCorps::test_an_order_that_is_not_the_fleets_attack_is_left_alone"
+ },
+ {
+  "id": "S16 FUN5-81 — the typed answer names the keel yard by the one rule",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    yard = naval.keel_yard(world, player)\n",
+  "new": "    yard = (naval.controlled_dockyards(world, player) or [\"\"])[0]\n",
+  "tests": "tests/test_s16_the_sea_answers.py::TestOneYard::test_every_surface_reads_the_one_rule"
+ },
+ {
+  "id": "S16 FUN5-81 — where is my fleet says where she counts",
+  "file": "backend/ai/state_desk.py",
+  "old": "        if _sailed:\n            line += (f\" She sails {_sailed} — a fleet is never moved: she counts in \"",
+  "new": "        if False:\n            line += (f\" She sails {_sailed} — a fleet is never moved: she counts in \"",
+  "tests": "tests/test_s16_the_sea_answers.py::TestHisQuestionIsAnswered::test_where_is_my_fleet_says_where_she_counts"
+ },
+ {
+  "id": "S16 FUN5-81 — a court's own crossing stays the router's",
+  "file": "backend/ai/state_desk.py",
+  "old": "_OUR_OWN_CROSSING_RE = re.compile(\n    r\"^(?:can|could|may|should|will|would)\\s+(?:i|we)\\s+(?:cross|get\\s+(?:across|over))\\b\")",
+  "new": "_OUR_OWN_CROSSING_RE = re.compile(\n    r\"^(?:can|could|may|should|will|would)\\s+\\w+\\s+(?:cross|get\\s+(?:across|over))\\b\")",
+  "tests": "tests/test_s16_the_sea_answers.py::TestACrossingAskedByItsFarShore::test_a_courts_own_crossing_is_still_the_routers"
+ },
+ {
+  "id": "S16 FUN5-80 — soil he may not enter is neither named nor walked through",
+  "file": "backend/game_logic/naval.py",
+  "old": "                if not _open_to_us(adj):\n",
+  "new": "                if False:\n",
+  "tests": "tests/test_fun5_the_sea_made_plain.py::test_the_nearest_shore_is_one_we_may_reach tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_from_lorraine_it_is_a_french_yard tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_soil_he_may_not_enter_is_not_walked_through"
+ },
+ {
+  "id": "S16 FUN5-80 — a closed strait is no road",
+  "file": "backend/game_logic/naval.py",
+  "old": "                if _seas.is_strait(world, here, adj) and not crossing_allowed(\n",
+  "new": "                if False and not crossing_allowed(\n",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_a_closed_strait_is_no_road"
+ },
+ {
+  "id": "S16 FUN5-80 — among shores equally near, ours comes first",
+  "file": "backend/game_logic/naval.py",
+  "old": "            return steps, min(found, key=lambda p: (_whose(p), p))\n",
+  "new": "            return steps, sorted(found)[0]\n",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_among_shores_equally_near_ours_comes_first"
+ },
+ {
+  "id": "S16 FUN5-80 — a friend's shore before the enemy's",
+  "file": "backend/game_logic/naval.py",
+  "old": "        return 2 if (holder and world.is_at_war(nation, holder)) else 1\n\n    seen = {location}",
+  "new": "        return 1\n\n    seen = {location}",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_among_shores_equally_near_ours_comes_first"
+ },
+ {
+  "id": "S16 FUN5-80 — the road home is asked for the corps where he stands",
+  "file": "backend/game_logic/naval.py",
+  "old": "                world, nation, holder, mover_location=location))\n        return may_enter[holder]",
+  "new": "                world, nation, holder, mover_location=None))\n        return may_enter[holder]",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_the_board_is_read_again_when_peace_comes tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_the_road_home_is_his_only_if_he_is_stranded"
+ },
+ {
+  "id": "S16 FUN5-80 — a stranded corps keeps the road home",
+  "file": "backend/game_logic/naval.py",
+  "old": "                world, nation, holder, mover_location=location))\n        return may_enter[holder]",
+  "new": "                world, nation, holder, ignore_evacuation=True))\n        return may_enter[holder]",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_the_road_home_is_his_only_if_he_is_stranded"
+ },
+ {
+  "id": "S16 FUN5-80 — the walk and the second walk agree (the depth)",
+  "file": "backend/game_logic/naval.py",
+  "old": "SHORE_SEARCH_DEPTH = 12   # provinces walked looking for the nearest shore",
+  "new": "SHORE_SEARCH_DEPTH = 2   # provinces walked looking for the nearest shore",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestTheShoreHeMayMarchTo::test_from_lorraine_it_is_a_french_yard"
+ },
+ {
+  "id": "S16 FUN5-39 — a loss is counted in ships",
+  "file": "backend/game_logic/naval.py",
+  "old": "loses {_plural(int(own), 'ship')}\"",
+  "new": "loses {_plural(int(own), 'sail')}\"",
+  "tests": "tests/test_fun5_the_sea_made_plain.py::test_no_naval_sentence_counts_ships_as_sail tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_loss_names_ships"
+ },
+ {
+  "id": "S16 FUN5-39 — the dispatch counts the lost as ships",
+  "file": "backend/game_logic/dispatch.py",
+  "old": "    return _count_of(int(n or 0), \"ship\")",
+  "new": "    return f\"{int(n or 0)} sail\"",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_dispatch_counts_the_lost_as_ships"
+ },
+ {
+  "id": "S16 FUN5-39 — one ship is not 'ships'",
+  "file": "backend/game_logic/dispatch.py",
+  "old": "    return _count_of(int(n or 0), \"ship\")",
+  "new": "    return f\"{int(n or 0)} ships\"",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_dispatch_counts_the_lost_as_ships"
+ },
+ {
+  "id": "S16 FUN5-39 — the letters count ships of the line",
+  "file": "backend/game_logic/moments.py",
+  "old": " ship{'' if count == 1 else 's'} of the line\"",
+  "new": " of the line\"",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_words_for_a_count"
+ },
+ {
+  "id": "S16 FUN5-39 — the expedition's notes say fighting strength",
+  "file": "backend/game_logic/naval.py",
+  "old": "        (\"odds fall with corps size and the hostile fleet's fighting \"\n         \"strength — ships × readiness\"),",
+  "new": "        (\"odds fall with corps size and the hostile fleet's effective \"\n         \"strength — effective = sail × readiness\"),",
+  "tests": "tests/test_fun5_the_sea_made_plain.py::test_no_naval_sentence_counts_ships_as_sail tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_help_and_the_notes_say_fighting_strength"
+ },
+ {
+  "id": "S16 FUN5-39 — the sea battle's tile says SHIPS LOST",
+  "file": "godot-client/project-sovereign/scripts/battle_diorama.gd",
+  "old": "\" SHIPS LOST\" if _is_naval()",
+  "new": "\" SAIL LOST\" if _is_naval()",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_client_says_ships"
+ },
+ {
+  "id": "S16 FUN5-39 — the ledger's blockade note names enemy ships",
+  "file": "backend/game_logic/ledger.py",
+  "old": "blockade_trade_words(world, player)} by enemy ships\"",
+  "new": "blockade_trade_words(world, player)} under enemy sail\"",
+  "tests": "tests/test_fun5_the_sea_made_plain.py::test_no_naval_sentence_counts_ships_as_sail tests/test_rf2_the_catalogue.py::TestTheOrdersInCouncil::test_the_ledger_reads_the_same_loss_and_words"
+ },
+ {
+  "id": "S16 FUN5-39 — the tutorial draws a crossing CLOSED",
+  "file": "godot-client/project-sovereign/scripts/tutorial_overlay.gd",
+  "old": "CLOSED in crimson",
+  "new": "SHUT in crimson",
+  "tests": "tests/test_s16_the_ships_and_the_shore.py::TestShipsAreCountedAsShips::test_the_tutorial_draws_a_crossing_closed"
+ },
+ {
+  "id": "S16-36 — the Map key's three columns keep THE SEA alone (it ran off the first player's screen)",
+  "file": "godot-client/project-sovereign/scripts/map_key.gd",
+  "old": "\t3: [[\"ARMIES\"], [\"THE SEA\"], [\"THE LAND\", \"ORDERS\"]],",
+  "new": "\t3: [[\"ARMIES\"], [\"THE SEA\", \"THE LAND\"], [\"ORDERS\"]],",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_map_keys_three_columns_keep_the_sea_alone"
+ },
+ {
+  "id": "S16-38 — the Map key scrolls in a room shorter than itself",
+  "file": "godot-client/project-sovereign/scripts/map_key.gd",
+  "old": "\tvar scrolled: bool = room_height > 0.0 and whole > room_height",
+  "new": "\tvar scrolled: bool = false",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_map_key_scrolls_in_a_room_shorter_than_itself"
+ },
+ {
+  "id": "S16-38 — the game hands the Map key its room's height",
+  "file": "godot-client/project-sovereign/scripts/main.gd",
+  "old": "\t_map_key.fit(right - left, floor_y - _ui6_column_top())",
+  "new": "\t_map_key.fit(right - left)",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_map_key_scrolls_in_a_room_shorter_than_itself"
+ },
+ {
+  "id": "S16-38 — in a room narrower than one column the Map key stays on the screen",
+  "file": "godot-client/project-sovereign/scripts/main.gd",
+  "old": "\tx = minf(x, maxf(band.x + Utils.HUD_MARGIN, right - ks.x))",
+  "new": "\tx = x",
+  "tests": "tests/test_s16_the_sea_answers.py::TestEverySurfaceSaysIt::test_the_map_key_scrolls_in_a_room_shorter_than_itself"
+ },
+ {
+  "id": "S16-39 — the Map key's scroll keeps its bar's gutter, as every scroll in the client does (UI6-X22)",
+  "file": "godot-client/project-sovereign/scripts/map_key.gd",
+  "old": "\t_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE\n\tcolumn.add_child(_scroll)",
+  "new": "\t_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED\n\tcolumn.add_child(_scroll)",
+  "tests": "tests/test_ui6_scroll_gutter.py::TestEveryScrollKeepsItsGutter::test_every_scripted_scroll_reserves_its_bar"
+ }
+]

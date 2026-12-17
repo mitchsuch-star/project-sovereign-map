@@ -269,7 +269,8 @@ class TestTheLevers:
             escort_extra=N.POOL_ALLIED * N.effective_strength(portugal))["odds"]
         assert ally is not None and ally["odds"] == expected
         assert "Portugal" in ally["label"]
-        assert f"{int(portugal['ships'])} sail" in ally["label"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert f"{int(portugal['ships'])} ships" in ally["label"]
         # Allied, the squadron pools — the lever is spent and the base odds
         # are what the lever promised.
         with _quiet():

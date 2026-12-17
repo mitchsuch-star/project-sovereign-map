@@ -5125,7 +5125,8 @@ def _barred_crossing(world, member: str, path: List[str]):
     from backend.game_logic.naval import crossing_check, is_gated_crossing
     for a, b in zip(path, path[1:]):
         if is_gated_crossing(world, a, b):
-            verdict = crossing_check(world, member, a, b)
+            # the verdict's name alone is read: no refusal words (FUN5-81)
+            verdict = crossing_check(world, member, a, b, words=False)
             if not verdict.get("allowed", True):
                 return b, str(verdict.get("verdict") or "shut")
     return None

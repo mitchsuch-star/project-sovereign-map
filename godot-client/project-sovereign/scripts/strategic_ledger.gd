@@ -1345,7 +1345,7 @@ func _render_economy():
 		# trade — "halved", or the deeper cut and the law that made it.
 		var blockade_note = str(econ.get("blockade_note", ""))
 		if blockade_note == "":
-			blockade_note = "trade halved under enemy sail"
+			blockade_note = "trade halved by enemy ships"
 		_econ_row(chg, "Blockade", -blockade, blockade_note)
 	# DY-7 (DYNAMISM_SPEC.md §6): a crown unrecognized — our trade with the
 	# withholding courts halved; its own signed Net component (SC-33).

@@ -94,8 +94,9 @@ def main() -> int:
     asked: list = []
     original_cc = naval.crossing_check
 
-    def recording_cc(world, mover_nation, from_region, to_region, mover_strength=None):
-        verdict = original_cc(world, mover_nation, from_region, to_region, mover_strength)
+    def recording_cc(world, mover_nation, from_region, to_region, mover_strength=None, **kw):
+        # S16 (FUN5-81): the gate's keyword `words` rides through
+        verdict = original_cc(world, mover_nation, from_region, to_region, mover_strength, **kw)
         if mover_nation == "Ottoman" and verdict.get("kind") == "strait":
             asked.append({"pair": sorted([from_region, to_region]),
                           "allowed": bool(verdict.get("allowed")),

@@ -82,6 +82,11 @@ from backend.display_names import humanize_entity_name, marshal_title  # SF5-X3:
 _OBJECT_OF_ATTACK_RE = re.compile(
     '(?:' + _BV.pattern + ')|(?:' + _CV.pattern + ')', re.IGNORECASE)
 _NAVAL_META_VERBS = frozenset({"build_fleet", "set_fleet_posture", "naval_diversion"})
+#: The fleet addressed by its everyday names ("Navy, blockade Britain") — read
+#: as the admiral is, and only for a naval verb (`_names_the_admiral`).
+FLEET_ADDRESS_WORDS = frozenset({
+    "navy", "the navy", "fleet", "the fleet", "admiral", "the admiral",
+    "admiralty", "the admiralty", "squadron", "the squadron"})
 
 # CR-2: sequential compound orders — "attack Bern, then hold your positions".
 # The second clause used to leak into target extraction and strategic
@@ -1598,7 +1603,14 @@ def _leading_addressed_token(command_text: str) -> Optional[str]:
 def _names_the_admiral(token: str, world) -> bool:
     """FA slice 7: the player's fleet has a named admiral (Villeneuve on the
     1805 boot); an address to him on a naval verb is decoration, not a
-    marshal typo to clarify."""
+    marshal typo to clarify.
+
+    Row FUN, S16 (December 15, 2026): so is an address to the fleet by its
+    everyday names. "Navy, blockade Britain" was answered "I do not find
+    'Navy' in the order of battle, Sire. Did you mean Ney?" — the fleet has no
+    marshal to name, and both callers ask this only for a naval verb."""
+    if token and token.strip().lower() in FLEET_ADDRESS_WORDS:
+        return True
     if not token or world is None:
         return False
     try:
@@ -2703,6 +2715,14 @@ class CommandParser:
                         == "congress"
                         and any(name in addressed.lower()
                                 for name in DIPLOMAT_ADDRESS_NAMES)):
+                    addressed = None
+                # Row FUN, S16 (December 15, 2026): the sea desk's answer to
+                # an order put to the fleet itself ("Navy, move to the Strait
+                # of Messina" — no order moves a fleet). The fleet is its
+                # addressee, never a marshal typo ("Did you mean Ney?").
+                if (addressed
+                        and (llm_result.get("question") or {}).get("kind") == "the_sea"
+                        and addressed.lower().strip() in FLEET_ADDRESS_WORDS):
                     addressed = None
                 if (addressed
                         and addressed.lower() not in known_target_words

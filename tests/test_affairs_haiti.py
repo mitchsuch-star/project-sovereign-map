@@ -561,9 +561,11 @@ class TestTheCopyAndTheDress:
         assert payload["record"] == f"{payload['ground']} {payload['chapter']}"
         assert payload["board"] == [
             "France blockaded 7 of the last 12 mornings; the Emperor holds court at Lorraine.",
-            "Britain's squadrons hold the coast: 100 sail effective against our 31.",
+            # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+            "Britain's squadrons hold the coast: fighting strength 100 against our 31.",
             "The passage: 36 in 100 to come home whole."]
-        assert payload["counsel"] == "Berthier — Five sail are five sail, Sire; Boulogne counts them too."
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert payload["counsel"] == "Berthier — Five ships are five ships, Sire; Boulogne counts them too."
         assert payload["counsel"] == payload["talleyrand_assessment"]
         assert payload["odds"] == 36 and payload["button_accept"] == "−500 gold · 1 action · 36 in 100 home"
         for key in ("board", "exhibit", "chapter", "exhibit_from"):
@@ -576,7 +578,9 @@ class TestTheCopyAndTheDress:
         armed.invalidate_active_nations_cache()
         armed.__dict__.pop("_affairs_memo", None)
         board = AF.board_lines(armed, MO.entry(armed, H1), MO.status_row(armed, f"{H1}#1"))
-        assert board[1] == "No enemy squadron holds the coast this morning; 31 sail effective in port."
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert board[1] == ("No enemy squadron holds the coast this morning; our fleet in port has a "
+                            "fighting strength of 31.")
 
     def test_a_moment_s_payload_carries_no_exhibit_keys(self, armed):
         """RE2-1's lesson: the dress keys are the occurrence's; a moment reads
@@ -764,7 +768,8 @@ class TestTheOddsAndTheQuote:
         assert (q["before"], q["after"], q["odds"], q["hunter"], q["home_by"], q["refusal"]) == (45, 40, 36, "Britain", 11, "")
         rec = naval.get_fleet(armed, "France")
         rec["ships"] = 24
-        assert "24 sail in port" in naval.squadron_quote(armed, "France", 5, 4, "Santo Domingo", 7)["refusal"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "24 ships in port" in naval.squadron_quote(armed, "France", 5, 4, "Santo Domingo", 7)["refusal"]
         rec["ships"] = 45
         naval.detach_squadron(armed, "France", 5, 4, "Santo Domingo", 36, "santo_domingo#1", 7)
         assert "already at sea" in naval.squadron_quote(armed, "France", 5, 4, "Santo Domingo", 8)["refusal"]
@@ -784,12 +789,15 @@ class TestTheFormIsFrozenAtDelivery:
         payload = MO.refresh_letter(armed, _letter(armed, f"{H1}#1"))
         assert payload["title"] == "The Squadron for Santo Domingo"
         assert payload["line"].startswith("Sire, Ferrand wrote last February") and "five of the line" in payload["line"]
-        assert payload["counsel"] == "Berthier — Five sail are five sail, Sire; Boulogne counts them too."
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert payload["counsel"] == "Berthier — Five ships are five ships, Sire; Boulogne counts them too."
         assert payload["button_accept"] == "−500 gold · 1 action · 36 in 100 home" and payload["odds"] == 36
         assert payload["board"][2] == "The passage: 36 in 100 to come home whole."
         accept = payload["answers"][0]["quote"]
         assert accept.startswith("Send five of the line: 500 gold (the treasury holds 5,000); 1 administrative action (1 left today); "
-                                 "five of the line sail (45 → 40 in port until Late February 1806) — 36 in 100 they come home whole; "
+                                 # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+                                 "five ships of the line put to sea (45 → 40 in port until Late February 1806) — "
+                                 "36 in 100 they come home whole; "
                                  "caught, the five are lost and the men are ashore.")
 
     def test_the_bill_form_when_no_hunter_is_at_sea(self, armed):
@@ -814,7 +822,8 @@ class TestTheFormIsFrozenAtDelivery:
         payload = MO.refresh_letter(armed, letter)
         assert MO.status_row(armed, f"{H1}#1")["form"] == "squadron"
         accept = next(o for o in payload["options"] if o["action"] == "accept_ai_proposal")
-        assert accept.get("enabled") is False and "20 sail in port" in str(accept.get("reason") or "")
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert accept.get("enabled") is False and "20 ships in port" in str(accept.get("reason") or "")
         with _quiet():
             result = MO.answer(armed, letter, MO.ANSWER_ACCEPT)
         assert result["success"] is False and result.get("moment_stands") is True
@@ -907,7 +916,9 @@ class TestTheSailingAndTheFate:
             settled = AF.settle_squadrons(armed)
         assert settled == [f"{H1}#1"]
         assert row["outcome"] == "home" and row["outcome_turn"] == 11
-        assert row["outcome_line"] == "The squadron is home from Santo Domingo, all five sail; Ferrand has his men, his flour and his muskets."
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert row["outcome_line"] == ("The squadron is home from Santo Domingo, all five ships; "
+                                       "Ferrand has his men, his flour and his muskets.")
         assert row["receipt"].endswith(" — home whole")
         last = _moment_rows(armed)[-1]
         assert last["phase"] == "outcome" and last["register"] == "affair" and last["outcome"] == "home"
@@ -924,7 +935,8 @@ class TestTheSailingAndTheFate:
         naval._squadron_tick(armed)
         with _quiet():
             AF.settle_squadrons(armed)
-        assert row["outcome"] == "caught" and row["receipt"].endswith(" — five of the line lost")
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert row["outcome"] == "caught" and row["receipt"].endswith(" — five ships of the line lost")
         assert row["outcome_line"].startswith("The British found the squadron at anchor off Santo Domingo")
         assert _moment_rows(armed)[-1]["press"] == "SAN DOMINGO — Our squadron sustained the honour of the flag against a superior enemy."
 
@@ -945,7 +957,8 @@ class TestTheSailingAndTheFate:
         assert payload["chapter"].startswith("Historically Leissègues landed")
         # RE-R (§12c): the remember line is the board's LAST line; the last
         # sailing's line stands before it
-        assert payload["board"][-2] == "Your last squadron sailed Late December 1805: five of the line lost."
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert payload["board"][-2] == "Your last squadron sailed Late December 1805: five ships of the line lost."
         assert payload["board"][-1] == ("In Late December 1805 you sent five of the line; "
                                         "Decrès writes again of Santo Domingo.")
         assert payload["exhibit"].startswith("‘Nous avons osé")

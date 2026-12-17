@@ -19888,11 +19888,13 @@ class TestS14GM5:
         queued = len(_r35_w.pending_dispatch_events)
         _r35_naval_tick(_r35_w)
         need = N._window_need(N.window_forecast(_r35_w, "France"))
-        sentence = ("Spain's 30 sail no longer count with ours — she has made peace with "
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        sentence = ("Spain's 30 ships no longer count with ours — she has made peace with "
                     f"Britain. The Grand Diversion's window now needs {need['needed']} "
                     f"effective; our line stands at {int(need['mover'])}.")
         assert need["needed"] == 45
-        rows = [r for r in _r35_sea_rows(_r35_w) if r["title"] == "Spain's sail no longer counts"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        rows = [r for r in _r35_sea_rows(_r35_w) if r["title"] == "Spain's ships no longer count"]
         assert len(rows) == 1
         assert rows[0]["message"].startswith(sentence), rows[0]["message"]
         assert "THE ADMIRALTY (press T, then 7" in rows[0]["message"]
@@ -19913,21 +19915,23 @@ class TestS14GM5:
         _r35_naval_tick(_r35_w)
         event = next(e for e in _r35_w.pending_dispatch_events[queued:] if e["type"] == "pool_left")
         text = D._format_dispatch_event_text("pool_left", event["template_vars"])
-        assert text.startswith("THE FLEET: Spain's 30 sail no longer count with ours — "
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert text.startswith("THE FLEET: Spain's 30 ships no longer count with ours — "
                                "she has made peace with Britain.")
         assert "pool_left" in D._DIPLOMATIC_EVENT_TEMPLATES
         assert D._DIPLOMATIC_EVENT_PRIORITY["pool_left"] == "HIGH"
         assert D.dispatch_event_type_is_renderable("pool_left")
         with _r35_quiet():
             dispatch = D.build_morning_dispatch(_r35_w)
-        assert "THE FLEET: Spain's 30 sail" in json.dumps(dispatch, default=str)
+        assert "THE FLEET: Spain's 30 ships" in json.dumps(dispatch, default=str)
 
     def test_the_remedy_tells_the_ceiling_truth(self, _r35_w):
         from backend.game_logic import naval as N
         _r35_peace(_r35_w, "Spain", "Britain")
         at_ceiling = int(N.combined_effective(_r35_w, "France", "Britain",
                                               own_readiness=N.NAVY_DRILL_CEILING))
-        truth = (f"even at readiness 75 our line stands at {at_ceiling}; only more sail, or "
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        truth = (f"even at readiness 75 our line stands at {at_ceiling}; only more ships, or "
                  f"an ally at war with Britain, opens it")
         assert at_ceiling < 45
         clause = N.window_forecast_clause(_r35_w, "France")
@@ -19963,8 +19967,10 @@ class TestS14GM5:
         _r35_peace(_r35_w, "Spain", "Britain")
         _r35_naval_tick(_r35_w)
         clause = N.pooled_sail_clause(_r35_w, "France")
-        assert clause.count("Spain's 30 sail no longer count — she has made peace with Britain") == 1
-        assert "(Holland's 12 sail already count)" in clause
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert clause.count("Spain's 30 ships no longer count — she has made peace with Britain") == 1
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "(Holland's 12 ships already count)" in clause
         # the war resumes: she counts again and the record ends
         from backend.game_logic.diplomacy import set_diplomatic_state
         with _r35_quiet():
@@ -20219,7 +20225,8 @@ class TestTheMentions:
         _r35_naval_tick(_r35_w)
         _r35_peace(_r35_w, "Spain", "Britain")
         _r35_naval_tick(_r35_w)
-        assert "Spain's 30 sail no longer count — she has made peace with Britain" in (
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "Spain's 30 ships no longer count — she has made peace with Britain" in (
             N.pooled_sail_clause(_r35_w, "France"))
 
 

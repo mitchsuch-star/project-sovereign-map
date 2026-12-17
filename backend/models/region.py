@@ -131,6 +131,15 @@ BUILDING_TYPES = {
     "naval_yard": {"gold_cost": 1200, "build_time": 4, "allowed_in": ["capital", "major_city", "city"]},
 }
 
+def unknown_work_line() -> str:
+    """The refusal of a work the game does not know, the works it does know
+    in everyday words (row FUN, S16: it read "Valid types: supply_depot,
+    fortification, …"). ONE sentence for the order and the terms."""
+    works = [key.replace("_", " ") for key in BUILDING_TYPES] + ["watchtower"]
+    return ("I know no work by that name, Sire. A province can be given: "
+            + ", ".join(works[:-1]) + " or " + works[-1] + ".")
+
+
 BUILDING_SLOT_LIMITS = {
     "capital": 2,
     "major_city": 1,
@@ -165,9 +174,7 @@ def can_build(world, region, building_type: str, nation: str):
     if region is None:
         return False, "Unknown region", ""
     if building_type not in BUILDING_TYPES:
-        return False, (
-            f"Unknown building type. Valid types: "
-            f"{', '.join(BUILDING_TYPES.keys())}, watchtower"), ""
+        return False, unknown_work_line(), ""
 
     name = region.name
 

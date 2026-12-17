@@ -642,9 +642,15 @@ _WIDE_KINDS: List[Tuple[str, "re.Pattern[str]"]] = [
         r"|how\s+rich\s+are\s+we"
         r"|what\s+do\s+we\s+(?:earn|make|take\s+in))" + _TAIL, re.IGNORECASE)),
     # "who is winning" / "are we winning" / "how goes the war"
+    # Row FUN, S16 (December 16, 2026): "how am I doing", "am I losing" and
+    # "am I going to lose" drew the shrug while "am I winning" was answered —
+    # the same question from the worried side.
     ("winning", re.compile(
-        _LEAD + r"(?:who(?:" + _APOS + r"s|\s+is)\s+winning"
-        r"|(?:am\s+i|are\s+we)\s+winning"
+        _LEAD + r"(?:who(?:" + _APOS + r"s|\s+is)\s+(?:winning|losing)"
+        r"|(?:am\s+i|are\s+we)\s+(?:winning|losing)"
+        r"|(?:(?:am\s+i|are\s+we)\s+going\s+to|(?:will|can)\s+(?:i|we))\s+(?:win|lose)"
+        r"(?:\s+(?:this|the)\s+(?:war|game|campaign))?"
+        r"|how\s+am\s+i\s+doing"
         r"|how\s+(?:is|goes|are)\s+(?:the\s+war|we\s+doing)"
         r"(?:\s+going)?)" + _TAIL, re.IGNORECASE)),
     # "am I at war with Prussia". DESK-12 (CRT-7): the pattern once read
@@ -1690,7 +1696,23 @@ def _answer_where_nation(world, player: str, court_tag: str) -> str:
                     unseen.append(f"no word of {_display(m.name)}")
         clause = f"{court}: " + "; ".join(seen + unseen)
         parts.append(clause)
-    return "Sire — " + ". ".join(parts[:1] + [_cap(p) for p in parts[1:]]) + "."
+    return ("Sire — " + ". ".join(parts[:1] + [_cap(p) for p in parts[1:]]) + "."
+            + (_fleet_clause(world, player, court_tag) if court_tag else ""))
+
+
+def _fleet_clause(world, player: str, tag: str) -> str:
+    """Row FUN, S16 (December 15, 2026): a court's strength is its fleet too.
+    "how strong is Britain" and "where is the British fleet" were answered "no
+    word of Moore; no word of Shrapnel" — her two corps, and not a word of the
+    hundred ships that close four straits. The sentence is the fleet's own
+    hover (`seas.fleet_counts_line`), which the map shows for every court's
+    fleet: nothing here is behind the fog."""
+    from backend.game_logic import naval, seas
+    rec = naval.get_fleet(world, tag)
+    if not rec or int(rec.get("ships", 0) or 0) <= 0:
+        return ""
+    label = seas._fleet_words(tag)
+    return f" At sea, {label} — {seas.fleet_counts_line(world, tag, rec, player=player)}"
 
 
 def _league_is_read() -> bool:

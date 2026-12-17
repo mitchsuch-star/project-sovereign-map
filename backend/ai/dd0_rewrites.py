@@ -44,6 +44,12 @@ _PLEASE_LEAD_RE = re.compile(r"^\s*(?:please|pray|kindly)[,\s]+", re.IGNORECASE)
 _URGENCY_TAIL_RE = re.compile(
     r"[\s,;—–-]+(?:please|at\s+once|with\s+all\s+(?:possible\s+)?speed|immediately|right\s+away|"
     r"this\s+instant|forthwith|at\s+the\s+double|without\s+delay|if\s+you\s+please|"
+    # Row FUN, S16 (December 16, 2026): "murat should head for Bern asap" was
+    # carried out as a march "to Bern Asap" — the everyday words for haste
+    # were not on the list, and the tail joined the place's name.
+    r"asap|a\.s\.a\.p\.?|as\s+soon\s+as\s+(?:possible|you\s+can|he\s+can|they\s+can)|"
+    r"as\s+(?:fast|quick(?:ly)?)\s+as\s+(?:possible|you\s+can|he\s+can|they\s+can)|"
+    r"pronto|on\s+the\s+double|"
     r"thank\s+you)\s*[.!]*\s*$", re.IGNORECASE)
 _PLEASE_AFTER_ADDRESS_RE = re.compile(r"^(\s*(?:[Mm]arshal\s+)?[A-Za-z][\w'’-]*,\s*)(?:please|kindly|pray)[,\s]+",
                                       re.IGNORECASE)
@@ -170,6 +176,39 @@ def rewrite_second_in_support(text: str, friendly_names: Iterable[str]) -> str:
     first = next(n for n in friendly_names if str(n).lower() == m.group("name").lower())
     second = next(n for n in friendly_names if str(n).lower() == m.group("second").lower())
     return f"{first}, {m.group('order')}, then {second}, support {first}"
+
+
+# Row FUN, S16 (December 16, 2026): "send Ney to have a look at Swabia" was
+# restated as a march "to have a look at Swabia" and refused as a move onto
+# the enemy. A look is a reconnaissance: "<Name>, scout <place>".
+_LOOK_SRC = (r"(?:(?:have|take|get)\s+a\s+(?:quick\s+|good\s+|close\s+|closer\s+)?look\s+(?:at|around|round|over|in\s+on)"
+             r"|look\s+(?:at|around|round|over|in\s+on|into)"
+             r"|see\s+what(?:['’]s|\s+is)\s+(?:at|in|going\s+on\s+(?:at|in)))")
+
+
+# "send someone to look at Tyrol" names nobody: it is the bare scout order,
+# which picks its own man ("scout Tyrol" — `auto_assign_scout`). It asked
+# "which marshal should act?" and offered a march and an attack.
+_SOMEONE_SRC = (r"(?:some(?:one|body)|any(?:one|body)|scouts|riders"
+                r"|a\s+(?:man|rider|patrol|scout|party|few\s+(?:men|riders)))")
+
+
+def rewrite_send_to_look(text: str, friendly_names: Iterable[str]) -> str:
+    alt = _name_alt(friendly_names)
+    if not text or not alt:
+        return text
+    m = re.match(
+        r"^\s*(?:send|get|dispatch|order|have|tell)\s+(?:(?:marshal\s+)?(?P<name>" + alt + r")|"
+        + _SOMEONE_SRC + r")\s+"
+        r"(?:to\s+|and\s+)?" + _LOOK_SRC + r"\s+(?:the\s+)?(?P<where>[A-Za-z][\w'’ -]{2,40}?)\s*[.!]*$",
+        text, flags=re.IGNORECASE)
+    if not m:
+        return text
+    where = m.group("where").strip()
+    if not m.group("name"):
+        return f"scout {where}"
+    name = next(n for n in friendly_names if str(n).lower() == m.group("name").lower())
+    return f"{name}, scout {where}"
 
 
 def rewrite_send_marshal(text: str, friendly_names: Iterable[str]) -> str:
@@ -847,8 +886,13 @@ def strip_affordability_premise(text: str) -> str:
     return m.group("rest").strip() if m else text
 
 
+# Row FUN, S16 (the user's "assure ships have ui for all actions"): the naval
+# yard was never among the works — "raise a naval yard at Corsica", the
+# Admiralty button's own words typed back, was read as a levy of troops
+# ("No marshal is available to receive reinforcements at Corsica").
 _BUILDING_RX = (r"(?P<thing>supply\s+depot|depot|fort(?:ress|ification|ifications)?|walls|barracks|"
-                r"training\s+ground|drill\s+ground|parade\s+ground|stables?|watchtower|market|arsenal)")
+                r"training\s+ground|drill\s+ground|parade\s+ground|stables?|watchtower|market|arsenal|"
+                r"nav(?:al|y)\s+yard|dock\s*yard|ship\s*yard)")
 
 
 def rewrite_build_idiom(text: str) -> str:
@@ -859,7 +903,12 @@ def rewrite_build_idiom(text: str) -> str:
         return text
     place = r"(?:the\s+)?(?P<place>[A-Z][\w'’-]*(?:[\s-][A-Z][\w'’-]*)?)"
     for pat in (
-        r"^\s*(?:please\s+)?(?:put|throw|set|get|have|erect|raise)\s+(?:up\s+)?(?:a|an|the|some|new)\s+" + _BUILDING_RX
+        # (S16: "raise another naval yard", "put up a second fort" — the work after the first)
+        # (and the verbs a work is begun with: "establish a naval yard at
+        # Corsica", "found a dockyard", "open a market in Paris")
+        r"^\s*(?:please\s+)?(?:put|throw|set|get|have|erect|raise|establish|found|create|make|open|start)"
+        r"\s+(?:up\s+)?"
+        r"(?:a\s+new|a\s+second|one\s+more|another|a|an|the|some|new)\s+" + _BUILDING_RX
         + r"\s+(?:up\s+)?(?:built\s+|erected\s+|raised\s+)?(?:in|at)\s+" + place
         # DD0-19 (S4 part 4): "Put a depot at Franconia for Bernadotte."
         + r"(?:\s+for\s+(?:marshal\s+)?[A-Z][\w'’-]*(?:['’]s\s+\w+)?)?\s*[.!]*$",
@@ -1400,6 +1449,129 @@ def rewrite_mend_walls(text: str) -> str:
     return f"repair the walls at {m.group('place')}" if m else text
 
 
+# ── Row FUN, S16 (December 16, 2026): the blind set's wordings ──────────────
+# A hundred fresh questions, written blind by two helpers who had seen only a
+# description of the game, were put to the reader. It shrugged at 33 of the 85
+# real ones — and for most of those a desk already HAD the answer, under
+# another wording (`docs/audits/LOCAL_PARSER_FEASIBILITY_2026_09_20.md`, the
+# December 16 addendum). Each row below says a plain wording in the words a
+# desk answers. The WHOLE line must be the question, so no order is ever taken
+# for one; a row that names a marshal or a province wants one the board knows.
+_QUESTION_HEAD_RE = re.compile(
+    r"^\s*(?:berthier[,:]?\s+)?(?:so\s+|and\s+|but\s+)?(?:what|where|how|who|when|why|which)s?\b", re.IGNORECASE)
+_BARE_CONTRACTIONS = (
+    (re.compile(r"\b(what|where|how|who|when)s\b", re.IGNORECASE), r"\1's"),
+    (re.compile(r"\b(ca|wo|do)nt\b", re.IGNORECASE), r"\1n't"),
+    (re.compile(r"\b(does|did|is|are|was|were|could|would|should|has|have)nt\b", re.IGNORECASE), r"\1n't"),
+)
+
+
+def repair_question_contractions(text: str) -> str:
+    """"whats my goal" / "why cant I attack" / "why wont Ney listen" — a
+    question typed without its apostrophes is the same question. Only a line
+    that opens on a question word is touched."""
+    if not text or not _QUESTION_HEAD_RE.match(text):
+        return text
+    for pattern, repair in _BARE_CONTRACTIONS:
+        text = pattern.sub(repair, text)
+    return text
+
+
+_Q_LEAD = r"^\s*(?:berthier[,:]?\s+)?(?:so\s+|and\s+|but\s+)?"
+_Q_END = r"(?:\s+(?:right\s+)?now|\s+today|\s+at\s+the\s+moment|\s+this\s+turn)?\s*[?.!]*\s*$"
+_ENEMY_SRC = r"(?:enemy|enemies|foes?|hostile\s+(?:corps|armies|forces))"
+_NEAR_SRC = r"(?:near|around|close\s+to|next\s+to|beside|by)"
+_MARSHALS_SRC = r"(?:of\s+(?:my|our)\s+)?(?:marshals?|generals?|commanders?|corps|men|guys)"
+# (wording, the words the desk answers) — a wording that names nobody
+_PLAIN_QUESTIONS = tuple((re.compile(_Q_LEAD + r"(?:" + src + r")" + _Q_END, re.IGNORECASE), said) for src, said in (
+    # "what just happened" — the last turn's news
+    (r"what\s+(?:has\s+)?just\s+happened|what\s+happened\s+just\s+now", "what happened"),
+    # "which marshals are idle" — the men with no orders
+    (r"(?:which|what)\s+" + _MARSHALS_SRC + r"\s+(?:are|is)\s+(?:idle|free|unassigned|doing\s+nothing|without\s+orders)"
+     r"|(?:which|what)\s+" + _MARSHALS_SRC + r"\s+ha(?:ve|s)\s+no\s+orders|who\s+has\s+no\s+orders", "who is idle"),
+    # "do I have enough money" — the treasury
+    (r"do\s+(?:i|we)\s+have\s+enough\s+(?:money|gold|coin|funds)", "how much gold do I have"),
+    # "how much gold do I make each turn" — the income
+    (r"how\s+much\s+(?:gold|money|coin)\s+do\s+(?:i|we)\s+(?:make|earn|get|take\s+in|bring\s+in)"
+     r"\s+(?:each|a|per|every)\s+turn", "what is my income"),
+    # "can I see any enemies" — every court's corps in view
+    (r"(?:can|do)\s+(?:i|we)\s+see\s+(?:any|the|an)\s+" + _ENEMY_SRC + r"(?:\s+at\s+all|\s+anywhere)?"
+     r"|(?:are|is)\s+there\s+(?:any\s+|an\s+)?" + _ENEMY_SRC + r"\s+in\s+(?:sight|view)"
+     r"|(?:what|which)\s+" + _ENEMY_SRC + r"\s+(?:can|do)\s+(?:i|we)\s+see", "where is the enemy"),
+    # "anyone angry at me?" — the marshals' grievances
+    (r"(?:(?:is\s+)?any(?:one|body)|who\s+is)\s+(?:angry|upset|unhappy|annoyed|mad|cross)\s+(?:at|with)\s+me",
+     "is anyone unhappy"),
+    # "which marshal is best for attacking Mack" — the best attacker
+    (r"(?:(?:which|what)\s+(?:of\s+(?:my|our)\s+)?(?:marshals?|generals?|man|commander)|who)\s+is\s+(?:the\s+)?best"
+     r"\s+(?:for|at|to)\s+(?:an?\s+)?(?:attack|assault|storm)(?:ing)?(?:\s+.{1,40})?", "who is my best attacker"),
+    # "has Britain blockaded any of my ports" — the blockade and what it costs
+    (r"ha(?:s|ve)\s+(?:the\s+)?[a-z]+\s+blockaded\s+(?:any\s+of\s+)?(?:my|our)\s+(?:ports?|coasts?|harbou?rs?)"
+     r"|(?:are|is)\s+(?:any\s+of\s+)?(?:my|our)\s+(?:ports?|coasts?|harbou?rs?)\s+(?:blockaded|under\s+blockade)"
+     r"|(?:am\s+i|are\s+we)\s+(?:blockaded|under\s+blockade)", "is there a blockade"),
+))
+# "what's trust and what happens if it gets low" — the rule's own entry says both
+_RULE_AND_TAIL_RE = re.compile(
+    _Q_LEAD + r"(?P<head>what(?:'s|\s+is|\s+are)\s+[a-z' -]{3,30}?)\s+and\s+"
+    r"(?:what\s+happens|what\s+does\s+it\s+do|how\s+does\s+it\s+work)\b.*$", re.IGNORECASE)
+
+
+# (wording, the words the desk answers) — a wording that names one of OUR marshals
+_NAMED_MAN_QUESTIONS = (
+    # "Lannes strength?" — the terse form
+    (r"(?:what(?:'s|\s+is)\s+)?(?:marshal\s+)?(?P<name>{man})(?:'s)?\s+(?:strength|numbers|size|men)", "how strong is {name}"),
+    (r"(?:what(?:'s|\s+is)\s+)?(?:marshal\s+)?(?P<name>{man})(?:'s)?\s+morale", "how is {name}'s morale"),
+    # "what's Massena doing in Italy" — where he is named is no part of the question
+    (r"what(?:'s|\s+is)\s+(?:marshal\s+)?(?P<name>{man})\s+(?:doing|up\s+to)\s+"
+     r"(?:in|at|near|around|over\s+in|down\s+in|out\s+in)\s+[a-z][\w'’ -]{{1,30}}?", "what is {name} doing"),
+)
+# … and a wording that names a province
+_NAMED_PLACE_QUESTIONS = (
+    # "do I see any enemy near Lorraine" — the corps in view beside it
+    (r"(?:(?:do|can)\s+(?:i|we)\s+see|(?:are|is)\s+there)\s+(?:any\s+|an\s+|the\s+)?" + _ENEMY_SRC
+     + r"\s+" + _NEAR_SRC + r"\s+(?:the\s+)?(?P<name>{place})", "how many enemies are near {name}"),
+    # "what threatens Paris"
+    (r"(?:what|who)\s+(?:threatens|is\s+threatening|menaces)\s+(?:the\s+)?(?P<name>{place})", "who is threatening {name}"),
+    (r"is\s+any(?:thing|one|body)\s+threatening\s+(?:the\s+)?(?P<name>{place})", "who is threatening {name}"),
+    # "is anything dangerous near Paris"
+    (r"is\s+(?:any(?:thing|one|body)\s+dangerous|there\s+(?:any\s+)?danger)\s+" + _NEAR_SRC
+     + r"\s+(?:the\s+)?(?P<name>{place})", "is {name} safe"),
+    # "how close is Vienna"
+    (r"how\s+(?:close|near)\s+is\s+(?:the\s+)?(?P<name>{place})", "how far is {name}"),
+)
+_NAMED_QUESTION_CACHE: dict = {}
+
+
+def _named_question_rows(man: str, place: str):
+    """The two tables above compiled for this board's names (kept: the read-back asks on every keystroke)."""
+    key = (man, place)
+    if key not in _NAMED_QUESTION_CACHE:
+        _NAMED_QUESTION_CACHE.clear()
+        rows = []
+        for table, alt, names in ((_NAMED_MAN_QUESTIONS, man, "man"), (_NAMED_PLACE_QUESTIONS, place, "place")):
+            if alt:
+                rows += [(re.compile(_Q_LEAD + r"(?:" + src.replace("{man}", alt).replace("{place}", alt).replace(
+                    "{{", "{").replace("}}", "}") + r")" + _Q_END, re.IGNORECASE), said, names) for src, said in table]
+        _NAMED_QUESTION_CACHE[key] = tuple(rows)
+    return _NAMED_QUESTION_CACHE[key]
+
+
+def rewrite_plain_question(text: str, friendly_names: Iterable[str], place_names: Iterable[str]) -> str:
+    """A plain question in the words a desk answers (the tables above)."""
+    if not text:
+        return text
+    for pattern, said in _PLAIN_QUESTIONS:
+        if pattern.match(text):
+            return said
+    m = _RULE_AND_TAIL_RE.match(text)
+    if m:
+        return m.group("head")
+    for pattern, said, names in _named_question_rows(_name_alt(friendly_names), _name_alt(place_names)):
+        m = pattern.match(text)
+        if m:
+            return said.format(name=_canon(m.group("name"), friendly_names if names == "man" else place_names))
+    return text
+
+
 def apply_all(text: str, friendly_names: Iterable[str], enemy_names: Iterable[str],
               place_names: Iterable[str], sovereign: Optional[str] = None) -> List[Tuple[str, str, str]]:
     """Every rewrite in order; returns [(rule, before, after)] for the ones
@@ -1427,6 +1599,8 @@ def apply_all(text: str, friendly_names: Iterable[str], enemy_names: Iterable[st
         ("rewrite_self_correction", lambda t: rewrite_self_correction(t)),
         ("rewrite_arrival_wait", lambda t: rewrite_arrival_wait(t)),
         ("rewrite_second_in_support", lambda t: rewrite_second_in_support(t, friendly_names)),
+        # row FUN, S16: the look before the march — "send Ney to have a look at Swabia"
+        ("rewrite_send_to_look", lambda t: rewrite_send_to_look(t, friendly_names)),
         ("rewrite_send_marshal", lambda t: rewrite_send_marshal(t, friendly_names)),
         ("rewrite_guard_subject", lambda t: rewrite_guard_subject(t, sovereign)),
         ("rewrite_drill_your_guard", lambda t: rewrite_drill_your_guard(t)),
@@ -1468,6 +1642,9 @@ def apply_all(text: str, friendly_names: Iterable[str], enemy_names: Iterable[st
         ("rewrite_is_to_retire", lambda t: rewrite_is_to_retire(t, friendly_names)),
         ("rewrite_levy", lambda t: rewrite_levy(t, place_names)),
         ("rewrite_mend_walls", lambda t: rewrite_mend_walls(t)),
+        # row FUN, S16: the blind set's wordings — the apostrophes first, then the table
+        ("repair_question_contractions", lambda t: repair_question_contractions(t)),
+        ("rewrite_plain_question", lambda t: rewrite_plain_question(t, friendly_names, place_names)),
     )
     rows: List[Tuple[str, str, str]] = []
     cur = text

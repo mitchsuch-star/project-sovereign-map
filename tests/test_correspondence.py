@@ -158,9 +158,12 @@ class TestAnswered:
         assert slip["receipt"] == "−500 gold · 1 action · 36 in 100 home"
         assert slip["echo"] == row["echo"] == "Decrès: the squadron slips out of Brest on the night tide."
         assert slip["echo_label"] == MO._dateline(armed, 8)
-        assert slip["at_sea"] == {"words": "five of the line", "expected": 11,
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert slip["at_sea"] == {"words": "five ships of the line", "expected": 11,
                                   "expected_label": MO._dateline(armed, 11),
-                                  "line": f"At sea — five of the line; word expected about {MO._dateline(armed, 11)}."}
+                                  # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+                                  "line": (f"At sea — five ships of the line; word expected about "
+                                           f"{MO._dateline(armed, 11)}.")}
         assert slip["fate"] == {} and slip["chips"] == [{"kind": "admiralty", "nation": ""}]
         _settle(armed)
         row = MO.status_row(armed, f"{H1}#1")

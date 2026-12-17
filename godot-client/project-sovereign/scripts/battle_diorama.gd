@@ -576,7 +576,7 @@ func _populate_band(left: Dictionary, right: Dictionary, final_frame: bool) -> v
 	fought corps' muster) and `casualties_total`; no new maths - after is
 	before less the dead the odometer counts."""
 	_band_rows = []
-	var unit := " sail" if _is_naval() else ""
+	var unit := " ships" if _is_naval() else ""   # S16, FUN5-39: ships are counted as ships
 	var peak := 1
 	for side in [left, right]:
 		var before := int(side.get("committed_total", 0))
@@ -960,7 +960,7 @@ func _populate(final_frame: bool) -> void:
 	var left_name := Utils.display_nation_name(str(left.get("nation", "")))
 	var right_name := Utils.display_nation_name(str(right.get("nation", "")))
 	# NV-7: a fleet action is counted in hulls, not men — say which.
-	var loss_word := " SAIL LOST" if _is_naval() else " LOSSES"
+	var loss_word := " SHIPS LOST" if _is_naval() else " LOSSES"
 	_odo_left_cap.text = left_name.to_upper() + loss_word
 	_odo_right_cap.text = right_name.to_upper() + loss_word
 	_odo_left_cap.position = Vector2(14.0, 8.0)
@@ -1211,9 +1211,9 @@ func _make_block(holder: Node2D, c: Dictionary, pos: Vector2,
 	_outline_over_colours(name_l)
 
 	var remaining := int(c.get("remaining", 0))
-	# NV-7: a squadron is counted in sail, and 45 → 38 needs the unit said
+	# NV-7: a squadron is counted in ships, and 45 → 38 needs the unit said
 	# out loud or it reads as a rout of thirty-eight men.
-	var unit := " sail" if str(c.get("arm", "")) == "ship" else ""
+	var unit := " ships" if str(c.get("arm", "")) == "ship" else ""
 	# LV-11 (row EP F2): the lead's locked figure, then the advance's toll
 	# when the backend stamped one — the next diorama opens him at the
 	# number this one closed on.

@@ -18,12 +18,21 @@ const MapPlaque = preload("res://scripts/map_plaque.gd")
 
 const TITLE := "MAP KEY"
 const CLOSE_HINT := "Esc or × closes"
+# Row FUN, S16 (S16-38): the key is never taller than its room — in a shorter
+# room its body scrolls, and the header says so. In one column it stood 1,455 px
+# tall and ran 690 px off the foot of a 1536 x 814 screen (a 1080p laptop at
+# 125 %): THE LAND and ORDERS could not be read at all.
+const SCROLL_HINT := "Scroll for the rest · Esc or × closes"
+const MIN_BODY_HEIGHT := 160.0
 const SAMPLE_SIZE := Vector2(64, 34)
 const WORDS_WIDTH := 360.0
 const COLUMN_WIDTH := 64.0 + 10.0 + WORDS_WIDTH + 22.0
 # The sections each column holds, by how many columns the room seats.
+# Row FUN, S16 (S16-36): THE LAND stands with ORDERS in the third column — with
+# THE SEA above it the middle column ran 13 px off the foot of the first
+# player's screen (2844 x 765) once the fleet's entry said it is never moved.
 const COLUMNS := {
-	3: [["ARMIES"], ["THE SEA", "THE LAND"], ["ORDERS"]],
+	3: [["ARMIES"], ["THE SEA"], ["THE LAND", "ORDERS"]],
 	2: [["ARMIES", "THE SEA"], ["THE LAND", "ORDERS"]],
 	1: [["ARMIES", "THE SEA", "THE LAND", "ORDERS"]],
 }
@@ -38,7 +47,9 @@ const ENTRIES := [
 	["ARMIES", "name", "Who commands it. \"· 2 more\" means other corps stand in the same province — click the name to pick one."],
 	["ARMIES", "fog", "A force seen through the fog of war: someone is there, but you do not have a count. Hover it for a rough size; scout the province to know."],
 	["ARMIES", "garrison", "A garrison holding the province, and its men (12k = 12,000). The stripe is the colour of the nation that holds it. \"?\" = strength unknown."],
-	["THE SEA", "sail", "A fleet, and how many ships of the line it has. Hover it for what it is doing."],
+	# Row FUN, S16 (FUN5-81): the piece stands at one dockyard and the user asked
+	# how to move it to a strait — it is never moved.
+	["THE SEA", "sail", "A fleet, and how many ships of the line it has. It is never moved: it counts in every sea where its country holds a dockyard, and the piece only marks its first one. Hover it for what it is doing."],
 	["THE SEA", "port", "A red anchor: a port under blockade."],
 	["THE SEA", "sea", "A sea crossing. Grey: an army can cross. Red: an enemy fleet has closed it. Amber: only a landing can cross. Gold: open for a short time."],
 	# Row FUN, FUN-5: the strait's mark (`map_order_layer.draw_strait_mark`).
@@ -55,6 +66,9 @@ const ENTRIES := [
 
 var _columns_box: HBoxContainer = null
 var _columns := 0
+var _scroll: ScrollContainer = null
+var _scrolled := false
+var _hint: Label = null
 
 
 func _init() -> void:
@@ -75,12 +89,12 @@ func _ready() -> void:
 	title.theme_type_variation = &"DialogTitle"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var hint := Label.new()
-	hint.text = CLOSE_HINT
-	hint.theme_type_variation = &"Caption"
-	hint.modulate = Color(1, 1, 1, 0.7)
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header.add_child(hint)
+	_hint = Label.new()
+	_hint.text = CLOSE_HINT
+	_hint.theme_type_variation = &"Caption"
+	_hint.modulate = Color(1, 1, 1, 0.7)
+	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_hint)
 	var close := Button.new()
 	close.name = "MapKeyClose"
 	close.text = "×"
@@ -88,9 +102,17 @@ func _ready() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(close_key)
 	header.add_child(close)
+	_scroll = ScrollContainer.new()
+	_scroll.name = "MapKeyScroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# S16-39: when the body scrolls it keeps its bar's gutter, as every scroll in
+	# the client does (UI6-X22 — the columns' width never follows the bar). While
+	# the key fits its room, `_seat_body` turns the scrolling off altogether.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	column.add_child(_scroll)
 	_columns_box = HBoxContainer.new()
 	_columns_box.add_theme_constant_override("separation", 22)
-	column.add_child(_columns_box)
+	_scroll.add_child(_columns_box)
 	_build_columns(3)
 
 
@@ -118,16 +140,44 @@ func toggle() -> void:
 		open_key()
 
 
-func fit(room_width: float = 0.0) -> void:
+func fit(room_width: float = 0.0, room_height: float = 0.0) -> void:
 	"""As many columns as the room seats (three, two, one), each a whole
-	section or two; then the panel's own minimum size (the owner seats it)."""
+	section or two; then the panel's own minimum size (the owner seats it).
+	The panel is never taller than `room_height` (0 = no limit): in a
+	shorter room its body scrolls."""
 	var room: float = room_width
 	if room <= 0.0:
 		room = get_viewport_rect().size.x if is_inside_tree() else COLUMN_WIDTH * 3.0
 	var wanted := clampi(int(floor((room - 40.0) / COLUMN_WIDTH)), 1, 3)
 	if wanted != _columns and _columns_box != null:
 		_build_columns(wanted)
+	_seat_body(room_height)
 	reset_size()
+
+
+func _seat_body(room_height: float) -> void:
+	"""Whole when the room is tall enough — the panel exactly as it was drawn
+	before the body could scroll; else the body takes what the room leaves
+	under the header and shows its bar, its gutter kept (S16-38, S16-39). Both
+	sizes are read with the scrolling off, so neither depends on where the bar
+	stood last."""
+	if _scroll == null or _columns_box == null:
+		return
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size = Vector2.ZERO
+	var whole: float = get_combined_minimum_size().y
+	var scrolled: bool = room_height > 0.0 and whole > room_height
+	if scrolled:
+		var body: float = _columns_box.get_combined_minimum_size().y
+		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+		_scroll.custom_minimum_size = Vector2(0, maxf(minf(body, MIN_BODY_HEIGHT), room_height - (whole - body)))
+	_scrolled = scrolled
+	if _hint != null:
+		_hint.text = SCROLL_HINT if scrolled else CLOSE_HINT
+
+
+func is_scrolled() -> bool:
+	return _scrolled
 
 
 func columns_shown() -> int:

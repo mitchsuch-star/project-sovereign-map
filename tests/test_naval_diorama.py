@@ -140,7 +140,8 @@ class TestTheCopy:
     def test_the_verdict_states_the_cost_in_hulls(self, trafalgar):
         payload = trafalgar["naval_diorama"]
         lost = payload["attacker"]["casualties_total"]
-        assert f"{lost} sail lost" in payload["observation"]
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert f"{lost} ships lost" in payload["observation"]
 
     def test_the_loser_is_told_what_it_means(self, trafalgar):
         """A naval defeat's consequence is the crossing gate — say so, or

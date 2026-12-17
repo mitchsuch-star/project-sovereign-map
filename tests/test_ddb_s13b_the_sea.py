@@ -254,7 +254,8 @@ class TestDDB59:
     def test_the_legend_says_whose_sail_already_counts(self, w):
         legend = _report(w)["crossings_legend"]
         assert "pooling a fleet" not in legend
-        assert "Spain's 30 sail" in legend and "already count" in legend
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "Spain's 30 ships" in legend and "already count" in legend
 
     def test_the_camp_line_says_why_none_is_staged(self, w):
         line = _report(w)["own_fleet"]["camp_line"]

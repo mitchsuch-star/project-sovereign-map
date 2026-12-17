@@ -112,7 +112,8 @@ class TestExpeditionTerms:
         assert f"~{int(naval.EXPEDITION_INTERCEPT_LOSS * 100)}%" in notes
         assert f"~{int(naval.EXPEDITION_TURNBACK_LOSS * 100)}%" in notes
         assert str(naval.EXPEDITION_TURNBACK_READINESS) in notes
-        assert "effective = sail" in notes  # the word finally defined
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert "fighting strength — ships × readiness" in notes  # the word defined
 
     def test_payload_driven_client_numbers(self, world):
         r = naval.build_admiralty_report(world)

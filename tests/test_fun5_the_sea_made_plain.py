@@ -460,7 +460,13 @@ class TestTheFiguresAddUp:
         line = seas.fleet_counts_line(world, "Spain", naval.get_fleet(world, "Spain"), smap, "France")
         assert ("On our side, as an ally, it counts at four-fifths in the Atlantic and the North "
                 "Sea, and the Mediterranean: 15.6.") in line, line
-        assert line.endswith("the Mediterranean, and the Black Sea."), line
+        # CONSCIOUS RE-SEAT (S16, FUN5-81, December 14, 2026): the list of seas
+        # was the line's end; it is now followed by "A fleet is never moved…"
+        # (the user's play: "how do you move navy to strait").
+        assert ("It counts only in the seas of its dockyards: the Atlantic and the North Sea, "
+                "the Mediterranean, and the Black Sea. A fleet is never moved: it counts in "
+                "full in each of them at once.") in line, line
+        assert line.endswith("it counts in full in each of them at once."), line
 
     def test_a_blockaded_fleet_says_what_the_blockade_costs(self, world, monkeypatch):
         """M3b (Dec 12): two readers of three saw "Blockaded by Britain" in
@@ -931,13 +937,13 @@ def _sail_sentences() -> list:
     return rows
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "FUN5-39 OPEN — owner row FUN; landing at the head of the next part (S16's head, before "
-    "its own work; NEXT_SESSION_PROMPT's first block): every sentence a player reads counts "
-    "ships as ships. This census fails today on ~20 backend sentences and 3 client lines; "
-    "the day it passes, strict xfail turns it red — remove this marker then."))
 def test_no_naval_sentence_counts_ships_as_sail():
-    """FUN5-39 (M3b, Dec 12: a reader called "sail of the line" jargon;
+    """FUN5-39 — CLOSED in S16 (December 15, 2026): 25 census rows and 16
+    same-word siblings reworded ("our sail outmatches", "more sail", "under
+    enemy sail", "SAIL LOST", "sail-effective" → ships / fighting strength);
+    the strict-xfail marker this test carried is gone.
+
+    FUN5-39 (M3b, Dec 12: a reader called "sail of the line" jargon;
     FUN5-38 fixed the fleet's own lines): the Blockade Board's legend
     ("Spain's 30 sail already count"), the naval news ("France loses 9
     sail", "22 sail lost in a decisive action"), the squadron's refusal
@@ -950,13 +956,13 @@ def test_no_naval_sentence_counts_ships_as_sail():
     assert rows == [], "\n".join(rows)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "FUN5-80 OPEN — owner row FUN; landing at the head of the next part (S16's head, with "
-    "FUN5-39, before its own work; NEXT_SESSION_PROMPT's first block): the shore a landing's "
-    "hover sends a corps to is one it may march to. In the 1805 opening it names Oldenburg, "
-    "Hanover's, at peace; the day it passes, strict xfail turns it red — remove this marker then."))
 def test_the_nearest_shore_is_one_we_may_reach(world):
-    """FUN5-80 (December 14, 2026 — seen starting the game for his play):
+    """FUN5-80 — CLOSED in S16 (December 15, 2026): `nearest_embark_shore`
+    keeps to roads the corps may march, and from Lorraine names Normandy, a
+    French yard; the strict-xfail marker this test carried is gone. Its wider
+    tests are `tests/test_s16_the_ships_and_the_shore.py`.
+
+    FUN5-80 (December 14, 2026 — seen starting the game for his play):
     with no small corps at a shore, every landing's hover ends "march one
     there" at `naval.nearest_embark_shore`'s answer. That walk follows every
     land road, so it may name a shore France may not enter. The shore it
@@ -972,15 +978,13 @@ def test_the_nearest_shore_is_one_we_may_reach(world):
         "whom France may not enter")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "FUN5-81 OPEN — owner row FUN; landing at the head of the next part (S16's head, first — "
-    "his play's own finding — then FUN5-39 and FUN5-80; NEXT_SESSION_PROMPT's first block): a "
-    "closed strait's ways say how a fleet comes to a sea (it is never moved: it sails every sea "
-    "where its court holds a dockyard), name the same yard as the Admiralty's keel button, and "
-    "name peace with the court whose fleet holds the sea; the day it passes, strict xfail turns "
-    "it red — remove this marker then."))
 def test_a_closed_straits_ways_say_how_a_fleet_comes_to_its_sea(world):
-    """FUN5-81 (December 14, 2026 — his play of FUN-5, in his words "how do
+    """PROMOTED December 14, 2026 (S16): it was FUN5-81's strict xfail; the fix
+    landed at S16's head (`seas.strait_ways_through`, `naval.keel_yard`,
+    `seas.peace_that_opens`, `seas.building_to_open`) and the marker came off.
+    Its wider tests are `tests/test_s16_the_sea_answers.py`.
+
+    FUN5-81 (December 14, 2026 — his play of FUN-5, in his words "how do
     you move navy to strait"): no ship is moved in this game. A fleet sails
     every sea where its court holds a dockyard (or keeps a station), at its
     full strength in each, and a keel laid down at any yard joins that one

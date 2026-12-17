@@ -609,7 +609,9 @@ class TestTheMapHasAKey:
         assert "key_layer.layer = 24" in toggle
         fit = _func(self.MAIN, "_pw3_fit_map_key")
         assert "right = minf(right, hud.position.x - Utils.HUD_MARGIN)" in fit, "clear of the war card"
-        assert "_map_key.fit(right - left)" in fit
+        # Row FUN, S16 (S16-38, December 16, 2026): the room's height goes in too — the key
+        # scrolls in a room shorter than itself (`tests/test_s16_the_sea_answers.py`).
+        assert "_map_key.fit(right - left, floor_y - _ui6_column_top())" in fit
         ladder = _func(self.MAIN, "_escape_closes_topmost")
         assert ladder.index("_map_key.close_key()") < ladder.index("codex.close()"), "Esc puts it away first"
         # … and on the FOCUSED line too, before a selected corps is let go (the driven pin's find: the

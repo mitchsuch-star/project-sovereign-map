@@ -767,7 +767,19 @@
       "load_ok": true,
       "parse_ok": true,
       "path": "res://../../tools/ba4_mode_c_walk.gd"
+    },
+    {
+      "errors": [],
+      "load_ok": true,
+      "parse_ok": true,
+      "path": "res://../../tools/fun5_log_probe.gd"
+    },
+    {
+      "errors": [],
+      "load_ok": true,
+      "parse_ok": true,
+      "path": "res://../../tools/fun5_sea_probe.gd"
     }
   ],
-  "timestamp": "2026-12-09T00:23:10Z"
+  "timestamp": "2026-12-17T15:13:02Z"
 }

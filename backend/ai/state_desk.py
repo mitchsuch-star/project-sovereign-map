@@ -87,6 +87,9 @@ STATE_KINDS = frozenset({
     "what_if_verb", "strike_rank", "strength_figure", "why_failed",
     "happened_at", "court_holds", "trust_all", "vassal_candidates", "in_play",
     "war_over", "mission",
+    # Row FUN, S16 (Dec 16, 2026): one of our own marshals asked of as a man;
+    # a court asked of by its bare name.
+    "marshal_card", "court_card",
 })
 
 _APOS = "['’]"
@@ -329,7 +332,97 @@ _RULE_WORDS = {
     "diversion": r"\bdiversion\b",
     "morale": r"\bmorale\b",
     "trust_rule": r"\btrust\b",
+    # Row FUN, S16: last on purpose — a question that names another rule
+    # beside the points ("what does a guarantee do with diplomatic points")
+    # is still that rule's.
+    "dp": r"\b(?:dps?|diplomatic points?)\b",
 }
+
+# Row FUN, S16 (December 16, 2026): "what is AP", "what are actions" and "what
+# is DP" drew the shrug. The bare-name gate (`_looks_like_a_rule_question`)
+# wants a word of three letters after a "what is" — and the two words every
+# header and every price prints are two letters long. Asked by name, each is
+# answered with what the letters stand for, the rule, and today's own count.
+_SHORT_NAME_RE = re.compile(
+    r"^what(?:'s|s| is| are| does| do) (?:an? |the )?"
+    r"(?P<name>aps?|action points?|actions?|military actions?"
+    r"|admin(?:istrative)? actions?|orders? of the day|dps?|diplomatic points?)"
+    r"(?: for| mean| means| stand for| stands for| do| does)?$")
+_SHORT_NAME_LEAD = {
+    "ap": "AP is short for action points, Sire — the orders you may give in a day. ",
+    "dp": "DP is short for diplomatic points, Sire. ",
+}
+
+
+# Row FUN, S16 (December 16, 2026): a court or a province asked of by its bare
+# name — "tell me about Austria", "what about Swabia", "who is Britain" — drew
+# the shrug, though the desk holds an answer for each ("what is our relation
+# with Austria", "how strong is Austria", "what is in Swabia").
+_BARE_NAME_RE = re.compile(
+    r"^(?:(?:who|what)(?:'s|s| is| are)|tell me (?:more )?(?:about|of)|describe|(?:what|how) about)"
+    r" (?:the )?(?P<name>[a-z][a-z' -]*?)(?: like)?$")
+
+
+def _bare_name_asked(norm: str) -> str:
+    """The name a "tell me about <name>" question ends on, else ""."""
+    found = _BARE_NAME_RE.match(norm)
+    return found.group("name").strip() if found else ""
+
+
+def _asked_by_name(norm: str, ours: List[str], foes: List[str], places: List[str],
+                   courts: List[str]) -> Optional[Dict]:
+    """Row FUN, S16 (December 16, 2026): the question that is a NAME and
+    nothing else. A court or a province — "tell me about Austria", "who is
+    Britain", "what is Swabia" (`_BARE_NAME_RE`) — and one of OUR marshals
+    asked of as a man — "who is Ney", "tell me about Ney", "how is Davout",
+    "is Davout ok" (`_marshal_card_shape`). An enemy commander's "tell me
+    about Mack" is the `who_is` arm's own. (A helper, not arms of the
+    classifier: it stands at the 500-line cap, `test_code_health_ratchet`.)"""
+    bare = _bare_name_asked(norm)
+    if bare and not ours and not foes:
+        if courts and bare in set(_forms(courts[0]) + _demonyms(courts[0])):
+            return {"kind": "court_card", "subject": courts[0], "subject_type": "nation"}
+        if places and bare in set(_forms(places[0])):
+            return {"kind": "what_is_in", "subject": places[0], "subject_type": "region"}
+    if len(ours) == 1 and not foes and not places:
+        shape = _marshal_card_shape(norm, ours[0])
+        if shape:
+            return {"kind": "marshal_card", "subject": ours[0], "subject_type": "marshal",
+                    "lead": shape}
+    return None
+
+
+_WHAT_ABOUT_RE = re.compile(
+    r"^(?:what|how) about (?:the )?(?:marshal |general )?(?P<name>[a-z][a-z' -]*?)$")
+
+
+def _what_about_a_name(text: str, *rosters: Iterable[str]) -> bool:
+    """Row FUN, S16: "what about Austria" / "what about Ney" — a known name
+    and NOTHING else is no musing about an order ("what about attack Mack"
+    is, and keeps CRT-3's answer): there is no order in it to muse about."""
+    found = _WHAT_ABOUT_RE.match(_norm(text))
+    if not found:
+        return False
+    name = found.group("name").strip()
+    return any(name in _forms(known) or name in _demonyms(known)
+               for roster in rosters for known in roster)
+
+
+# Row FUN, S16 (December 16, 2026): "is Austria weak" drew the shrug while "how
+# strong is Austria" was answered — the same question from the other end
+# ("weak", "weaker", "weakened", "powerful"). "A threat" and "dangerous" stay
+# the stance arm's own.
+_NATION_ARMY_WORDS = (r"\barmy\b|\barmies\b|\btroops\b|\bforces\b|\bcorps\b|\bmen\b|\bstrong\b|\bbig\b"
+                      r"|\bon the continent\b|\bashore\b|\blanded\b|\bweak(?:er|ened|est)?\b|\bpowerful\b")
+
+
+def _short_name_key(norm: str) -> str:
+    """"ap" / "dp" for a question that asks one of the header's two short
+    words by its bare name, else ""."""
+    found = _SHORT_NAME_RE.match(norm)
+    if not found:
+        return ""
+    return "dp" if found.group("name").startswith(("dp", "diplomatic")) else "ap"
 
 # CF-8: a marshal's name as it stands in the normalised sentence — one or
 # two lower-case words (the `_norm` of "Ney", "Archduke Charles").
@@ -365,8 +458,8 @@ def _asked_verb(norm: str) -> str:
     return ""
 
 
-_RULE_ASK_RE = re.compile(
-    r"^(?:what (?:does|do|is|are|would|will)|how (?:does|do|is|are)|explain|tell me (?:about|how|what)"
+_RULE_ASK_RE = re.compile(   # S16: "what's a coalition" is "what is a coalition"
+    r"^(?:what (?:does|do|is|are|would|will)|what's|how (?:does|do|is|are)|explain|tell me (?:about|how|what)"
     r"|describe|what happens (?:if|when)|when (?:should|do|does|can|could|would) (?:i|we|a marshal|the army)"
     r"|why (?:should|would) (?:i|we))\b")
 
@@ -500,7 +593,9 @@ def _plain_question(asked: Dict) -> Optional[Dict]:
             r"\bhow (?:loyal|faithful|reliable|trustworthy|obedient)\b.*\b(?:marshals|generals|commanders|officers)\b"
             r"|\b(?:my|our|the) (?:marshals|generals)'? (?:loyalty|trust)\b|\btrust of (?:my|our|the) (?:marshals|generals)\b"
             r"|\bwhich (?:of my )?(?:marshals|generals) (?:can|do|should) (?:i|we) trust\b|\bwho (?:can|do|should) (?:i|we) trust\b"
-            r"|\bwho is (?:loyal|disloyal|unreliable)\b|\bare (?:my|our) (?:marshals|generals) (?:loyal|faithful|reliable)\b"):
+            r"|\bwho is (?:loyal|disloyal|unreliable)\b|\bare (?:my|our) (?:marshals|generals) (?:loyal|faithful|reliable)\b"
+            # S16: "why won't my marshal obey me" names nobody
+            r"|\bwhy (?:won't|will not|don't|do not|doesn't|wouldn't) (?:my|our|the) (?:marshals?|generals?|men) (?:obey|listen|follow)\b"):
         return _q("trust_all")
     # "who deserves a reward?" — who is owed (the expectation board).
     if not first_marshal and has(r"\bwho (?:deserves|has earned|merits|should get|ought to get|is due|has a claim to)\b"
@@ -521,7 +616,8 @@ def _plain_question(asked: Dict) -> Optional[Dict]:
         return _q("war_over", first_court, "nation")
     # "will Bernadotte actually obey me?" — the trust answer, with the rule
     # and his gift (`_obey_tail`).
-    if first_marshal and has(r"\bobey|\bmarch for me\b|\bfollow (?:my )?orders\b|\bdo as (?:i|he is) (?:say|told)\b|\bdefy\b|\bdisobey"):
+    if first_marshal and has(r"\bobey|\bmarch for me\b|\bfollow (?:my )?orders\b|\bdo as (?:i|he is) (?:say|told)\b|\bdefy\b|\bdisobey"
+                             r"|\blisten(?:s|ing)? to (?:me|us|my orders)\b|\bheed"):   # S16: "why won't Ney listen to me"
         return _q("trust", first_marshal, "marshal", obey=True)
     return None
 
@@ -568,6 +664,38 @@ def _ask_the_rows(asked: Dict) -> Optional[Dict]:
     return None
 
 
+# Row FUN, S16 (FUN5-81, December 14, 2026): "can I cross to Naples" is OUR
+# crossing — Naples is a province as well as a court, and "I" is no court, so
+# the court-subject guard at the classifier's head must not take the line.
+_OUR_OWN_CROSSING_RE = re.compile(
+    r"^(?:can|could|may|should|will|would)\s+(?:i|we)\s+(?:cross|get\s+(?:across|over))\b")
+# FUN5-81's sweep: "which crossings are open" shrugged — it names no place, so
+# the answer is every crossing of ours and every strait (`_every_crossing`).
+_EVERY_CROSSING_RE = re.compile(
+    r"\b(?:what|which) (?:sea )?(?:crossings?|sea roads?|sea links?|ferries|ferry)\b.*\b(?:open|closed|shut|free|blocked|barred)\b"
+    r"|\b(?:are|is) (?:the |our |any |all )?(?:sea )?crossings? (?:open|closed|shut|blocked|barred)\b"
+    r"|\bwhere can (?:i|we|the army|an army|a corps|my army) cross\b")
+
+
+def _crossing_asked(norm: str, first_place: str) -> Optional[Tuple[str, bool]]:
+    """`(place, channel)` when `norm` asks of a crossing, else None: a place
+    (or the Channel) beside a word of crossing; the Channel by its name; or
+    every crossing at once, which names no place — `("", False)`.
+
+    The first two arms are the classifier's own, moved here whole when the
+    third joined them (the classifier stood three lines short of the
+    500-line cap, `tests/test_code_health_ratchet.py`)."""
+    has = lambda pattern: re.search(pattern, norm) is not None  # noqa: E731
+    if has(r"\b(?:cross|crossing|sail|land|landing|invade|get across|ferry)\b") and (first_place or has(r"\bchannel\b")) and has(
+            r"\bcan\b|\bcould\b|\bis\b|\bare\b|\bopen\b|\bshut\b|\bpossible\b|\bsafe\b"):
+        return first_place or "London", has(r"\bchannel\b")
+    if has(r"\bchannel\b") and has(r"\bopen\b|\bshut\b|\bclosed\b|\bblockaded\b|\bsafe\b"):
+        return "London", True
+    if not first_place and _EVERY_CROSSING_RE.search(norm):
+        return "", False
+    return None
+
+
 def classify_state_question(text: str, marshals: Iterable[str] = (),
                             enemies: Iterable[str] = (),
                             regions: Iterable[str] = (),
@@ -586,7 +714,7 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
         return None
     # "what about build ships" / "actually what about …" — a musing about
     # an order; CRT-3's router answers it, not the fleet desk.
-    if _DELIBERATIVE_OPENER_RE.match(text.strip()) or _leading_run_hides_a_question(text.strip()):
+    if (_DELIBERATIVE_OPENER_RE.match(text.strip()) or _leading_run_hides_a_question(text.strip())) and not _what_about_a_name(text, marshals, enemies, regions, nations):
         return None
     # "how does recruiting work?" — a question about the game's GRAMMAR keeps
     # the command reference (ruling R7, `llm_client._SYNTAX_QUESTION_RE`).
@@ -603,7 +731,8 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
                  r"(?:[a-z]+\s+){0,2}(?:army|armies|forces|troops|court|courts|king|emperor|tsar)?\s*"
                  r"(?:attack|retreat|march|move|advance|invade|declare|fight|withdraw|strike|hold|take|cross|land)\b",
                  norm) and _find_nations(norm, nations) and not _find_names(norm, marshals)
-            and not re.search(r"\b(?:armistice|truce|peace|alliance|terms|treaty|pact|cease)", norm)):
+            and not re.search(r"\b(?:armistice|truce|peace|alliance|terms|treaty|pact|cease)", norm)
+            and not _OUR_OWN_CROSSING_RE.match(norm)):
         return None
     # the Emperor by his title
     if re.search(r"\bthe emperor\b|\bemperor\b|\bnapoleon\b", norm):
@@ -653,6 +782,8 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
         return q("calendar", "season" if has(r"\bwinter\b|\bspring\b|\bsummer\b|\bautumn\b|\bseason") else "")
 
     # ── the rules (asked of a verb or a thing) ──────────────────────────
+    if _short_name_key(norm):   # row FUN, S16: "what is AP" / "what is DP", asked by the bare name
+        return q("rule", _short_name_key(norm), "rule", named=True)
     _whatif = has(r"^(?:what|and what) (?:happens|would happen|will happen|if) (?:if|when|i|we)")
     if _looks_like_a_rule_question(norm) and not (_whatif and (ours or foes)) and not (
             ours and has(r"\b(?:ability|skill|trust|morale|think|feel|like|dislike)\b")):
@@ -691,7 +822,7 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
         return q("rule", "capture", "rule")
 
     # ── the HOLD arm's own shapes ────────────────────────────────────────
-    if first_foe and re.match(r"^(?:who|what) (?:is|'s|are) (?:the\s+)?(?:general\s+|marshal\s+)?(?:"
+    if first_foe and re.match(r"^(?:(?:who|what) (?:is|'s|are)|tell me (?:more )?(?:about|of)|describe|(?:what|how) about) (?:the\s+)?(?:general\s+|marshal\s+)?(?:"
                               + "|".join(re.escape(f) for f in _forms(first_foe)) + r")\b", norm) and not has(r"\bdoing\b|\bup to\b"):
         return q("who_is", first_foe, "enemy")
     if has(r"\bwho (?:are|am) (?:we|i) (?:at war with|fighting)\b|\bwho is at war with (?:us|me)\b"):
@@ -807,12 +938,9 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
     if has(r"\bodds of (?:a )?landing\b|\blanding (?:odds|chances)\b|\bchances? of (?:a )?(?:landing|descent|expedition)\b|\bodds of (?:an? )?(?:descent|expedition)\b"
            r"|\b(?:odds|chances?) .*\b(?:land(?:ing)?|expedition|descent) (?:in|at|on)\b"):
         return q("landing_odds", first_place, "region")
-    if has(r"\b(?:cross|crossing|sail|land|landing|invade|get across|ferry)\b") and (first_place or has(r"\bchannel\b")) and has(
-            r"\bcan\b|\bcould\b|\bis\b|\bare\b|\bopen\b|\bshut\b|\bpossible\b|\bsafe\b"):
-        return q("crossing", first_place or "London", "region", marshal=first_marshal,
-                 channel=has(r"\bchannel\b"))
-    if has(r"\bchannel\b") and has(r"\bopen\b|\bshut\b|\bclosed\b|\bblockaded\b|\bsafe\b"):
-        return q("crossing", "London", "region", marshal=first_marshal, channel=True)
+    crossing = _crossing_asked(norm, first_place)   # (place, channel); "" = every crossing
+    if crossing is not None:
+        return q("crossing", crossing[0], "region", marshal=first_marshal, channel=crossing[1])
     if has(r"\b(?:fleet|ships|sail|navy|squadron|admiral|readiness)\b") and not first_court and not has(r"\bbuild\b.*\bcost|\bcost\b.*\b(?:ship|fleet)"):
         return q("fleet")
 
@@ -887,12 +1015,15 @@ def classify_state_question(text: str, marshals: Iterable[str] = (),
                  fortified=has(r"\bfortified\b|\bentrenched\b|\bdug in\b"))
     if has(r"\bhow many (?:enemy|enemies|hostile|foes?|foreign)\b|\benemy (?:marshals|corps|armies|forces) (?:are )?(?:near|around|next to|adjacent|close to)\b|\bwho is (?:near|around|next to|adjacent to|threatening)\b") and first_place:
         return q("enemies_near", first_place, "region")
-    if first_court and has(r"\barmy\b|\barmies\b|\btroops\b|\bforces\b|\bcorps\b|\bmen\b|\bstrong\b|\bbig\b|\bon the continent\b|\bashore\b|\blanded\b"):
+    if first_court and has(_NATION_ARMY_WORDS):
         if has(r"\bmoved\b|\blast turn\b|\bdid\b"):
             return q("enemy_moves", first_court, "nation")
         return q("nation_army", first_court, "nation")
 
     # ── marshals of ours ─────────────────────────────────────────────────
+    _named = _asked_by_name(norm, ours, foes, places, courts)   # row FUN, S16: the name and nothing else
+    if _named:
+        return _named
     # CF-8 (Oct 17, 2026): "what can Ney do" / "what are Ney's options" /
     # "what orders can I give Ney" — the per-marshal options, answered from
     # the state probe (`state_probe.order_refusals`): the verbs that stand
@@ -1432,8 +1563,10 @@ def _answer_component(world, key: str) -> str:
         note = str(econ.get("blockade_note") or "")
         if not value and not adm:
             return "No blockade costs us anything today, Sire, and the Admiralty bills nothing."
-        return (f"The blockade costs us {_money(value)} gold a turn in trade, Sire, and the "
-                f"Admiralty {_money(adm)} more." + (f" {note}" if note else ""))
+        # S16: the ledger's note is a clause, not a sentence — it ended the
+        # reply as "… 90 more. trade halved by enemy ships".
+        return (f"The blockade costs us {_money(value)} gold a turn in trade, Sire"
+                + (f" ({note})" if note else "") + f", and the Admiralty {_money(adm)} more.")
     if key == "state_charges":
         terms = econ.get("state_charges_terms") or []
         if not value:
@@ -1996,6 +2129,123 @@ def _answer_marshal_state(world, name: str, asked: str = "") -> str:
     return _state_clause(world, me) + "."
 
 
+# Row FUN, S16 (December 16, 2026): one of OUR marshals asked of as a man —
+# "who is Ney", "tell me about Ney", "how is Davout", "is Davout ok". Each drew
+# the shrug, or "I cannot parse this order". Every figure in the answer is the
+# Generals screen's own card (`marshal_overview._build_marshal_card`): the
+# desk adds no number of its own.
+_ARM_WORDS = {"Infantry": "infantry", "Cavalry": "cavalry", "Artillery": "artillery"}
+
+
+def _marshal_card_shape(norm: str, name: str) -> str:
+    """"who" / "how" / "ok" when `norm` asks of the marshal `name` as a man
+    and of nothing else, else "". The whole sentence must be the question:
+    "how is Ney's morale" and "is Ney fortified" are other arms' own."""
+    who = "(?:" + "|".join(re.escape(f) for f in _forms(name)) + ")"
+    title = r"(?:the )?(?:marshal |general |prince |king |emperor )?"
+    if re.match(r"^(?:who(?:'s|s| is| was)|what(?:'s|s| is)|tell me (?:more )?(?:about|of)|describe"
+                r"|(?:what|how) about|what do (?:we|i|you) know (?:about|of)"
+                r"|what can you tell me (?:about|of)|what sort of man is|what kind of man is)"
+                r" " + title + who + r"(?: like| again)?$", norm):
+        return "who"
+    if re.match(r"^(?:how(?:'s|s| is| fares| goes it with)) " + title + who
+                + r"(?: doing| faring| holding up| getting on| today| now)?$", norm):
+        return "how"
+    # "is he hurt" is asked from the worried side: a Yes or a No would read
+    # the wrong way round, so it is answered as "how is he".
+    if re.match(r"^is " + title + who + r" (?:hurt|wounded|in trouble|in a bad way)$", norm):
+        return "how"
+    if re.match(r"^is " + title + who
+                + r" (?:ok|okay|all right|alright|well|fine|fit|healthy"
+                r"|in good (?:shape|order|health)|in one piece)$", norm):
+        return "ok"
+    return ""
+
+
+def _card_condition(card: Dict) -> Tuple[bool, str]:
+    """(is he well, the words for how he is), read off his Generals card —
+    the morale words are `_answer_morale`'s own steps."""
+    if card.get("is_broken"):
+        return False, "broken — his corps takes no orders until it rallies"
+    if card.get("is_wounded"):
+        until = int(card.get("wounded_until_turn", 0) or 0)
+        return False, "wounded" + (f" until turn {until}" if until else "")
+    if card.get("is_retreating"):
+        return False, "falling back, and recovering"
+    morale = int(card.get("morale", 0) or 0)
+    strength = int(card.get("strength", 0) or 0)
+    start = int(card.get("starting_strength", 0) or 0)
+    if morale < 45:
+        return False, "low in morale"
+    if start > 0 and strength * 2 < start:
+        return False, "badly thinned — under half the men he began with"
+    if morale < 65:
+        return False, "shaken"
+    return True, "in good order"
+
+
+def _answer_marshal_card(world, name: str, lead: str = "who") -> str:
+    """Who he is (his nature in the three everyday words, his arm, his gift),
+    how he is (men, morale, where, what he is doing, a wound), how he stands
+    with you (trust, a grievance), and the door. "who" leads with the man;
+    "how" and "ok" lead with his condition, "ok" behind a plain Yes or No."""
+    from backend.ai.counsel import surface_pointer
+    from backend.game_logic.marshal_overview import _build_marshal_card, _sovereign_state_line
+    me = _own(world, name)
+    if me is None:
+        return f"{_display(name)} leads no corps of ours, Sire."
+    shown = _display(me.name)
+    door = f" His whole card is on {surface_pointer('marshals')}."
+    if getattr(me, "captured_by", ""):
+        turn = int(getattr(me, "captured_turn", 0) or 0)
+        return (f"{shown} is a prisoner of {_court(world, me.captured_by)}, Sire"
+                + (f", since turn {turn}" if turn else "")
+                + " — he commands nothing until he is freed." + door)
+    card = _build_marshal_card(me, world) or {}
+    if int(card.get("strength", 0) or 0) <= 0:
+        return f"{shown} has no corps under him today, Sire." + door
+    well, condition = _card_condition(card)
+    today = _state_clause(world, me).split(" — ", 1)[-1]
+    sovereign = bool(getattr(me, "is_sovereign", False))
+    # who he is
+    if sovereign:
+        nature = f"{shown} is yourself, Sire: his orders are your own will, and he never objects."
+        nature_after = f" {_sovereign_state_line(world, me)}"
+    else:
+        word, line = str(card.get("nature") or ""), str(card.get("nature_line") or "")
+        nature = (f"{shown} is {word}, Sire — {line[:1].lower()}{line[1:]}" if word and line
+                  else f"{shown} is a marshal of ours, Sire.")
+        nature_after = (f" He is {word}: {line[:1].lower()}{line[1:]}" if word and line else "")
+    arm = _ARM_WORDS.get(str(card.get("unit_type") or ""), "")
+    gift = ""
+    if card.get("ability_active") and card.get("ability_name"):
+        effect = str(card.get("ability_effect") or card.get("ability_description") or "").strip()
+        gift = f" His gift is {card['ability_name']}" + (f": {effect}" if effect else "")
+        gift += "" if gift.endswith(".") else "."
+    # how he stands with you
+    standing = ""
+    if not sovereign:
+        label = str(card.get("trust_label") or "")
+        standing = (f" His trust in you is {int(card.get('trust_value', 0) or 0)} of 100"
+                    + (f" ({label})" if label else "") + ".")
+        rival = str(card.get("jealous_of") or "")
+        if rival:
+            standing += f" He nurses a grievance against {_display(rival)}."
+    if lead == "who":
+        text = nature
+        if sovereign:
+            text += nature_after
+        elif arm:
+            text += f" He commands {arm}."
+        text += gift
+        text += f" Today: {today}" + ("" if well else f" — {condition}") + "."
+        return text + standing + door
+    head = f"{shown} is {condition}, Sire — {today}."
+    if lead == "ok":
+        head = ("Yes" if well else "No") + f", Sire — {shown} is {condition}: {today}."
+    return head + standing + nature_after + door
+
+
 def _answer_anyone_state(world, word: str) -> str:
     from backend.ai.question_desk import _state_words
     hits = []
@@ -2224,7 +2474,7 @@ def _answer_fleet(world) -> str:
     if not summary.get("active"):
         return "France keeps no fleet in commission on this board, Sire."
     # DDB-61: her station in the ONE phrase (honest about a blockade on her).
-    line = (f"The fleet musters {_plural(int(summary.get('ships') or 0), 'sail')} at readiness "
+    line = (f"The fleet musters {_plural(int(summary.get('ships') or 0), 'ship')} at readiness "
             f"{int(summary.get('readiness') or 0)}, {naval.posture_phrase(world, world.player_nation)}, "
             f"under {summary.get('admiral') or 'the Admiralty'}, Sire.")
     # DDB-X32 (found by DDB-60's sweep): "It lies across 4 dockyards" read
@@ -2232,6 +2482,14 @@ def _answer_fleet(world) -> str:
     yards = naval.controlled_dockyards(world, world.player_nation)
     if yards:
         line += f" Her yards: {', '.join(yards)}."
+    # Row FUN, S16 (FUN5-81): "where is my fleet" named her yards and never
+    # WHERE she counts — the user asked how to move her to a strait.
+    from backend.game_logic import seas as _seas
+    if _seas._on_europe(world) and not _seas._counts_everywhere(world):
+        _sailed = _seas.seas_listed(_seas.fleet_seas(world, world.player_nation))
+        if _sailed:
+            line += (f" She sails {_sailed} — a fleet is never moved: she counts in "
+                     f"full in every sea where we hold a dockyard.")
     # The crossings, counted (the compact strip's own figures, not its
     # line — which restated the sentence above with no stop after it).
     shut, window = int(summary.get("shut") or 0), int(summary.get("window") or 0)
@@ -2250,7 +2508,7 @@ def _answer_fleet(world) -> str:
              f"{_surface_pointer('admiralty')}: Recall to home waters covers "
              f"every crossing that touches our own coast; Blockade the enemy "
              f"closes an at-war court's ports where "
-             f"our sail outmatches hers {naval.BLOCKADE_RATIO:g} to 1 — her trade "
+             f"our ships outmatch hers {naval.BLOCKADE_RATIO:g} to 1 — her trade "
              f"halved — and leaves our own coast unguarded.")
     return line
 
@@ -2261,7 +2519,7 @@ def _answer_foreign_fleet(world, nation: str) -> str:
     ours = naval.get_fleet(world, world.player_nation) or {}
     if not theirs:
         return f"{_court(world, nation, start=True)} keeps no fleet our Admiralty counts, Sire."
-    line = (f"{_court(world, nation, start=True)} musters {_plural(int(theirs.get('ships') or 0), 'sail')} "
+    line = (f"{_court(world, nation, start=True)} musters {_plural(int(theirs.get('ships') or 0), 'ship')} "
             f"({theirs.get('admiral') or 'their admiralty'}), Sire")
     if ours:
         line += f", against our {int(ours.get('ships') or 0)}"
@@ -2269,14 +2527,66 @@ def _answer_foreign_fleet(world, nation: str) -> str:
     return line
 
 
+def _every_crossing(world, player: str, verdicts: Dict, straits: Dict) -> str:
+    """Row FUN, S16 (FUN5-81's sweep): "which crossings are open" — every
+    crossing of ours and every strait, in each row's own words (`naval.
+    crossing_line`, a strait's `line`), gathered by what they say: nine rows
+    read as four."""
+    from backend.ai.sea_desk import _join
+    from backend.game_logic import naval
+    said: Dict[str, List[str]] = {}
+
+    def strait_parts(row: Dict):
+        name = str(row["name"])
+        rest = str(row["line"])[len(name) + len(" is "):].rstrip(".")
+        return name, rest.replace(": ", " — ", 1)
+
+    for key, verdict in verdicts.items():
+        ends = key.split("|") if isinstance(key, str) else list(key)
+        a, b = (ends + ["", ""])[:2]
+        strait = straits.pop(frozenset((a, b)), None)
+        if strait is not None:
+            name, rest = strait_parts(strait)
+        else:
+            try:
+                name, _, rest = naval.crossing_line(world, a, b, verdict, player).partition(": ")
+            except Exception as exc:
+                report(exc, "state_desk._every_crossing: naval.crossing_line")
+                name, rest = f"{a}–{b}", str(verdict.get("verdict", ""))
+        said.setdefault(rest, []).append(name)
+    for strait in sorted(straits.values(), key=lambda r: r["name"]):
+        name, rest = strait_parts(strait)
+        said.setdefault(rest, []).append(name)
+    if not said:
+        return "No sea crossing bears on our roads today, Sire."
+    parts = []
+    for rest, names in sorted(said.items(), key=lambda kv: not kv[0].startswith("closed")):
+        head = _join(names)
+        parts.append(f"{head[:1].upper()}{head[1:]}: {rest}.")
+    return ("The crossings, Sire. " + " ".join(parts)
+            + " Ask of one by name for what would open it.")
+
+
 def _answer_crossing(world, question: Dict) -> str:
     from backend.game_logic import naval
     player = world.player_nation
     place = str(question.get("subject") or "")
     marshal_name = str(question.get("marshal") or "")
-    verdicts = naval.link_verdicts_for(world, player) or {}
-    if not verdicts:
+    verdicts = naval.link_verdicts_for(world, player, words=False) or {}
+    # Row FUN, S16 (FUN5-81): a strait is a crossing too. Asked of Naples, the
+    # desk said "No sea road of ours ends at Naples, Sire — it is reached by
+    # land or not at all": the Strait of Messina touches no shore of ours, so
+    # it was in no row. Asked by its end, a strait answers with its own line
+    # and, while it is closed, what would open it (the hover's words).
+    from backend.ai import sea_desk
+    from backend.game_logic import seas as _seas
+    straits = ({frozenset((r["link_a"], r["link_b"])): r
+                for r in _seas.strait_rows(world, player)}
+               if not question.get("channel") else {})
+    if not verdicts and not straits:
         return "No sea crossing bears on our roads today, Sire."
+    if not place and not question.get("channel"):
+        return _every_crossing(world, player, verdicts, straits)
     rows = []
     for key, verdict in verdicts.items():
         ends = key.split("|") if isinstance(key, str) else list(key)
@@ -2285,22 +2595,62 @@ def _answer_crossing(world, question: Dict) -> str:
         if question.get("channel") and "London" not in ends:
             continue
         a, b = (ends + ["", ""])[:2]
+        strait = straits.pop(frozenset((a, b)), None)
+        if strait is not None and place:
+            rows.append(sea_desk._strait_said(strait))
+            continue
         try:
-            rows.append(naval.crossing_line(world, a, b, verdict, player))
+            row = naval.crossing_line(world, a, b, verdict, player)
+            if verdict.get("verdict") == "shut":
+                # S16: asked of ONE place, a closed voyage says what would
+                # open it too (the refusal's own ways through)
+                ways = naval.crossing_check(
+                    world, player, verdict.get("from_region") or a,
+                    verdict.get("to_region") or b).get("remedy")
+                if ways:
+                    row = f"{row}. {ways}"
+            rows.append(row)
         except Exception as exc:
             report(exc, "state_desk._answer_crossing: rows.append / naval.crossing_line")
             rows.append(f"{a}–{b}: {verdict.get('verdict', '')}")
+    for pair, strait in sorted(straits.items(), key=lambda kv: kv[1]["name"]):
+        if place in pair:
+            rows.append(sea_desk._strait_said(strait))
     if not rows:
         if place:
             return f"No sea road of ours ends at {place}, Sire — it is reached by land or not at all."
         return "No sea crossing bears on our roads today, Sire."
+    me = _own(world, marshal_name) if marshal_name else None
     head = "The crossings, Sire:" if len(rows) > 1 else "The crossing, Sire:"
-    line = head + " " + " ".join(rows)
-    if marshal_name:
-        me = _own(world, marshal_name)
-        if me is not None:
-            line += f" {_display(me.name)} stands at {me.location}."
+    line = head + " " + " ".join(rows) + _far_shore_border(world, player, place, me)
+    if me is not None:
+        line += f" {_display(me.name)} stands at {me.location}."
     return line
+
+
+def _far_shore_border(world, player: str, place: str, me) -> str:
+    """" And on the far shore: Cannot enter Naples — …" when `place` is held
+    by a court whose border is closed to us, else "": a court at peace keeps
+    its border closed whatever the water does (the march's own refusal, one
+    sentence — `strategic.closed_border_sentence`).
+
+    Asked for the man named, from where he stands; with nobody named, of the
+    border as the peace left it — a road home after a war is one corps' own,
+    not a right to march in (WO-17: no bare pair-level call)."""
+    region = world.regions.get(place) if place else None
+    holder = str(getattr(region, "controller", "") or "")
+    if not holder or holder in (player, "Neutral"):
+        return ""
+    from backend.game_logic.diplomacy import can_enter_territory
+    if me is not None:
+        may = can_enter_territory(world, player, holder, mover_location=me.location)
+    else:
+        may = can_enter_territory(world, player, holder, ignore_evacuation=True)
+    if may:
+        return ""
+    from backend.commands.strategic import closed_border_sentence
+    return " And on the far shore: " + closed_border_sentence(
+        place, holder, str(world.get_diplomatic_state(player, holder) or ""))
 
 
 def _answer_landing_odds(world, place: str) -> str:
@@ -2422,6 +2772,19 @@ def _answer_stance_nation(world, nation: str) -> str:
 
 def _answer_relation(world, nation: str) -> str:
     return _answer_stance_nation(world, nation)
+
+
+def _answer_court_card(world, nation: str) -> str:
+    """Row FUN, S16 (December 16, 2026): "tell me about Austria" — the two
+    answers the desk already holds for a court, joined: how it stands with us
+    (`_answer_stance_nation`) and what it has in the field and at sea
+    (`_answer_nation_army`). Ours is the army's own count."""
+    if nation == world.player_nation:
+        return _answer_army_total(world)
+    field = _answer_nation_army(world, nation)
+    if field.startswith("Sire — "):
+        field = "In the field — " + field[len("Sire — "):]
+    return f"{_answer_stance_nation(world, nation)} {field}"
 
 
 def _answer_coalition(world, besides: Optional[List[str]] = None) -> str:
@@ -2759,6 +3122,30 @@ def _fortify_rule_words(world) -> Tuple[int, int, str]:
     return neutral, defensive, growth
 
 
+def _dp_bank_cap() -> int:
+    from backend.game_logic.diplomacy import DP_BANK_CAP
+    return int(DP_BANK_CAP)
+
+
+def _short_name_count(world, key: str) -> str:
+    """Row FUN, S16: today's own count behind "what is AP" / "what is DP" —
+    the header's figures (`world.get_action_summary`, the diplomatic pool and
+    `diplomacy.displayed_dp_ceiling`), never a second sum."""
+    from backend.display_names import plural
+    if key == "dp":
+        from backend.game_logic import diplomacy as D
+        player = world.player_nation
+        diplomat = getattr((getattr(world, "diplomats", None) or {}).get(player), "name", "")
+        have = int(getattr(world, "diplomatic_points", 0) or 0)
+        return (f" Today {diplomat or 'your foreign minister'} holds {have} of "
+                f"{int(D.displayed_dp_ceiling(world, player))}.")
+    summary = world.get_action_summary()
+    return (f" Today {int(summary['actions_remaining'])} of "
+            f"{plural(int(summary['max_actions']), 'order')} remain, and "
+            f"{int(summary['admin_actions_remaining'])} of "
+            f"{plural(int(summary['max_admin_actions']), 'administrative action')}.")
+
+
 def _rule_text(world, key: str, ap: bool) -> str:
     from backend.models import marshal as M
     player = world.player_nation
@@ -2858,6 +3245,13 @@ def _rule_text(world, key: str, ap: bool) -> str:
         "diversion": "The Grand Diversion sends the fleet out to draw the Royal Navy off the Channel: one action, readiness spent, a throw at the odds the Admiralty quotes — won, it opens a window for the Descent; lost, the fleet pays at sea.",
         "morale": "Morale is the corps's heart: it falls with defeats and bleeds in the field, rises with victories and drill, and a corps under 50 fights at a discount and breaks sooner.",
         "trust_rule": "Trust is a marshal's confidence in you, from 0 to 100: it rises when his counsel is heard and his victories rewarded, falls when he is overruled, neglected or left unpaid. The lower it is, the more he objects — below 40 he objects and may defy an order; at 80 or more he always obeys when you insist.",
+        # Row FUN, S16 (December 16, 2026): the glossary had no entry for the
+        # second figure on the top bar. The cap is the code's own.
+        "dp": (f"Diplomatic points are what your foreign minister spends for you: a treaty offered to a court, "
+               f"an envoy's mission, a guarantee, a declaration of war — each shows its price before you send it. "
+               f"They come back every morning: more with a skilled minister, with high authority and while the "
+               f"Emperor holds court in his capital; fewer when authority is low or the capital is lost. "
+               f"What is left unspent carries one turn, to at most {_dp_bank_cap()}."),
     }
     text = T.get(key)
     if not text:
@@ -3409,7 +3803,7 @@ def _answer_landing_shores(world) -> str:
     player = world.player_nation
     if not naval.get_fleet(world, player):
         return "France keeps no fleet to carry a landing, Sire."
-    verdicts = naval.link_verdicts_for(world, player) or {}
+    verdicts = naval.link_verdicts_for(world, player, words=False) or {}
     rows = []
     for key, verdict in verdicts.items():
         ends = key.split("|") if isinstance(key, str) else list(key)
@@ -4019,6 +4413,9 @@ def answer_state_question(world, question: Optional[Dict]) -> Optional[str]:
             return text
         if kind == "rule":
             text = _rule_text(world, subject, bool(question.get("ap")))
+            if question.get("named") and subject in _SHORT_NAME_LEAD:
+                # Row FUN, S16: what the letters stand for, the rule, today's count.
+                return _SHORT_NAME_LEAD[subject] + text + _short_name_count(world, subject)
             place = str(question.get("place") or "")
             if place and subject in ("fortify", "drill", "hold", "garrison", "square", "unfortify"):
                 there = [m for m in _standing(world) if m.location == place]
@@ -4091,6 +4488,8 @@ def answer_state_question(world, question: Optional[Dict]) -> Optional[str]:
             return _answer_relationship(world, subject, str(question.get("other") or ""))
         if kind == "marshal_state":
             return _answer_marshal_state(world, subject, str(question.get("asked") or ""))
+        if kind == "marshal_card":
+            return _answer_marshal_card(world, subject, str(question.get("lead") or "who"))
         if kind == "anyone_state":
             return _answer_anyone_state(world, subject)
         if kind == "orders":
@@ -4193,6 +4592,8 @@ def answer_state_question(world, question: Optional[Dict]) -> Optional[str]:
             return _answer_enemies_near(world, subject)
         if kind == "nation_army":
             return _answer_nation_army(world, subject)
+        if kind == "court_card":
+            return _answer_court_card(world, subject)
         if kind == "counsel":
             return _answer_counsel(world)
         if kind == "readiness":

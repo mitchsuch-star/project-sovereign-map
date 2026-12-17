@@ -7881,7 +7881,8 @@ class TestS14E33:
         # shown == applied: the reply's own numbers
         assert text.startswith("Two keels are laid"), text
         assert f"{2 * naval.SHIP_COST}g" in text and "2 administrative actions" in text, text
-        assert f"stands at {after['ships']} sail" in text, text
+        # S16 (December 15, 2026), FUN5-39: re-seated — ships are counted as ships, never as "sail".
+        assert f"stands at {after['ships']} ships" in text, text
         assert "Only" not in text
 
     def test_each_keel_is_an_orders_worth_of_administration(self, _r16_client, _r16_world):

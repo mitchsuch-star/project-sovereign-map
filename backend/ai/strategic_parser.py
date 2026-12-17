@@ -921,12 +921,31 @@ def _clean_target_text(text: str) -> Optional[str]:
     text = re.sub(
         r'\s+(?:in\s+order\s+to|so\s+as\s+to|so\s+that|to)\s+\w+.*$',
         '', text, flags=re.IGNORECASE)
+    # Row FUN, S16 (December 16, 2026): a word of haste is not part of the
+    # name. "murat should head for Bern quickly" stored — and printed — a
+    # march "to Bern Quickly", "… in haste" one "to Bern In Haste", "… asap"
+    # one "to Bern Asap". No province or commander's name ends in one of
+    # these (a word must stand before it: a bare "fast" after "hold" is
+    # untouched). Before the particle cut below, which would take the "away"
+    # of "right away" and leave "Bern Right".
+    for _ in range(2):
+        text = _HASTE_TAIL_RE.sub('', text)
     # SF-CMD-1 W7 / CRT-2 (Oct 3, 2026): a phrasal verb's PARTICLE is not
     # part of the name. "hunt Mack down" / "run him off" / "drive them back"
     # read 'Mack Down' as the quarry and refused him. No province or
     # commander on the board ends in one of these words.
     text = re.sub(r'\s+(?:down|out|off|away|up|back)\s*$', '', text, flags=re.IGNORECASE)
     return text.strip() if text.strip() else None
+
+
+_HASTE_TAIL_RE = re.compile(
+    r'(?<=\S)\s+(?:quickly|swiftly|speedily|rapidly|urgently|hastily|promptly|instantly'
+    r'|immediately|asap|pronto|fast|now|today|tonight|at\s+once|right\s+(?:away|now)'
+    r'|this\s+(?:turn|instant)|in\s+(?:all\s+)?haste'
+    r'|with\s+(?:all\s+)?(?:possible\s+)?(?:haste|speed)|post-?haste|double[\s-]quick'
+    r'|(?:on|at)\s+the\s+double|without\s+delay|forthwith'
+    r'|as\s+(?:soon|fast|quick(?:ly)?)\s+as\s+(?:possible|you\s+can|he\s+can|they\s+can))\s*$',
+    re.IGNORECASE)
 
 
 def _known_place_of(world, issuing, marshal) -> Optional[str]:

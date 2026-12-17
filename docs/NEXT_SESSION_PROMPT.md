@@ -1,6 +1,105 @@
-# NEXT SESSION PROMPT — S16: FUN5-81, FUN5-39 and FUN5-80 at its head, then the `main.gd` split (read the first block); then row TU, Session H
+# NEXT SESSION PROMPT — the `main.gd` split (S16's first brief, read the first block); then FUN-6 (the typed line, part 2), row TU, Session H
 
-## ▶ S16 — FUN5-81, FUN5-39 and FUN5-80 at its head, then the `main.gd` split (written December 13, 2026, after FUN-5)
+## ▶ The `main.gd` split (CODE-6) — on a clean tree, as its own commit (written December 16, 2026, after S16)
+
+> **▶ NEXT: the `main.gd` split.** It was S16's first brief. The user ranked the fun above it (December 15), so
+> S16 became the typed line and the ship buttons (`SYSTEMS_REFERENCE.md` §251) and the split moved here. Its row
+> is `docs/PRE_DEPLOY_PLAN.md` §2's S16; its contract is `docs/CODE_HEALTH_PLAN.md` §CODE-6. Nothing the player
+> sees changes. Open in Plan Mode. Plain words with the user. Window tests only when his game is closed. Commit
+> and push only when he says.
+>
+> **Check before anything:** `git log --oneline -1` is S16's commit (its subject begins "feat(ux,client,backend,tools): row FUN — Session S16") and `git status --short` is empty. If the log still reads ae027992 and the tree is dirty, S16 was not committed: stop and ask the user for his word to commit it first — the split never starts on a dirty tree.
+>
+> **His play of S16 is owed** — one question, with the steps: "Type three questions in your own words (for
+> example 'how am I doing', 'who is Ney', 'how do I move my navy'), then click your fleet's piece and read the
+> Admiralty's buttons. Did the game answer you, and is there a button for everything you want your ships to do?"
+> Anything his play reports is filed from S16-41 on and fixed at this session's head, before the split.
+>
+> **His picks from the fun list** (`docs/audits/FUN_DOORS_2026_12_15.md`): none had come when S16 was handed over — he was asked on December 16 (a2: short answers to "how do I…"; b: the battle card's figure in plain words; b2: three clearer refusals; d: a change to the rules, his call). Ask once at the session's start; build nothing from the list without his pick.
+>
+> **What S16 measured for the split** (planner scripts, outside git, in the project folder:
+> `.claude/s16_notes/split_main.py`, `main_graph.py`, `main_sections.py`):
+> - `main.gd` is 18,729 lines and 764 functions (the plan was sized at 8,655 lines; the counts below were taken five lines earlier).
+> - A shape that works: a chain of scripts, each `extends` the one below (as `scenes/map.gd` does), `main.gd` on
+>   top and still the scene's script; every function moved whole, byte for byte; all variables in the bottom
+>   file; the engine's own callbacks stay in `main.gd`.
+> - 213 functions (6,749 lines) all call each other and must stay together; 518 functions (10,087 lines) can
+>   move down. `main.gd` can fall to about 6,800 lines.
+> - The big cost: 197 test files and 21 tools read `main.gd`'s text. They need ONE shared reader that returns
+>   the whole chain, or a "must not contain" check passes while testing nothing.
+> - Try it first on a copy of the tree outside the repo.
+>
+> **Done when** the parse harness (`tools/godot_parse_check.gd`, run from the repo root), the driven harnesses
+> (`tools/ep_f3_client_layout_harness.gd`, `tools/mode_c_driven_session.py`) and the boot smoke read 0
+> `SCRIPT ERROR`; `tests/test_code_health_ratchet.py` gains a `main.gd` line cap; every test and tool that reads
+> `main.gd`'s source reads the whole chain through the one shared reader, each re-pointed consciously with a
+> dated note; the client's own pins and walks read the same frames before and after; the whole suite is green.
+> `main.gd` is CRLF on disk: the Edit tool or byte-level Python only. After the last `.gd` edit and the last
+> proof sweep, run the parse harness again and commit `tools/godot_parse_report.json` with the change (it rides
+> in every session's commit).
+>
+> **Traps (keep them):**
+> - THE SUITE BOOTS WITHOUT THE GUN CORPS (`INK_IRON_GUN_CORPS=0`, `INK_IRON_FIELD=0`, the historical seed —
+>   `tests/conftest.py`): the real game's opening differs. A test stages its board; a probe of the real game sets
+>   the real switches.
+> - `-m "not engine"` FILTERS NOTHING: a list of test files made by a grep can hold a window-opening module. Read
+>   `ENGINE_LANES` in `tests/conftest.py` first; exclude by file.
+> - A BASH HEREDOC EATS BACKSLASHES (`\b` became a backspace and a pattern silently matched nothing): write any
+>   script with a backslash in it with the Write tool.
+> - A SCRATCH SCRIPT THAT OPENS THE GAME'S TestClient MAY NEVER EXIT: run it under `timeout`.
+> - WHILE A PROOF SWEEP RUNS, NOTHING ELSE IMPORTS THE BACKEND, and no source or test is edited: the sweep rewrites
+>   a source file in place for one row. Its log is written when it ends, not as it goes.
+> - THE HELP IS SPLICED AT ANCHORS (`meta_executor.py`), and `_execute_help` and `classify_state_question` stand at
+>   exactly their 500-line cap: add nothing inside them.
+> - THE REWRITES RUN BEFORE THE READER, law words first (`dd0_rewrites.apply_all`): try a new wording against the
+>   rules that run before it.
+> - A PROOF SWEEP MOVES A `.gd` FILE'S TIME (it rewrites and restores the file): two tests then read the parse
+>   report as stale (`test_godot_parse_harness.py`, `test_map_owner_fill.py`). Run the parse harness again, last.
+> - MEASURE A PANEL AT MORE THAN ONE SCREEN: the map's Key fitted the first player's view and ran 690 px off a
+>   laptop's (S16-38). `.claude/s16_notes/key_at.py <WIDTHxHEIGHT> <scale> <run>` opens it in a test game.
+> - A WORD CENSUS READS COMMENTS TOO; PYTHON ROUNDS HALF TO EVEN; PROVE EACH FIX RED, then restore byte for byte.
+>
+> **Then FUN-6** (its brief is the next block), then row TU (the tutorial brought up to date — its brief is kept
+> below, "(kept) NEXT SESSION PROMPT — Row TU"), then Session H, the deploy. The deploy waits until the user calls
+> a FUN build fun.
+
+## ▶ Then: Row FUN, Session FUN-6 — the typed line, part 2 (written December 16, 2026, after S16)
+
+> **The brief.** Eighteen rows wait here, S16-1 – S16-18 (`docs/BUG_FIXES.md` §"Row FUN, Session S16"), each with
+> its done-when and a strict-xfail behaviour test in `TestTheRowsFiled` of
+> `tests/test_s16_the_typed_line_answers.py` (S16-1 – S16-16) and
+> `tests/test_s16_every_ship_action_has_a_button.py` (S16-17, S16-18). The day a test passes, its marker comes off.
+> - **Questions the game still shrugs at:** "why did I lose Swabia" (S16-1), "what is going on in Italy" (S16-2),
+>   "which marshal should I use" (S16-3), a cheeky line answered in character (S16-4), a strait named as a place
+>   to march to (S16-5), "how do I recruit" answered with a wall of text (S16-6 — the fun list's item a2), an
+>   ally's corps reported as "no word of" (S16-7), "is Ney safe" / "where are my allies" / "what should my goal
+>   be" (S16-9), "what is fog of war" (S16-10), "what does Bold mean" (S16-11), "how are my supplies" (S16-12),
+>   "who is the weakest enemy general" (S16-13), "is Austria stronger than me" (S16-14), "is Rhineland
+>   fortified" (S16-15), "who threatens me" (S16-16).
+> - **The one P2 — S16-8:** a bare "retreat", naming nobody, pulls every corps back with no question asked.
+> - **From the ship check:** a line that names the fleet and no station ("fleet, put to sea", "set the fleet
+>   posture") is answered as a marshal's (S16-17); the line under the command box reads a build, a keel, a levy
+>   or a commission as "Build · Corsica · 1 admin action" — it names neither the work, its gold nor the game's
+>   refusal (S16-18).
+>
+> **The method S16 used, to reuse:** say the line to the real game first and keep the reply
+> (`timeout 120 .venv/Scripts/python.exe .claude/s16_notes/say_lines.py "<line>"` from the repo root — the script
+> is outside git, in the project folder; a test's own `post` helper does the same); a question must be answered AND leave the board exactly as it
+> was; an order must do what it says and nothing else; one proof row per fix
+> (`tools/_sweep_s16_the_typed_line.json`, built by `.claude/s16_notes/build_sweep_2.py`, every row KILLED); a
+> golden-corpus line per new wording (`tests/data/parser_golden_corpus.json`, checked through
+> `backend.ai.parser_eval.evaluate_entry` before it is written); after any keyword change
+> `python -m tools.gen_routed_order_words`, then `--check`; every reply in everyday words (golden rule 11); the
+> reader keyless and deciding no outcome (rule 6). The census that the reading and the road agree
+> (`tests/test_parse_preview_vs_command.py`; `TestTheReadBackOfAFleetOrder`) is the model for S16-18.
+>
+> **A measure worth repeating at its end:** a fresh blind set (two writers who see only a description of the
+> game, a hundred questions), read by the game's own reader: S16's set stood at 33 shrugs of 85 real questions
+> before its wiring and 11 after. Write the bar first.
+
+---
+
+## (kept) NEXT SESSION PROMPT — S16 — ✅ BUILT December 14–16, 2026: FUN5-81, FUN5-39 and FUN5-80 closed at its head; then, at the user's word that fun comes first, the typed line and the ship buttons — the `main.gd` split moved to the session after (the brief as it was written December 13, 2026, kept; the session's true brief was the user's prompt of December 15, "S16, continued")
 
 > **▶ NEXT: S16 — the `main.gd` split (CODE-6), with FUN5-81, FUN5-39 and FUN5-80 at its head.** Its row is `docs/PRE_DEPLOY_PLAN.md`
 > §2's S16 (moved before the deploy, right after row FUN, in FUN-1's plan the user approved, November 25, 2026); its
@@ -80,6 +179,8 @@
 >
 > **Then** row TU (the tutorial brought up to date — its brief is kept below, "(kept) NEXT SESSION PROMPT — Row TU"),
 > then Session H, the deploy. The deploy waits until the user calls a FUN build fun.
+
+---
 
 ## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-5: the sea made plain — ✅ BUILT December 12–13, 2026, FUN4-59 and FUN4-60 closed at its head (the brief as it was decided, kept)
 

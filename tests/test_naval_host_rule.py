@@ -437,6 +437,15 @@ class TestTheAdmiraltyChips:
         assert chips
         for chip in chips:
             parsed = client._parse_with_mock(chip["command"], {"world": world})
+            # ⚠ CONSCIOUS PIN MOVE, December 16, 2026 (row FUN, S16 — the user:
+            # "assure ships have ui for all actions"): THE ADMIRALTY now offers
+            # the naval yard once a yard is held (`naval.naval_yard_chips`), and
+            # a yard is a WORK — its order is the builder's own `build`, the
+            # building named. Every other chip stays a naval verb.
+            if chip["command"].startswith("build naval yard in "):
+                assert parsed.action == "build" and parsed.target, (
+                    f"chip {chip['command']!r} parsed as {parsed.action!r}")
+                continue
             assert parsed.action in naval_actions, (
                 f"chip {chip['command']!r} parsed as {parsed.action!r}")
 

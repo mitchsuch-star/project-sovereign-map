@@ -2064,6 +2064,25 @@ _TELL_ME_RE = re.compile(
     r"(?:please\s+)?(?:remind|tell)\s+me\s+(?:of\s+|about\s+|please\s+)?"
     r"(?:what|where|who|whom|how|why|which|whether|when)\b",
     re.IGNORECASE)
+# Row FUN, S16 (December 16, 2026): "tell me about Ney" — the same imperative
+# with a NAME for its complement drew "Marshal Ney awaits your command, but I
+# cannot parse this order". Nobody is ordered by "tell me". The line must END
+# at a name on the roster: "tell me about Ney and attack Mack" still carries
+# an order, and "tell Ney to attack Mack" has no "me".
+_TELL_ME_ABOUT_RE = re.compile(
+    r"^\s*(?:please\s+)?(?:tell\s+me\s+(?:more\s+)?(?:about|of)|describe)\s+"
+    r"(?:the\s+)?(?:" + HONORIFIC + r")?"
+    r"(?P<who>[A-Za-z][\w'’-]*(?:\s+[A-Za-z][\w'’-]*){0,2})\s*[.!?]*\s*$",
+    re.IGNORECASE)
+
+
+def _tell_me_about_a_subject(text: str, subjects) -> bool:
+    """Whether `text` is "tell me about <a name on the roster>" and no more."""
+    about = _TELL_ME_ABOUT_RE.match(text or "")
+    if not about or not subjects:
+        return False
+    who = about.group("who").strip().lower()
+    return any(who == str(name).strip().lower() for name in subjects if name)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -2199,6 +2218,10 @@ def is_question(command_text: str,
     # the SPEAKER and whose complement is a WH-clause asks a question; no
     # marshal is ordered by "tell me". Read before the lead (it has none).
     if TELL_ME_IS_A_QUESTION and text and _TELL_ME_RE.match(text):
+        return True
+    # Row FUN, S16: "tell me about Ney" — the same imperative, a name for its
+    # complement (see `_TELL_ME_ABOUT_RE`).
+    if TELL_ME_IS_A_QUESTION and text and _tell_me_about_a_subject(text, subjects):
         return True
     _lead_re = (_INTERROGATIVE_LEAD_RE)
     lead = _lead_re.match(text)

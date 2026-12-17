@@ -26,6 +26,15 @@ Design rules (all pinned in `tests/test_first_contact_keyless.py`):
   argument commands (`save`, `load`, `debug`, cheats).
 * **Fail closed.** A line the desk does not recognise returns None and the
   parse continues exactly as before.
+* **One fenced exception: the sea desk** (row FUN, S16 — FUN5-81, December
+  14, 2026; `ai/sea_desk.py`, kind `the_sea`). The user typed "how do you
+  move navy to strait"; nothing on the board moves a fleet, and "move the
+  fleet to the Mediterranean" drew "Region 'Mediterranean' not found". That
+  desk reads a line that would MOVE a fleet and a question about a strait.
+  Its patterns anchor at the line's START (never past a marshal's name) and
+  the fleet must be what the verb moves; a line the Admiralty's own reader
+  takes for a posture or another errand (`naval.derive_posture`) is left to
+  it. Pinned in `tests/test_s16_the_sea_answers.py`.
 """
 
 from __future__ import annotations
@@ -58,8 +67,13 @@ CABINET_DOOR = "For any matter of state, press F1 for the Cabinet."
 # help executor's answer for it lives, beside the goal it completes. Read off
 # `backend.game_logic.congress`'s own public API, so the answer and the
 # executor's refusal are the same sentence.
+# Row FUN, S16 (FUN5-81): `the_sea` — a line that would MOVE a fleet, or that
+# asks of a strait ("how do you move navy to strait", the user's own words).
+# Its vocabulary and its copy are `ai/sea_desk.py`'s.
+# Row FUN, S16: `thanks` — a line that is nothing but a word of thanks.
 FIRST_CONTACT_HELP_KINDS = frozenset({"greeting", "escape_menu", "undo", "goal",
-                                      "congress", "laws", "designs"})
+                                      "congress", "laws", "designs", "the_sea",
+                                      "thanks"})
 FIRST_CONTACT_KINDS = FIRST_CONTACT_HELP_KINDS | {"options"}
 
 _ADDRESS_RE = re.compile(
@@ -73,6 +87,22 @@ _GREETING_RE = re.compile(
     r"|how\s+goes\s+it|how\s+do\s+you\s+do|berthier)"
     r"(?:\s+(?:there|berthier|sire|general|marshal|everyone|all|again|to\s+you|"
     r"my\s+friend))*" + _TRAIL + r"$", re.IGNORECASE)
+
+# Row FUN, S16 (December 16, 2026): a word of thanks drew "I cannot interpret
+# that order". Only a line that is NOTHING but thanks: "Ney, attack Mack,
+# thank you" is still Ney's order (the aside is cut before the read), and
+# "good work, Ney" names a man, so it is not this desk's.
+_THANKS_RE = re.compile(
+    r"^(?:(?:ok(?:ay)?|good|great|fine|right|very\s+well|excellent|perfect|splendid)[,\s]+)?"
+    r"(?:(?:many\s+|much\s+)?thanks(?:\s+(?:a\s+lot|very\s+much|so\s+much"
+    r"|for\s+(?:that|this|the\s+help|your\s+help)))?"
+    r"|thank\s+you(?:\s+(?:very\s+much|so\s+much|kindly"
+    r"|for\s+(?:that|this|the\s+help|your\s+help)))?"
+    r"|thx|cheers|merci(?:\s+beaucoup)?|much\s+obliged|well\s+done|good\s+(?:work|job)"
+    r"|that(?:\s+will\s+be|'s|\s+is)\s+all(?:\s+for\s+now)?)"
+    r"(?:[,\s]+(?:berthier|sire|my\s+friend|old\s+friend))*"
+    r"(?:[,\s]+that(?:\s+will\s+be|'s|\s+is)\s+all(?:\s+for\s+now)?)?"
+    + _TRAIL + r"$", re.IGNORECASE)
 
 _ESCAPE_RE = re.compile(
     r"^(?:(?:i\s+(?:want|need|would\s+like|wish)\s+to\s+|let\s+me\s+|can\s+i\s+"
@@ -125,9 +155,14 @@ _GOAL_RE = re.compile(
     r"^(?:win|win\s+(?:the|this)\s+(?:war|game|campaign)"
     r"|(?:how\s+(?:do|can|could|would|should)\s+(?:i|we|you)\s+|how\s+to\s+)win"
     r"(?:\s+(?:the|this)\s+(?:war|game|campaign))?"
-    r"|what(?:'s|\s+is)\s+the\s+(?:goal|objective|point|aim|object|purpose"
-    r"|win\s+condition|victory\s+condition)"
-    r"(?:\s+(?:of\s+(?:the|this)\s+(?:game|campaign|war)|here))?"
+    # S16 (December 15, 2026): "what is MY goal" was shrugged off while "what
+    # is THE goal" was answered — a first-hour reader's own line.
+    r"|what(?:'s|\s+is|\s+are)\s+(?:the|my|our)\s+(?:next\s+|first\s+|main\s+)?"
+    r"(?:goals?|objectives?|point|aims?|object|purpose|mission|task"
+    r"|win\s+conditions?|victory\s+conditions?)"
+    r"(?:\s+(?:of\s+(?:the|this)\s+(?:game|campaign|war)|here|now|today))?"
+    r"|what\s+(?:am\s+i|are\s+we)\s+(?:aiming|playing|fighting|going)\s+for"
+    r"|what\s+should\s+(?:i|we)\s+(?:aim|go|play)\s+for"
     r"|what\s+(?:am\s+i|are\s+we)\s+(?:supposed|meant|trying)\s+to\s+(?:do|achieve|accomplish)"
     r"|what\s+do\s+(?:i|we)\s+need\s+to\s+do\s+to\s+win"
     r"|how\s+do\s+(?:i|we|you)\s+play(?:\s+(?:this|the\s+game))?"
@@ -172,6 +207,8 @@ def first_contact_route(text: str) -> Optional[Dict]:
                 if _ADDRESS_RE.match(raw) else None)
     if line in ("berthier",) or _GREETING_RE.match(line):
         return {"kind": "greeting", "asked": raw}
+    if _THANKS_RE.match(line):
+        return {"kind": "thanks", "asked": raw}
     if _UNDO_RE.match(line):
         return {"kind": "undo", "asked": raw}
     if _ESCAPE_RE.match(line):
@@ -180,6 +217,11 @@ def first_contact_route(text: str) -> Optional[Dict]:
         return {"kind": "goal", "asked": raw}
     if _STUCK_RE.match(line):
         return {"kind": "options", "asked": raw}
+    # Row FUN, S16 (FUN5-81): the sea desk — no order moves a fleet, and a
+    # strait's hover holds why it is closed and what would open it.
+    from backend.ai import sea_desk
+    if sea_desk.route(line) is not None:
+        return {"kind": "the_sea", "asked": raw}
     return None
 
 
@@ -585,6 +627,13 @@ def answer_first_contact(kind: str, asked: str, world) -> Optional[str]:
     if str(kind or "") == "designs":
         # VP-1 (S14b part 2): each design ✓ / ✗, off the one payload.
         return _designs_answer(world)
+    if str(kind or "") == "the_sea":
+        from backend.ai import sea_desk
+        return sea_desk.answer(world, asked)
+    if str(kind or "") == "thanks":
+        # Row FUN, S16: free, short, and it says nothing was done.
+        return ("Berthier inclines his head. \"At your service, Sire. The staff "
+                "is ready for your next order.\"")
     kind = str(kind or "")
     counsel = _counsel(world)
     first = f" This morning, '{counsel[0]}' would be carried out at once." if counsel else ""

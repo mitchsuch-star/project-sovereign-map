@@ -120,7 +120,7 @@ func _page() -> String:
 
 
 const ECONOMY := ("  Treasury: 800g\n  Income:   +2590g\n  Trade:    +350g\n"
-	+ "  [color=#e0c060]Blockade: -175g  (trade halved under enemy sail)[/color]\n"
+	+ "  [color=#e0c060]Blockade: -175g  (trade halved by enemy ships)[/color]\n"
 	+ "  Upkeep:   -1512g\n    [color=#a0a0a8](paid for the men under arms)[/color]\n"
 	+ "  Net:      [color=#8fbc8f]+1032g[/color]\n\n"
 	+ "  Berry (major city): 150g\n  Artois (city): 110g\n  [url=x]Linked: 5g[/url]\n")

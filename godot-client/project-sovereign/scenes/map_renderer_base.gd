@@ -6010,7 +6010,11 @@ func _draw_fleet_tooltip():
 	var posture := str(f.get("posture", "guard"))
 	_push_tooltip_line(lines, "Posture: " + ("blockade — every enemy port watched"
 		if posture == "blockade" else "guard — home waters covered"), Utils.MAP_TEXT_GREY)
-	_push_tooltip_line(lines, "Station: " + str(f.get("station", "")), Utils.MAP_TEXT_GREY)
+	# Row FUN, S16 (FUN5-81): "Station: Bordelais" read as where the fleet IS —
+	# the user asked how to move it to a strait. The piece only marks a yard.
+	var shown_at := str(f.get("station", ""))
+	if shown_at != "":
+		_push_tooltip_line(lines, "Shown at " + shown_at + ", its first dockyard", Utils.MAP_TEXT_GREY)
 	var blockaded_by := str(f.get("blockaded_by", ""))
 	if blockaded_by != "":
 		# Row FUN, FUN-5: plain words, as the top bar's line ("blockaded by

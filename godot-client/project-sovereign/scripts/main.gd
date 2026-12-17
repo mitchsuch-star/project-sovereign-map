@@ -2910,12 +2910,17 @@ func _pw3_fit_map_key() -> void:
 	var hud := _war_hud_rect()
 	if hud.size.x > 0.0:
 		right = minf(right, hud.position.x - Utils.HUD_MARGIN)
-	_map_key.fit(right - left)
-	var ks: Vector2 = _map_key.get_combined_minimum_size()
 	var floor_y: float = size.y - Utils.HUD_MARGIN
 	if map_controls != null and is_instance_valid(map_controls):
 		floor_y = minf(floor_y, map_controls.position.y - Utils.HUD_MARGIN)
+	# Row FUN, S16 (S16-38): the room's height too — in a room shorter than
+	# the key its body scrolls, where it ran off the foot of a laptop's screen.
+	_map_key.fit(right - left, floor_y - _ui6_column_top())
+	var ks: Vector2 = _map_key.get_combined_minimum_size()
 	var x: float = clampf((left + right - ks.x) / 2.0, left, maxf(left, right - ks.x))
+	# … and in a room narrower than one column (the compact view) the key
+	# stands over the command window, never off the screen's edge.
+	x = minf(x, maxf(band.x + Utils.HUD_MARGIN, right - ks.x))
 	var y: float = maxf(_ui6_column_top(), floor_y - ks.y)
 	_map_key.position = Vector2(x, y)
 	_map_key.size = ks

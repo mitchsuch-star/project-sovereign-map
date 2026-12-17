@@ -3486,6 +3486,13 @@ def _fr1_compact_steps(run: pathlib.Path, states: dict) -> None:
     states["cabinet"] = _act(run, "key F1")
     _act(run, "key Escape")
     states["cabinet_again"] = _fr1_reopen_cabinet(run)
+    # Row FUN, S16 (S16-38) rides the same engine — one boot fewer in the window lane.
+    # Its own steps, guarded: a fault in them is its own class's to report
+    # (`TestRowS16TheMapsKeyOnASmallScreen`), never an FR-1 pin's.
+    try:
+        _s16_key_steps(run, states)
+    except Exception as exc:      # noqa: BLE001 - re-raised by row S16's own class
+        states["s16_error"] = repr(exc)
 
 
 @pytest.fixture(scope="module")
@@ -3962,3 +3969,98 @@ class TestRowFunB4TheDefenceAtTheSmallWindow(_TheDefenceInTheRealGame):
     def test_the_run_stands_at_the_small_window(self, walk):
         assert walk["begin"]["factor"]["logical_size"] == [800.0, 450.0]
         assert "Points: 2" in _funb2_lines(walk["turn_card"])
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# Row FUN, Session S16 (December 16, 2026) — S16-38: the map's Key on a small screen.
+#
+# Found by measuring the Key at other screens after S16-36 (golden rule 10): in one
+# column — every screen narrower than about 1,900 px — it stood 1,455 px tall and ran
+# 690 px off the foot of a 1536 x 814 screen (a 1080p laptop at 125 %), THE LAND and
+# ORDERS unread; at 800 x 450 it stood 248 px off the right edge too. The Key is never
+# taller than its room now: its body scrolls and its header says so; in a room narrower
+# than one column it stands over the command window. Pressed here at 800 x 450 (the
+# steps ride FR-1's compact engine); the first player's own view is held beside it —
+# three columns, whole, no bar. (The source's side: `tests/test_s16_the_sea_answers.py`.)
+# ═════════════════════════════════════════════════════════════════════════════
+
+S16_KEY_LAST_WORDS = "A gold ring: the goal you set for a war"     # the Key's last entry
+
+
+def _s16_key_words(state: dict) -> list:
+    """The Key's drawn words (those in view: a scrolled-off entry is not listed)."""
+    return [t for t in state.get("texts") or [] if t.get("surface") == "MapKeyLayer" and t.get("rect")]
+
+
+def _s16_key_bar(state: dict) -> list:
+    """[where the Key's bar stands, how far it can travel] — [] when the Key has no bar."""
+    for s in state.get("surfaces") or []:
+        if str(s.get("name", "")) == "MapKeyLayer":
+            return list((s.get("scroll") or [[]])[0])
+    return []
+
+
+def _s16_key_steps(run: pathlib.Path, states: dict) -> None:
+    _act(run, "key Escape")                       # the Cabinet FR-1's last step opened
+    states["s16_key"] = _act(run, "click Key")
+    rects = [t["rect"] for t in _s16_key_words(states["s16_key"])]
+    x = int((min(r[0] for r in rects) + max(r[0] + r[2] for r in rects)) / 2)
+    y = int((min(r[1] for r in rects) + max(r[1] + r[3] for r in rects)) / 2)
+    states["s16_key_end"] = _act(run, f"scroll {x} {y} down 80")
+    states["s16_key_esc"] = _act(run, "key Escape")
+
+
+class TestRowS16TheMapsKeyOnASmallScreen:
+    """800 x 450 (1600 x 900 with the interface at 200 %): one column, and it scrolls."""
+
+    @pytest.fixture(scope="class")
+    def walk(self, fr1_compact):
+        assert "s16_error" not in fr1_compact, fr1_compact.get("s16_error")
+        assert "s16_key_esc" in fr1_compact, fr1_compact.get("error")
+        return fr1_compact
+
+    def test_the_key_stands_inside_the_screen(self, walk):
+        state = walk["s16_key"]
+        assert state["factor"]["logical_size"] == [800.0, 450.0]
+        assert "MAP KEY" in _fr1_text(state, "MapKeyLayer")
+        assert not state.get("off_screen"), state.get("off_screen")
+
+    def test_it_stands_over_the_maps_controls_and_says_it_scrolls(self, walk):
+        state = walk["s16_key"]
+        words = _s16_key_words(state)
+        foot = max(float(t["rect"][1]) + float(t["rect"][3]) for t in words)
+        button = _ic2_btn(state, "MapControls", "Key")
+        assert foot <= float(button["rect"][1]), (foot, button["rect"])
+        assert "Scroll for the rest" in _fr1_text(state, "MapKeyLayer")
+        bar = _s16_key_bar(state)
+        assert bar and bar[0] == 0 and bar[1] > 0, f"the Key opens at its head, with more below: {bar}"
+        seen = _fr1_text(state, "MapKeyLayer")
+        assert "ARMIES" in seen and S16_KEY_LAST_WORDS not in seen
+
+    def test_the_wheel_reaches_its_last_entry_and_never_turns_the_map(self, walk):
+        top, end = walk["s16_key"], walk["s16_key_end"]
+        assert S16_KEY_LAST_WORDS in _fr1_text(end, "MapKeyLayer"), _fr1_text(end, "MapKeyLayer")[-400:]
+        bar = _s16_key_bar(end)
+        assert bar and bar[0] == bar[1] > 0, f"the bar stands at its foot: {bar}"
+        assert not end.get("off_screen"), end.get("off_screen")
+
+        def where(state):
+            return [(str(p.get("name")), p.get("center")) for p in state.get("pieces") or []]
+        assert where(top) and where(top) == where(end), "the wheel over the Key zoomed the map under it"
+
+    def test_esc_puts_it_away(self, walk):
+        closed = walk["s16_key_esc"]
+        assert not [s for s in closed.get("surfaces") or [] if str(s.get("name", "")) == "MapKeyLayer"]
+        assert not _modal(closed), "Esc put the key away and opened nothing"
+
+    def test_at_the_first_players_setup_it_stands_whole_with_no_bar(self, pw3_walk):
+        """2844 x 765: three columns, every section in view at once, as before the body could scroll."""
+        state = pw3_walk["key"]
+        seen = _fr1_text(state, "MapKeyLayer")
+        for head in ("ARMIES", "THE SEA", "THE LAND", "ORDERS", S16_KEY_LAST_WORDS, "Esc or × closes"):
+            assert head in seen, head
+        assert "Scroll for the rest" not in seen
+        assert not _s16_key_bar(state), _s16_key_bar(state)
+        heads = {str(t.get("text")).strip(): t["rect"] for t in _s16_key_words(state)}
+        assert heads["ARMIES"][0] < heads["THE SEA"][0] < heads["THE LAND"][0] == heads["ORDERS"][0], heads
+        assert not state.get("off_screen"), state.get("off_screen")

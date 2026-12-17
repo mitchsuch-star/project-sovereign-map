@@ -1168,9 +1168,17 @@ func _render() -> void:
 				# NV-12 (recon gap 11): the chip is region-scoped in
 				# appearance but NATION-scoped in effect — the keel lands in
 				# the first yard, which may not be this one. Say where.
-				var yard_note = "a keel in this yard"
-				if yards.size() > 0 and str(yards[0]) != _region:
-					yard_note = "the keel is laid at " + str(yards[0]) + " (the senior yard)"
+				# Row FUN, S16 (FUN5-81): the yard by the backend's ONE rule
+				# (`keel_yard`; the list's first entry for a payload without
+				# it), and the note says the ship is the fleet's, wherever it is
+				# built — "laid at Bordelais", read on Provence's chip, sent the
+				# player looking for a way to bring ships to the Mediterranean.
+				var keel_at := str(overlay.get("keel_yard", ""))
+				if keel_at == "" and yards.size() > 0:
+					keel_at = str(yards[0])
+				var yard_note = "a keel in this yard — it joins the one fleet"
+				if keel_at != "" and keel_at != _region:
+					yard_note = "the keel is laid at " + keel_at + " (the senior yard) — it joins the one fleet, whichever yard builds it"
 				# CN-4: the Admiralty's own gate (`naval.build_ships_refusal`)
 				# — the second keel of a turn (the yards at capacity) and a
 				# short treasury were enabled chips the executor refused.

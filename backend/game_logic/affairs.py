@@ -1732,9 +1732,10 @@ def _board_colony_cut_off(world, e, occ, lord: str, bind: Dict[str, Any],
     if hunter:
         from backend.display_names import possessive
         lines.append(f"{possessive(MO._court(world, hunter, capitalize=True))} squadrons hold the coast: "
-                     f"{int(coverage)} sail effective against our {ours}.")
+                     f"fighting strength {int(coverage)} against our {ours}.")
     else:
-        lines.append(f"No enemy squadron holds the coast this morning; {ours} sail effective in port.")
+        lines.append(f"No enemy squadron holds the coast this morning; our fleet in port has a "
+                     f"fighting strength of {ours}.")
     # RE-H: the squadron form's passage, from the one quote the Accept applies;
     # a hunter that vanished reads as the Accept's own refusal, never silence
     side = MO._answer_side(e, MO.ANSWER_ACCEPT, (occ or {}).get("form"))

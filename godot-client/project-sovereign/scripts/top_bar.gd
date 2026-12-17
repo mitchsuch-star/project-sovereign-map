@@ -1566,7 +1566,7 @@ func _refresh_admiralty_text():
 	var window := int(_admiralty_summary.get("window_turns", 0)) > 0
 	var text := "\u2693 " + str(ships)
 	if not (_compact or _fit_step >= 4):
-		text += " sail"
+		text += " ship" if ships == 1 else " ships"   # S16, FUN5-39: ships are counted as ships
 		if blockaded:
 			text += " \u00b7 BLOCKADED"
 		elif window:
