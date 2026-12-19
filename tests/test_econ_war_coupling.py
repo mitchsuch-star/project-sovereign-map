@@ -42,6 +42,7 @@ from backend.models.world_state import (
     WAR_EFFORT_DIVISOR,
     WorldState,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO_PATH = (
     Path(__file__).resolve().parents[1]
@@ -522,9 +523,8 @@ class TestReviewRoundFixes:
     def test_main_gd_turn_banner_renders_new_components(self):
         """Finding #6b: the Godot turn banner must render the two new Net
         components (mirrors the NET_GOLD_COMPONENTS gd-render guard)."""
-        gd = (Path(__file__).resolve().parents[1] / "godot-client"
-              / "project-sovereign" / "scripts" / "main.gd"
-              ).read_text(encoding="utf-8")
+        gd = read_gd(Path(__file__).resolve().parents[1] / "godot-client"
+              / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         assert '"contributions"' in gd
         # EB-1 re-bless: the banner renders the Charges of Empire (the
         # absorbed war_effort key must be GONE, not merely joined)

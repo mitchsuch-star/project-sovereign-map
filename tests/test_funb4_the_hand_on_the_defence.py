@@ -52,6 +52,7 @@ from backend.game_logic import jealousy
 from backend.models.world_state import WorldState
 from tests._funb4_seams import FUNB4_SEAM_FUNCTIONS, FUNB4_SEAMS_BY_ROW, FUNB4_SEAMS_DOWN, FUNB4_SHIPPED_UP
 from tests._oct27_seams import OCT27_SEAMS_DOWN, hold_down
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 @pytest.fixture(autouse=True)
@@ -381,7 +382,7 @@ class TestTheTurnWaits:
         reply = _answer(client, "leave", block)                # applied; its reply lost on the way
         asked = _answer(client, "look", block)
         assert asked.get("turn_ended") == reply.get("turn_ended") == 1 and asked.get("battle_hand_done")
-        source = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        source = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         tail = source.split("func _on_battle_diorama_dismissed(", 1)[1].split("\nfunc ", 1)[0]
         assert 'put_away.begins_with("turn-")' in tail and '"action": "look"' in tail
         host = (SCRIPTS / "battle_field_host.gd").read_text(encoding="utf-8")
@@ -887,7 +888,7 @@ class TestTheScreenAndTheWords:
         assert 'body["battle_id"]' in act
 
     def test_the_battle_just_given_plays_on_and_none_is_shown_twice(self):
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         result = main.split("func _on_battle_hand_result(", 1)[1].split("\nfunc ", 1)[0]
         assert result.index('response.get("battle_hand_done")') < result.index("_response_has_battle_hand_route")
         assert "battle_diorama.hand_final(done)" in result

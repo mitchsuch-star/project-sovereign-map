@@ -21,6 +21,7 @@ import pytest
 from backend.game_logic import while_you_waited as WYW
 from backend.models.intel import FULL
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -28,7 +29,7 @@ SCENES = REPO / "godot-client" / "project-sovereign" / "scenes"
 
 
 def _src(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(source: str, name: str) -> str:

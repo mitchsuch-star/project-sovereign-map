@@ -7,11 +7,12 @@ and no `or` used to pick a value (GDScript's `or` answers a bool — UI-5's "tru
 """
 import re
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 SRC = (SCRIPTS / "marshal_state.gd").read_text(encoding="utf-8")
-MAIN = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+MAIN = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:

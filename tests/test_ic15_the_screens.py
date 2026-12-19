@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parent.parent / "godot-client" / "project-sovereign"
 SCRIPTS = ROOT / "scripts"
@@ -16,13 +17,13 @@ SCRIPTS = ROOT / "scripts"
 
 def _src(rel: str) -> str:
     base = ROOT / rel if rel.startswith("scenes/") else SCRIPTS / rel
-    return base.read_text(encoding="utf-8")
+    return read_gd(base, encoding="utf-8")
 
 
 def test_no_client_script_keeps_its_own_nature_table():
     """One table (the server's): a client copy would drift from it."""
-    for path in sorted(list(SCRIPTS.glob("*.gd")) + list((ROOT / "scenes").glob("*.gd"))):
-        text = path.read_text(encoding="utf-8")
+    for path in sorted(list(gd_files(SCRIPTS)) + list(gd_files(ROOT / "scenes"))):
+        text = read_gd(path, encoding="utf-8")
         assert not re.search(r'return\s+"To the letter"', text), path.name
         assert "func nature_word(" not in text, path.name
 

@@ -2480,7 +2480,7 @@ _R7_KEY = "end_turn_army_warning"
 
 
 def _r7_src(name: str = "main.gd") -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def _r7_func(src: str, name: str) -> str:
@@ -6933,7 +6933,7 @@ _R30_SCENARIO = _R21_CLIENT / "assets" / "maps" / "europe_1805.json"
 
 
 def _r21_src(rel: str = "scripts/main.gd") -> str:
-    return (_R21_CLIENT / rel).read_text(encoding="utf-8")
+    return read_gd(_R21_CLIENT / rel, encoding="utf-8")
 
 
 def _r21_func(src: str, name: str) -> str:
@@ -7063,7 +7063,7 @@ class TestS14E21:
 # ──────────────────────────────────────────────────────────────────────────
 
 def _r29_src(name: str = "main.gd") -> str:
-    return (_R29_CLIENT / "scripts" / name).read_text(encoding="utf-8")
+    return read_gd(_R29_CLIENT / "scripts" / name, encoding="utf-8")
 
 
 def _r29_func(src: str, name: str) -> str:
@@ -7207,7 +7207,7 @@ class TestS14E29:
 # ──────────────────────────────────────────────────────────────────────────
 
 def _r30_src(name: str = "main.gd") -> str:
-    return (_R30_CLIENT / "scripts" / name).read_text(encoding="utf-8")
+    return read_gd(_R30_CLIENT / "scripts" / name, encoding="utf-8")
 
 
 def _r30_func(src: str, name: str) -> str:
@@ -8116,7 +8116,7 @@ def _r24_quiet():
 
 
 def _r24_src(name: str = "main.gd") -> str:
-    return (_r24_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_r24_SCRIPTS / name, encoding="utf-8")
 
 
 def _r24_func(src: str, name: str) -> str:
@@ -8683,7 +8683,7 @@ def _r26_quiet():
 
 
 def _r26_src(rel: str) -> str:
-    return (_R26_REPO / rel).read_text(encoding="utf-8")
+    return read_gd(_R26_REPO / rel, encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -9423,7 +9423,7 @@ _R18_SHUT = "the Cabinet stays shut until it is answered or the turn ends."
 
 
 def _r18_src(name: str) -> str:
-    return (_R18_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R18_SCRIPTS / name, encoding="utf-8")
 
 
 def _r18_func(src: str, name: str) -> str:
@@ -14605,7 +14605,7 @@ def _w1_quiet():
 
 
 def _w1_src(name: str = "main.gd") -> str:
-    return (_W1_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_W1_SCRIPTS / name, encoding="utf-8")
 
 
 def _w1_func(src: str, name: str) -> str:
@@ -16009,7 +16009,7 @@ def _w11_quiet():
 
 
 def _w11_src(name: str = "main.gd") -> str:
-    return (_W11_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_W11_SCRIPTS / name, encoding="utf-8")
 
 
 def _w11_func(src: str, name: str) -> str:
@@ -17525,13 +17525,13 @@ class TestS14EX161:
     def test_no_script_reads_what_the_wire_dropped(self):
         """The record that dropping them loses nothing: no `.gd` reads an
         objection's `severity`, its parse echoes or its `confidence`."""
-        for script in sorted(_W14_SCRIPTS.glob("*.gd")):
-            src = script.read_text(encoding="utf-8")
+        for script in sorted(gd_files(_W14_SCRIPTS)):
+            src = read_gd(script, encoding="utf-8")
             for key in ("original_order", "original_command", "parsed_command"):
                 assert key not in src, (script.name, key)
         dialog = (_W14_SCRIPTS / "objection_dialog.gd").read_text(encoding="utf-8")
         assert '"severity"' not in dialog and '"confidence"' not in dialog
-        main = (_W14_SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(_W14_SCRIPTS / "main.gd", encoding="utf-8")
         body = main[main.index("func _show_objection_dialog"):]
         body = body[:body.index("\nfunc ", 10)]
         assert "severity" not in body
@@ -17672,8 +17672,8 @@ class TestS14EX162:
         assert '_settlement_preview_for_wire(result["settlement_preview"])' in body
 
     def test_no_script_reads_the_scorers_debug(self):
-        for script in sorted(_W14_SCRIPTS.glob("*.gd")):
-            src = script.read_text(encoding="utf-8")
+        for script in sorted(gd_files(_W14_SCRIPTS)):
+            src = read_gd(script, encoding="utf-8")
             for key in ("component_debug", "raw_total_harshness", "settlement_preview"):
                 assert key not in src, (script.name, key)
 
@@ -17753,8 +17753,8 @@ class TestS14EX170:
         assert M._notification_for_wire(None) is None
 
     def test_no_script_reads_a_notices_share(self):
-        for script in sorted(_W14_SCRIPTS.glob("*.gd")):
-            src = script.read_text(encoding="utf-8")
+        for script in sorted(gd_files(_W14_SCRIPTS)):
+            src = read_gd(script, encoding="utf-8")
             assert 'details.get("share"' not in src and 'details["share"]' not in src, script.name
 
 
@@ -17819,8 +17819,8 @@ class TestS14EX171:
         assert list(_w14_floats(out)) == []
 
     def test_no_script_reads_a_rows_float_share(self):
-        for script in sorted(_W14_SCRIPTS.glob("*.gd")):
-            src = script.read_text(encoding="utf-8")
+        for script in sorted(gd_files(_W14_SCRIPTS)):
+            src = read_gd(script, encoding="utf-8")
             assert re.search(r'get\("material_share"[,)]', src) is None, script.name
 
 
@@ -22948,7 +22948,7 @@ _W7_SCRIPTS = _W7_ROOT / "godot-client" / "project-sovereign" / "scripts"
 
 
 def _w7_src(name: str) -> str:
-    return (_W7_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_W7_SCRIPTS / name, encoding="utf-8")
 
 
 def _w7_func(src: str, name: str) -> str:
@@ -24097,7 +24097,7 @@ _W9_SHORT = " (the treasury holds 800)"
 
 
 def _w9_src(name: str) -> str:
-    return (_W9_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_W9_SCRIPTS / name, encoding="utf-8")
 
 
 def _w9_func(src: str, name: str) -> str:
@@ -27152,7 +27152,7 @@ def _w20_src(name: str) -> str:
     """A client script's text (`scripts/` first, then `scenes/`)."""
     for folder in (_W20_SCRIPTS, _W20_SCENES):
         if (folder / name).exists():
-            return (folder / name).read_text(encoding="utf-8")
+            return read_gd(folder / name, encoding="utf-8")
     raise FileNotFoundError(name)
 
 
@@ -27712,8 +27712,8 @@ class TestS14EX207:
         `_exit_tree` / `_notification`, which a scene change would run."""
         callers = []
         for folder in (_W20_SCRIPTS, _W20_SCENES):
-            for path in folder.glob("*.gd"):
-                text = path.read_text(encoding="utf-8")
+            for path in gd_files(folder):
+                text = read_gd(path, encoding="utf-8")
                 for match in re.finditer(r"\.release_static_caches\(\)", text):
                     callers.append(path.name)
         assert sorted(callers) == ["audio_manager.gd"] * 3, callers
@@ -27735,8 +27735,8 @@ class TestS14EX207:
                          r"PackedScene|AudioStream|StyleBox|Material|Image|Mesh)"
         found = set()
         for folder in (_W20_SCRIPTS, _W20_SCENES):
-            for path in sorted(folder.glob("*.gd")):
-                for line in path.read_text(encoding="utf-8").splitlines():
+            for path in sorted(gd_files(folder)):
+                for line in read_gd(path, encoding="utf-8").splitlines():
                     m = re.match(r"^static var (\w+)\s*(?::\s*([\w\[\], ]*?))?\s*(?:=|$)", line)
                     if not m:
                         continue
@@ -32058,7 +32058,7 @@ def _d18_quiet():
 
 
 def _d18_src(name: str = "main.gd") -> str:
-    return (_D18_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_D18_SCRIPTS / name, encoding="utf-8")
 
 
 def _d18_func(src: str, name: str) -> str:
@@ -34164,10 +34164,10 @@ class TestS14EX246:
         builds none). A new writer of a clause from either road trips this."""
         llm = (_D20_ROOT / "backend/ai/llm_client.py").read_text(encoding="utf-8")
         assert llm.count('"clauses": [],') >= 2
-        scripts = (_D20_ROOT / "godot-client" / "project-sovereign" / "scripts").glob("*.gd")
+        scripts = gd_files(_D20_ROOT / "godot-client" / "project-sovereign" / "scripts")
         writers = []
         for script in scripts:
-            for number, line in enumerate(script.read_text(encoding="utf-8").splitlines(), 1):
+            for number, line in enumerate(read_gd(script, encoding="utf-8").splitlines(), 1):
                 if '"clauses"' in line and '.get("clauses"' not in line:
                     writers.append((script.name, number, line.strip()))
         assert writers == []
@@ -34343,6 +34343,7 @@ class TestS14EX212:
 import random
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _D21_SCENARIO = (Path(__file__).resolve().parents[1] / "godot-client" / "project-sovereign"
                  / "assets" / "maps" / "europe_1805.json")

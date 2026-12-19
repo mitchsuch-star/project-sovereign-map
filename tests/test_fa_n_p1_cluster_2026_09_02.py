@@ -37,6 +37,7 @@ from backend.commands.dialogue_routing import (
     match_dialogue_answer,
     text_the_player_still_means,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCENARIO = str(
@@ -995,8 +996,8 @@ class TestClientAnswerSitesCarryIdentity:
     answer by bare OPTION INDEX were among them."""
 
     def test_every_send_site_passes_a_dialogue_id(self):
-        text = (REPO_ROOT / "godot-client" / "project-sovereign" / "scripts"
-                / "main.gd").read_text(encoding="utf-8")
+        text = read_gd(REPO_ROOT / "godot-client" / "project-sovereign" / "scripts"
+                / "main.gd", encoding="utf-8")
         calls = re.findall(
             r"api_client\.send_dialogue_response[a-z_]*\((.*)\)", text)
         assert len(calls) >= 8, len(calls)

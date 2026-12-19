@@ -42,6 +42,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import funb1_field_walk as WALK  # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 
@@ -455,7 +456,7 @@ class TestTheHarness:
         probe = (REPO / "tools" / "funb1_field_probe.gd").read_text(encoding="utf-8")
         assert 'load("res://scenes/battle_field.tscn")' in probe
         assert "_node.show_diorama(payload, bool(_job.get(\"cinematic\", true)))" in probe
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert 'dialog_manager.register("battle_diorama", "res://scenes/battle_field.tscn")' in main
 
     def test_the_window_is_parked_off_the_desktop(self):
@@ -498,7 +499,7 @@ class TestTheHarness:
         """FUNB1-8, seen in the real game: Charles's attack at Milan, watched
         from the enemy's list, was played again from its first hour after
         Continue. It comes up as it ended."""
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         view = main.split("func _on_view_field_requested", 1)[1].split("\nfunc ", 1)[0]
         assert "_the_same_battle(pending_diorama_data, payload)" in view
         assert view.index("_day_settled_for = pending_diorama_data") < view.index("battle_diorama.show_diorama(")

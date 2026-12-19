@@ -43,6 +43,7 @@ from backend.game_logic import jealousy as J
 
 from tests._attack_stages import is_attack_function
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GD = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -451,7 +452,7 @@ class TestGodotSurfaces:
         assert '"jealousy_note"' in src
 
     def test_the_player_attack_surface_still_reads_it(self):
-        src = (GD / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD / "main.gd", encoding="utf-8")
         assert '"jealousy_note"' in src
 
 

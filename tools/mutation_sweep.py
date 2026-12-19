@@ -37,6 +37,9 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tests._main_gd import chain_paths, is_main_gd  # noqa: E402 — CODE-6 (December 18, 2026): main.gd is a chain
 
 
 def _resolve_interpreter() -> str:
@@ -93,6 +96,20 @@ def _normalized(raw: bytes) -> tuple:
 
 def _denormalized(text: str, newline: str) -> bytes:
     return text.replace("\n", newline).encode("utf-8")
+
+
+def _home(path: pathlib.Path, old: str) -> pathlib.Path:
+    """The file a row's anchor now stands in. CODE-6 (December 18, 2026):
+    the client's main.gd is a chain of scripts, each `extends` the one
+    below it (`tests/_main_gd.py`), and every function moved whole — so a
+    row recorded against main.gd mutates the ONE file of the chain that
+    holds its anchor. An anchor in no layer, or in two, stays on main.gd
+    and is reported as ANCHOR NOT FOUND / NOT UNIQUE as before. Every
+    other file is its own home."""
+    if not is_main_gd(path) or not path.exists():
+        return path
+    holders = [p for p in chain_paths(path) if old in _normalized(p.read_bytes())[0]]
+    return holders[0] if len(holders) == 1 else path
 
 
 def _invalidate_bytecode(path: pathlib.Path) -> None:
@@ -260,7 +277,7 @@ def run(mutations: list[dict]) -> int:
         return 2
     killed, inert, broken, detonated = [], [], [], []
     for i, m in enumerate(mutations, 1):
-        path = ROOT / m["file"]
+        path = _home(ROOT / m["file"], m["old"])
         original_bytes = path.read_bytes()
         original, newline = _normalized(original_bytes)
         if m["old"] not in original:

@@ -43,6 +43,7 @@ from backend.game_logic import combat as cb
 from backend.game_logic.campaign_variance import serve_campaign
 from backend.models.world_state import WorldState
 from tests.conftest import MarshalFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = ROOT / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -1155,7 +1156,7 @@ class TestACampaignOnTheField:
 class TestTheClientsSeams:
 
     def _gd(self, name):
-        return (SCRIPTS / name).read_text(encoding="utf-8")
+        return read_gd(SCRIPTS / name, encoding="utf-8")
 
     def test_the_game_opens_the_window_that_carries_the_field(self):
         main = self._gd("main.gd")

@@ -43,6 +43,7 @@ from tests.test_settlement_sc5r2_godot_editor import (
     _gold_indemnity_clause,
     _install_common_peace_war,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GODOT_ROOT = REPO_ROOT / "godot-client" / "project-sovereign"
@@ -89,7 +90,7 @@ def test_settlement_editor_scene_and_script_are_deleted():
 
 
 def test_main_gd_carries_no_settlement_editor_wiring():
-    main_gd = (GODOT_ROOT / "scripts" / "main.gd").read_text(encoding="utf-8")
+    main_gd = read_gd(GODOT_ROOT / "scripts" / "main.gd", encoding="utf-8")
     for retired in (
         "settlement_editor_popup",
         "open_editor_on_mount",

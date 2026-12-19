@@ -61,6 +61,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 MAIN_GD = REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd"
@@ -136,7 +137,7 @@ def _the_executors_verdict(reply) -> str:
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _gd_source():
-    return MAIN_GD.read_text(encoding="utf-8")
+    return read_gd(MAIN_GD, encoding="utf-8")
 
 
 def _gd_table(name):

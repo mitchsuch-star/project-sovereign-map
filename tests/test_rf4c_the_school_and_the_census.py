@@ -33,6 +33,7 @@ from backend.game_logic.ledger import build_strategic_ledger
 from tests import _chip_census as C
 from tests.test_tutorial_unbreakable_2026_09_23 import (  # noqa: F401 (fixture)
     Recorder, _drive_overlay, lesson)
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "godot-client" / "project-sovereign" / "scripts"
@@ -96,7 +97,7 @@ class TestTheLawsCard:
         assert "signal open_ledger(tab: int)" in overlay
         assert re.search(r'begins_with\("open:ledger:"\):[\s\S]*?open_ledger\.emit\(int\(meta_str\.substr\(12\)\)\)',
                          _func_body(overlay, "_on_meta_clicked"))
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert "tutorial_overlay.open_ledger.connect(_on_tutorial_open_ledger)" in main
         assert "top_bar.open_ledger_to_tab(tab)" in _func_body(main, "_on_tutorial_open_ledger")
 
@@ -263,7 +264,7 @@ class TestTheFifthActionOnTheHeader:
         assert (int(summary["actions_remaining"]), int(summary["max_actions"])) == (5, 5)
 
     def test_the_header_prints_the_wires_count_and_the_top_bar_has_none(self):
-        body = _func_body((SCRIPTS / "main.gd").read_text(encoding="utf-8"), "_update_status")
+        body = _func_body(read_gd(SCRIPTS / "main.gd", encoding="utf-8"), "_update_status")
         assert "max_actions = int(action_summary.max_actions)" in body
         assert 'actions_value.text = str(int(actions_remaining)) + "/" + str(int(max_actions))' in body
         assert "max_actions" not in (SCRIPTS / "top_bar.gd").read_text(encoding="utf-8")

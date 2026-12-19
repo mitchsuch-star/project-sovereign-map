@@ -25,6 +25,7 @@ from backend.models.world_state import MAX_CAVALRY_POOL
 from tests import _chip_census as C
 from tests.test_action_cost_honesty import _board, _order, _post  # noqa: F401
 from tests.test_ach_f_rows import _MACK_BEYOND_THE_MUSTER
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = REPO / "tests" / "fixtures" / "affairs_block.json"
@@ -396,7 +397,7 @@ class TestTheClient:
         assert 'word_button.name = "WordButton"' in src
         assert "move_child(word_button, insist_button.get_index() + 1)" in src
         assert 'choice_made.emit("word")' in src and '"word": objection.get("word"' in src
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert 'choice_text = "You give your word: the order stands as given."' in main
 
     def test_the_shrink_keeps_a_tall_panel_below_the_bar(self):

@@ -23,6 +23,7 @@ Record: `docs/audits/PLAYTEST_WIN_CAMPAIGN_2026_08_16.md`; rows
 import pytest
 
 from backend.ai.enemy_ai import EnemyAI
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _ai():
@@ -259,7 +260,7 @@ MAIN_GD = (__import__("pathlib").Path(__file__).resolve().parent.parent
 
 def _gd_function(name):
     """The body of one GDScript function, for structural pins."""
-    source = MAIN_GD.read_text(encoding="utf-8", errors="replace")
+    source = read_gd(MAIN_GD, encoding="utf-8", errors="replace")
     start = source.index(f"func {name}(")
     rest = source[start:]
     end = rest.index("\nfunc ", 1)
@@ -324,7 +325,7 @@ class TestInterruptPromotion:
         assert "return true" in body
 
     def test_the_route_is_still_registered(self):
-        source = MAIN_GD.read_text(encoding="utf-8", errors="replace")
+        source = read_gd(MAIN_GD, encoding="utf-8", errors="replace")
         assert '"id": "interrupt"' in source
         assert "_response_has_interrupt_route" in source
 

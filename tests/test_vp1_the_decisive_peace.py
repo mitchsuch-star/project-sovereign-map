@@ -22,6 +22,7 @@ from backend.game_logic import game_end as GE
 from backend.game_logic import imperial_designs as ID
 from tests.test_vp1_the_roads_armed import (  # noqa: F401 — fixtures
     _peace, _post, _proclaim, _quiet, _restore_active_world, _tick, _vassalize, client, world)
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GODOT = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -432,10 +433,10 @@ class TestTheActs:
         assert "func _add_acts_block(acts: Array)" in gd
         assert 'btn.text = "Decree " + str(row.get("title", ""))' in gd
         assert 'row.get("disabled_reason")' in gd
-        main = (GODOT / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(GODOT / "main.gd", encoding="utf-8")
         assert '"decree the ",' in main
         for view in ("main.gd", "dispatch_view.gd"):
-            assert 'situation.get("act_sink", "")' in (GODOT / view).read_text(encoding="utf-8")
+            assert 'situation.get("act_sink", "")' in read_gd(GODOT / view, encoding="utf-8")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

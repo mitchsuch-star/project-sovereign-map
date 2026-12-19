@@ -21,6 +21,7 @@ import os
 import re
 from pathlib import Path
 from typing import List, Tuple
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HARNESS_PATH = REPO_ROOT / "tools" / "godot_parse_check.gd"
@@ -28,6 +29,16 @@ REPORT_PATH = REPO_ROOT / "tools" / "godot_parse_report.json"
 
 SETTLEMENT_CRITICAL_SCRIPTS = [
     "main.gd",
+    # CODE-6 (December 18, 2026): the layers main.gd extends — an edit to any
+    # of them is an edit to the scene's script, so each one dates the report
+    "main_state.gd",
+    "main_window.gd",
+    "main_render.gd",
+    "main_road.gd",
+    "main_orders.gd",
+    "main_return.gd",
+    "main_desk.gd",
+    "main_screens.gd",
     "diplomacy_wizard.gd",
     "proposal_confirm_popup.gd",
     # GT-Slice-4: settlement_editor_popup.gd retired with the freeform
@@ -576,7 +587,7 @@ def test_godot_settlement_dialogue_actions_match_backend_dispatch_tuple_exactly(
     adds the three incoming-offer action ids to a second dispatch
     tuple (`handle_incoming_settlement_offer_action`); they are not
     extra orphans, just routed to a different handler."""
-    main_text = (GODOT_SCRIPTS_DIR / "main.gd").read_text(encoding="utf-8")
+    main_text = read_gd(GODOT_SCRIPTS_DIR / "main.gd", encoding="utf-8")
     executor_text = (
         REPO_ROOT / "backend" / "commands" / "diplomatic_executor.py"
     ).read_text(encoding="utf-8")
@@ -628,7 +639,7 @@ def test_godot_recovery_route_does_not_block_proposal_confirm_fall_through():
     fresh `diplomatic_dialogue`; if the recovery branch returns early
     for that surface the new proposal popup never opens."""
     main_path = GODOT_SCRIPTS_DIR / "main.gd"
-    text = main_path.read_text(encoding="utf-8")
+    text = read_gd(main_path, encoding="utf-8")
     # The repair pattern: gate the early return on the surface set the
     # recovery helper actually understands. The literal phrase pins it.
     expected_gate = (
@@ -670,7 +681,7 @@ def test_godot_command_result_routes_proposal_confirm_recovery_response_to_popup
     must pick the proposal popup, while the two real recovery surfaces still
     route to `_route_settlement_recovery_route`.
     """
-    main_text = (GODOT_SCRIPTS_DIR / "main.gd").read_text(encoding="utf-8")
+    main_text = read_gd(GODOT_SCRIPTS_DIR / "main.gd", encoding="utf-8")
     proposal_response = {
         "success": True,
         "recovery_route": {

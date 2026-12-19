@@ -47,6 +47,7 @@ from backend.game_logic import war_status as WS
 from backend.game_logic.diplomacy import build_war_context_snapshot
 from backend.models.world_state import WorldState
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -536,7 +537,7 @@ RESULT_FIRST = {"commitment_paradox", "marshal_petition", "incoming_proposal",
 
 
 def _post_hud_block():
-    source = MAIN_GD.read_text(encoding="utf-8")
+    source = read_gd(MAIN_GD, encoding="utf-8")
     start = source.index("_post_hud_response_routes = [")
     return source[start:source.index("]", start)]
 
@@ -549,7 +550,7 @@ class TestTheRouteTable:
         assert marked == RESULT_FIRST
 
     def test_the_command_path_passes_the_renderer(self):
-        source = MAIN_GD.read_text(encoding="utf-8")
+        source = read_gd(MAIN_GD, encoding="utf-8")
         start = source.index("func _on_command_result(")
         body = source[start:source.index("\nfunc ", start + 10)]
         assert ("if _route_response_ui(response, _post_hud_response_routes, "

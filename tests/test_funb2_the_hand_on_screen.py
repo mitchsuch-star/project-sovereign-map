@@ -44,12 +44,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import funb2_hand_walk as WALK  # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 
 
 def _gd(name: str) -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 @pytest.fixture(scope="module")

@@ -9,6 +9,7 @@ executed in pytest, so we pin the intended structure directly in main.gd:
 """
 
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 MAIN_GD = (
@@ -21,7 +22,7 @@ MAIN_GD = (
 
 
 def _read_main_gd() -> str:
-    return MAIN_GD.read_text(encoding="utf-8")
+    return read_gd(MAIN_GD, encoding="utf-8")
 
 
 def _extract_function(source: str, func_name: str) -> str:

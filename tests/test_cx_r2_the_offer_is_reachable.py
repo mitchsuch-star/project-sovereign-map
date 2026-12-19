@@ -62,6 +62,7 @@ from backend.commands.parser import CommandParser
 from backend.display_names import humanize_entity_name
 from backend.models.marshal import Stance
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -134,7 +135,7 @@ def classify(response):
 # The completer, driven
 # ═══════════════════════════════════════════════════════════════════════════
 def _gd_table(name):
-    source = MAIN_GD.read_text(encoding="utf-8")
+    source = read_gd(MAIN_GD, encoding="utf-8")
     start = source.index(f"const {name} := [")
     open_at = source.index("[", start)
     depth = 0
@@ -1005,7 +1006,7 @@ class TestTheTableAndTheGatesAgree:
         assert slots["garrison"] == "H" and slots["march to"] == "R"
 
     def test_every_gated_verb_reads_a_field_the_payload_ships(self, env):
-        source = MAIN_GD.read_text(encoding="utf-8")
+        source = read_gd(MAIN_GD, encoding="utf-8")
         block = source[source.index("const _VERB_GATE_FIELD := {"):]
         block = block[:block.index("}")]
         pairs = dict(re.findall(r'"(\w+)": "(\w+)"', block))
@@ -1019,7 +1020,7 @@ class TestTheTableAndTheGatesAgree:
 
     def test_the_open_crossings_are_the_navys_own(self):
         from backend.game_logic.naval import _OPEN_VERDICTS
-        source = MAIN_GD.read_text(encoding="utf-8")
+        source = read_gd(MAIN_GD, encoding="utf-8")
         line = next(l for l in source.splitlines()
                     if l.startswith("const _OPEN_CROSSINGS"))
         assert set(re.findall(r'"(\w+)"', line)) == set(_OPEN_VERDICTS)

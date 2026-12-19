@@ -20814,3 +20814,46 @@ The parser reads a line with several hundred regular expressions written inline,
 - **S16-38 — the Key is never taller than its room, nor off the screen's side** (the sibling of S16-36, golden rule 10; the fault was the Key's own since PW3-8). `map_key.gd` `fit(room_width, room_height)`: the columns stand in a `ScrollContainer` (`_scroll`); `_seat_body` reads the whole panel's height with the scrolling off, and only when that is more than the room does the body take what the room leaves under the header (`room_height - (whole - body)`, never under `MIN_BODY_HEIGHT`), show its bar, and change the header to "Scroll for the rest · Esc or × closes" — so a Key that fits is drawn exactly as before. `main.gd` `_pw3_fit_map_key` hands it `floor_y - _ui6_column_top()`, and a Key wider than its room stands over the command window (`x = minf(x, maxf(band.x + Utils.HUD_MARGIN, right - ks.x))`). The Key is one column on every screen narrower than about 1,900 px (the room between the command window and the war card must seat two columns of 456 px): there it stood 1,455 px tall — 690 px off the foot at 1536 x 814 (a 1080p laptop at 125 %), 825 px at 1366 x 705 — and at 800 x 450 it also stood 248 px off the right edge. Measured after the fix in test games: 800 x 450, 1366 x 705 and 1536 x 814 one column, scrolled to its last entry, nothing past the screen, the map not zoomed by the wheel (the map's own pointer rule yields to a control under the cursor); 1920 x 1080 two columns and 2844 x 765 three, whole, no bar, where they stood before. The window test rides FR-1's compact engine (800 x 450), guarded, as row IC's rides PW3's.
 - **S16-39 — the Key's scroll keeps its bar's gutter** (found by the whole suite: `tests/test_ui6_scroll_gutter.py`, the census of every scripted scroll). The client's rule since UI6-X22: every ScrollContainer is `SCROLL_MODE_RESERVE`, so a child's width never follows its bar (in `AUTO`, a panel whose text rewraps can flip its bar forever inside one frame). `map_key.gd` makes its scroll in that mode, and `_seat_body` scrolls in it (S16-38 used `SHOW_ALWAYS`) or turns the scrolling off altogether while the Key fits; `is_scrolled()` reads the flag `_scrolled`, set by `_seat_body`. S16-38's scroll could not flip — its mode was chosen by `_seat_body`, never left to `AUTO` — and with the bar showing the two modes lay the Key out alike: nothing on screen moved, and the window tests at the first player's setup and at 800 x 450 pass as before.
 - **S16-40 — the directive census holds S16's last corpus lines.** `tools/_ic_directive_census.py` lists every script and corpus line with two of France's marshals or a word for several corps in it (`group_orders._COLLECTIVE_WHO`); "thank you, that will be all" ("all") and "which marshals are idle" ("marshals") came in with S16's golden-corpus lines. The directive's reader takes neither — a word of thanks and a question, each answered free: 272 lines, 240 taken as no order; the 23 fanned out and the 9 one man's order unchanged.
+
+## §252 CODE-6 — THE `main.gd` SPLIT: the client's main script is a chain of nine, and nothing the player sees changed (December 18, 2026)
+
+The contract and its measures: `CODE_HEALTH_PLAN.md` §CODE-6 and its landing record. Nothing in the game changed; this is the map a builder reads before touching the client's main controller.
+
+### 252.1 The chain
+
+`scenes/main.tscn` runs `scripts/main.gd`, which `extends "res://scripts/main_screens.gd"`, and so on down to `main_state.gd`, which `extends Control`:
+
+`main_state.gd` ← `main_window.gd` ← `main_render.gd` ← `main_road.gd` ← `main_orders.gd` ← `main_return.gd` ← `main_desk.gd` ← `main_screens.gd` ← `main.gd`
+
+| File | Lines | Functions | What it holds |
+|---|---:|---:|---|
+| `main_state.gd` | 1,734 | — | every constant, variable and scene node (the 437 members), in their old order |
+| `main_window.gd` | 2,428 | 136 | the command window and its frame: printing a line, the log and its scrolling, the window's size and text scale, the grips, the bars and their figures, the map's buttons |
+| `main_render.gd` | 1,950 | 52 | what a reply says: the result, the battle report, the morning dispatch and the other printed reports (the plan's `result_renderer.gd`) |
+| `main_road.gd` | 2,104 | 105 | the command line: the history, the predictor and its suggestions, the read-back under the line (the plan's `command_road.gd`) |
+| `main_orders.gd` | 1,184 | 71 | orders on the map: clicking and dragging a corps, the order card, groups, directives and armies |
+| `main_return.gd` | 954 | 67 | what waits while a card or letter is up, and how control comes back: the stashes, the routes, the battle days (the plan's `control_return.gd`) |
+| `main_desk.gd` | 731 | 43 | the desk and the turn: THE PEACE / THE WAR / TO DECIDE, the strip of what is coming, the end-turn checks, the enemy's moves played on the map |
+| `main_screens.gd` | 917 | 67 | screens, panels and dialogs: which one is open, the keys and buttons that open them, saving and loading (the plan's `screen_router.gd`) |
+| `main.gd` | 6,852 | 223 | the scene's script: the engine's callbacks and the 213 functions that call one another in a ring (a ring cannot be cut across files that see only downward) |
+
+### 252.2 Where a new function goes
+
+- **In the layer its work names** — each file's header says what it holds. Never back into `main.gd` unless it is an engine callback or calls into the ring there: `tests/test_code_health_ratchet.py` caps `main.gd`'s own file at 6,852 lines.
+- **A layer calls only down.** A parent script cannot see its child's functions: Godot refuses to parse a call upward (a `Callable` too) and the client does not start. A function a lower layer needs goes in that layer or lower. `test_no_layer_names_a_function_of_a_layer_above_it` reads every layer.
+- **Every constant and variable lives in `main_state.gd`,** so every layer sees it and no name is declared twice.
+- **The engine's callbacks** (`_ready`, `_process`, `_input`, `_unhandled_input`, `_notification` …) **stay in `main.gd`**: `_notification` and `_init` run on every level of a chain, the rest only on the top one that defines them.
+- **A new layer** needs its `.uid` (one headless `--import` pass), a line in `tools/godot_parse_check.gd` and in `tests/test_godot_parse_harness.py`'s list, and its place in `CHAIN` of `tests/test_code6_the_main_gd_chain.py`.
+
+### 252.3 Reading it from a test or a tool
+
+`tests/_main_gd.py`: `read_gd(path)` — any file's text, `main.gd`'s as the whole chain (bottom to top, one blank line between files); `main_gd_text()`; `gd_files(dir, recursive=False)` — a folder's scripts with the chain folded into `main.gd` (a census of the scripts' text walks this); `chain_paths()`; `home_of(func)` — the one file that defines it. `tests/_godot_scenes.py` (`read`, `client_scripts`) and `tests/_gd_calls.py` read through it. A census of the files AS files (a `.uid`, a harness line, a line cap) walks the real folder. `test_no_test_or_tool_reads_main_gd_but_through_the_reader` fails on any other read. `tools/mutation_sweep.py` mutates a row recorded against `main.gd` in the one layer that holds its anchor.
+
+### 252.4 Traps
+
+- The nine files are CRLF on disk: edit them with the Edit tool or byte-level Python.
+- The chain's text runs in the layers' order, not the old file's: a body sliced from one `func` to another may cross a layer. Read a body by its name (`_godot_scenes.func_body`); a body sliced to the next `\nfunc ` may run, at a layer's end, into the next layer's `extends` line and header.
+- A cut from one `func` to another, or from a `const` to a `func`, reads whatever lies between them in the chain's order — another file's functions, a layer's header. Read a body by its name (`_godot_scenes.func_body`); a constant is in `main_state.gd`, away from the functions it once sat beside.
+- A body matched by a regex with `re.S` and a greedy tail reads to the end of the text (CA9's petition pins did, in the old file too, and passed over an empty handler). Read by name, and follow a call only where the code makes it (`code_lines`, so a docstring's mention is not a call).
+- The boot smoke's exit-time "N resources still in use at exit" line is IC-X1's (audio still playing at the quit), older than the split: count `SCRIPT ERROR`.
+- The gate's driven session answers a battle as a person would (CODE6-1, CODE6-2): it leaves the battle card to the marshal and never touches a battle's speed switch.

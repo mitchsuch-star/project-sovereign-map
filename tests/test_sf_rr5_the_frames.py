@@ -36,6 +36,7 @@ import sys
 import pytest
 
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -94,7 +95,7 @@ SCALES = (1.0, 2.0)
 
 
 def _read(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func_body(src: str, name: str) -> str:

@@ -26,6 +26,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -36,7 +37,7 @@ PROBE = TOOLS / "ui_gilt3_probe.gd"
 
 
 def _read(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:
@@ -102,7 +103,7 @@ class TestTheKit:
     def test_a_hint_is_written_by_one_road(self):
         """Every `[hint=` in the client is Utils.bb_hint's: the tip is cleaned
         there (a bracket ends the tag, an apostrophe opens a quoted value)."""
-        for path in sorted(SCRIPTS.glob("*.gd")) + sorted(SCENES.glob("*.gd")):
+        for path in sorted(gd_files(SCRIPTS)) + sorted(gd_files(SCENES)):
             text = _read(path)
             if path.name == "utils.gd":
                 assert text.count('"[hint="') == 1, path.name

@@ -33,6 +33,7 @@ import backend.commands.objection_v2 as objection_v2
 from backend.commands import relay
 from backend.commands.parser import CommandParser, sequel_note
 from tests import _gd_calls as G
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -494,8 +495,7 @@ class TestTheWordsAndTheRecord:
         roads, and the send flags an unchanged relay."""
         path = os.path.join(REPO_ROOT, "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        with open(path, encoding="utf-8") as handle:
-            src = handle.read()
+        src = read_gd(path, encoding="utf-8")
         assert "func _stash_relay(" in src and "func _fill_pending_relay(" in src
         # PC15-10 B4b (Sept 27, 2026 — re-seated consciously): the relay is stashed
         # ONCE, inside the one stash chokepoint, and the three response

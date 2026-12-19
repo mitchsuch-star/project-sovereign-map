@@ -53,6 +53,7 @@ from backend.game_logic import combat as C
 from backend.game_logic.dispatch import build_morning_dispatch
 from backend.models.marshal import StrategicOrder
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json")
@@ -286,7 +287,7 @@ class TestFAN64TheOverrideOutcomeIsDelivered:
 
     def test_both_renderers_print_the_note(self):
         for name in ("main.gd", "dispatch_view.gd"):
-            src = _strip_gd_comments((GD / name).read_text(encoding="utf-8"))
+            src = _strip_gd_comments(read_gd(GD / name, encoding="utf-8"))
             assert '"talleyrand_override_note"' in src, name
 
 
@@ -321,7 +322,7 @@ class TestFAN69N71RendererParity:
 
     def test_every_key_main_reads_the_view_reads(self):
         keys = self._producer_keys()
-        main = _strip_gd_comments((GD / "main.gd").read_text(encoding="utf-8"))
+        main = _strip_gd_comments(read_gd(GD / "main.gd", encoding="utf-8"))
         view = _strip_gd_comments((GD / "dispatch_view.gd").read_text(encoding="utf-8"))
         main_reads = {k for k in keys if f'"{k}"' in main}
         # Review round (L3-1): the WAR PURPOSE read itself, not only its header
@@ -334,7 +335,7 @@ class TestFAN69N71RendererParity:
 
     def test_no_producer_key_is_unrendered_everywhere(self):
         keys = self._producer_keys()
-        main = _strip_gd_comments((GD / "main.gd").read_text(encoding="utf-8"))
+        main = _strip_gd_comments(read_gd(GD / "main.gd", encoding="utf-8"))
         view = _strip_gd_comments((GD / "dispatch_view.gd").read_text(encoding="utf-8"))
         orphans = sorted(k for k in keys - self.ALLOWLIST if f'"{k}"' not in main and f'"{k}"' not in view)
         assert orphans == [], f"keys the producer writes and no renderer reads: {orphans}"
@@ -343,7 +344,7 @@ class TestFAN69N71RendererParity:
         view = _strip_gd_comments((GD / "dispatch_view.gd").read_text(encoding="utf-8"))
         for needle in ("DIPLOMATIC STATUS", "COALITION THREAT", "WAR PURPOSE"):
             assert needle in view, needle
-        main = _strip_gd_comments((GD / "main.gd").read_text(encoding="utf-8"))
+        main = _strip_gd_comments(read_gd(GD / "main.gd", encoding="utf-8"))
         assert "WAR PURPOSE" in main
 
     def test_the_war_purpose_producer_still_composes_the_row(self):

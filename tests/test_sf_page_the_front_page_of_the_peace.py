@@ -853,6 +853,7 @@ SEAMS_DOWN = SEAMS_DOWN + ["backend.game_logic.standing:sources_armed=False"]
 # 79 where it ended 64) and its page moves with the standing; the seam AUF held down (the old rule,
 # its lambda in `tests/_standing_seams.py`) restores the Step 7 page.
 from tests._standing_seams import STANDING_SEAMS_BY_ROW as _AU_SEAMS  # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 SEAMS_DOWN = SEAMS_DOWN + list(_AU_SEAMS["AUF"])
 # AU-4 the courts' flip (November 6, 2026 — the user's "Flip, flat grip";
 # `AUTHORITY_CURRENCY_SPEC.md` §6.8): the courts take the player's rules and
@@ -1395,8 +1396,7 @@ class TestTheTodayListIsAChoice:
 
     def test_both_screens_render_the_backends_header(self):
         for rel in ("main.gd", "dispatch_view.gd"):
-            src = (REPO / "godot-client" / "project-sovereign" / "scripts" / rel).read_text(
-                encoding="utf-8")
+            src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts" / rel, encoding="utf-8")
             assert 'today.get("orders_header"' in src, rel
             assert ']  Orders the board will take at once:[/color]' not in src, rel
 
@@ -1512,7 +1512,7 @@ class TestTheAlarmHasOneName:
         # UXR3-F6 (S12 part 2): the name follows a dash — the bracket read as a tag.
         assert '" / 100 — " + tier_shown' in ledger
         for rel in ("dispatch_view.gd", "main.gd"):
-            src = (scripts / rel).read_text(encoding="utf-8")
+            src = read_gd(scripts / rel, encoding="utf-8")
             assert 'tier in ["Brewing", "Formed", "CRITICAL", "HIGH"]' in src, rel
 
 

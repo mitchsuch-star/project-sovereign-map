@@ -35,6 +35,7 @@ from backend.commands.objection_v2 import (
 )
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -339,6 +340,6 @@ class TestTheDispatchSaysWhatItIs:
 
     def test_both_client_surfaces_render_the_label(self):
         for name in ("main.gd", "dispatch_view.gd"):
-            src = (SCRIPTS / name).read_text(encoding="utf-8")
+            src = read_gd(SCRIPTS / name, encoding="utf-8")
             assert 'situation.get("treasury_delta_label"' in src, name
             assert "delta_suffix" in src, name

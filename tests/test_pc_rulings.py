@@ -54,6 +54,7 @@ from backend.game_logic import counsel as CS
 from backend.game_logic import diplomacy as D
 from backend.models.world_state import WorldState
 from tests._ledgers import doc_text  # CODE-4: the ledger plus its archives
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -621,7 +622,7 @@ class TestPCR8:
 
 class TestTheClientRows:
     def test_f48_the_war_hud_re_shows_on_every_branch(self):
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         enemy = src[src.index("func _on_enemy_phase_dismissed("):]
         enemy = enemy[:enemy.index("\nfunc ", 1)]
         reports = src[src.index("func _on_strategic_report_dismissed("):]
@@ -635,7 +636,7 @@ class TestTheClientRows:
         show = show[:show.index("\nfunc ", 1)]
         assert '_safe_str(data.get("transient_error_display"))' in show
         assert "_prints_its_own_refusal" in show
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         reopen = main[main.index("func _show_confirm_dialogue_from_response("):]
         reopen = reopen[:reopen.index("\nfunc ", 1)]
         assert 'dialogue["transient_error_display"] = err_text' in reopen
@@ -3473,7 +3474,7 @@ class TestPCR7:
             acc = D.calculate_acceptance({"type": "peace", "proposer_nation": "Austria", "target_nation": "Bavaria",
                                           "sweeteners": [], "demands": [], "clauses": []}, w)
         assert acc["components"]["coalition_bond"] == -9
-        main_gd = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert '_contains_word(lower, "bind")' in main_gd
         assert '["bind ", "Bind to the War' in main_gd
 
@@ -3829,7 +3830,7 @@ class TestTheS14Part2Siblings:
             ex.handle_diplomatic_dialogue_response("1", {"world": w})        # no articles
         assert w.war_objectives[w._make_diplo_key("France", "Austria")]["France"]["type"] == "conquest"
         assert row_for("Austria") is None
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert "DIPLO_NO_HOME_KEYWORDS" not in main          # PC-X43 … X45 emptied it
         family = main[main.index("const DIPLO_FAMILY_KEYWORDS"):main.index("const DIPLO_NATION_GATED_PREFIXES")]
         assert '"set war purpose"' in family
@@ -4240,7 +4241,7 @@ class TestDiplomacyIsNeverTyped:
     def test_x51_no_line_teaches_a_typed_diplomatic_or_naval_order(self):
         """Every screen, dispatch, refusal and help line the census found
         teaching a typed command names its button or row now."""
-        src = {name: (REPO / name).read_text(encoding="utf-8") for name in (
+        src = {name: read_gd(REPO / name, encoding="utf-8") for name in (
             "godot-client/project-sovereign/scripts/diplomatic_ledger.gd",
             "godot-client/project-sovereign/scripts/strategic_ledger.gd",
             "godot-client/project-sovereign/scripts/main.gd",
@@ -4597,7 +4598,7 @@ class TestPCF45:
         src = (REPO / "backend" / "game_logic" / "dispatch.py").read_text(encoding="utf-8")
         assert '"proposal_type_display": _ptd(str(item.get("proposal_type") or "proposal"))' in src
         for name in ("dispatch_view.gd", "main.gd"):
-            gd = (SCRIPTS / name).read_text(encoding="utf-8")
+            gd = read_gd(SCRIPTS / name, encoding="utf-8")
             assert 'envoy.get("proposal_type_display"' in gd and 'lapse.get("proposal_type_display"' in gd, name
 
 

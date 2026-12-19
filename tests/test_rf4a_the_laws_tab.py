@@ -32,6 +32,7 @@ from backend.game_logic import naval as NV
 from backend.game_logic import reforms as R
 from backend.game_logic.ledger import build_strategic_ledger
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 GD = ROOT / "godot-client" / "project-sovereign" / "scripts" / "strategic_ledger.gd"
@@ -81,7 +82,7 @@ def row_of(world, law_id):
 
 
 def _gd(path):
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func_body(src, name):

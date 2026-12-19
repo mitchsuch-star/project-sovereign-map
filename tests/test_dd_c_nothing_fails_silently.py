@@ -42,6 +42,7 @@ from backend import errors, notifications
 from backend import save_manager as SM
 from backend.commands.parser import CommandParser
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json")
@@ -410,7 +411,7 @@ class TestTheRouteNamesWhatBroke:
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _gd_func(path, name):
-    src = path.read_text(encoding="utf-8")
+    src = read_gd(path, encoding="utf-8")
     return src.split(f"func {name}", 1)[1].split("\nfunc ", 1)[0]
 
 

@@ -45,7 +45,7 @@ NEVER_SHOT = ("objection_dialog", "capture_choice", "talleyrand_objection")
 
 
 def _src(rel: str) -> str:
-    return (PROJECT / rel).read_text(encoding="utf-8")
+    return read_gd(PROJECT / rel, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:
@@ -208,6 +208,7 @@ class TestThePopupsFitTheirContent:
 
 import uxr2b_contrast_report as CR  # noqa: E402
 from tests import _godot_scenes as GS  # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _DIM_TOKEN = re.compile(r'Utils\.COLOR_(?:DIMMED|GREY|DIM)\b|toned_hex\("(?:808080|666670)"\)')
 # The one allowance: the tableau's two engraved Caption labels (the skip hint
@@ -614,7 +615,7 @@ class TestTheWarRoomLogsColoursAreTokensThatRead:
     ≥ 4.5 : 1 on the command window's panel."""
 
     def _expressions(self):
-        code = _x4_code((SCRIPTS / "main.gd").read_text(encoding="utf-8"))
+        code = _x4_code(read_gd(SCRIPTS / "main.gd", encoding="utf-8"))
         literals, exprs = [], []
         for m in re.finditer(r'\[color=(#?)([^\]"]*)(\]|")', code):
             hashmark, body, end = m.groups()

@@ -19,6 +19,7 @@ import pathlib
 import re
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -28,7 +29,7 @@ TOOLS = REPO / "tools"
 
 
 def _src(rel: str) -> str:
-    return (PROJECT / rel).read_text(encoding="utf-8")
+    return read_gd(PROJECT / rel, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:
@@ -99,10 +100,10 @@ class TestTheGripSaysDrag:
         assert GRIP.count("make(Corner.BOTTOM_RIGHT,\n\t\t\tTOOLTIP)") + GRIP.count("make(grip_corner,\n\t\t\tTOOLTIP)") == 2
         main = _src("scripts/main.gd")
         assert "ResizeGrip.make(ResizeGrip.Corner.TOP_RIGHT, ResizeGrip.TOOLTIP)" in main
-        for path in SCRIPTS.glob("*.gd"):
+        for path in gd_files(SCRIPTS):
             if path.name == "resize_grip.gd":
                 continue
-            assert "Drag to resize" not in path.read_text(encoding="utf-8"), path.name
+            assert "Drag to resize" not in read_gd(path, encoding="utf-8"), path.name
 
     def test_the_command_windows_grip_reads_the_event_not_the_os_cursor(self):
         """The shared grip's rule (the event's own position): the probe's

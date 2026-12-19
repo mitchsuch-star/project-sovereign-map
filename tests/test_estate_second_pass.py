@@ -45,6 +45,7 @@ from backend.game_logic.dotation import (
 )
 from backend.models.marshal import Marshal
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (
@@ -1096,7 +1097,7 @@ class TestGodotSurfaces:
         assert (GD_DIR / "scripts" / "reward_dialog.gd").is_file()
 
     def test_reward_dialog_registered_in_main(self):
-        src = (GD_DIR / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD_DIR / "scripts" / "main.gd", encoding="utf-8")
         assert 'dialog_manager.register("reward_dialog"' in src
         assert "_on_reward_command" in src
         assert '"expectation_note"' in src
@@ -1123,7 +1124,7 @@ class TestGodotSurfaces:
         assert '"grace_turns_left"' in src
 
     def test_turn_banner_renders_the_rente_component(self):
-        src = (GD_DIR / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD_DIR / "scripts" / "main.gd", encoding="utf-8")
         assert 'event.get("rente_cost", 0)' in src
 
     def test_reward_dialog_explains_both_instruments(self):

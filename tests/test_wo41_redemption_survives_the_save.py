@@ -49,6 +49,7 @@ from backend.commands.executor import CommandExecutor
 from backend.models.marshal import Stance
 from backend.models.world_state import WorldState
 from backend.save_manager import load_game, save_game
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 MAIN_GD = (Path(__file__).resolve().parents[1] / "godot-client"
            / "project-sovereign" / "scripts" / "main.gd")
@@ -385,7 +386,7 @@ class TestTheClientRaisesItAtLoad:
         # PC15-10 B4b (Sept 27, 2026 — re-seated consciously): read INLINED
         # through the stash and raise chokepoints, where this handler's own
         # stash and raise now live (comments and docstrings stripped too).
-        return G.inline_body(MAIN_GD.read_text(encoding="utf-8"),
+        return G.inline_body(read_gd(MAIN_GD, encoding="utf-8"),
                              "_apply_world_swap_response")
 
     def test_it_is_stashed_above_the_early_returning_arms(self, swap_body):

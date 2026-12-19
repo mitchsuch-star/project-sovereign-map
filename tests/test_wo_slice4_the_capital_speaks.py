@@ -72,6 +72,7 @@ from backend.game_logic.dispatch import (
 from backend.models.world_state import WorldState
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (
@@ -879,8 +880,8 @@ class TestWiringAndBlastRadius:
         client script branches on the class string."""
         root = REPO / "godot-client"
         offenders = []
-        for path in root.rglob("*.gd"):
-            text = path.read_text(encoding="utf-8", errors="replace")
+        for path in gd_files(root, recursive=True):
+            text = read_gd(path, encoding="utf-8", errors="replace")
             for cls in ("home_captured", "capital_lost", "capital_stormed",
                         "sovereign_captured", "marshal_captured"):
                 if f'"{cls}"' in text:

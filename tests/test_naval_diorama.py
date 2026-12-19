@@ -19,6 +19,7 @@ from backend.game_logic import battle_diorama
 from backend.game_logic import naval
 from backend.game_logic import naval_diorama
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO = os.path.join(
     "godot-client", "project-sovereign", "assets", "maps", "europe_1805.json")
@@ -249,8 +250,7 @@ class TestTheEnemyPhaseCarriesTheSea:
         import os
         gd = os.path.join("godot-client", "project-sovereign", "scripts",
                           "main.gd")
-        with open(gd, encoding="utf-8") as handle:
-            source = handle.read()
+        source = read_gd(gd, encoding="utf-8")
         stash = source.split("func _stash_diorama")[1].split("func ")[0]
         assert 'action.get("naval_diorama")' in stash
         assert 'action.get("battle_diorama")' in stash

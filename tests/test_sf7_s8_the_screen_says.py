@@ -38,6 +38,7 @@ from backend.commands import strategic_executor as SE
 from backend.commands.parser import CommandParser
 from backend.game_logic import dispatch as D
 from backend.game_logic import settlement_validation as SV
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "godot-client" / "project-sovereign"
@@ -417,7 +418,7 @@ class TestTheCounterPunchRowHasItsButton:
 # ═══════════════════════ the client's half, by source ═══════════════════════
 
 def _gd(name):
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 class TestTheClientHalf:

@@ -46,6 +46,7 @@ from backend.models.world_state import (
     mount_or_auto_secure_capture,
     plunder_yield,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 MAIN_GD = (REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd")
@@ -733,7 +734,7 @@ class TestWO30TheLoadedSaveRaisesIt:
 
         Mutation: remove the raise from `_apply_world_swap_response`.
         """
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         start = src.index("func _apply_world_swap_response(")
         rest = src[start:]
         nxt = re.search(r"\nfunc ", rest[1:])
@@ -751,7 +752,7 @@ class TestWO30TheLoadedSaveRaisesIt:
     def test_the_client_route_pair_still_exists(self):
         """The pin above is only meaningful while the predicate/route pair
         it names are the real ones. Mutation: rename either."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         assert "func _response_has_capture_choice_route(" in src
         assert "func _route_capture_choice_response(" in src
 
@@ -842,7 +843,7 @@ class TestWO30TheLoadedSaveRaisesIt:
                                  "no client road leaves it standing at "
                                  "save time",
         }
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         table = re.search(
             r"func _configure_response_routes\(\):(.*?)\nfunc ",
             src, re.S)

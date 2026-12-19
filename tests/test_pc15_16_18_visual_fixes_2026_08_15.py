@@ -29,6 +29,7 @@ from pathlib import Path
 
 from backend.models.intel import FULL, PARTIAL
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLIENT = REPO_ROOT / "godot-client" / "project-sovereign"
@@ -204,7 +205,10 @@ class TestPC1518WheelFamilyCensus:
                     "project-sovereign" / sm.group("path")
                 if not script_path.exists():
                     continue
-                script = script_path.read_text(encoding="utf-8")
+                # CODE-6 (December 18, 2026): a scene's script is read whole —
+                # main.gd as the chain it extends (its @onready nodes stand in
+                # main_state.gd, the setters in the layers above it)
+                script = read_gd(script_path, encoding="utf-8")
                 for om in _ONREADY_RE.finditer(script):
                     if not om.group("path").endswith(name):
                         continue
@@ -237,7 +241,7 @@ class TestPC1518WheelFamilyCensus:
 
 class TestPC1518HotkeysReachableWhileTyping:
     def test_screen_hotkey_table_is_complete(self):
-        src = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         at = src.index("_SCREEN_HOTKEYS := {")
         table = src[at:src.index("}", at)]
         for key, screen in (("KEY_L", "event_log"), ("KEY_T", "ledger"),
@@ -248,7 +252,7 @@ class TestPC1518HotkeysReachableWhileTyping:
                 f"{key} missing from the focus-safe hotkey table")
 
     def test_alt_route_exists_and_keeps_the_modal_gate(self):
-        src = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         at = src.index("func _on_command_input_gui_input")
         # FA-N56 (slice 13): this was a fixed 2,500-char scrape over a
         # 972-char function, so it read 1,528 chars past the body,
@@ -268,7 +272,7 @@ class TestPC1518HotkeysReachableWhileTyping:
     def test_bare_keys_still_work_unfocused(self):
         """The bare-letter path is untouched — N opens the gazette from
         _unhandled_input when the input is unfocused."""
-        src = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         at = src.index("func _unhandled_input")
         handler = src[at:at + 5000]
         assert "KEY_N" in handler

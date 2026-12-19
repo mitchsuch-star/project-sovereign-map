@@ -894,6 +894,7 @@ class TestTheRuleOverManyBoards:
 import ast  # noqa: E402
 import pathlib  # noqa: E402
 import re  # noqa: E402
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 # "45 sail", "{n} sail", "sail-effective", "sail effective", "under enemy
@@ -906,7 +907,7 @@ def _sail_sentences() -> list:
     for path in sorted((_ROOT / "backend").rglob("*.py")):
         if "__pycache__" in path.parts:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+        tree = ast.parse(read_gd(path, encoding="utf-8"))
         parents = {}
         for node in ast.walk(tree):
             for child in ast.iter_child_nodes(node):
@@ -930,8 +931,8 @@ def _sail_sentences() -> list:
             if _SAIL_COUNT.search(text):
                 rows.append(f"{path.relative_to(_ROOT).as_posix()}:{node.lineno}")
     client = _ROOT / "godot-client" / "project-sovereign" / "scripts"
-    for path in sorted(client.glob("*.gd")):
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for path in sorted(gd_files(client)):
+        for n, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
             if '" sail"' in line and not line.lstrip().startswith("#"):
                 rows.append(f"{path.name}:{n}")
     return rows

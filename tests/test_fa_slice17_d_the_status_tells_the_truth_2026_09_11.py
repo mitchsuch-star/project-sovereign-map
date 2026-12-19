@@ -31,6 +31,7 @@ from backend.game_logic.dispatch import build_morning_dispatch
 from backend.game_logic.ledger import build_strategic_ledger
 from backend.models.marshal import StrategicOrder
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json")
@@ -118,7 +119,7 @@ class TestFAN28ADecisionOutranksTheOrderItLacks:
 
     def test_both_renderers_give_the_halt_its_own_glyph(self):
         for name in ("main.gd", "dispatch_view.gd"):
-            src = _strip_gd_comments((GD / name).read_text(encoding="utf-8"))
+            src = _strip_gd_comments(read_gd(GD / name, encoding="utf-8"))
             block = src[src.index("match m_status:"):]
             block = block[:block.index("_:")]
             assert '"awaiting_decision":' in block, f"{name}: the halt renders with the default glyph"

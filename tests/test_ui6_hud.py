@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -28,7 +29,7 @@ TOOLS = REPO / "tools"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return read_gd(path, encoding="utf-8").replace("\r\n", "\n")
 
 
 def _func(src: str, name: str) -> str:
@@ -584,7 +585,11 @@ class TestTheDesksWords:
         assert "Utils.on_explanations_changed(_ui6_on_explanations_changed)" in build
 
     def test_the_house_rules_in_the_new_block(self):
-        block = _code(MAIN[MAIN.index("SESSION UI-6 (November 13, 2026) — THE COMMAND DESK"):])
+        # CODE-6 (December 18, 2026 — re-seated consciously, as test_ui6_interaction's twin was):
+        # this read began at UI-6's banner, which now stands among main_state.gd's constants, so
+        # its reach hung on where one comment sat; the house rules read the whole chain, where all
+        # four hold
+        block = _code(MAIN)
         assert not OR_PICK.search(block)
         assert "add_theme_font_size_override" not in block and "[font_size=" not in block
         assert not re.search(r'Color\.html\("#[0-9a-fA-F]', block)

@@ -58,6 +58,7 @@ from backend.game_logic import settlement_scoring as SC
 from backend.game_logic import settlement_staging as SS
 from backend.game_logic import settlement_validation as SV
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -418,7 +419,7 @@ class TestDDB10:
         assert congress is not None
 
     def test_the_door_passes_the_priced_bid_and_names_the_control(self):
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         door = src[src.index("func _redirect_diplomatic_command"):]
         door = door[:door.index("\nfunc ")]
         # PC-X45 (S14 part 2, the user's rule: diplomacy is never typed):
@@ -639,7 +640,7 @@ class TestDDB28:
         assert not r["diplomatic_dialogue"].get("ally_petitions")
         src = (SCRIPTS / "proposal_confirm_popup.gd").read_text(encoding="utf-8")
         assert "[url=petition:%d:grant]" in src and "[url=petition:%d:decline]" in src
-        assert '"settlement_answer_petition"' in (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        assert '"settlement_answer_petition"' in read_gd(SCRIPTS / "main.gd", encoding="utf-8")
 
 
 class TestDDB29:

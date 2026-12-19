@@ -22,6 +22,7 @@ import ast
 import json
 import re
 from pathlib import Path
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 BACKEND = REPO / "backend"
@@ -77,7 +78,7 @@ def _py_hits(path: Path):
 
 
 def _gd_hits(path: Path):
-    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for lineno, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("#"):
             continue
         for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', line):
@@ -91,7 +92,9 @@ def _code_hits():
             continue
         for lineno, text in _py_hits(path):
             yield path.relative_to(REPO).as_posix(), lineno, text
-    for path in sorted(SCRIPTS.glob("*.gd")):
+    # CODE-6 (December 18, 2026): main.gd and the layers it extends are ONE
+    # file here, so its allowed line is allowed in whichever layer holds it
+    for path in gd_files(SCRIPTS):
         for lineno, text in _gd_hits(path):
             yield path.relative_to(REPO).as_posix(), lineno, text
 

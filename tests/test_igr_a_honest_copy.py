@@ -37,6 +37,7 @@ from backend.display_names import (
 )
 from backend.game_logic.vassal import RELEASE_COOLDOWN_TURNS, release_vassal
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO = "godot-client/project-sovereign/assets/maps/europe_1805.json"
 GODOT = Path("godot-client/project-sovereign")
@@ -57,7 +58,7 @@ def world1805():
 
 
 def _read_gd(name):
-    return io.open(GODOT / "scripts" / name, encoding="utf-8").read()
+    return read_gd(GODOT / "scripts" / name, encoding="utf-8")
 
 
 # ══════════════════════════════════════════════════════════════════════════

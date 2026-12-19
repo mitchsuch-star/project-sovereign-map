@@ -38,6 +38,7 @@ from unittest.mock import patch
 
 import pytest
 from tests import _gd_calls as G
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 DEPLOY = REPO / "deploy"
@@ -49,7 +50,7 @@ MAPS = CLIENT / "assets" / "maps"
 
 
 def _read(p: Path) -> str:
-    return p.read_text(encoding="utf-8")
+    return read_gd(p, encoding="utf-8")
 
 
 def _bat_commands(p: Path) -> str:

@@ -15,6 +15,10 @@ The caps are the plan's gains; this is what keeps them from leaking back.
     CLAUDE.md bytes      CODE-4's diet; the cap is the dieted size, read
                          with CRLF folded to LF (CODE-X1, October 15,
                          2026: a fresh Windows worktree is CRLF on disk)
+    main.gd lines        CODE-6 split the client's main.gd into a chain of
+                         scripts (December 18, 2026): 18,729 -> 6,852 lines in
+                         main.gd's own file, the rest in the layers it
+                         extends (tests/test_code6_the_main_gd_chain.py)
 """
 from __future__ import annotations
 
@@ -34,6 +38,7 @@ SILENT_HANDLERS_CAP = 6
 LOGGING_ONLY_HANDLERS_CAP = 0  # T0-A TURN-4 (November 6, 2026): a broad except that only printed or logged now reports
 CLAUDE_MD_BYTES_CAP = 62_000
 STATUS_MD_BYTES_CAP = 200_000
+MAIN_GD_LINES_CAP = 6_852  # CODE-6 (December 18, 2026): main.gd's own file, after the split
 
 
 @pytest.fixture(scope="module")
@@ -79,6 +84,12 @@ class TestTheRatchet:
     def test_status_md_stays_on_its_diet(self, reading):
         assert reading["status_md_bytes"] <= STATUS_MD_BYTES_CAP
 
+    def test_main_gd_stays_split(self, reading):
+        assert reading["main_gd_lines"] <= MAIN_GD_LINES_CAP, (
+            f"main.gd is {reading['main_gd_lines']} lines, cap {MAIN_GD_LINES_CAP} (CODE-6): a new "
+            "function goes in the layer of the chain its theme names (the header of each "
+            "main_*.gd says what it holds), never back into main.gd")
+
 
 class TestTheCapsAreRealReadings:
     """A cap set above the reading is a pin that cannot fail; each cap must
@@ -93,6 +104,7 @@ class TestTheCapsAreRealReadings:
         assert SILENT_HANDLERS_CAP - silent <= 10, (silent, SILENT_HANDLERS_CAP)
         assert LOGGING_ONLY_HANDLERS_CAP - reading["except"]["logs"] <= 2
         assert CLAUDE_MD_BYTES_CAP - reading["claude_md_bytes"] <= 8_000
+        assert MAIN_GD_LINES_CAP - reading["main_gd_lines"] <= 300, (reading["main_gd_lines"], MAIN_GD_LINES_CAP)
 
 
 class TestTheInstrumentSeesWhatItCaps:
@@ -106,7 +118,7 @@ class TestTheInstrumentSeesWhatItCaps:
     def test_the_reading_carries_every_key_the_caps_read(self, reading):
         for key in ("functions", "levers", "except", "silent_by_file",
                     "silent_sites", "report_calls",
-                    "claude_md_bytes", "status_md_bytes"):
+                    "claude_md_bytes", "status_md_bytes", "main_gd_lines"):
             assert key in reading, key
         assert set(reading["except"]) <= {"silent", "reports", "logs", "reraise"}
 

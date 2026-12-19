@@ -48,6 +48,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 MAIN_GD = REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd"
@@ -187,7 +188,7 @@ def _extract_gd_list(name: str, text: str) -> list:
 
 @pytest.fixture(scope="module")
 def gd() -> str:
-    return MAIN_GD.read_text(encoding="utf-8")
+    return read_gd(MAIN_GD, encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -497,7 +498,7 @@ class TestTheCorpusCensus:
             assert _redirect_verdict(
                 row["utterance"], lists, nation_forms) == "cabinet", (action, row["utterance"])
         assert checked == {"make_amends", "repudiate_bargain", "set_war_purpose"}, checked
-        gd = MAIN_GD.read_text(encoding="utf-8")
+        gd = read_gd(MAIN_GD, encoding="utf-8")
         assert "DIPLO_NO_HOME_KEYWORDS" not in gd and "_is_priced_bid" not in gd
         for control in ('["amends", "Make Amends"]', '["bargain", "Repudiate the Bargain"]',
                         '["war purpose", "Set War Purpose"]'):
@@ -511,7 +512,7 @@ class TestTheCorpusCensus:
         assert rows, "the corpus lost its war-purpose row — the pin is blind"
         for row in rows:
             assert _redirect_verdict(row["utterance"], lists, nation_forms) == "cabinet", row
-        gd = MAIN_GD.read_text(encoding="utf-8")
+        gd = read_gd(MAIN_GD, encoding="utf-8")
         assert '["war purpose", "Set War Purpose"]' in gd
 
     def test_counsel_stays_spoken(self, corpus, lists, nation_forms):
@@ -1046,10 +1047,11 @@ class TestThePricedBidIsClaimed:
 
     def test_the_priced_bid_is_claimed(self, corpus, lists, nation_forms):
         assert _redirect_verdict("bid for Sardinia, 1500 gold", lists, nation_forms) == "cabinet"
-        gd = MAIN_GD.read_text(encoding="utf-8")
+        gd = read_gd(MAIN_GD, encoding="utf-8")
         assert '"Bid for Their Allegiance (choose the sum on the row)"' in gd
-        assert "or type" not in gd[gd.index("const DIPLO_CABINET_CONTROLS"):
-                                   gd.index("func _cabinet_control_for")]
+        # CODE-6 (December 18, 2026): the list now stands in main_state.gd, far from _cabinet_control_for; read it to its closing bracket
+        _start = gd.index("const DIPLO_CABINET_CONTROLS")
+        assert "or type" not in gd[_start:gd.index("\n]\n", _start) + 3]
 
     def test_a_bare_bid_and_a_buy_off_stay_claimed(self, lists, nation_forms):
         assert _redirect_verdict("bid for Sardinia", lists, nation_forms) == "cabinet"

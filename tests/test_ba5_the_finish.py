@@ -40,6 +40,7 @@ from tests.test_ba3_the_rounds import (  # noqa: F401  (the fixture rides the im
     table,
 )
 from tests.test_pc_rulings import _kill_hope, _truce, vienna_held  # noqa: F401  (a fixture)
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _figures(line):
@@ -1384,8 +1385,8 @@ class TestTheClientsOwnDefects:
     @staticmethod
     def _gd(name):
         import pathlib
-        return (pathlib.Path(BD.__file__).resolve().parents[2] / "godot-client" / "project-sovereign"
-                / "scripts" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
+        return read_gd(pathlib.Path(BD.__file__).resolve().parents[2] / "godot-client" / "project-sovereign"
+                / "scripts" / name, encoding="utf-8").replace("\r\n", "\n")
 
     def test_a_cards_second_line_reads_above_the_contrast_floor(self):
         """BA5-X9: what a word does was written in the info grey on the card's

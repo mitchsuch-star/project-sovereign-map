@@ -18,6 +18,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+
 REPO = Path(__file__).resolve().parents[1]
 GODOT_PROJ = REPO / "godot-client" / "project-sovereign"
 SCENES_DIR = GODOT_PROJ / "scenes"
@@ -26,7 +28,9 @@ THEME = GODOT_PROJ / "ui" / "main_theme.tres"
 
 
 def read(path: Path) -> str:
-    return Path(path).read_text(encoding="utf-8").replace("\r\n", "\n")
+    # CODE-6 (December 18, 2026): main.gd is the whole chain of scripts it
+    # extends (tests/_main_gd.py); every other file reads as it always did
+    return read_gd(path, encoding="utf-8").replace("\r\n", "\n")
 
 
 # ── moved verbatim from test_ui_visual_foundation.py ──────────────────────
@@ -133,7 +137,10 @@ def func_body(src: str, name: str) -> str:
     m = re.search(r"(?m)^(static )?func %s\(" % re.escape(name), src)
     assert m, f"func {name} is gone"
     rest = src[m.end():]
-    nxt = re.search(r"(?m)^(static )?func ", rest)
+    # CODE-6 (December 18, 2026): or to the next file of main.gd's chain (its
+    # `extends` line) — a layer's last function is not followed by the next
+    # layer's header
+    nxt = re.search(r"(?m)^(?:(?:static )?func |extends )", rest)
     return src[m.start():m.end() + (nxt.start() if nxt else len(rest))]
 
 
@@ -209,7 +216,9 @@ def theme_variations(theme_text: str) -> dict:
 
 
 def client_scripts() -> list:
-    return sorted(list(SCRIPTS_DIR.glob("*.gd")) + list(SCENES_DIR.glob("*.gd")))
+    # CODE-6 (December 18, 2026): every census here reads the scripts' TEXT, so
+    # main.gd's chain is one file to it, as it was — `read(main.gd)` is the chain
+    return sorted(gd_files(SCRIPTS_DIR) + gd_files(SCENES_DIR))
 
 
 def client_scenes() -> list:

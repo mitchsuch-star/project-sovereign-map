@@ -15,6 +15,7 @@ from backend.game_logic.settlement_preview import (
 )
 from backend.models.world_state import WorldState
 from tests.helpers.full_europe_settlement_fixtures import make_synthetic_war_instance
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -207,9 +208,7 @@ def test_scope_replace_confirm_voice_and_godot_popup_variant_are_wired():
     assert "Prussia" in voice
     assert "replace" in voice.lower()
 
-    main_gd = (
-        REPO_ROOT / "godot-client/project-sovereign/scripts/main.gd"
-    ).read_text(encoding="utf-8")
+    main_gd = read_gd(REPO_ROOT / "godot-client/project-sovereign/scripts/main.gd", encoding="utf-8")
     popup_gd = (
         REPO_ROOT / "godot-client/project-sovereign/scripts/proposal_confirm_popup.gd"
     ).read_text(encoding="utf-8")

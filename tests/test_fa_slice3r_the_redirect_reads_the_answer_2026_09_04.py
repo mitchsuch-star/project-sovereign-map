@@ -57,6 +57,7 @@ from backend.commands.strategic import (
 from backend.models.marshal import StrategicOrder
 from backend.models.world_state import WorldState
 from tests.test_fa_slice2_no_word_came_2026_09_04 import _war
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -515,7 +516,7 @@ class TestTheRowCarriesWhatTheClientReads:
         assert "deferred_dialogue" not in response
 
     def test_the_client_stashes_raises_and_drains(self):
-        src = (REPO / "godot-client/project-sovereign/scripts/main.gd").read_text(encoding="utf-8")
+        src = read_gd(REPO / "godot-client/project-sovereign/scripts/main.gd", encoding="utf-8")
         assert "_stash_deferred_dialogue(response)" in src
         assert "if _show_pending_deferred_dialogue():" in src
         # PC15-10 B4b (Sept 27, 2026 — re-seated consciously): the stash and

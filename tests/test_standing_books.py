@@ -23,6 +23,7 @@ import types
 from pathlib import Path
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -520,10 +521,10 @@ class TestTheFigure:
 
     def test_both_views_print_the_label(self):
         for name in ("main.gd", "dispatch_view.gd"):
-            assert 'situation.get("authority_label"' in (SCRIPTS / name).read_text(encoding="utf-8"), name
+            assert 'situation.get("authority_label"' in read_gd(SCRIPTS / name, encoding="utf-8"), name
 
     def test_the_join_and_the_chip(self):
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert 'diplo_data["authority"] = response.get("authority", {})' in main      # the hand-copy (the Aug 30 trap)
         assert 'response.has("authority_event") and response.authority_event is Dictionary' in main
         box = main[main.index("func _display_authority_event"):]

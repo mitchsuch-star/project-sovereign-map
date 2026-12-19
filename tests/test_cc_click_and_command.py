@@ -37,6 +37,7 @@ from fastapi.testclient import TestClient
 import backend.main as M
 from backend.display_names import humanize_entity_name
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -46,7 +47,7 @@ MAP_GD = PROJECT / "scenes" / "map_renderer_base.gd"
 
 
 def _src(path):
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(src, name):

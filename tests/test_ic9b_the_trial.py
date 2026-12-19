@@ -44,6 +44,7 @@ from backend.commands.executor import CommandExecutor
 from backend.commands.parser import CommandParser
 from backend.game_logic import trial as T
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 CLIENT = REPO / "godot-client" / "project-sovereign"
@@ -482,7 +483,7 @@ class TestWhatThePressingFound:
         """IC2B-X4: under a man who takes no orders the card's hint still said
         "Click a province to send him · an enemy to attack …". It says what a
         click on the map does now."""
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8", errors="replace")
         assert 'const ORDER_STRIP_TRIAL_HINT := "Esc closes this card"' in main
         start = main.index("func _render_order_strip() -> void:")
         body = main[start:main.index("\nfunc ", start + 10)]
@@ -528,7 +529,7 @@ class TestWhatTheFirstReadingFound:
     def test_r2_esc_says_what_it_does_on_his_card(self):
         """Three of three: "Esc lets him go" read as perhaps releasing him
         from his task."""
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8", errors="replace")
         line = next(row for row in main.split("\n") if row.startswith("const ORDER_STRIP_TRIAL_HINT"))
         assert line.endswith('"Esc closes this card"') and "lets him go" not in line
         assert "click on the map" not in line, "the second reading: oddly worded, two of three"
@@ -701,7 +702,7 @@ class TestTheCaptureQuestionIsAskedOnce:
     stands)."""
 
     def test_an_answer_clears_the_stashed_copy_before_the_chain(self):
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8", errors="replace")
         start = main.index("func _on_capture_choice_response(response):")
         body = main[start:main.index("\nfunc ", start + 10)]
         assert "pending_capture_response = null" in body
@@ -1316,7 +1317,7 @@ class TestWhatTheReviewFound:
         assert "func shown_line() -> String:" in dialog
         api = (CLIENT / "scripts" / "api_client.gd").read_text(encoding="utf-8", errors="replace")
         assert 'body["shown"] = shown' in api
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8", errors="replace")
         assert "api_client.send_redemption_response(choice, _on_redemption_response, shown)" in main
         assert '["trial", "dismiss", "administrative_role", "settle_account"]' in main, \
             "the typed answers take every answer the fallback names"
@@ -1868,7 +1869,7 @@ def _python_prose(path: Path):
     standing alone beside a value (f"{name} autonomous") is seen as the prose
     it is (the review: a one-word piece read as an identifier and was
     skipped)."""
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree = ast.parse(read_gd(path, encoding="utf-8"))
     docstrings = set()
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -1980,21 +1981,21 @@ def _all_prose():
             yield rel, number, value
     # every script of the client — `scripts/` AND the scene scripts beside
     # the scenes (`scenes/*.gd`: the map, its badges, the war table's pieces)
-    for path in sorted(p for p in CLIENT.rglob("*.gd")
+    for path in sorted(p for p in gd_files(CLIENT, recursive=True)
                        if not {".godot", "addons"} & set(p.relative_to(CLIENT).parts)):
         rel = path.relative_to(REPO).as_posix()
-        for number, value in _gdscript_prose(path.read_text(encoding="utf-8", errors="replace")):
+        for number, value in _gdscript_prose(read_gd(path, encoding="utf-8", errors="replace")):
             yield rel, number, value
     for path in sorted((CLIENT / "scenes").rglob("*.tscn")):
         rel = path.relative_to(REPO).as_posix()
-        for number, value in _scene_prose(path.read_text(encoding="utf-8", errors="replace")):
+        for number, value in _scene_prose(read_gd(path, encoding="utf-8", errors="replace")):
             yield rel, number, value
     # the authored data the game shows as written: the scenarios (the review —
     # their letters and laws were read by nobody)
     for path in sorted((CLIENT / "assets" / "maps").glob("*.json")):
         rel = path.relative_to(REPO).as_posix()
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(read_gd(path, encoding="utf-8"))
         except ValueError:
             continue
         for value in _data_prose(data):
@@ -2142,7 +2143,7 @@ class TestTheWordsCensus:
         assert "AutonomyButton" not in scene and "TrialButton" in scene and "ProposalLabel" in scene
         dialog = (CLIENT / "scripts" / "redemption_dialog.gd").read_text(encoding="utf-8")
         assert 'choice_made.emit("trial")' in dialog and "grant_autonomy" not in dialog
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8", errors="replace")
         assert "A TASK TO PROVE HIMSELF" in main and "AUTONOMY GRANTED" not in main
         state = (CLIENT / "scripts" / "marshal_state.gd").read_text(encoding="utf-8")
         assert '"proving"' in state

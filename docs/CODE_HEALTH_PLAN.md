@@ -1542,6 +1542,56 @@ driven harnesses (`tools/ep_f3_client_layout_harness.gd`,
 `SCRIPT ERROR`. Do it after UXR-2 so the layout law lands once, in the new
 files.
 
+**✅ LANDED December 18, 2026 (its audit's fixes December 19) — the landing record.** S16's first
+brief, moved after S16 by the
+user's ranking (December 15: the fun first); its own commit, on S16's clean tree (`1eb9022b`).
+`main.gd` had grown to 18,729 lines, 764 functions and 437 members. It is now a chain of nine
+scripts, each `extends` the one below it; `main.gd` is on top and is still `scenes/main.tscn`'s
+script (`SYSTEMS_REFERENCE.md` §252 is the builder's map):
+
+| File | Lines | Functions | What it holds |
+|---|---:|---:|---|
+| `main_state.gd` | 1,734 | — | every constant, variable and scene node (the 437 members), in their old order |
+| `main_window.gd` | 2,428 | 136 | the command window and its frame: printing a line, the log and its scrolling, the window's size and text scale, the grips, the bars and their figures, the map's buttons |
+| `main_render.gd` | 1,950 | 52 | what a reply says: the result, the battle report, the morning dispatch and the other printed reports (the plan's `result_renderer.gd`) |
+| `main_road.gd` | 2,104 | 105 | the command line: the history, the predictor and its suggestions, the read-back under the line (the plan's `command_road.gd`) |
+| `main_orders.gd` | 1,184 | 71 | orders on the map: clicking and dragging a corps, the order card, groups, directives and armies |
+| `main_return.gd` | 954 | 67 | what waits while a card or letter is up, and how control comes back: the stashes, the routes, the battle days (the plan's `control_return.gd`) |
+| `main_desk.gd` | 731 | 43 | the desk and the turn: THE PEACE / THE WAR / TO DECIDE, the strip of what is coming, the end-turn checks, the enemy's moves played on the map |
+| `main_screens.gd` | 917 | 67 | screens, panels and dialogs: which one is open, the keys and buttons that open them, saving and loading (the plan's `screen_router.gd`) |
+| `main.gd` | 6,852 | 223 | the scene's script: the engine's callbacks and the 213 functions that call one another in a ring (a ring cannot be cut across files that see only downward) |
+
+- **How it was cut** (`tools/code6_split_main.py`, the record: a plan by default, `--apply` writes):
+  every top-level declaration moved WHOLE, byte for byte, with the comments and blank lines directly
+  above it; the chunks of the nine files, put back in their old order, are the old file byte for byte
+  (checked on every run, before anything is written). A function stays in `main.gd` if it is an engine
+  callback or reaches back into the ring; the rest go by what they do, and a function called from a
+  lower layer sinks to the lowest layer that calls it, because a parent script cannot see its child's
+  functions. Each layer opens with its `extends` line and a header saying what it holds and the rule.
+- **The one reader** (`tests/_main_gd.py`): `read_gd(path)` is `read_text` for any file but `main.gd`,
+  which reads as the whole chain, bottom to top (`main_gd_text`); `gd_files(dir)` walks a folder's
+  scripts with the layers folded into `main.gd`, so a census of the scripts' TEXT sees `main.gd` as the
+  one file it was (a census of the files AS files — a `.uid` each, a line each in the parse harness —
+  walks the folder itself); `chain_paths`, `home_of(func)`. 183 test files and the shared helpers
+  (`tests/_godot_scenes.py`, `tests/_gd_calls.py`) were re-pointed, each with a dated note, by a
+  scope-aware rewriter run on clean copies (no read of another file was touched, and every helper
+  handed `main.gd` was); the censuses that walked the folder themselves were converted by hand. Tools:
+  `_doctrine_census.py` reads through it; `mutation_sweep.py` mutates a `main.gd` row's anchor in the
+  one layer that now holds it (`_home`); `uxr3_consistency_census.py` stops a scene's script chain at
+  `main.gd`, whose read is already the whole chain; `_code_health_census.py` reads `main.gd`'s own
+  lines. The twenty other tools that name `main.gd` name it in comments or load the script (its
+  inherited methods answer as before): none reads its text.
+- **The pins:** `tests/test_code6_the_main_gd_chain.py` — the chain's order and `extends` lines; the
+  scene still runs `main.gd`; a `.uid` beside every layer; every layer in the parse harness and in its
+  stale-report guard; the engine's callbacks only in `main.gd`; every member in `main_state.gd`; no
+  function defined twice; no layer names a function of a layer above it (comments and strings blanked;
+  the scanner tried on a sample); the reader reads every layer; no test or tool reads `main.gd`'s text,
+  or a census's path, but through the reader. The ratchet: `MAIN_GD_LINES_CAP = 6_852` (`main.gd`'s
+  own file), within 300 lines of its reading.
+- **The gate, read before and after:** the parse harness — 119 scripts parse and load, every scene instantiates (EXIT 0); the boot smoke — 0 `SCRIPT ERROR` in every run (the exit-time "N resources still in use at exit" line, IC-X1's class — audio still playing at the quit — came in 3 of 4 runs before the split and 2 of 5 after); the driven session (`tools/mode_c_driven_session.py`, five turns) — 101 checks, none failed, 0 script errors, on the unsplit client and on the split one, twice each, and once more on the repo itself; the layout harness (`tools/ep_f3_client_layout_harness.gd`, driven by its test) green. The tests that read `main.gd`: 13,770 passed on the unsplit file after the re-point (196 files, the first list of them, taken before the tracer); after the audit's fixes, the tracer's own list — the 196 files whose tests read `main.gd` — collects the same 13,561 tests on the old text and on the chain, and on the split 13,558 passed, 2 skipped, 1 xfailed (CODE6-3's strict mark), none failed (8 minutes); the whole suite: 46,029 passed, 29 skipped, 44 xfailed, none failed (46 minutes, December 18, on the split before the audit's fixes; the commit's check runs it again).
+- **What every test reads, checked** (the brief's "the client pins and walks read the same before and after"): the tests that read `main.gd` were run twice under a tracer — once handed the old single file, once the chain — and every piece of text each test cut, and every question it asked of that piece, were compared. 891 tests read `main.gd`; 430 read exactly the same text; the rest came down to 161 lines of test code where the two runs differed. Each was judged by a reviewer and challenged by two more, or its fix checked by another, all on a frozen copy: 144 read the same code (a cut that now carries a comment or a blank line more or less); 3 had gone soft (a pin that could no longer fail on the edit it was written to catch); 12 read other code than they were written to read — mostly a cut from one function to the next, whose next is now in another file, or from a constant (now in `main_state.gd`) to a function; 2 were contested and ruled by hand. Fixed in 11 test files, each to read the function by its name (`_godot_scenes.func_body`) or the constant to its own closing bracket; where reviewers had fixed one shared line in different words, one fix was written by hand. The two contested: UI-6's house rules over the command desk (`test_ui6_hud.py`) read from a banner that now stands among `main_state.gd`'s constants, so its reach hung on where one comment sat — it reads the whole chain now, as its twin in `test_ui6_interaction.py` already did, and all four rules hold there; that twin let five raw chip colours stand as a bare count, so one could move into new code unseen — each is now held to the function it stands in. Three pins were loose before the split too and were tightened: the petition handler's two pins read the whole rest of the file, which their own docstring forbids (they now read the handler, then each function it hands control to, only where it calls it — an emptied handler fails again), and a 6,000-character window that ran past `_unhandled_input` now reads that function. Proved the same way: the 25 tests at those lines were traced again on the chain and what each read was compared with what the original read in the old file — 19 read the same (2 did before any fix); 5 read on purpose what the original did not (the three tightened pins and the two house-rule pins that read the whole chain); the sixth, a right-click pin at a contested line, differs by one trailing comment line that its own `_code` drops. The tracer had one flaw, found and fixed before the counts above were taken: a test that runs pytest inside pytest started a child that wrote over its worker's records and cut them short; the child now writes elsewhere, and the run was redone.
+- **Found on the way:** CODE6-1 and CODE6-2 in the gate's own driver, both fixed; CODE6-3, the order chip's colour written raw five times where UI-6's rule never looked, open and homed at FUN-6's head (`BUG_FIXES.md` §"CODE-6").
+
 ## The ratchet pin (lands with CODE-1 batch 1)
 
 `tests/test_code_health_ratchet.py` reads `_code_health_census.py` and caps:

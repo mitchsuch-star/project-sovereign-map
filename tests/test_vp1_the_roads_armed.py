@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 import backend.main as M
 from backend.game_logic import imperial_designs as ID
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GODOT = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -327,7 +328,7 @@ class TestVP1X18TheRecoveryNeverOffersACabinetAct:
 
 class TestVP1X19TheDoorClaimsTalks:
     def test_hold_talks_is_claimed(self):
-        gd = (GODOT / "main.gd").read_text(encoding="utf-8")
+        gd = read_gd(GODOT / "main.gd", encoding="utf-8")
         assert '\t"hold talks with",' in gd
 
 
@@ -467,7 +468,7 @@ class TestTheClient:
         assert '_on_proclaim_pressed.bind(str(road.get("command", "")))' in gd
 
     def test_both_renderers_print_the_clock_and_the_door(self):
-        main = (GODOT / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(GODOT / "main.gd", encoding="utf-8")
         view = (GODOT / "dispatch_view.gd").read_text(encoding="utf-8")
         assert '_add_designs_clock_line(data.get("designs_clock", null))' in main
         assert 'data.get("designs_clock", null)' in view

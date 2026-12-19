@@ -59,6 +59,7 @@ import pytest
 from backend.game_logic import coming, envoys, today, turn_head, turn_marks, wake
 from backend.models.dialogue_manager import DialogueManager, _waits_in_the_envoys_list
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SCENARIO = os.path.join("godot-client", "project-sovereign", "assets", "maps", "europe_1805.json")
@@ -83,7 +84,7 @@ def _letter(kind, nation="Bavaria", dtype="incoming_proposal", turn=1, **extra):
 
 
 def _src(rel: str) -> str:
-    return (CLIENT / rel).read_text(encoding="utf-8")
+    return read_gd(CLIENT / rel, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:
@@ -1226,8 +1227,8 @@ class TestThePressOfDecember8:
         assert "const MAP_TOOLTIP_Z := 200" in base and "tooltip_layer.z_index = MAP_TOOLTIP_Z" in base
         assert 200 - 100 > 0 and 200 > max(own.values()), "the tooltips over the panels and the map"
         for folder in ("scenes", "scripts"):
-            for f in (CLIENT / folder).glob("*.gd"):
-                assert "z_as_relative = false" not in f.read_text(encoding="utf-8"), f.name
+            for f in gd_files(CLIENT / folder):
+                assert "z_as_relative = false" not in read_gd(f, encoding="utf-8"), f.name
 
     def test_a_toast_steps_around_the_desk_card(self):
         """FUN4-57 (the press of December 8, at 1600 x 900): the card stands
@@ -1274,8 +1275,8 @@ class TestThePressOfDecember8:
         the client hands its icon slot a path, a glyph or nothing."""
         pathy = re.compile(r'res://|ICON|glyph|GLYPH|\.svg|\.png|path|icon', re.I)
         calls, loose = 0, []
-        for f in sorted(list((CLIENT / "scripts").glob("*.gd")) + list((CLIENT / "scenes").glob("*.gd"))):
-            src = f.read_text(encoding="utf-8")
+        for f in sorted(list(gd_files(CLIENT / "scripts")) + list(gd_files(CLIENT / "scenes"))):
+            src = read_gd(f, encoding="utf-8")
             for name, idx in (("bb_button_chip", 4), ("bb_chip_disabled", 1)):
                 for m in re.finditer(r"\b" + name + r"\(", src):
                     if src[max(0, m.start() - 12):m.start()].endswith("static func "):
@@ -1310,11 +1311,11 @@ class TestNoBareMarkInFrontOfALine:
     )
 
     def test_no_script_puts_a_bare_mark_in_front_of_a_line(self):
-        scripts = sorted((CLIENT / "scripts").glob("*.gd")) + sorted((CLIENT / "scenes").glob("*.gd"))
+        scripts = sorted(gd_files(CLIENT / "scripts")) + sorted(gd_files(CLIENT / "scenes"))
         assert len(scripts) > 80, len(scripts)       # sensitive: the sweep reads the whole client
         found = []
         for path in scripts:
-            for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for n, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
                 if line.lstrip().startswith("#"):
                     continue
                 if any(p.search(line) for p in self.BARE):

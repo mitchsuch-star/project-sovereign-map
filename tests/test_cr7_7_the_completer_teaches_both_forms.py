@@ -25,6 +25,8 @@ import re
 
 import pytest
 
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN_GD = os.path.join(REPO_ROOT, "godot-client", "project-sovereign", "scripts", "main.gd")
 TUTOR_GD = os.path.join(REPO_ROOT, "godot-client", "project-sovereign", "scripts",
@@ -38,8 +40,7 @@ def _quiet():
 
 
 def _gd_source(path=MAIN_GD):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
+    return read_gd(path, encoding="utf-8")
 
 
 def _gd_table(name):

@@ -50,6 +50,7 @@ from backend.models.world_state import (
     SMOKE_START_SETTLEMENT_LOSING,
     WorldState,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 GODOT_SCRIPTS = (
     Path(__file__).resolve().parents[1]
@@ -276,7 +277,7 @@ class TestBlockedRatifyVisibility:
         """D3 (Godot source pin): the proposal-confirm route attaches the
         failure to the re-mounted dialogue, and the settlement content
         renders it — a blocked dial is never a silent blink."""
-        main_gd = (GODOT_SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(GODOT_SCRIPTS / "main.gd", encoding="utf-8")
         route_match = re.search(
             r"func _route_proposal_confirm_response\(response: Dictionary\):"
             r"(.*?)(?=\nfunc )",

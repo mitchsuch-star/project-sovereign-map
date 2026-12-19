@@ -1,6 +1,53 @@
-# NEXT SESSION PROMPT — the `main.gd` split (S16's first brief, read the first block); then FUN-6 (the typed line, part 2), row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-6: the typed line, part 2 (read the first block); then row TU, Session H
 
-## ▶ The `main.gd` split (CODE-6) — on a clean tree, as its own commit (written December 16, 2026, after S16)
+## ▶ Row FUN, Session FUN-6 — the typed line, part 2 (written December 16, 2026, after S16; its head December 18, after CODE-6)
+
+> **▶ NEXT: FUN-6.** Open in Plan Mode. Plain words with the user. Window tests only when his game is closed.
+> Commit and push only when he says.
+>
+> **Check before anything:** `git log --oneline -1` is CODE-6's commit (its subject begins "refactor(client,tests,tools): CODE-6") and `git status --short` is empty. If the tree still holds CODE-6's files uncommitted, stop and ask the user for his word to commit them first.
+>
+> **Asked and passed over — do not ask again unless he brings it up:** his play of S16 (its question is in S16's STATUS entry; anything he reports is filed from S16-41 on and fixed at this session's head) and his picks from the fun list (`docs/audits/FUN_DOORS_2026_12_15.md`; build nothing from it without his pick).
+>
+> **At this session's head: CODE6-3** (`BUG_FIXES.md` §"CODE-6"): name the order chip's fill (`"233043"`) in `utils.gd` and read the name in the five places that write it raw; then `tests/test_ui6_interaction.py`'s `CHIP_FILLS_OUTSIDE_THE_OLD_BLOCK` empties and the strict xfail `tests/test_code6_the_main_gd_chain.py::TestTheRowsFiled::test_codesix_3_main_gd_names_every_colour` passes — drop its mark.
+>
+> **The client's main script is a chain now** (CODE-6, `SYSTEMS_REFERENCE.md` §252): `main.gd` extends eight `main_*.gd` layers. A new client function goes in the layer its header names, never back into `main.gd` (the ratchet caps it at 6,852 lines); a layer calls only down; every constant and variable goes in `main_state.gd`. A test reads it through `tests/_main_gd.py` (`read_gd`, `gd_files`); `tests/test_code6_the_main_gd_chain.py` fails on any other read.
+>
+> **The brief.** Eighteen rows wait here, S16-1 – S16-18 (`docs/BUG_FIXES.md` §"Row FUN, Session S16"), each with
+> its done-when and a strict-xfail behaviour test in `TestTheRowsFiled` of
+> `tests/test_s16_the_typed_line_answers.py` (S16-1 – S16-16) and
+> `tests/test_s16_every_ship_action_has_a_button.py` (S16-17, S16-18). The day a test passes, its marker comes off.
+> - **Questions the game still shrugs at:** "why did I lose Swabia" (S16-1), "what is going on in Italy" (S16-2),
+>   "which marshal should I use" (S16-3), a cheeky line answered in character (S16-4), a strait named as a place
+>   to march to (S16-5), "how do I recruit" answered with a wall of text (S16-6 — the fun list's item a2), an
+>   ally's corps reported as "no word of" (S16-7), "is Ney safe" / "where are my allies" / "what should my goal
+>   be" (S16-9), "what is fog of war" (S16-10), "what does Bold mean" (S16-11), "how are my supplies" (S16-12),
+>   "who is the weakest enemy general" (S16-13), "is Austria stronger than me" (S16-14), "is Rhineland
+>   fortified" (S16-15), "who threatens me" (S16-16).
+> - **The one P2 — S16-8:** a bare "retreat", naming nobody, pulls every corps back with no question asked.
+> - **From the ship check:** a line that names the fleet and no station ("fleet, put to sea", "set the fleet
+>   posture") is answered as a marshal's (S16-17); the line under the command box reads a build, a keel, a levy
+>   or a commission as "Build · Corsica · 1 admin action" — it names neither the work, its gold nor the game's
+>   refusal (S16-18).
+>
+> **The method S16 used, to reuse:** say the line to the real game first and keep the reply
+> (`timeout 120 .venv/Scripts/python.exe .claude/s16_notes/say_lines.py "<line>"` from the repo root — the script
+> is outside git, in the project folder; a test's own `post` helper does the same); a question must be answered AND leave the board exactly as it
+> was; an order must do what it says and nothing else; one proof row per fix
+> (`tools/_sweep_s16_the_typed_line.json`, built by `.claude/s16_notes/build_sweep_2.py`, every row KILLED); a
+> golden-corpus line per new wording (`tests/data/parser_golden_corpus.json`, checked through
+> `backend.ai.parser_eval.evaluate_entry` before it is written); after any keyword change
+> `python -m tools.gen_routed_order_words`, then `--check`; every reply in everyday words (golden rule 11); the
+> reader keyless and deciding no outcome (rule 6). The census that the reading and the road agree
+> (`tests/test_parse_preview_vs_command.py`; `TestTheReadBackOfAFleetOrder`) is the model for S16-18.
+>
+> **A measure worth repeating at its end:** a fresh blind set (two writers who see only a description of the
+> game, a hundred questions), read by the game's own reader: S16's set stood at 33 shrugs of 85 real questions
+> before its wiring and 11 after. Write the bar first.
+
+---
+
+## (kept) NEXT SESSION PROMPT — the `main.gd` split (CODE-6) — ✅ BUILT December 18, 2026 (`SYSTEMS_REFERENCE.md` §252; the brief as it was decided, kept)
 
 > **▶ NEXT: the `main.gd` split.** It was S16's first brief. The user ranked the fun above it (December 15), so
 > S16 became the typed line and the ship buttons (`SYSTEMS_REFERENCE.md` §251) and the split moved here. Its row
@@ -62,40 +109,6 @@
 > **Then FUN-6** (its brief is the next block), then row TU (the tutorial brought up to date — its brief is kept
 > below, "(kept) NEXT SESSION PROMPT — Row TU"), then Session H, the deploy. The deploy waits until the user calls
 > a FUN build fun.
-
-## ▶ Then: Row FUN, Session FUN-6 — the typed line, part 2 (written December 16, 2026, after S16)
-
-> **The brief.** Eighteen rows wait here, S16-1 – S16-18 (`docs/BUG_FIXES.md` §"Row FUN, Session S16"), each with
-> its done-when and a strict-xfail behaviour test in `TestTheRowsFiled` of
-> `tests/test_s16_the_typed_line_answers.py` (S16-1 – S16-16) and
-> `tests/test_s16_every_ship_action_has_a_button.py` (S16-17, S16-18). The day a test passes, its marker comes off.
-> - **Questions the game still shrugs at:** "why did I lose Swabia" (S16-1), "what is going on in Italy" (S16-2),
->   "which marshal should I use" (S16-3), a cheeky line answered in character (S16-4), a strait named as a place
->   to march to (S16-5), "how do I recruit" answered with a wall of text (S16-6 — the fun list's item a2), an
->   ally's corps reported as "no word of" (S16-7), "is Ney safe" / "where are my allies" / "what should my goal
->   be" (S16-9), "what is fog of war" (S16-10), "what does Bold mean" (S16-11), "how are my supplies" (S16-12),
->   "who is the weakest enemy general" (S16-13), "is Austria stronger than me" (S16-14), "is Rhineland
->   fortified" (S16-15), "who threatens me" (S16-16).
-> - **The one P2 — S16-8:** a bare "retreat", naming nobody, pulls every corps back with no question asked.
-> - **From the ship check:** a line that names the fleet and no station ("fleet, put to sea", "set the fleet
->   posture") is answered as a marshal's (S16-17); the line under the command box reads a build, a keel, a levy
->   or a commission as "Build · Corsica · 1 admin action" — it names neither the work, its gold nor the game's
->   refusal (S16-18).
->
-> **The method S16 used, to reuse:** say the line to the real game first and keep the reply
-> (`timeout 120 .venv/Scripts/python.exe .claude/s16_notes/say_lines.py "<line>"` from the repo root — the script
-> is outside git, in the project folder; a test's own `post` helper does the same); a question must be answered AND leave the board exactly as it
-> was; an order must do what it says and nothing else; one proof row per fix
-> (`tools/_sweep_s16_the_typed_line.json`, built by `.claude/s16_notes/build_sweep_2.py`, every row KILLED); a
-> golden-corpus line per new wording (`tests/data/parser_golden_corpus.json`, checked through
-> `backend.ai.parser_eval.evaluate_entry` before it is written); after any keyword change
-> `python -m tools.gen_routed_order_words`, then `--check`; every reply in everyday words (golden rule 11); the
-> reader keyless and deciding no outcome (rule 6). The census that the reading and the road agree
-> (`tests/test_parse_preview_vs_command.py`; `TestTheReadBackOfAFleetOrder`) is the model for S16-18.
->
-> **A measure worth repeating at its end:** a fresh blind set (two writers who see only a description of the
-> game, a hundred questions), read by the game's own reader: S16's set stood at 33 shrugs of 85 real questions
-> before its wiring and 11 after. Write the bar first.
 
 ---
 

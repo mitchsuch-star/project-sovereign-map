@@ -30,6 +30,7 @@ from backend.ai.llm_client import LLMClient
 from backend.commands.parser import CommandParser
 from backend.game_logic.diplomacy import get_available_diplomatic_actions
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -313,6 +314,6 @@ class TestTheCabinetsRulesOnTheTypedRoad:
         src = (REPO / "godot-client" / "project-sovereign" / "scripts"
                / "diplomacy_wizard.gd").read_text(encoding="utf-8")
         assert "improve relations with" in src
-        main_src = (REPO / "godot-client" / "project-sovereign" / "scripts"
-                    / "main.gd").read_text(encoding="utf-8")
+        main_src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts"
+                    / "main.gd", encoding="utf-8")
         assert "send_command" in main_src

@@ -50,6 +50,7 @@ from backend.game_logic import combat as cb
 from backend.models.world_state import WorldState
 from tests._ledgers import doc_text
 from tests.conftest import MarshalFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT = REPO
@@ -1930,7 +1931,7 @@ def _the_road_to_the_list() -> str:
     """`_on_command_result`, from where it meets an enemy phase to where it
     opens the list — by either road (the enemy's moves played on the map first,
     or at once)."""
-    source = MAIN.read_text(encoding="utf-8")
+    source = read_gd(MAIN, encoding="utf-8")
     handler = source.split("\nfunc _on_command_result(", 1)[1].split("\nfunc ", 1)[0]
     branch = handler.split('\t\tif response.has("enemy_phase"):\n', 1)[1]
     return branch.split(THE_LIST_AT_ONCE, 1)[0]
@@ -1950,7 +1951,7 @@ class TestTheEnemysAttackOpensOnTheFieldFirst:
         road = _the_road_to_the_list()
         assert THE_LIST_AFTER_THE_MAP in road
         assert "pending_enemy_phase_response = response" in road
-        source = MAIN.read_text(encoding="utf-8")
+        source = read_gd(MAIN, encoding="utf-8")
         assert source.count(THE_LIST_AT_ONCE) == 1 and source.count(THE_LIST_AFTER_THE_MAP) == 1
         # the battle that waits for the player is stashed under this name
         assert "pending_diorama_data = best" in source

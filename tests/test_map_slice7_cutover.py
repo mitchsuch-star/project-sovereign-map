@@ -35,6 +35,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import backend.main as main_module
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 client = TestClient(main_module.app)
 
@@ -52,7 +53,7 @@ REPORT_PATH = REPO_ROOT / "tools" / "godot_parse_report.json"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func_body(source: str, signature: str) -> str:

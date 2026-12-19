@@ -17,6 +17,7 @@ import pathlib
 from backend import save_manager
 from backend.game_logic.vassal import release_vassal
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 EUROPE = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -164,10 +165,11 @@ class TestTheClientGatePinsCannotBeSatisfiedByProse:
 
     @staticmethod
     def _gate_body():
-        src = (REPO / "godot-client" / "project-sovereign" / "scripts"
-               / "main.gd").read_text(encoding="utf-8")
-        body = src[src.index("func _is_end_turn_phrasing("):]
-        return body[:body.index("func _execute_end_turn():")]
+        src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts"
+               / "main.gd", encoding="utf-8")
+        # CODE-6 (December 18, 2026): _execute_end_turn no longer follows the gate on the chain; read the gate's own function
+        from tests._godot_scenes import func_body
+        return func_body(src, "_is_end_turn_phrasing")
 
     def test_the_vacuous_pins_are_gone(self):
         review = (REPO / "tests" / "test_review_2026_08_30.py").read_text(

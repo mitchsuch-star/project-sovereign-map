@@ -1278,7 +1278,7 @@ GODOT = (
 
 
 def _read(relative: str) -> str:
-    return (GODOT / relative).read_text(encoding="utf-8")
+    return read_gd(GODOT / relative, encoding="utf-8")
 
 
 class TestGodotWiring:
@@ -1402,9 +1402,14 @@ class TestGodotWiring:
         the Proclamation and never learned the settlement was ratified,
         with the ended war still in the HUD. The card comes LAST."""
         main_gd = _read("scripts/main.gd")
-        result_fn = main_gd.index("func _on_command_result")
-        end = main_gd.index("\nfunc _display_result", result_fn)
-        body = main_gd[result_fn:end]
+        # CODE-6 (December 18, 2026 — re-seated consciously): this read the
+        # text from `_on_command_result` to `_display_result` — six functions
+        # in the old main.gd, two files of the chain since the split. The seam
+        # has stood in `_raise_pending_surfaces` since PC15-10, so the order
+        # held by the file's layout, not by the calls: the handler is read
+        # INLINED through its chokepoints (tests/_gd_calls.py), as this file's
+        # other pins are, and the order pinned is the order of the calls.
+        body = G.inline_body(main_gd, "_on_command_result")
         seam = body.index("_show_pending_proclamation()")
         for earlier in ("_display_result(response)", "_process_active_wars(response)",
                         '_show_pending_dispatch()'):
@@ -1575,6 +1580,7 @@ from backend.game_logic.settlement_validation import (  # noqa: E402
     validate_settlement_terms,
 )
 from backend.nation_config import NATION_POWER_TIERS   # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 # DEF-5 naval NV-2: Ireland joins the catalogue (the Free Ireland carve,
 # NAVAL_SPEC section 5.2 — the DEF-5 rider's contract).

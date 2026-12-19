@@ -60,6 +60,7 @@ import backend.main as M
 from backend.commands import parse_preview as PP
 from backend.commands.parser import CommandParser
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -203,8 +204,8 @@ class TestICV3AManActingIndependentlyActsOnce:
 # ═══════════════════════ the buttons (IC-V4) ═════════════════════════════════
 
 def _client_sources() -> str:
-    return "\n".join(p.read_text(encoding="utf-8", errors="replace")
-                     for p in sorted(SCRIPTS.glob("*.gd")))
+    return "\n".join(read_gd(p, encoding="utf-8", errors="replace")
+                     for p in sorted(gd_files(SCRIPTS)))
 
 
 class TestICV4EverySimpleOrderHasAButton:

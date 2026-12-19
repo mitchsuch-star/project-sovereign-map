@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GODOT_PROJ = REPO_ROOT / "godot-client" / "project-sovereign"
@@ -41,7 +42,7 @@ PHOSPHOR_DIR = GODOT_PROJ / "assets" / "ui" / "icons" / "phosphor"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

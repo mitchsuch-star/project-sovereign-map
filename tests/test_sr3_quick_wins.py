@@ -27,6 +27,7 @@ import backend.main as M
 from backend.commands.executor import CommandExecutor
 from backend.commands.parser import CommandParser
 from backend.commands.tactical_executor import unfortify_is_free
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCRIPTS = (Path(__file__).resolve().parents[1] / "godot-client"
            / "project-sovereign" / "scripts")
@@ -146,7 +147,7 @@ BOOT_QUESTIONS = {
 
 
 def _boot_help_body():
-    main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+    main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
     at = main.index("func _print_boot_help")
     return main[at:main.index("\nfunc ", at + 10)]
 
@@ -349,7 +350,7 @@ class TestTheRenderersCarryTheIcon:
         ("dispatch_view.gd", 'row_glyph = "shock"'),
     ])
     def test_the_status_has_its_glyph(self, script, glyph):
-        source = (SCRIPTS / script).read_text(encoding="utf-8")
+        source = read_gd(SCRIPTS / script, encoding="utf-8")  # CODE-6 (December 18, 2026): main.gd = its chain
         at = source.index('"counter_punch":')
         assert glyph in source[at:at + 200]
         code = [ln for ln in source.splitlines() if not ln.lstrip().startswith("#")]

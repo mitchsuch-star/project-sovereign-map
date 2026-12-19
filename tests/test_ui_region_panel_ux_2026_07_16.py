@@ -22,6 +22,7 @@ Source-level pins in the UI-6 test idiom (no headless Godot in CI).
 """
 
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "godot-client" / "project-sovereign"
@@ -30,7 +31,7 @@ SCENES = CLIENT / "scenes"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 class TestPanelDock:

@@ -30,6 +30,7 @@ from fastapi.testclient import TestClient
 
 from backend.game_logic import first_open as FO
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GODOT = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -45,7 +46,7 @@ _TYPED = re.compile(
 
 
 def _gd(name: str) -> str:
-    return (GODOT / name).read_text(encoding="utf-8")
+    return read_gd(GODOT / name, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:

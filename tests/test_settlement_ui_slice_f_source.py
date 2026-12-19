@@ -1,12 +1,13 @@
 import re
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_repo_file(path: str) -> str:
-    return (ROOT / path).read_text(encoding="utf-8")
+    return read_gd(ROOT / path, encoding="utf-8")
 
 
 def read_settlement_package() -> str:
@@ -227,7 +228,10 @@ def test_main_gd_routes_open_war_detail_recovery_without_command_fallback() -> N
     assert 'response.has("recovery_route")' in main
     assert "_route_settlement_recovery_route(response.recovery_route)" in main
     recovery_block = main.split("func _route_settlement_recovery_route", 1)[1]
-    recovery_block = recovery_block.split("func _on_coalition_header_clicked", 1)[0]
+    # CODE-6 (December 18, 2026): the block ran to `_on_coalition_header_clicked`,
+    # the next function in the old main.gd; the two stand in different files of
+    # the chain since the split, so the block runs to the next function, as it did
+    recovery_block = recovery_block.split("\nfunc ", 1)[0]
     assert "war_detail_popup.show_war(war_data, _cached_coalition_data)" in recovery_block
     assert "send_command" not in recovery_block
 

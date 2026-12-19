@@ -104,6 +104,7 @@ from backend.game_logic import settlement_scoring as SC
 from backend.game_logic import settlement_staging as SS
 from backend.game_logic import withdrawal as WD
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -1049,7 +1050,7 @@ class TestDDBR4:
         assert not hasattr(CommandExecutor, "_auto_end_turn_defer_notice")
         src = (REPO / "backend" / "commands" / "executor.py").read_text(encoding="utf-8")
         assert "should_end_turn" not in src
-        gd = (REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        gd = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         assert "const AUTO_END_WARNING" not in gd and "AUTO_END_WAITS_WARNING :=" not in gd
         assert 'const DAY_SPENT_BUTTON_TEXT := "End Turn (E) ▸"' in gd
 

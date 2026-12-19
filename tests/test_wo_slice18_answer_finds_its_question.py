@@ -42,6 +42,7 @@ from fastapi.testclient import TestClient
 
 from backend.commands.executor import CommandExecutor
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 MAIN_GD = (REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd")
@@ -528,7 +529,7 @@ class TestWO39TheParadoxHandlerHandsTheTerminalBack:
         visible modal, so there is no other exit).
 
         Mutation: delete the `else` branch."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         body = _gd_func_body(src, "_on_commitment_paradox_choice")
         else_arm = re.search(r"\telse:\n(.*)$", body, re.S)
         assert else_arm, "the handler has no third arm again"
@@ -551,7 +552,7 @@ class TestWO36TheWorldSwapResetClearsTheStashes:
         cross-campaign stashes, all cleared in the ONE world-swap reset.
 
         Mutation: delete any one line."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         # PC15-10 B4b (Sept 27, 2026 — re-seated consciously): the stash and
         # the raise live behind the one chokepoint now — read the
         # handler INLINED through it (tests/_gd_calls.py), so the call it
@@ -570,7 +571,7 @@ class TestWO36TheWorldSwapResetClearsTheStashes:
 
         Mutation: restore the old verb in any of the four spots. (Comments
         may name the dead verb; the pin binds its QUOTED code forms.)"""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         assert '"demand_obedience"' not in src
         assert "'demand_obedience'" not in src
         assert '"administrative_role"' in src
@@ -584,7 +585,7 @@ class TestWO35TheWorldSwapRaisesTheInterrupt:
 
         Mutation: delete the interrupt arm from
         `_apply_world_swap_response`."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         body = _gd_func_body(src, "_apply_world_swap_response")
         assert "_response_has_interrupt_route" in body
         assert "_route_interrupt_response" in body
@@ -596,7 +597,7 @@ class TestWO35TheWorldSwapRaisesTheInterrupt:
         different modal depending on how the world arrived.
 
         Mutation: swap the two arms."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         body = _gd_func_body(src, "_apply_world_swap_response")
         assert (body.index("_response_has_capture_choice_route")
                 < body.index("_response_has_interrupt_route"))
@@ -604,7 +605,7 @@ class TestWO35TheWorldSwapRaisesTheInterrupt:
     def test_the_route_pair_still_exists(self):
         """The pins above are meaningful only while the pair they name are
         the real ones. Mutation: rename either."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         assert "func _response_has_interrupt_route(" in src
         assert "func _route_interrupt_response(" in src
 

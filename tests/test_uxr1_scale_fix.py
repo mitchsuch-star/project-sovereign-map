@@ -43,10 +43,11 @@ sys.path.insert(0, str(TOOLS))
 from uxr0_readability_report import (  # noqa: E402
     BODY_P1, BODY_RED, CAPTION_P1, CAPTION_RED, PHYSICAL_RESOLUTIONS, derive_ui_scale,
 )
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _read(p: pathlib.Path) -> str:
-    return p.read_text(encoding="utf-8")
+    return read_gd(p, encoding="utf-8")
 
 
 def _godot() -> str:
@@ -241,7 +242,7 @@ class TestTheThemeFloor:
 
     def test_no_script_carries_a_raw_override_under_the_floor(self):
         offenders = []
-        for script in sorted(list(SCRIPTS.glob("*.gd")) + list(SCENES.glob("*.gd"))):
+        for script in sorted(list(gd_files(SCRIPTS)) + list(gd_files(SCENES))):
             if script.name in GD_EXEMPT:
                 continue
             for m in re.finditer(r'add_theme_font_size_override\("[a-z_]+", *(\d+)\)', _read(script)):
@@ -260,7 +261,7 @@ class TestTheThemeFloor:
     def test_the_floor_is_used_not_just_declared(self):
         """The sweep's variations are referenced across the client."""
         hits = 0
-        for p in list(SCENES.glob("*.tscn")) + list(SCRIPTS.glob("*.gd")):
+        for p in list(SCENES.glob("*.tscn")) + list(gd_files(SCRIPTS)):
             hits += len(re.findall(r'theme_type_variation = &"Caption(Button|Rich)?"', _read(p)))
         assert hits >= 120, hits
 

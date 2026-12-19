@@ -53,9 +53,25 @@ const ORDERS := [
 	"Soult, drill",
 ]
 const NEVER_PRESS := ["replay", "load", "save", "quit", "main menu", "new game",
-	"return to the war room"]
+	"return to the war room",
+	# CODE6-2 (December 18, 2026): a battle's speed switch ("Speed ×1" /
+	# "Speed ×2" on the field and the acts, "×1" / "×2" on a narrow card) is no
+	# answer. While a battle played it was the only enabled button, so the
+	# session flipped it 32 times a round, and how many rounds a battle lasted
+	# hung on the machine's frame rate: one run got through five turns, the
+	# next stopped at four on the same seed. A person leaves the switch alone,
+	# gives the battle a moment and presses Escape, the battle's own skip.
+	"speed", "×1", "×2"]
 const PREFER_PRESS := ["acknowledge", "continue", "close", "dismiss", "ok",
-	"decline", "defy", "secure", "respect", "restrain", "proceed"]
+	"decline", "defy", "secure", "respect", "restrain", "proceed",
+	# CODE6-1 (December 18, 2026): the battle card before a pitched battle
+	# (FUN-B2, "YOUR ORDER OF BATTLE") has no Continue or Close — its answers
+	# are Fight · Leave it to <lead> · Call it off, and its rows Left / Centre /
+	# Right. The session pressed the first button it found, "Centre", 32 times
+	# and stopped at turn 2 of 5. A person who leaves the card alone gets the
+	# battle the marshal would fight: "Leave it to …", then "Leave the rest …"
+	# at a stop between rounds; "Go on" and "Fight" only if those are gone.
+	"leave it to", "leave the rest", "go on", "fight"]
 
 var _main = null
 var _spec: Dictionary = {}

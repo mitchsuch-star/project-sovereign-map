@@ -34,6 +34,7 @@ from backend.game_logic import moments as MO
 from backend.game_logic import standing as ST
 from backend.models.world_state import WorldState
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -106,7 +107,7 @@ class TestOneWordForTheFigure:
 
     def test_the_client_prints_the_word_it_is_sent(self):
         for name in ("main.gd", "dispatch_view.gd", "strategic_ledger.gd"):
-            src = (SCRIPTS / name).read_text(encoding="utf-8")
+            src = read_gd(SCRIPTS / name, encoding="utf-8")
             assert 'get("authority_label", "Normal")' not in src, name
             assert '(" (" + authority_label + ")" if authority_label != "" else "")' in src, name
 

@@ -34,6 +34,7 @@ from backend.ai.clause_guards import strip_negated_clauses
 from backend.commands.parser import CommandParser
 from backend.models.world_state import WorldState
 from backend.commands.executor import CommandExecutor
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 SCENARIO = os.path.join(
@@ -381,7 +382,7 @@ class TestTheMountainPass:
 
 def _read(path):
     import io
-    return io.open(path, encoding="utf-8").read()
+    return read_gd(path, encoding="utf-8")
 
 
 def _code_only(text: str) -> str:
@@ -769,8 +770,9 @@ class TestTheCaptureQuestionDoesNotEatTheTurn:
         `_display_result` never ran. The player was asked to sack or secure a
         town while the entire report of the turn that took it vanished."""
         src = _read("godot-client/project-sovereign/scripts/main.gd")
-        body = src[src.index("func _response_has_capture_choice_route("):]
-        body = body[:body.index("func _route_capture_choice_response(")]
+        # CODE-6 (December 18, 2026): the next function no longer follows this one in the chain; read only this function
+        from tests._godot_scenes import func_body
+        body = func_body(src, "_response_has_capture_choice_route")
         assert 'response.has("enemy_phase")' in body
         assert "pending_capture_response = response" in body
         assert "return false" in body

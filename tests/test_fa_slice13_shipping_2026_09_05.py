@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 CLIENT = REPO / "godot-client" / "project-sovereign"
@@ -26,7 +27,7 @@ DEPLOY = REPO / "deploy"
 
 
 def _read(p: Path) -> str:
-    return p.read_text(encoding="utf-8")
+    return read_gd(p, encoding="utf-8")
 
 
 def _tracked(pattern: str):
@@ -75,7 +76,7 @@ class TestTheLaunchHintBranches:
         only place it is guarded by a build check.
         """
         offenders = []
-        for path in sorted(CLIENT.rglob("*.gd")):
+        for path in sorted(gd_files(CLIENT, recursive=True)):
             if path.name == "utils.gd":
                 continue
             text = _read(path)
@@ -369,8 +370,9 @@ class TestTheAdvertisedKeysAreReachableWhileTyping:
         """The unfocused path keeps working — this slice adds a road, it
         does not move one."""
         src = _read(SCRIPTS / "main.gd")
-        at = src.index("func _unhandled_input")
-        body = src[at:at + 6000]
+        # CODE-6 (December 18, 2026): read exactly _unhandled_input, not a 6000-char window that now runs into other functions.
+        from tests._godot_scenes import func_body
+        body = func_body(src, "_unhandled_input")
         assert "KEY_E" in body and "KEY_TAB" in body
         base = _read(SCENES / "map_renderer_base.gd")
         assert "KEY_HOME" in base and "KEY_M" in base

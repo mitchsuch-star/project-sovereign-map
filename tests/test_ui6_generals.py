@@ -9,13 +9,14 @@ the printed Reward line, status and one Character fold. On the page, none of it 
 """
 import re
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GODOT = REPO / "godot-client" / "project-sovereign"
 SRC = (GODOT / "scripts" / "marshal_management.gd").read_text(encoding="utf-8")
 ROW = (GODOT / "scripts" / "marshal_roster_row.gd").read_text(encoding="utf-8")
 SCENE = (GODOT / "scenes" / "marshal_management.tscn").read_text(encoding="utf-8")
-MAIN = (GODOT / "scripts" / "main.gd").read_text(encoding="utf-8")
+MAIN = read_gd(GODOT / "scripts" / "main.gd", encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:

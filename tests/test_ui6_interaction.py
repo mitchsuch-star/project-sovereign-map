@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -42,7 +43,7 @@ TOOLS = REPO / "tools"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return read_gd(path, encoding="utf-8").replace("\r\n", "\n")
 
 
 def _func(src: str, name: str) -> str:
@@ -73,13 +74,35 @@ def _code(src: str) -> str:
     return "\n".join(out)
 
 
+def _raw_colours(code: str) -> list:
+    """Every raw six-hex colour in `code`, with the function it stands in."""
+    found = []
+    for m in re.finditer(r'"#?[0-9a-fA-F]{6}"', code):
+        heads = re.findall(r"(?m)^(?:static )?func (\w+)\(", code[:m.start()])
+        found.append((m.group(0), heads[-1] if heads else None))
+    return sorted(found)
+
+
 MAIN = _read(SCRIPTS / "main.gd")
 CARD = _read(SCRIPTS / "order_confirm_card.gd")
 PANEL = _read(SCRIPTS / "region_panel.gd")
 ROW = _read(SCRIPTS / "marshal_chip_row.gd")
 HARNESS = _read(TOOLS / "cc_client_harness.gd")
 READBACK_HARNESS = _read(TOOLS / "readback_harness.gd")
-BLOCK = MAIN[MAIN.index("SESSION UI-6 (November 13, 2026) — THE INTERACTION"):]
+# CODE-6 (December 18, 2026 — re-seated consciously): the house rules read the old
+# main.gd from UI-6's banner to its end — the code written after it. Since the
+# split, new code stands in every file of the chain (the banner itself went to
+# main_state.gd with the constant under it), so the rules read the whole chain.
+# All they meet outside the old block is the chip fill "233043", five times, a
+# colour with no name in Utils yet (CODE6-3, homed at FUN-6's head): counted, so
+# a sixth raw colour still fails.
+BLOCK = MAIN
+# CODE-6 (December 18, 2026): each fill is held to the function it stood in before the
+# split, so one moved into new code still fails (a bare count of five let one trade places)
+CHIP_FILLS_OUTSIDE_THE_OLD_BLOCK = sorted([
+    ('"233043"', "_show_lapse_confirmation"), ('"233043"', "_show_lapse_confirmation"),
+    ('"233043"', "_say_the_day"), ('"233043"', "_render_law_forecast"),
+    ('"233043"', "_display_morning_dispatch")])
 OR_PICK = re.compile(r"\b(str|int|float)\([^()]*\.get\([^()]*\)[^()]* or ")
 
 
@@ -512,7 +535,7 @@ class TestTheHouseRules:
         assert not OR_PICK.search(code)
         assert "[font_size=" not in code and "add_theme_font_size_override" not in code
         assert not re.search(r'Color\.html\("#[0-9a-fA-F]', code)
-        assert not re.search(r'"#?[0-9a-fA-F]{6}"', code)
+        assert _raw_colours(code) == CHIP_FILLS_OUTSIDE_THE_OLD_BLOCK
         assert not re.search(r"\bUtils\.COLOR_(?:DIMMED|GREY|DIM)\b", code)
 
     def test_editing_is_asked_with_is_editing(self):

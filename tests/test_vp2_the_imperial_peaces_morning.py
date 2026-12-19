@@ -44,6 +44,7 @@ from backend.game_logic import ai_diplomacy as AI
 from backend.game_logic import bond as B
 from backend.game_logic import coalition, congress, game_end
 from tests.test_congress_of_paris import _boot as _armed_boot, _latch, _satisfy_all, _sit, _tick
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 def _boot():
     w = _armed_boot()
@@ -164,7 +165,7 @@ class TestTheHold:
         assert section["brewing"]["waits_on_paris"] == HOLD
         assert _build_balance_of_europe(w)["brewing_waits_on_paris"] == HOLD
         for name in ("dispatch_view.gd", "main.gd"):
-            src = (REPO / "godot-client" / "project-sovereign" / "scripts" / name).read_text(encoding="utf-8")
+            src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts" / name, encoding="utf-8")
             assert 'brewing.get("waits_on_paris", "")' in src and "A coalition brews — " in src
         led = (REPO / "godot-client" / "project-sovereign" / "scripts" / "diplomatic_ledger.gd").read_text(
             encoding="utf-8")

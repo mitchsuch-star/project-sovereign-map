@@ -14,6 +14,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -23,7 +24,7 @@ TOOLS = REPO / "tools"
 
 
 def _read(p: pathlib.Path) -> str:
-    return p.read_text(encoding="utf-8")
+    return read_gd(p, encoding="utf-8")
 
 
 def _func(src: str, head: str) -> str:

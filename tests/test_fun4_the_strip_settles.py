@@ -30,6 +30,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _PROJECT = _REPO / "godot-client" / "project-sovereign"
@@ -81,7 +82,7 @@ class TestTheStripIsFittedAfterEverySort:
         assert "reset_size()" not in code
 
     def test_the_caller_fits_on_it(self):
-        build = _func(_MAIN.read_text(encoding="utf-8"), "_fun4_build_strip")
+        build = _func(read_gd(_MAIN, encoding="utf-8"), "_fun4_build_strip")
         assert "_coming_strip.laid_out.connect(_fun4_queue_fit_strip)" in build
         assert "_coming_strip.minimum_size_changed.connect(_fun4_queue_fit_strip)" in build
 

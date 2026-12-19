@@ -27,6 +27,7 @@ from backend.game_logic.battle_report import _OBSERVATIONS, _pick_observation
 from backend.game_logic.combat import CombatResolver
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -280,7 +281,7 @@ class TestTheTwoCasualtyFiguresAreDistinguished:
         assert cs["attacker_casualties_scope"] == ""
 
     def test_the_client_renders_the_scope(self):
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert 'casualty.get("attacker_casualties_scope"' in src
         assert "atk_label" in src
 

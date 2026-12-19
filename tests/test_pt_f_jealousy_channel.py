@@ -23,10 +23,11 @@ import pytest
 from backend.game_logic import jealousy as J
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
-MAIN_GD = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+MAIN_GD = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
 
 
 @pytest.fixture()

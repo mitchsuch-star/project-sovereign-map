@@ -43,6 +43,7 @@ CHECKLIST = REPO / "docs" / "UX_CHECKLIST_V1.json"
 sys.path.insert(0, str(REPO))
 
 from tests import _godot_scenes as G  # noqa: E402 — the ONE scene/script reader
+from tests._main_gd import is_main_gd  # noqa: E402 — CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 from tests.test_uxr2_override_diet import raw_sites  # noqa: E402 — the RAW_RATCHET census itself
 
 EXCLUDED = {"res://scripts/utils.gd", "res://scripts/ui_settings.gd"}
@@ -218,6 +219,8 @@ def base_chain(script: str, classes: dict) -> list[str]:
         if not p.is_file():
             break
         text = G.read(p)
+        if is_main_gd(p):
+            break   # CODE-6 (December 18, 2026): G.read(main.gd) is already the whole chain it extends
         m = RE_EXTENDS_PATH.search(text)
         if m:
             cur = m.group(1)

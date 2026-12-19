@@ -51,6 +51,7 @@ from backend.models.world_state import WorldState
 from tests.helpers.full_europe_settlement_fixtures import (
     make_synthetic_war_instance,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -685,7 +686,7 @@ def test_settlement_offer_producer_is_the_only_backend_emitter_of_dialogue_liter
 
 
 def _read_godot(path: str) -> str:
-    return (REPO_ROOT / path).read_text(encoding="utf-8")
+    return read_gd(REPO_ROOT / path, encoding="utf-8")
 
 
 def test_godot_main_whitelists_incoming_settlement_offer_dialogue_and_actions():

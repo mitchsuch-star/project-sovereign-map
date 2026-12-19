@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -211,7 +212,7 @@ class TestTheWidthAndTheHeight:
         assert "_home_left()" in ov and "rect.position.x < panel_right and rect.end.x > panel_left" in ov
 
     def test_the_wire_count_is_one(self):
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert main.count("region_panel.avoid_control = bottom_left_ui") == 1
 
     def test_the_overlap_arithmetic(self):

@@ -5,13 +5,14 @@ terminal, the read-back, the morning report and the desk reach for it, and no
 file prints a doubled opening quote.
 """
 from pathlib import Path
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 CLIENT = Path(__file__).resolve().parent.parent / "godot-client" / "project-sovereign"
 SCRIPTS = CLIENT / "scripts"
 
 
 def _text(name: str) -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def test_voice_line_helper_exists():
@@ -34,8 +35,8 @@ def test_card_and_desk_carry_says():
 
 
 def test_no_doubled_opening_quote():
-    for path in list(SCRIPTS.glob("*.gd")) + list((CLIENT / "scenes").glob("*.gd")):
-        assert "\u201c\u201c" not in path.read_text(encoding="utf-8"), path.name
+    for path in list(gd_files(SCRIPTS)) + list(gd_files(CLIENT / "scenes")):
+        assert "\u201c\u201c" not in read_gd(path, encoding="utf-8"), path.name
 
 
 def test_the_inline_portrait_stands_beside_the_name():
@@ -60,7 +61,9 @@ def test_every_line_said_is_drawn_once_with_his_name():
     heads his proposal with his own line, by name."""
     main = _text("main.gd")
     start = main.index("func _on_redemption_response")
-    assert "_say_reply_voices(response)" in main[start:start + 4000]
+    # CODE-6 (December 18, 2026): the handler's own body, not 4,000 characters
+    # from its head — what follows it is another function since the split
+    assert "_say_reply_voices(response)" in main[start:main.index("\nfunc ", start)]
     assert 'report.get("marshal_voice_by"' in main
     phase = _text("enemy_phase_dialog.gd")
     assert 'report.get("enemy_voice_by"' in phase and 'report.get("marshal_voice_by"' in phase
@@ -70,7 +73,11 @@ def test_every_line_said_is_drawn_once_with_his_name():
     window = _text("redemption_dialog.gd")
     assert 'VoiceLine.plain_text(str(opt.get("speaker", "")), str(opt.get("says", "")))' in window
     renderer = main[main.index("func _render_own_result"):]
-    renderer = renderer[:renderer.index("func _response_has_objection_route")]
+    # CODE-6 (December 18, 2026 — re-seated consciously): the renderer was read
+    # up to `_response_has_objection_route`, nine functions past it in the old
+    # main.gd (the battle hand's) and in another file since the split; the one
+    # call was always the renderer's own, so the renderer is read alone
+    renderer = renderer[:renderer.index("\nfunc ")]
     assert renderer.count("_say_reply_voices(response)") == 1
 
 

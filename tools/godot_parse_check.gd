@@ -25,6 +25,16 @@ const SETTLEMENT_CRITICAL_SCRIPTS = [
 	"res://scripts/utils.gd",
 	"res://scripts/dialog_manager.gd",
 	"res://scripts/main.gd",
+	# CODE-6 (December 18, 2026): main.gd extends this chain; each layer is a
+	# script of its own to the engine, so each is parsed and loaded here
+	"res://scripts/main_state.gd",
+	"res://scripts/main_window.gd",
+	"res://scripts/main_render.gd",
+	"res://scripts/main_road.gd",
+	"res://scripts/main_orders.gd",
+	"res://scripts/main_return.gd",
+	"res://scripts/main_desk.gd",
+	"res://scripts/main_screens.gd",
 	"res://scripts/diplomacy_wizard.gd",
 	"res://scripts/proposal_confirm_popup.gd",
 	# G4F-17: renders the armistice mechanics block on incoming offers

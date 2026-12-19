@@ -32,6 +32,7 @@ from backend.game_logic.campaign_variance import (  # noqa: E402
     is_historical,
     roll_campaign_seed,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROLL_SHAPE = re.compile(r"^[a-z]+-[a-z]+-\d{2}$")
 
@@ -168,7 +169,7 @@ class TestTheClientWiring:
 
     def test_both_briefing_renderers_print_the_line(self):
         for name in ("dispatch_view.gd", "main.gd"):
-            src = (self.GD / name).read_text(encoding="utf-8")
+            src = read_gd(self.GD / name, encoding="utf-8")
             assert "campaign_seed_line" in src, name
 
     def test_the_load_row_prints_the_seed(self):

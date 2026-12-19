@@ -62,6 +62,7 @@ from backend.models.marshal import Stance
 from backend.models.personality_modifiers import get_defense_modifier_for_personality
 from tests import _chip_census as C
 from tests._attack_stages import attack_functions, attack_source
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -578,8 +579,8 @@ class TestTheCensus:
     def test_no_plural_hedge_in_a_client_string(self):
         offenders = []
         for folder in (SCRIPTS, SCENES):
-            for path in sorted(folder.glob("*.gd")):
-                for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for path in sorted(gd_files(folder)):
+                for lineno, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
                     stripped = line.strip()
                     if stripped.startswith("#"):
                         continue

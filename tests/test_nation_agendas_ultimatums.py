@@ -43,6 +43,7 @@ from backend.game_logic.coalition import (
 from backend.game_logic.diplomatic_templates import generate_ultimatum_terms
 from backend.models.dialogue_manager import DialogueManager
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (
@@ -293,7 +294,7 @@ class TestUltimatumDialogue:
     def test_godot_dtype_wired(self):
         # the standing dialogue-popup rule: dtype in the main.gd routes +
         # the popup renders the ultimatum register
-        main_gd = (GODOT_SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(GODOT_SCRIPTS / "main.gd", encoding="utf-8")
         assert main_gd.count('"incoming_ultimatum"') >= 2, (
             "incoming_ultimatum must ride both the pending-envoy and "
             "mailbox-activate dtype routes in main.gd"

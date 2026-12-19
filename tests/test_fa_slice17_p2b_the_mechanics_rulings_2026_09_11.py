@@ -24,6 +24,7 @@ from backend.commands.executor import CommandExecutor
 from backend.models.marshal import StrategicOrder
 from backend.models.world_state import WorldState
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = next(p for p in (Path(__file__).resolve().parents[1], Path.cwd()) if (p / "backend").is_dir())
 SCENARIO = ROOT / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -177,7 +178,7 @@ class TestD5TheAudienceNamesItsCause:
 
     def test_the_client_builds_the_button_from_the_payload(self):
         dlg = (GD / "redemption_dialog.gd").read_text(encoding="utf-8")
-        main = (GD / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(GD / "main.gd", encoding="utf-8")
         assert 'settle_button.visible = "settle_account" in available_ids' in dlg
         assert 'choice_made.emit("settle_account")' in dlg
         assert '"settle_account":' in main and 'choice == "settle_account"' in main

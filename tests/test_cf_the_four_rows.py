@@ -40,6 +40,7 @@ from backend.display_names import humanize_entity_name
 from backend.game_logic.recruitment import build_recruitment_payload
 from backend.models.marshal import Stance
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 SCRIPTS = C.SCRIPTS
@@ -339,7 +340,7 @@ class TestCF4TheRemedy:
         assert not reply.get("success") and "remedy_command" not in reply
 
     def test_the_client_takes_it_into_the_offer_slot(self):
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert "var pending_remedy_command := \"\"" in src
         stash = src[src.index("func _stash_remedy("):]
         stash = stash[:stash.index("\nfunc ")]

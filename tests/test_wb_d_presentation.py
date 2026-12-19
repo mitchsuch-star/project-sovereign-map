@@ -35,6 +35,7 @@ from backend.notifications import (
     BARGAIN_FULFILLED,
     BARGAIN_VOIDED,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _wb_world() -> WorldState:
@@ -320,9 +321,7 @@ def test_counterparty_breach_priority_is_normal():
 
 def test_godot_main_forwards_bargain_review_targets():
     root = Path(__file__).resolve().parents[1]
-    main = (
-        root / "godot-client" / "project-sovereign" / "scripts" / "main.gd"
-    ).read_text(encoding="utf-8")
+    main = read_gd(root / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
 
     assert 'review_target == "diplomacy_wizard"' in main
     assert "_open_diplomacy_wizard()" in main

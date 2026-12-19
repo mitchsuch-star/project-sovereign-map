@@ -42,6 +42,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _PROJECT = _REPO / "godot-client" / "project-sovereign"
@@ -88,29 +89,29 @@ def _code(body):
 class TestTheLogRestsOnAParagraph:
 
     def test_the_end_of_the_scroll_is_a_paragraphs_start(self):
-        snap = _code(_func(_MAIN.read_text(encoding="utf-8"), "_snap_output_to_a_whole_line"))
+        snap = _code(_func(read_gd(_MAIN, encoding="utf-8"), "_snap_output_to_a_whole_line"))
         assert "Utils.log_end_pad(output_display, output_scroll.size.y)" in snap
         assert "get_line_offset" not in snap
 
     def test_the_log_follows_to_the_follow_stop(self):
-        src = _MAIN.read_text(encoding="utf-8")
+        src = read_gd(_MAIN, encoding="utf-8")
         for name in ("add_output", "_scroll_output_to_end", "_resnap_output"):
             body = _code(_func(src, name))
             assert "_output_follow_px()" in body, name
             assert "max_value" not in body, name
 
     def test_a_wheel_notch_stops_on_a_paragraph(self):
-        body = _code(_func(_MAIN.read_text(encoding="utf-8"), "_on_output_wheel"))
+        body = _code(_func(read_gd(_MAIN, encoding="utf-8"), "_on_output_wheel"))
         assert "Utils.log_wheel_stop(output_display" in body
 
     def test_a_reply_begins_at_its_own_first_paragraph(self):
-        body = _code(_func(_MAIN.read_text(encoding="utf-8"), "_begin_reply"))
+        body = _code(_func(read_gd(_MAIN, encoding="utf-8"), "_begin_reply"))
         assert "get_paragraph_count() - 1" in body
 
     def test_the_head_is_drawn_and_follows_the_scroll(self):
         """FUN5-24: drawn on the log's own `draw` (after its text), redrawn
         wherever the scroll stops; a notch's reach is the head's."""
-        src = _MAIN.read_text(encoding="utf-8")
+        src = read_gd(_MAIN, encoding="utf-8")
         assert "output_display.draw.connect(_draw_output_head)" in src
         assert "value_changed.connect(_on_output_scrolled)" in src
         assert "output_display.queue_redraw()" in _code(_func(src, "_on_output_scrolled"))
@@ -259,7 +260,7 @@ class TestTheProbe:
             "Square formation": "Square formation",
         }
         for name in ("main.gd", "enemy_phase_dialog.gd"):
-            src = (_PROJECT / "scripts" / name).read_text(encoding="utf-8")
+            src = read_gd(_PROJECT / "scripts" / name, encoding="utf-8")
             assert src.count('Utils.battle_row_label(str(m.get("label", "")), def_name)') == 1, name
             assert src.count('Utils.battle_row_label(str(m.get("label", "")), atk_name)') == 1, name
 
@@ -364,7 +365,7 @@ def test_the_review_s_client_rows_on_the_log():
     a trim that cut as many as an append added kept the old parse. FUN5-71:
     the boot help named "Who fears you" and "Sea" on a world whose M key
     skips them."""
-    main = _MAIN.read_text(encoding="utf-8")
+    main = read_gd(_MAIN, encoding="utf-8")
     follow = _code(_func(main, "_output_follow_px"))
     assert "if not output_scroll.is_visible_in_tree():\n\t\treturn _output_end_px()" in follow
     assert follow.index("is_visible_in_tree():") < follow.index("return Utils.log_follow_stop(")

@@ -52,6 +52,7 @@ from backend.display_names import DIALOGUE_TYPE_DISPLAY, dialogue_display_name
 from backend.game_logic import dotation
 from backend.models.dialogue_manager import DialogueManager
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,8 +62,7 @@ AUDIO_ROOT = os.path.join(GODOT, "assets", "audio")
 
 
 def _script(name, sub="scripts"):
-    with open(os.path.join(GODOT, sub, name), encoding="utf-8") as fh:
-        return fh.read()
+    return read_gd(os.path.join(GODOT, sub, name), encoding="utf-8")
 
 
 # ══════════════════════════════════════════════════════════════════════

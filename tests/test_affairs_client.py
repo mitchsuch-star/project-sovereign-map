@@ -40,6 +40,7 @@ from backend.notifications import (
 )
 from tests import _chip_census as C
 from tests.test_first_open import _TYPED
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 BACKEND = REPO / "backend"
@@ -635,7 +636,7 @@ AFFAIR_STEMS_H = ("SANTO_DOMINGO_BILL", "SANTO_DOMINGO_SQUADRON")
 
 
 def _gd(name):
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def _func(src, name):

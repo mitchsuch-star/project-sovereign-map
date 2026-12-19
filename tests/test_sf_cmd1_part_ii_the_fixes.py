@@ -21,6 +21,7 @@ import backend.ai.llm_client as LC
 import backend.ai.state_desk as SD
 import backend.main as M
 from backend.commands.parser import CommandParser
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SHRUG = re.compile(r"cannot answer that from the dispatches|cannot interpret|order eludes me|"
                    r"cannot parse this order|cannot make sense of this|instruction is unclear", re.I)
@@ -288,9 +289,10 @@ class TestW3TheBasicForms:
         import os
         path = os.path.join(os.path.dirname(__file__), "..", "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        src = open(path, encoding="utf-8").read()
-        body = src[src.index("func _is_end_turn_phrasing("):]
-        body = body[:body.index("func _execute_end_turn():")]
+        src = read_gd(path, encoding="utf-8")
+        # CODE-6 (December 18, 2026): the two functions no longer neighbour each other; read just the one
+        from tests._godot_scenes import func_body
+        body = func_body(src, "_is_end_turn_phrasing")
         needles = set(re.findall(r'c\s*==\s*"([^"]+)"', body))
         assert set(CG.END_TURN_PHRASINGS) <= needles, needles
         for filler in CG.END_TURN_LEADING_FILLER:

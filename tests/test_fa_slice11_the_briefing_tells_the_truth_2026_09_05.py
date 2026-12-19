@@ -70,6 +70,7 @@ from backend.game_logic.vassal import (
 )
 from backend.models.intel import FULL, PARTIAL, RegionIntel
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = str(ROOT / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -427,8 +428,8 @@ class TestThePrisonerIsOnTheSurfaces:
         """The census that would have caught this: a backend key with no
         client reader is not a feature."""
         for name in ("main.gd", "dispatch_view.gd"):
-            src = (ROOT / "godot-client" / "project-sovereign" / "scripts"
-                   / name).read_text(encoding="utf-8")
+            src = read_gd(ROOT / "godot-client" / "project-sovereign" / "scripts"
+                   / name, encoding="utf-8")
             assert 'data.get("prisoners"' in src, name
             assert "PRISONERS OF WAR" in src, name
 

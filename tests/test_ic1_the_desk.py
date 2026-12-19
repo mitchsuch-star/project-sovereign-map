@@ -23,6 +23,7 @@ import pytest
 
 from backend.commands import take_back as TB
 from backend.game_logic import threats, today
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -39,7 +40,7 @@ def _quiet():
 
 
 def _src(name: str) -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def _func(source: str, name: str) -> str:

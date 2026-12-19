@@ -32,6 +32,7 @@ from backend.game_logic.diplomacy import (
 )
 from backend.game_logic.dispatch import _build_peace_settlement_section
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -427,9 +428,9 @@ class TestCommandResponses:
         assert 'proposal_result["peace_ratification_summary"] = summary' in source
 
     def test_godot_terminal_renders_peace_summary_response(self):
-        source = Path(
+        source = read_gd(Path(
             "godot-client/project-sovereign/scripts/main.gd",
-        ).read_text(encoding="utf-8")
+        ), encoding="utf-8")
 
         assert 'response.has("peace_ratification_summary")' in source
         assert "func _display_peace_ratification_summary" in source
@@ -562,7 +563,7 @@ class TestDispatchSettlement:
 
     def test_godot_dispatch_surfaces_render_peace_settlements(self):
         root = Path("godot-client/project-sovereign/scripts")
-        main_source = (root / "main.gd").read_text(encoding="utf-8")
+        main_source = read_gd(root / "main.gd", encoding="utf-8")
         dispatch_source = (root / "dispatch_view.gd").read_text(encoding="utf-8")
 
         for source in (main_source, dispatch_source):

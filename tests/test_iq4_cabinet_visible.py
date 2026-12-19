@@ -35,6 +35,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 with contextlib.redirect_stdout(io.StringIO()):
     import backend.main as M
@@ -263,7 +264,7 @@ def _walk_numbers(value, path="$"):
 
 def _gd_func(path, name):
     """A GDScript function body, scoped to that function."""
-    src = path.read_text(encoding="utf-8")
+    src = read_gd(path, encoding="utf-8")
     m = re.search(r"^func " + re.escape(name) + r"\(.*?(?=^func |\Z)", src, re.S | re.M)
     assert m, f"func {name} not found in {path.name}"
     return m.group(0)
@@ -1389,7 +1390,7 @@ def _help_block(client):
 
 
 def _family_keywords():
-    gd = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+    gd = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
     m = re.search(r"const\s+DIPLO_FAMILY_KEYWORDS\s*=\s*\[(.*?)\n\]", gd, re.S)
     assert m, "DIPLO_FAMILY_KEYWORDS not found in main.gd"
     words = re.findall(r'"([^"]*)"', m.group(1))

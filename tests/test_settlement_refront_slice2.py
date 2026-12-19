@@ -40,6 +40,7 @@ from backend.models.world_state import WorldState
 from tests.helpers.full_europe_settlement_fixtures import (
     make_synthetic_war_instance,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _SCORER_PATH = "backend.game_logic.settlement_scoring.calculate_common_peace_acceptance"
 
@@ -592,7 +593,7 @@ def test_godot_popup_renders_tier2_dial_coverage_and_delta_controls():
     assert "delta_display" in popup
     assert "targeted_posture_advisory" in popup
 
-    main_gd = (scripts / "main.gd").read_text(encoding="utf-8")
+    main_gd = read_gd(scripts / "main.gd", encoding="utf-8")
     # The structured `action_params` route exists for per-row affordances.
     assert "send_dialogue_response_with_params" in main_gd
     for verb in (

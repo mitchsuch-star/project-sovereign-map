@@ -33,6 +33,7 @@ import subprocess
 import sys
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -52,7 +53,7 @@ WAR_NEEDLES_S15 = ["Settlement Tier"] + WAR_NEEDLES[1:]
 
 
 def _read(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(src: str, name: str) -> str:

@@ -28,6 +28,7 @@ import pytest
 
 from backend.commands import take_back as TB
 from backend.game_logic import counsel as CO
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 CLIENT = REPO / "godot-client" / "project-sovereign"
@@ -36,7 +37,7 @@ SCENES = CLIENT / "scenes"
 
 
 def _src(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(source: str, name: str) -> str:

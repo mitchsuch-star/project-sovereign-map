@@ -35,6 +35,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _PROJECT = _REPO / "godot-client" / "project-sovereign"
@@ -94,8 +95,8 @@ class TestEveryScrollKeepsItsGutter:
     def test_every_scripted_scroll_reserves_its_bar(self):
         made = 0
         loose = []
-        for script in sorted((_PROJECT / "scripts").glob("*.gd")):
-            src = script.read_text(encoding="utf-8")
+        for script in sorted(gd_files(_PROJECT / "scripts")):
+            src = read_gd(script, encoding="utf-8")
             for m in re.finditer(r"^\s*(?:var\s+)?([A-Za-z_][A-Za-z_0-9]*)\s*:?=\s*ScrollContainer\.new\(\)",
                                  src, re.M):
                 made += 1

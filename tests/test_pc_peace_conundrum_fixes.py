@@ -29,6 +29,7 @@ import pytest
 
 from backend.game_logic import diplomacy as D
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -165,8 +166,8 @@ class TestPCF1:
         assert congress._lever_verdict(w, "Austria", "OPEN_BORDERS").clause != "paradox"
 
     def test_no_client_copy_hardcodes_the_refusal(self):
-        for path in SCRIPTS.glob("*.gd"):
-            src = path.read_text(encoding="utf-8")
+        for path in gd_files(SCRIPTS):
+            src = read_gd(path, encoding="utf-8")
             assert "an ally's war" not in src, path.name
             assert "diplomatic contradiction" not in src, path.name
             assert "would break her war" not in src, path.name

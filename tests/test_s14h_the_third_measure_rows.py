@@ -42,6 +42,7 @@ from backend.models.world_state import (
 )
 import math
 import sys
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -2733,7 +2734,7 @@ def _r6_quiet():
 
 
 def _r6_src(name: str) -> str:
-    return (_R6_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R6_SCRIPTS / name, encoding="utf-8")
 
 
 def _r6_func(src: str, name: str) -> str:
@@ -2992,8 +2993,8 @@ class TestS14G6:
         """The lock is worded ONCE (`Utils.cabinet_shut_line`); no other script
         spells it."""
         fragment = "stays shut until it is answered"
-        spellings = [p.name for p in sorted(_R6_SCRIPTS.glob("*.gd"))
-                     if fragment in p.read_text(encoding="utf-8")]
+        spellings = [p.name for p in sorted(gd_files(_R6_SCRIPTS))
+                     if fragment in read_gd(p, encoding="utf-8")]
         assert spellings == ["utils.gd"], spellings
         body = _r6_func(_r6_src("utils.gd"), "cabinet_shut_line")
         assert f'return "{_R6_SHUT}"' in body
@@ -7251,7 +7252,7 @@ def _r13_alarm_text(world) -> str:
 
 
 def _r13_gd(name: str) -> str:
-    return (_R13_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R13_SCRIPTS / name, encoding="utf-8")
 
 
 def _r13_func(src: str, name: str) -> str:
@@ -10179,7 +10180,7 @@ _R15_SCRIPTS = (Path(__file__).resolve().parents[1] / "godot-client"
 
 
 def _r15_src(name: str) -> str:
-    return (_R15_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R15_SCRIPTS / name, encoding="utf-8")
 
 
 def _r15_func(src: str, name: str) -> str:
@@ -10357,12 +10358,12 @@ class TestS14GX66:
     height, not the width); the label layer takes its rect to dodge."""
 
     def test_only_the_region_panel_reads_the_windows_top(self):
-        scripts = sorted(_R15_SCRIPTS.glob("*.gd"))
+        scripts = sorted(gd_files(_R15_SCRIPTS))
         readers = []
         for path in scripts:
             if path.name == "main.gd":
                 continue
-            code = [line for line in path.read_text(encoding="utf-8").splitlines()
+            code = [line for line in read_gd(path, encoding="utf-8").splitlines()
                     if not line.strip().startswith("#")]
             if any(re.search(r"BottomLeftUI|bottom_left_ui", line) for line in code):
                 readers.append(path.name)
@@ -10384,8 +10385,8 @@ class TestS14GX66:
 
     def test_the_panel_has_one_door(self):
         hits = []
-        for path in sorted(_R15_SCRIPTS.glob("*.gd")):
-            for line in path.read_text(encoding="utf-8").splitlines():
+        for path in sorted(gd_files(_R15_SCRIPTS)):
+            for line in read_gd(path, encoding="utf-8").splitlines():
                 stripped = line.strip()
                 if stripped.startswith("#") or stripped.startswith("func "):
                     continue
@@ -10455,7 +10456,7 @@ def _r16_quiet():
 
 
 def _r16_gd(name: str) -> str:
-    return (_R16_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R16_SCRIPTS / name, encoding="utf-8")
 
 
 def _r16_func(src: str, name: str) -> str:
@@ -10785,8 +10786,8 @@ class TestS14G16TheHints:
         """The class, across the Godot scripts: no 'press <letter> to close /
         reread' survives."""
         pattern = re.compile(r"[Pp]ress \[?b?\]?([TGDLRN])\b(?:\[/b\])? to (?:close|reread|open)")
-        for path in sorted(_R16_SCRIPTS.glob("*.gd")):
-            text = path.read_text(encoding="utf-8")
+        for path in sorted(gd_files(_R16_SCRIPTS)):
+            text = read_gd(path, encoding="utf-8")
             assert not pattern.search(text), path.name
 
 
@@ -11023,8 +11024,8 @@ class TestS14GX74:
         """The census: a new Esc handler fails here until it is classified as a
         tail road (and pinned above) or as one that never returns the caret."""
         found = set()
-        for path in sorted(_R16_SCRIPTS.glob("*.gd")):
-            text = path.read_text(encoding="utf-8")
+        for path in sorted(gd_files(_R16_SCRIPTS)):
+            text = read_gd(path, encoding="utf-8")
             if "ui_cancel" in text or "KEY_ESCAPE" in text:
                 found.add(path.name)
         classified = set(self.TAIL_ROADS) | set(self.OTHER_ESC_SCRIPTS)
@@ -13157,11 +13158,11 @@ class TestS14G22:
     def test_only_the_cabinet_sets_the_share(self):
         """Every other centred modal keeps its authored rect on a wide screen:
         no script but the wizard sets the meta, and `utils.gd` is its one reader."""
-        users = sorted(p.name for p in _R22_SCRIPTS.glob("*.gd")
-                       if "clamp_ceiling_fraction" in p.read_text(encoding="utf-8"))
+        users = sorted(p.name for p in gd_files(_R22_SCRIPTS)
+                       if "clamp_ceiling_fraction" in read_gd(p, encoding="utf-8"))
         assert users == ["diplomacy_wizard.gd", "utils.gd"]
-        sets = [p.name for p in _R22_SCRIPTS.glob("*.gd")
-                if 'set_meta("clamp_ceiling_fraction"' in p.read_text(encoding="utf-8")]
+        sets = [p.name for p in gd_files(_R22_SCRIPTS)
+                if 'set_meta("clamp_ceiling_fraction"' in read_gd(p, encoding="utf-8")]
         assert sets == ["diplomacy_wizard.gd"]
 
     def test_the_court_list_leads_with_your_courts_above_the_groups(self):
@@ -14910,7 +14911,7 @@ class TestS14G27:
                 {"nations": {}, "total_actions": 0}, world) is None
 
     def test_main_gd_prints_the_line_instead_of_raising_the_box(self):
-        src = _R27_MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(_R27_MAIN_GD, encoding="utf-8")
         body = src[src.index('		if response.has("enemy_phase"):'):]
         quiet_at = body.index("_enemy_phase_is_quiet_fog(response.enemy_phase)")
         close_at = body.index("top_bar.close_all_screens()")
@@ -14927,7 +14928,7 @@ class TestS14G27:
         assert "\n\t\t\t\treturn" in arm, "the quiet arm returns: the tail is the dismissal's"
 
     def test_the_predicate_reads_fog_only_war_courts_and_victory(self):
-        src = _R27_MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(_R27_MAIN_GD, encoding="utf-8")
         fn = _r27_fn_body(src, "_enemy_phase_is_quiet_fog")
         assert 'phase.get("fog_only", false)' in fn
         assert 'phase.has("enemy_victory")' in fn
@@ -14935,7 +14936,7 @@ class TestS14G27:
         assert "war_courts.is_empty()" in fn
 
     def test_the_printed_line_is_the_one_the_box_would_carry(self):
-        src = _R27_MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(_R27_MAIN_GD, encoding="utf-8")
         fn = _r27_fn_body(src, "_print_quiet_fog_lines")
         assert 'phase.get("fog_hidden_summary", [])' in fn
         assert "add_output(" in fn and "Utils.COLOR_INFO" in fn
@@ -19341,7 +19342,7 @@ def _r35_order(world, name: str, kind: str = "MOVE_TO", target: str = "Paris"):
 
 
 def _r35_src(name: str) -> str:
-    return (_R35_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R35_SCRIPTS / name, encoding="utf-8")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -20322,7 +20323,7 @@ def _r36_quiet():
 
 
 def _r36_gd(name: str) -> str:
-    return (_R36_SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(_R36_SCRIPTS / name, encoding="utf-8")
 
 
 def _r36_tool(name: str) -> str:
@@ -20864,8 +20865,8 @@ class TestS14GX78:
 
     def test_no_godot_string_names_a_key_in_brackets(self):
         bad = []
-        for path in sorted(_R36_SCRIPTS.glob("*.gd")):
-            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for path in sorted(gd_files(_R36_SCRIPTS)):
+            for lineno, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
                 stripped = line.strip()
                 if stripped.startswith("#") or '"""' in line or '"' not in line:
                     continue
@@ -21545,14 +21546,14 @@ class TestS14GX77:
     def test_no_script_and_no_backend_string_keeps_the_bare_then_form(self):
         bare = re.compile(r"[A-Za-z]\s\((?:[TGDLRN]), then \d\)")
         bad = []
-        for path in sorted(_R37_SCRIPTS.glob("*.gd")):
-            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for path in sorted(gd_files(_R37_SCRIPTS)):
+            for lineno, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
                 if line.strip().startswith("#"):
                     continue
                 if bare.search(line):
                     bad.append((path.name, lineno))
         for path in sorted((_R37_ROOT / "backend").rglob("*.py")):
-            text = path.read_text(encoding="utf-8")
+            text = read_gd(path, encoding="utf-8")
             for m in re.finditer(r"""["'][^"'\n]*[A-Za-z]\s\((?:[TGDLRN]), then \d\)[^"'\n]*["']""", text):
                 bad.append((path.name, m.group(0)[:60]))
         assert bad == [], bad

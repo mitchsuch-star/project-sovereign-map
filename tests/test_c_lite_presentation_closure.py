@@ -17,6 +17,7 @@ from backend.game_logic.diplomatic_templates import (
     resolve_named_diplomat,
 )
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _world() -> WorldState:
@@ -194,9 +195,7 @@ def test_godot_sources_wire_review_target_and_commitments_antispam():
         root / "godot-client" / "project-sovereign" / "scripts"
         / "diplomatic_ledger.gd"
     ).read_text(encoding="utf-8")
-    main = (
-        root / "godot-client" / "project-sovereign" / "scripts" / "main.gd"
-    ).read_text(encoding="utf-8")
+    main = read_gd(root / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
     top_bar = (
         root / "godot-client" / "project-sovereign" / "scripts" / "top_bar.gd"
     ).read_text(encoding="utf-8")

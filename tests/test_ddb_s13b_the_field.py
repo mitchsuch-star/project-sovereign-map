@@ -41,6 +41,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -71,7 +72,7 @@ def _post(c, path: str, body: dict) -> dict:
 
 
 def _src(name: str) -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def _combat():

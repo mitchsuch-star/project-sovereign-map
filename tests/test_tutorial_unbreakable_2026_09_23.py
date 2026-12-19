@@ -39,6 +39,7 @@ from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = REPO / "godot-client" / "project-sovereign"
@@ -579,7 +580,7 @@ class TestTheTableAndItsMirrors:
         assert "signal open_cabinet(nation: String)" in src
 
     def test_main_gd_wires_the_door_and_notes_every_send(self):
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         assert "tutorial_overlay.open_cabinet.connect(_on_tutorial_open_cabinet)" in src
         handler = src[src.index("func _on_tutorial_open_cabinet"):]
         handler = handler[:handler.index("\nfunc ")]

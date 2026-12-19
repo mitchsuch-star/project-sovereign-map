@@ -64,6 +64,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GD_DIR = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -95,7 +96,7 @@ _SRC_CACHE: Dict[str, str] = {}
 
 def gd_source(file: str) -> str:
     if file not in _SRC_CACHE:
-        _SRC_CACHE[file] = (GD_DIR / file).read_text(encoding="utf-8")
+        _SRC_CACHE[file] = read_gd(GD_DIR / file, encoding="utf-8")
     return _SRC_CACHE[file]
 
 

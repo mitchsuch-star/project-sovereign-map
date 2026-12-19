@@ -25,6 +25,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CLIENT = REPO_ROOT / "godot-client" / "project-sovereign"
@@ -34,7 +35,7 @@ MAPS = CLIENT / "assets" / "maps"
 
 
 def _read(path) -> str:
-    return Path(path).read_text(encoding="utf-8")
+    return read_gd(Path(path), encoding="utf-8")
 
 
 def _code_only(text: str) -> str:
@@ -130,7 +131,7 @@ class TestFA82TheSchoolCanBeChosenAgain:
         assert "UiSettings.set_tutorial_done(false)" in arm.split("\n\n", 1)[0]
 
     def test_the_school_choice_is_the_only_writer_of_false(self):
-        writers = sorted(p.name for p in SCRIPTS.glob("*.gd")
+        writers = sorted(p.name for p in gd_files(SCRIPTS)
                          if "set_tutorial_done(false)" in _read(p))
         assert writers == ["main_menu.gd"], writers
 
@@ -175,7 +176,7 @@ class TestFA94EscapeDismissesOnlyWhatIsReadAndDismiss:
         # Proclamation's shape; on the Fall it is a DECISION between two roads
         # out of the campaign and returns null, so no reflex keypress takes
         # either. The second half pins that split.
-        overriders = sorted(p.name for p in SCRIPTS.glob("*.gd")
+        overriders = sorted(p.name for p in gd_files(SCRIPTS)
                             if "func esc_control()" in _read(p))
         assert overriders == ["campaign_end.gd", "popup_base.gd", "proclamation_popup.gd"], overriders
         body = _func_body(_read(SCRIPTS / "proclamation_popup.gd"), "func esc_control()")

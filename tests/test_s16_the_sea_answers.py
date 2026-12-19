@@ -46,6 +46,7 @@ from backend.commands.parser import CommandParser
 from backend.game_logic import naval, seas
 from backend.game_logic.diplomacy import set_diplomatic_state
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO = os.path.join("godot-client", "project-sovereign", "assets", "maps", "europe_1805.json")
 _ROOT = Path(__file__).resolve().parents[1]
@@ -520,7 +521,7 @@ class TestEverySurfaceSaysIt:
         behaviour is pressed in the real client at 800 x 450:
         `test_dd_b_the_client_hands.py::TestRowS16TheMapsKeyOnASmallScreen`."""
         key = (_CLIENT / "scripts" / "map_key.gd").read_text(encoding="utf-8")
-        main = (_CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(_CLIENT / "scripts" / "main.gd", encoding="utf-8")
         assert "func fit(room_width: float = 0.0, room_height: float = 0.0) -> void:" in key
         assert "\t_seat_body(room_height)\n\treset_size()\n" in key, "the body is seated before the panel is sized"
         assert "\t_scroll.add_child(_columns_box)\n" in key, "the columns stand inside the scroll"

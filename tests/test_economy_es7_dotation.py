@@ -50,6 +50,7 @@ from backend.game_logic.dotation import (
 from backend.game_logic.ledger import _build_economy
 from backend.models.marshal import Marshal
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (
@@ -695,8 +696,8 @@ class TestThreading:
         assert turn_end["dotation_skim"] > 0
 
     def test_main_gd_renders_dotation_banner(self):
-        src = (REPO / "godot-client" / "project-sovereign" / "scripts"
-               / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts"
+               / "main.gd", encoding="utf-8")
         assert '"dotation_skim"' in src
 
     def test_marshal_overview_card_carries_estates(self, world):

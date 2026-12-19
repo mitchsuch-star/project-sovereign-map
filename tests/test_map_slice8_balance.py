@@ -34,6 +34,7 @@ import pytest
 from backend.commands.executor import CommandExecutor
 from backend.game_logic.turn_manager import TurnManager
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO_PATH = (
     Path(__file__).resolve().parents[1] / "godot-client" / "project-sovereign"
@@ -333,7 +334,7 @@ def test_def13_ui_scale_mechanism_landed():
 
     # The terminal resize mechanism + the global scale wiring (the Text Size
     # buttons step content_scale_factor through _apply_ui_scale).
-    main_gd = (root / "scripts" / "main.gd").read_text(encoding="utf-8")
+    main_gd = read_gd(root / "scripts" / "main.gd", encoding="utf-8")
     for token in (
         "content_scale_factor",
         "_apply_terminal_size",

@@ -51,6 +51,7 @@ from backend.notifications import (
     NOTIFICATION_CAP, NotificationCollector, NotificationPriority,
     create_notification,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,8 +61,7 @@ SCENARIO = os.path.join(REPO_ROOT, "godot-client", "project-sovereign",
 
 
 def _read(name):
-    with open(os.path.join(SCRIPTS, name), encoding="utf-8") as fh:
-        return fh.read()
+    return read_gd(os.path.join(SCRIPTS, name), encoding="utf-8")
 
 
 def _live(name):

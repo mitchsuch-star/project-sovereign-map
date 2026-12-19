@@ -20,6 +20,7 @@ import pytest
 from backend.game_logic import coalition as CO
 from backend.game_logic import fear as F
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SCENARIO = os.path.join("godot-client", "project-sovereign", "assets", "maps", "europe_1805.json")
@@ -533,7 +534,7 @@ class TestTheSurfaces:
         card = (CLIENT / "scripts" / "order_confirm_card.gd").read_text(encoding="utf-8")
         assert "func _erase_lines(q: Dictionary)" in card and '"peace:" + court' in card
         assert "signal peace_requested(nation: String)" in card
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         assert "order_card.peace_requested.connect(_on_order_card_peace)" in main
         assert '"fear": "Who fears you"' in main
 
@@ -654,7 +655,7 @@ class TestTheShippedApp:
 
     def test_the_province_window_draws_it_with_the_peace_button(self):
         panel = (CLIENT / "scripts" / "region_panel.gd").read_text(encoding="utf-8")
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         assert "static func erase_lines(erase) -> String:" in panel
         assert 'out = erase_lines(_quotes.get("erase", null)) + out' in panel
         assert 'meta_str.begins_with("peace:")' in panel and "peace_requested.emit(peace_court)" in panel

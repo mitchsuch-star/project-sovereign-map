@@ -31,6 +31,7 @@ from backend.game_logic.commitments_routing import (
 )
 from backend.models.world_state import WorldState
 from backend.modding.validator import validate_scenario
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 class TestCommitmentsRoutingIsTheOnlyFormatter:
@@ -262,9 +263,8 @@ class TestTurnEndEventCarriesAllBannerComponents:
     def test_main_gd_renders_the_new_keys(self):
         from pathlib import Path
 
-        gd = (Path(__file__).resolve().parents[1] / "godot-client"
-              / "project-sovereign" / "scripts" / "main.gd").read_text(
-                  encoding="utf-8")
+        gd = read_gd(Path(__file__).resolve().parents[1] / "godot-client"
+              / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         assert 'event.get("materiel", 0)' in gd
         assert 'event.get("infrastructure", 0)' in gd
 

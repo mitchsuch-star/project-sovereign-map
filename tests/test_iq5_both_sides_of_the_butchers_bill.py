@@ -69,6 +69,7 @@ from backend.commands.executor import CommandExecutor
 from backend.game_logic import dispatch as D
 from backend.game_logic import jealousy as J
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = next(p for p in (Path(__file__).resolve().parents[1], Path.cwd())
             if (p / "backend").is_dir())
@@ -1256,7 +1257,7 @@ def _gd_code(src: str, func: str) -> str:
 
 
 def _body(file: str, func: str) -> str:
-    return _gd_code((GD / file).read_text(encoding="utf-8"), func)
+    return _gd_code(read_gd(GD / file, encoding="utf-8"), func)
 
 
 def _markers(code: str) -> list:
@@ -1414,7 +1415,8 @@ class TestTheDioramaDrawsTheCaption:
 # ═══════════════════════════════════════════════════════════════════════
 
 _CAMEL = re.compile(r"[a-z][A-Z]")
-_GD_TEXT = lambda f: (GD / f).read_text(encoding="utf-8")  # noqa: E731
+# CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+_GD_TEXT = lambda f: read_gd(GD / f, encoding="utf-8")  # noqa: E731
 
 
 def _staged_battle(placements, attacker, target, seed=3, trusts=None, lead=None,

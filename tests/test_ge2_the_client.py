@@ -35,6 +35,7 @@ from backend import save_manager as SM
 from backend.game_logic import fall, game_end, ledger
 from backend.models.world_state import WorldState
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -55,7 +56,8 @@ def _quiet():
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+    return read_gd(path, encoding="utf-8")
 
 
 def _gd(name: str) -> str:

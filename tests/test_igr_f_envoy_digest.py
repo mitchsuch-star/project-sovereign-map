@@ -49,6 +49,7 @@ from backend.game_logic.envoy_digest import (
 )
 from backend.models.dialogue_manager import DialogueManager
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 # ════════════════════════════════════════════════════════════════
@@ -931,7 +932,7 @@ def _gd(name):
 
     root = Path(__file__).resolve().parents[1]
     path = (root / "godot-client" / "project-sovereign" / "scripts" / name)
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 class TestClientContract:

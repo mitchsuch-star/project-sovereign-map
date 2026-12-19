@@ -40,6 +40,7 @@ import backend.main as M
 from backend.commands.parser import CommandParser
 from backend.game_logic import dotation as D
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = str(ROOT / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -676,7 +677,7 @@ class TestTheReviewRound:
 
     # ── the client arms (text pins — no engine here; the harness boots it) ─
     def test_the_client_arms_stash_and_use_the_shared_tail(self):
-        gd = (ROOT / "godot-client" / "project-sovereign" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        gd = read_gd(ROOT / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         # no arm draws the redemption dialog straight over whatever the dispatch raised
         assert "_show_pending_dispatch()\n\t\t\t_show_redemption_dialog(" not in gd
         # four writers: PT-B1's `_stash_redemption`, the two end-turn arms and

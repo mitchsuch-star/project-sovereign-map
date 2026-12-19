@@ -742,6 +742,7 @@ class TestTheGroupsOrders:
 # ═══════════════════ the client's ONE table (IC-V4) ═════════════════════════
 
 import re  # noqa: E402
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 _ROW_RE = re.compile(
@@ -750,7 +751,7 @@ _ROW_RE = re.compile(
 
 
 def _src(name: str) -> str:
-    return (SCRIPTS / name).read_text(encoding="utf-8").replace("\r\n", "\n")
+    return read_gd(SCRIPTS / name, encoding="utf-8").replace("\r\n", "\n")
 
 
 def _func(source: str, name: str) -> str:

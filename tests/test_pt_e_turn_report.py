@@ -34,6 +34,7 @@ from backend.game_logic.dispatch import (
 )
 
 from tests.conftest import WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -103,12 +104,12 @@ class TestTheTerminalShowsDiplomacy:
     def test_main_gd_renders_diplomatic_events(self):
         """`main.gd` had ZERO references to the key; the block lived only
         on the re-read screen."""
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert 'data.get("diplomatic_events"' in src
         assert "DIPLOMATIC EVENTS" in src
 
     def test_it_keeps_the_priority_colouring_the_other_surface_uses(self):
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         block = main.split("═══ DIPLOMATIC EVENTS ═══")[1].split(
             "Peace Deals BPH-D")[0]
         for arm in ('"HIGH"', '"MEDIUM"', '"LOW"'):

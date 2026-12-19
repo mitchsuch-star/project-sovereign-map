@@ -39,6 +39,7 @@ from backend.game_logic.dispatch import (
 )
 from backend.models.intel import FULL, PARTIAL, UNKNOWN
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 EUROPE = "godot-client/project-sovereign/assets/maps/europe_1805.json"
 
@@ -871,10 +872,10 @@ class TestTheDeskMayBeAddressed:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = os.path.join(root, "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        with open(path, encoding="utf-8") as handle:
-            src = handle.read()
-        helper = src[src.index("func _strip_desk_address("):]
-        helper = helper[:helper.index("\n\n\nfunc ")]
+        src = read_gd(path, encoding="utf-8")
+        # CODE-6 (December 18, 2026): the helper's neighbours changed with the split, so the "\n\n\nfunc " cut ran on into other functions; read exactly this one
+        from tests._godot_scenes import func_body
+        helper = func_body(src, "_strip_desk_address")
         listed = re.search(r"for\s+\w+\s+in\s+\[([^\]]*)\]", helper)
         assert listed, "the client address vocabulary changed shape"
         client = sorted(re.findall(r'"([^"]+)"', listed.group(1)))

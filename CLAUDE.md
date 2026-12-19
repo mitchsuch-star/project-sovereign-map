@@ -33,12 +33,12 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 > its plans are `docs/CODE_HEALTH_PLAN.md` and `docs/UX_UI_REVIEW_PLAN.md`.
 > **`docs/STATUS.md` ▶ NEXT UP says what is next, what landed last and what the
 > user owes — read it first, every session.** S14b–S14k (§152–§160); RE ✅ Nov 2; AU ✅ Nov 3–6;
-> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–5, B1–6, S16 ✅ Nov 25–Dec 16 (§239–§251); then the main.gd split, FUN-6, TU, H**.
+> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–5, B1–6, S16 ✅ Nov 25–Dec 16 (§239–§251); CODE-6 ✅ Dec 18 (§252); then FUN-6, TU, H**.
 
-**▶ LIVE STATE (Dec 16, 2026).** Last three rows:
+**▶ LIVE STATE (Dec 18, 2026).** Last three rows:
+- **CODE-6 (Dec 18) — the main.gd split, a chain of nine (§252)**.
 - **Row FUN S16 (Dec 16) — the typed line answers; ship buttons (§251)**.
 - **Row FUN FUN-5 (Dec 12) — the sea made plain (§250)**.
-- **Row FUN FUN-4 (Dec 8) — the turn diet (§249)**.
 
 **Open with the user:** the certificate (a purchase).
 
@@ -140,21 +140,21 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 | `map.gd` | The Europe GAME map (Slice 7 rewrite): game glue on the chain `map_renderer_base.gd` → `europe_map.gd` → `map.gd`; name-keyed `/map_topology` handoff, Utils colors |
 | `europe_map.gd` / `europe_map_smoke.gd` | Shared Europe renderer (asset paths, Region_NNN→name re-key, registry anchors) / the smoke-scene subclass (seed + owner-cycle demo) |
 | `map_label_layer.gd` | Screen-space zoom-LOD map labels (nation/province tiers, occupied-rect avoidance) |
-| `main.gd` | Terminal UI, response handling |
-| `pause_menu.gd` | Pause menu overlay (Phase 6.5) |
-| `campaign_log.gd` | Campaign log overlay (Phase 6.5), CanvasLayer 50 |
-| `notification_bar.gd` | Notification bar (Phase 6.5), reparented into top bar |
-| `top_bar.gd` | Top bar controller (Session A): screen management, hotkeys, notifications, turn counter |
-| `dispatch_view.gd` | Dispatch re-read screen (Session A): CanvasLayer 50, BBCode rendering |
-| `strategic_ledger.gd` | Strategic Ledger screen (Session B): CanvasLayer 50, 6 sub-tabs, number key switching, Orders tab cancel buttons |
+| `main.gd` | Terminal UI, response handling; tops a chain of 8 `main_*.gd` layers (§252) |
+| `pause_menu.gd` | Pause menu overlay |
+| `campaign_log.gd` | Campaign log overlay, CanvasLayer 50 |
+| `notification_bar.gd` | Notification bar, reparented into top bar |
+| `top_bar.gd` | Top bar controller: screen management, hotkeys, notifications, turn counter |
+| `dispatch_view.gd` | Dispatch re-read screen: CanvasLayer 50, BBCode rendering |
+| `strategic_ledger.gd` | Strategic Ledger screen: CanvasLayer 50, 6 sub-tabs, number key switching, Orders tab cancel buttons |
 | `marshal_management.gd` | Marshal Management screen: CanvasLayer 50, card-based marshal view, G key toggle |
-| `diplomatic_ledger.gd` | Diplomatic Ledger screen (Session 8B): CanvasLayer 50, 4 sub-tabs (Nations/Treaties/Balance of Europe/Talleyrand), D key toggle |
+| `diplomatic_ledger.gd` | Diplomatic Ledger screen: CanvasLayer 50, 4 sub-tabs (Nations/Treaties/Balance of Europe/Talleyrand), D key toggle |
 | `*_popup.gd` (7 files) | Modal popups: coalition_declaration, incoming_proposal, talleyrand_objection, sabotage_discovery, talleyrand_redemption, vassal_rebellion, alliance_paradox. CanvasLayer 100-119 |
 | `mailbox_panel.gd` | Browsable mailbox inbox: CanvasLayer 119, click-to-activate rows |
 | `war_status_panel.gd` | War Status HUD (CanvasLayer 25) + `war_detail_popup.gd` (CanvasLayer 30) |
 | `battle_diorama.gd`, `battle_acts.gd`, `diorama_plinth.gd`, `battle_field.gd`, `battle_field_host.gd`, `battle_hand.gd` | Battle tableau; row BA's acts, plinths; the field, card |
 | `region_panel.gd` | Region Action Panel (UI-6, CanvasLayer 26): map province click → fog-honest info + typed-command chips (recruit/build/repair/negotiate/marshal orders) |
-| `diplomacy_wizard.gd` | Diplomacy Button wizard (Session B): F1 hotkey, 2-step nation→action flow, own HTTPRequest, command handoff, `open_for_nation()` for war panel handoff |
+| `diplomacy_wizard.gd` | Diplomacy Button wizard: F1 hotkey, 2-step nation→action flow, own HTTPRequest, command handoff, `open_for_nation()` for war panel handoff |
 | UI-5 kit: `audio_manager` `keys` `toast_layer` `busy_chip` `illustrations` `codex_view` `save_dialog` | sound, keys (`Keys.canonical`), toasts, pictures, help, saves (`MUSIC_SOUND_SPEC.md` §6) |
 
 ---

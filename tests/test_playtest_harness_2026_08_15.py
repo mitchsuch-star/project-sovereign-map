@@ -21,6 +21,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "godot-client" / "project-sovereign" / "scripts"
@@ -29,7 +30,7 @@ FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "playtest_saves"
 
 
 def _read(path):
-    return path.read_text(encoding="utf-8", errors="replace")
+    return read_gd(path, encoding="utf-8", errors="replace")
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -53,7 +54,7 @@ class TestPortOverride:
         # collision class the CA9 audit had to skip its visual half for.
         offenders = []
         for directory in (SCRIPTS_DIR, SCENES_DIR):
-            for path in directory.glob("*.gd"):
+            for path in gd_files(directory):
                 if path.name == "utils.gd":
                     continue
                 if "http://127.0.0.1:" in _read(path):

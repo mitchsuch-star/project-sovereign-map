@@ -22,6 +22,7 @@ import pytest
 
 from backend.game_logic import goal_ladder as GL
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SCENARIO = os.path.join("godot-client", "project-sovereign", "assets", "maps", "europe_1805.json")
@@ -656,7 +657,7 @@ class TestTheBackfill:
 class TestTheClient:
 
     def _read(self, name):
-        return (CLIENT / "scripts" / name).read_text(encoding="utf-8")
+        return read_gd(CLIENT / "scripts" / name, encoding="utf-8")
 
     def test_the_desk_card_draws_the_two_lines(self):
         text = self._read("desk_lines.gd")
@@ -786,7 +787,7 @@ class TestTheHooksRow:
         defiance, refusal and failure arms too, which print their own words and
         never reach `_display_result`. The driven pin is
         `TestRowIC13AnArmysTaskSpeaks`, which holds on both roads now."""
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         before = main.split("func _say_the_group_before_its_question", 1)[1].split("\nfunc ", 1)[0]
         assert before.index("_show_action_cost(info)") < before.index("_say_reply_voices(response)")
         answer = main.split("func _on_objection_response", 1)[1].split("\nfunc ", 1)[0]

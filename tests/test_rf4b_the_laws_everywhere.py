@@ -32,6 +32,7 @@ import backend.main as M
 from backend.game_logic import dispatch as D
 from backend.game_logic import reforms as R
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "godot-client" / "project-sovereign" / "scripts"
@@ -95,7 +96,7 @@ def chest(world, gold):
 
 
 def _gd(name):
-    return (SCRIPTS / name).read_text(encoding="utf-8")
+    return read_gd(SCRIPTS / name, encoding="utf-8")
 
 
 def _func_body(src, name):

@@ -21,6 +21,7 @@ engine boot-smoke (0 ``SCRIPT ERROR``) is the manual per-session gate.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GODOT = REPO_ROOT / "godot-client" / "project-sovereign"
@@ -29,7 +30,7 @@ SCENES = GODOT / "scenes"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

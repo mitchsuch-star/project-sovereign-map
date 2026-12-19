@@ -48,6 +48,7 @@ import backend.main as M
 from backend.commands.parser import CommandParser
 from backend.game_logic import jealousy as J
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO = str(REPO / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -422,7 +423,7 @@ class TestThePetitionRidesTheEndTurn:
         its siblings, the raise in every control-return tail (a structural
         pin — the .gd seam cannot run here; the parse harness + boot smoke
         cover the file)."""
-        src = MAIN_GD.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD, encoding="utf-8")
         assert "var pending_petition_data" in src
         assert re.search(r"func _stash_petition\(response: Dictionary\) -> void:", src)
         assert re.search(r"func _show_pending_petition\(\) -> bool:", src)

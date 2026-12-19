@@ -36,6 +36,7 @@ import pytest
 from backend.game_logic.dispatch import _build_turn_limit_warning
 from backend.game_logic.turn_manager import TurnManager, get_defeat_imminent_state
 from backend.models.world_state import VICTORY_REGION_FRACTION, WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCENARIO_PATH = (
     Path(__file__).resolve().parents[1]
@@ -236,7 +237,7 @@ class TestSandboxDisplayReaders:
     def test_godot_turn_counter_gates_on_sentinel(self):
         """main.gd renders a bare turn number for the max_turns<=0 sentinel
         (never 'N/0' or a stale '61/60'). Source pin, PRE-EC .gd pattern."""
-        src = MAIN_GD_PATH.read_text(encoding="utf-8")
+        src = read_gd(MAIN_GD_PATH, encoding="utf-8")
         assert "if int(max_turns) <= 0:" in src
         assert "turn_value.text = str(int(current_turn))\n" in src
 

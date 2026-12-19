@@ -43,6 +43,8 @@ from backend.ai.clause_guards import (
     strip_deferred_clauses,
 )
 from backend.commands.parser import CommandParser
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+from tests._godot_scenes import func_body  # CODE-6 (December 18, 2026): a pin reads one function by its name
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -286,18 +288,17 @@ class TestTheClientGateSpeaksTheSameVocabulary:
 
         path = os.path.join(REPO_ROOT, "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        with open(path, encoding="utf-8") as handle:
-            src = handle.read()
-        body = src[src.index("func _is_end_turn_phrasing("):]
-        body = body[:body.index("func _execute_end_turn():")]
+        src = read_gd(path, encoding="utf-8")
+        # CODE-6 (December 18, 2026): _execute_end_turn no longer follows the gate on the chain; read the gate's own function
+        body = func_body(src, "_is_end_turn_phrasing")
         needles = re.findall(r'c\s*==\s*"([^"]+)"', body)
         assert needles, "the client gate changed shape — re-derive this pin"
 
         stripping = "_strip_desk_address(" in body
         addresses = []
         if stripping:
-            helper = src[src.index("func _strip_desk_address("):]
-            helper = helper[:helper.index("\n\n\nfunc ")]
+            # CODE-6 (December 18, 2026): the next function no longer stands two blank lines below it; read the helper's own function
+            helper = func_body(src, "_strip_desk_address")
             listed = re.search(r'for\s+\w+\s+in\s+\[([^\]]*)\]', helper)
             assert listed, ("the client's address vocabulary changed shape — "
                             "re-derive this pin")
@@ -326,10 +327,9 @@ class TestTheClientGateSpeaksTheSameVocabulary:
     def test_the_client_no_longer_uses_a_substring_test(self):
         path = os.path.join(REPO_ROOT, "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        with open(path, encoding="utf-8") as handle:
-            src = handle.read()
-        body = src[src.index("func _is_end_turn_phrasing("):]
-        body = body[:body.index("func _execute_end_turn():")]
+        src = read_gd(path, encoding="utf-8")
+        # CODE-6 (December 18, 2026): _execute_end_turn no longer follows the gate on the chain; read the gate's own function
+        body = func_body(src, "_is_end_turn_phrasing")
         assert 'c.find("end turn")' not in body
         assert 'c.find("next turn")' not in body
 
@@ -755,10 +755,9 @@ class TestTheGuardsAreIsolated:
 
         path = os.path.join(REPO_ROOT, "godot-client", "project-sovereign",
                             "scripts", "main.gd")
-        with open(path, encoding="utf-8") as handle:
-            src = handle.read()
-        body = src[src.index("func _is_end_turn_phrasing("):]
-        body = body[:body.index("func _execute_end_turn():")]
+        src = read_gd(path, encoding="utf-8")
+        # CODE-6 (December 18, 2026): _execute_end_turn no longer follows the gate on the chain; read the gate's own function
+        body = func_body(src, "_is_end_turn_phrasing")
         assert "c.substr(0, c.length() - 1)" in body, (
             "the client no longer strips trailing punctuation, so "
             "`next turn.` would not end the turn there while it does here")

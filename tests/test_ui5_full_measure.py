@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 CLIENT = REPO / "godot-client" / "project-sovereign"
@@ -26,7 +27,7 @@ RECORD = REPO / "docs" / "audits" / "audio_loudness_2026_11_12.json"
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _script(name: str) -> str:
@@ -359,7 +360,7 @@ class TestTheReadingsFixes:
         rx = re.compile(r"\b(str|int|float)\([^()]*\.get\([^()]*\)[^()]* or ")
         hits = []
         for folder in (SCRIPTS, CLIENT / "scenes"):
-            for path in sorted(folder.glob("*.gd")):
+            for path in sorted(gd_files(folder)):
                 for n, line in enumerate(_read(path).splitlines(), 1):
                     if rx.search(line) and not line.lstrip().startswith("#"):
                         hits.append(f"{path.name}:{n}")

@@ -18,13 +18,14 @@ from backend.game_logic import battle_telling as T
 from backend.game_logic import cabinet_rows as CR
 from backend.game_logic import mailbox_payloads as MP
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "godot-client" / "project-sovereign" / "scripts"
 
 
 def _src(path: pathlib.Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(source: str, name: str) -> str:
@@ -506,7 +507,7 @@ def _ap_tags() -> list:
     """Every string literal of the client that prints an "AP" price tag — comments and docstrings aside;
     Help's own entry ("Action points (AP)") and the panel's "AP = actions" are the words beside the key."""
     found = []
-    for path in sorted(SCRIPTS.glob("*.gd")) + sorted((SCRIPTS.parent / "scenes").glob("*.gd")):
+    for path in sorted(gd_files(SCRIPTS)) + sorted(gd_files(SCRIPTS.parent / "scenes")):
         if path.name == "codex_terms.gd":
             continue
         source = re.sub(r'"""(?:.|\n)*?"""', "", _src(path))

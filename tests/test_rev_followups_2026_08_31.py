@@ -32,10 +32,11 @@ from backend import save_manager
 from backend.commands.executor import CommandExecutor
 from backend.models.marshal import Marshal
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _read(path):
-    return io.open(path, encoding="utf-8").read()
+    return read_gd(path, encoding="utf-8")
 
 
 def _code_only(text: str) -> str:

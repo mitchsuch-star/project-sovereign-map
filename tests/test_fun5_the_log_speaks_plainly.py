@@ -27,6 +27,7 @@ import pytest
 
 from backend.game_logic.combat import CombatResolver
 from backend.models.marshal import Marshal, Stance
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
@@ -247,7 +248,7 @@ def _bracketed_words(path):
     stands, so a bracket opened in one literal and closed in the next is
     seen ("[" + str(n) + "/" + str(m) + " actions remaining]")."""
     found = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(read_gd(path, encoding="utf-8").splitlines(), 1):
         if not _PRINTS.search(line):
             continue
         lits = _LITERAL.findall(line)
@@ -285,7 +286,7 @@ def test_a_treaty_warning_s_weight_is_a_word():
 def _player_literals(rel_path: str) -> list[str]:
     """Every string a player can read in one backend file: its literals, not
     its docstrings (implicit concatenation is one literal once parsed)."""
-    tree = ast.parse((ROOT / rel_path).read_text(encoding="utf-8"))
+    tree = ast.parse(read_gd(ROOT / rel_path, encoding="utf-8"))
     parents = {}
     for node in ast.walk(tree):
         for child in ast.iter_child_nodes(node):
@@ -331,7 +332,7 @@ def test_a_question_s_log_line_says_it_waits_for_an_answer():
     """FUN5-42 (the FUN-5 press): "Murat awaits your orders!" printed under
     "Murat, attack Abdurrahman" while Berthier's question stood, and read as
     the order lost. The line now says the popup waits on an answer."""
-    src = (_CLIENT / "main.gd").read_text(encoding="utf-8")
+    src = read_gd(_CLIENT / "main.gd", encoding="utf-8")
     assert '" awaits your orders![/color]"' not in src
     assert 'marshal_name + " waits for your answer.[/color]"' in src
 
@@ -345,8 +346,8 @@ def _button_faces() -> set:
     """Every face a button is given: `text = "…"` in a scene, `.text = "…"`
     (or `"… (%d)"`) and the `const … := "…"` faces in the client's scripts."""
     faces = set()
-    for path in list(_SCENES.glob("*.tscn")) + list(_CLIENT.glob("*.gd")):
-        for line in path.read_text(encoding="utf-8").splitlines():
+    for path in list(_SCENES.glob("*.tscn")) + list(gd_files(_CLIENT)):
+        for line in read_gd(path, encoding="utf-8").splitlines():
             for m in re.finditer(r'(?:^text = |\.text = |^const [A-Z_]+ := )"([^"%]+)', line.strip()):
                 faces.add(m.group(1).strip())
     return faces
@@ -359,7 +360,7 @@ def test_every_button_the_log_names_in_bold_wears_that_face():
     "click/press [b]X[/b]" the command window prints names a key or a face
     some button wears — the sibling sweep of FUN5-43 and FUN5-44."""
     faces = _button_faces()
-    src = (_CLIENT / "main.gd").read_text(encoding="utf-8")
+    src = read_gd(_CLIENT / "main.gd", encoding="utf-8")
     named = re.findall(r"(?:[Cc]lick|[Pp]ress) \[b\]([^\[]+)\[/b\]", src)
     assert named, "the sweep found no bold-named button"
     for name in named:
@@ -389,7 +390,7 @@ def test_no_line_names_the_war_panels_button_by_its_old_face():
         said = "\n".join(_player_literals(rel))
         assert "Request Terms" not in said, rel
         assert "Ask what they want" in said, rel
-    client = (_CLIENT / "main.gd").read_text(encoding="utf-8")
+    client = read_gd(_CLIENT / "main.gd", encoding="utf-8")
     for line in client.splitlines():
         if "add_output(" in line:
             assert "Request Terms" not in line, line.strip()[:120]
@@ -399,7 +400,7 @@ def test_the_battle_report_spells_defence_one_way():
     """FUN5-15 (FUN4-60's walk): the enemy's-moves box printed "Defense:"
     under a log that prints "Defence:" for the same report. One spelling."""
     for name in ("enemy_phase_dialog.gd", "main.gd"):
-        src = (_CLIENT / name).read_text(encoding="utf-8")
+        src = read_gd(_CLIENT / name, encoding="utf-8")
         assert re.search(r'"\]\s+Defence: " \+ def_name', src), name
         assert not re.search(r'"\]\s+Defense: "', src), name
 
@@ -410,7 +411,7 @@ def test_the_help_names_every_map_view_by_its_face():
     code's keys, and neither "Who fears you" (FUN-2) nor "Sea". It is now
     built from the names the view button shows, and every view the map
     cycles through has one."""
-    src = (_CLIENT / "main.gd").read_text(encoding="utf-8")
+    src = read_gd(_CLIENT / "main.gd", encoding="utf-8")
     assert "(blended / political / terrain)" not in src
     assert 'for view in UI5_MAP_MODE_NAMES:' in src
     assert '"]  • Map: Alt+M changes the view (" + " / ".join(view_names) + ")' in src
@@ -436,7 +437,7 @@ def test_a_line_that_sends_the_player_to_the_sea_view_says_how_it_is_reached():
     No line a player reads promises that one press of the key opens a view."""
     for rel in ("scripts/map_key.gd", "scripts/codex_terms.gd", "scripts/main.gd",
                 "scenes/map_renderer_base.gd"):
-        src = (ROOT / "godot-client" / "project-sovereign" / rel).read_text(encoding="utf-8")
+        src = read_gd(ROOT / "godot-client" / "project-sovereign" / rel, encoding="utf-8")
         for text in _LITERAL.findall(src):
             assert not _VIEW_KEY_PROMISE.search(text), (rel, text[:120])
     for rel in ("backend/game_logic/seas.py", "backend/game_logic/naval.py"):
@@ -447,7 +448,7 @@ def test_a_line_that_sends_the_player_to_the_sea_view_says_how_it_is_reached():
     codex = (_CLIENT / "codex_terms.gd").read_text(encoding="utf-8")
     assert reached + "which sea each strait lies on, and who holds it." in key
     assert reached + "who holds each sea against you, and which straits your armies can cross." in codex
-    names = (_CLIENT / "main.gd").read_text(encoding="utf-8")
+    names = read_gd(_CLIENT / "main.gd", encoding="utf-8")
     names = names[names.index("const UI5_MAP_MODE_NAMES := {"):]
     assert '"sea": "Sea"' in names[:names.index("}")]
 
@@ -536,8 +537,8 @@ def test_the_help_names_its_buttons_and_its_sea_as_they_are():
         rel = path.relative_to(ROOT).as_posix()
         found += [f"{rel}: {t[:90]!r}" for t in _player_literals(rel)
                   if _THE_WINDOW_AS_A_STRAIT.search(t)]
-    for path in sorted(_CLIENT.glob("*.gd")) + sorted(_SCENES.glob("*.gd")):
-        src = path.read_text(encoding="utf-8")
+    for path in sorted(gd_files(_CLIENT)) + sorted(gd_files(_SCENES)):
+        src = read_gd(path, encoding="utf-8")
         found += [f"{path.name}: {t[:90]!r}" for t in _LITERAL.findall(src)
                   if _THE_WINDOW_AS_A_STRAIT.search(t)]
     assert found == [], "\n".join(found)
@@ -563,8 +564,8 @@ def test_a_closed_crossing_is_told_in_the_map_s_words():
         rel = path.relative_to(ROOT).as_posix()
         found += [f"{rel}: {t[:90]!r}" for t in _player_literals(rel)
                   if _OLD_CROSSING_WORDS.search(t)]
-    for path in sorted(_CLIENT.glob("*.gd")) + sorted(_SCENES.glob("*.gd")):
-        src = path.read_text(encoding="utf-8")
+    for path in sorted(gd_files(_CLIENT)) + sorted(gd_files(_SCENES)):
+        src = read_gd(path, encoding="utf-8")
         found += [f"{path.name}: {t[:90]!r}" for t in _LITERAL.findall(src)
                   if _OLD_CROSSING_WORDS.search(t)]
     assert found == [], "\n".join(found)

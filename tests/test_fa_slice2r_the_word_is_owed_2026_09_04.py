@@ -61,6 +61,7 @@ from tests.test_fa_slice2_no_word_came_2026_09_04 import (
     _rail_rows,
     _war,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
@@ -566,8 +567,7 @@ class TestTheEndTurnSoftStop:
         assert pending_marshal_decisions(world) == []
 
     def test_the_client_reads_the_field_and_gates_end_turn_on_it(self):
-        src = (REPO / "godot-client/project-sovereign/scripts/main.gd").read_text(
-            encoding="utf-8")
+        src = read_gd(REPO / "godot-client/project-sovereign/scripts/main.gd", encoding="utf-8")
         assert 'response.get(\n\t\t\t"pending_marshal_decisions", [])' in src
         assert "_set_pending_decisions(diplo_data.get(\"pending_marshal_decisions\", []))" in src
         # DDB-13 (Pre-Deploy S13b part 2): the gate also stops once for a

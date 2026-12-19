@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 GODOT_ROOT = (
@@ -51,7 +52,7 @@ NATION_COLOR_PAIR = re.compile(
 
 
 def _iter_gdscript_files():
-    for path in GODOT_ROOT.rglob("*.gd"):
+    for path in gd_files(GODOT_ROOT, recursive=True):
         if path.resolve() == UTILS_PATH.resolve():
             continue
         yield path
@@ -81,7 +82,7 @@ def test_no_nation_color_dicts_outside_utils():
     offenders: list[tuple[str, int, str]] = []
 
     for path in _iter_gdscript_files():
-        text = path.read_text(encoding="utf-8")
+        text = read_gd(path, encoding="utf-8")
         for match in NATION_COLOR_PAIR.finditer(text):
             nation = match.group("nation")
             if nation not in NATION_NAMES:
@@ -101,7 +102,7 @@ def test_no_duplicate_colorframe_constants():
     offenders: list[tuple[str, int, str]] = []
 
     for path in _iter_gdscript_files():
-        text = path.read_text(encoding="utf-8")
+        text = read_gd(path, encoding="utf-8")
         for token in NATION_ROLE_TOKENS:
             pattern = re.compile(rf"\bconst\s+{re.escape(token)}\b")
             for match in pattern.finditer(text):

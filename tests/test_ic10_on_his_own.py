@@ -38,6 +38,7 @@ from backend.commands.parser import CommandParser
 from backend.game_logic import own_order as O
 from backend.game_logic import reforms as R
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (REPO / "godot-client" / "project-sovereign" / "assets" / "maps"
@@ -905,7 +906,7 @@ class TestWhatThePressingAndTheClientReviewFound:
         """Row IC, Session 4b — the user's "He moves at turn start": End Turn
         prints no "Tonight" (Session 3's C4 printed each as you pressed); the
         morning report opens with what he did."""
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         at = main.index("func _send_end_turn")
         body = main[at:main.index("\nfunc ", at + 10)]
         assert "_own_tonight" not in body and "Tonight" not in body
@@ -922,7 +923,7 @@ class TestWhatThePressingAndTheClientReviewFound:
         assert O.morning_events(world) == [], "each told once"
 
     def test_v22_the_updates_head_stands_with_nobody_on_his_own(self):
-        main = (CLIENT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(CLIENT / "scripts" / "main.gd", encoding="utf-8")
         assert "var heads_said := false" in main
         assert "var heads_said := own_rows.is_empty()" not in main
 
@@ -950,10 +951,10 @@ class TestWhatTheSecondReadingSaidOfTheOlderScreens:
         `tests/test_dd_b_the_client_hands.py::TestRowFR1TheFourRows` and read
         right by the session's blind reading (`docs/audits/fr1_client/`)."""
         scripts = CLIENT / "scripts"
-        outside_codex = " ".join(p.read_text(encoding="utf-8") for p in scripts.glob("*.gd")
+        outside_codex = " ".join(read_gd(p, encoding="utf-8") for p in gd_files(scripts)
                                  if p.name != "codex_terms.gd")
         assert "an order spends them" in outside_codex, "the actions counter's hover says what an action is"
-        assert "into your sentence" in (scripts / "main.gd").read_text(encoding="utf-8"), \
+        assert "into your sentence" in read_gd(scripts / "main.gd", encoding="utf-8"), \
             "a chip that writes into the line says so on hover"
         ledger = (scripts / "diplomatic_ledger.gd").read_text(encoding="utf-8")
         at = ledger.index("titled provinces")

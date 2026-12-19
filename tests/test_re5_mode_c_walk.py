@@ -11,6 +11,7 @@ with its read, no SCRIPT ERROR, the frames beside them.
 """
 import json
 from pathlib import Path
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 AUDIT = REPO / "docs" / "audits" / "re5_mode_c_2026_11_02"
@@ -116,7 +117,7 @@ class TestTheSealDrawsOverTheNextEnvoy:
         every dialog, always visible — only the card inside it hides), the
         top bar the fallback; the popup's `play_answer_beat` still takes the
         parent it is given (never a new CanvasLayer)."""
-        src = (REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         assert "var _beat_parent = _scale_card_layer" in src
         assert 'play_answer_beat(str(_sealed.get("answer", "")), _beat_parent)' in src
         assert 'play_answer_beat(str(_sealed.get("answer", "")), top_bar)' not in src

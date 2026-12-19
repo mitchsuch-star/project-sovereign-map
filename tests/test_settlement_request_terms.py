@@ -35,6 +35,7 @@ from backend.models.world_state import WorldState
 from tests.helpers.full_europe_settlement_fixtures import (
     make_synthetic_war_instance,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _install_war(world: WorldState, war_id: str = "war_1") -> dict:
@@ -303,7 +304,7 @@ class TestActionWiring:
         assert "_add_request_terms_button" in popup
         assert 'str(rt_state.get("state", "absent")) != "absent"' in popup
         assert 'rt_state.get("reason_display"' in popup
-        main_gd = (root / "godot-client" / "project-sovereign" / "scripts"
-                   / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(root / "godot-client" / "project-sovereign" / "scripts"
+                   / "main.gd", encoding="utf-8")
         assert "_on_war_request_terms_clicked" in main_gd
         assert '"action": "request_terms"' in main_gd

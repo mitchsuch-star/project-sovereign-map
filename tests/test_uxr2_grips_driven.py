@@ -21,6 +21,7 @@ import shutil
 import subprocess
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _PROJECT = _REPO / "godot-client" / "project-sovereign"
@@ -207,7 +208,7 @@ class TestTheTextSizeSlider:
         """UXR-X21: the stats line wraps (an HFlowContainer), so the command
         window's width floor is its input row, not a 513-px stats line — at
         150 % the window grows by the input row's growth, not by 40 %."""
-        main_src = (_PROJECT / "scripts" / "main.gd").read_text(encoding="utf-8")
+        main_src = read_gd(_PROJECT / "scripts" / "main.gd", encoding="utf-8")
         bar_max = float(re.search(r"^const BAR_MAX_WIDTH := ([0-9.]+)", main_src, re.M).group(1))
         bar_share = float(re.search(r"^const BAR_WIDTH_SHARE := ([0-9.]+)", main_src, re.M).group(1))
         for key in ("before", "at_150"):

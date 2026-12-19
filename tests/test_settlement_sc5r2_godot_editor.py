@@ -48,10 +48,11 @@ MAIN_SCRIPT = GODOT_ROOT / "scripts" / "main.gd"
 from backend.game_logic.settlement_scoring import (
     calculate_common_peace_acceptance as _REAL_COMMON_PEACE_ACCEPTANCE,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 def _read_source(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _function_body(path: Path, function_name: str) -> str:

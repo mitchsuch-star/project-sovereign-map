@@ -18,6 +18,7 @@ contract says they are.
 """
 
 from tests._ledgers import doc_text  # CODE-4: the ledger plus its archives
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 import ast
 import os
 import re
@@ -75,15 +76,13 @@ def _backend_strings():
 
 def _client_strings():
     out = []
-    for name in os.listdir(CLIENT):
-        if not name.endswith(".gd"):
-            continue
-        path = os.path.join(CLIENT, name)
-        with open(path, encoding="utf-8") as handle:
-            for lineno, line in enumerate(handle, 1):
-                code = line.split("#", 1)[0]
-                for literal in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
-                    out.append((os.path.relpath(path, REPO_ROOT), lineno, literal))
+    # CODE-6 (December 18, 2026): main.gd and the layers it extends are ONE
+    # file here, as main.gd always was (tests/_main_gd.py)
+    for path in gd_files(CLIENT):
+        for lineno, line in enumerate(read_gd(path, encoding="utf-8").split("\n"), 1):
+            code = line.split("#", 1)[0]
+            for literal in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
+                out.append((os.path.relpath(path, REPO_ROOT), lineno, literal))
     return out
 
 

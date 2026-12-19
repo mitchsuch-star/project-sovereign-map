@@ -27,6 +27,7 @@ import backend.main as M
 from backend import notifications as N
 from backend.game_logic import jealousy as J
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 @contextlib.contextmanager
@@ -196,8 +197,8 @@ class TestAnAudienceWaitsInTheAntechamber:
     def test_the_rail_row_opens_the_card(self):
         """Source join: the rail's review target is routed to the opener."""
         from pathlib import Path
-        src = (Path(__file__).resolve().parents[1] / "godot-client"
-               / "project-sovereign" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(Path(__file__).resolve().parents[1] / "godot-client"
+               / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
         at = src.index('if review_target == "marshal_petition":')
         assert "_open_marshal_audience()" in src[at:at + 120]
         assert "api_client.get_marshal_petition(" in src

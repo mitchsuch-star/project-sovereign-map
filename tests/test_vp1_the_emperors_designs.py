@@ -17,6 +17,7 @@ import pytest
 
 from backend.game_logic import imperial_designs as ID
 from backend.models.world_state import WorldState
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SHIPPED = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -663,8 +664,8 @@ class TestVP1X6OneTitleForTheBalanceOfEurope:
         assert "Balance of Europe" in _SURFACE_FOR_KIND["balance"][0]
         top_bar = (GODOT / "scripts" / "top_bar.gd").read_text(encoding="utf-8")
         assert "Balance of Europe tab" in top_bar
-        for path in (GODOT / "scripts").glob("*.gd"):
-            assert "threat & coalition" not in path.read_text(encoding="utf-8").lower(), path.name
+        for path in gd_files(GODOT / "scripts"):
+            assert "threat & coalition" not in read_gd(path, encoding="utf-8").lower(), path.name
         assert "THREAT & COALITION" not in tscn
 
 
@@ -728,7 +729,7 @@ class TestVP1X10TheSystemIsAimedAtTheDerivedCourt:
 class TestVP1X15TheReReadPrintsTheDoctrine:
     def test_both_renderers_print_today_doctrine(self):
         for name in ("main.gd", "dispatch_view.gd"):
-            gd = (GODOT / "scripts" / name).read_text(encoding="utf-8")
+            gd = read_gd(GODOT / "scripts" / name, encoding="utf-8")
             assert 'today.get("doctrine"' in gd, name
 
 

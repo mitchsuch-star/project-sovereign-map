@@ -127,6 +127,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 with contextlib.redirect_stdout(io.StringIO()):
     import backend.main as M
@@ -2055,7 +2056,7 @@ class TestClientSourcePins:
         assert "Wavering — no standing to petition" in gd
 
     def test_the_end_turn_gate_and_lapsed_envoys_read_the_priced_rows(self):
-        main_gd = (GODOT_SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(GODOT_SCRIPTS / "main.gd", encoding="utf-8")
         assert 'diplo_data["pending_lapsing_petitions"] = response.get(' in main_gd
         assert 'diplo_data.get("pending_lapsing_petitions", [])' in main_gd
         assert 'pet.get("price_line", "")' in main_gd
@@ -2063,7 +2064,7 @@ class TestClientSourcePins:
         assert '"%s will be %s if you end the turn: %s." % [Utils.plural(named.size(), "petition"), verb, ", ".join(named)]' in main_gd
         assert '"REFUSED" if refused else "left unanswered"' in main_gd
         for name in ("main.gd", "dispatch_view.gd"):
-            gd = (GODOT_SCRIPTS / name).read_text(encoding="utf-8")
+            gd = read_gd(GODOT_SCRIPTS / name, encoding="utf-8")
             assert 'bool(lapse.get("is_petition", false)) and l_line != ""' in gd, name
 
     def test_the_rebellion_modal_shows_the_flag(self):

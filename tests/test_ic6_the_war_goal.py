@@ -30,6 +30,7 @@ import pytest
 
 from backend.commands import take_back as TB
 from backend.game_logic import today, war_goals
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCENARIO = REPO / "godot-client" / "project-sovereign" / "assets" / "maps" / "europe_1805.json"
@@ -196,7 +197,7 @@ class TestTheGoalIsNotThePurpose:
         """The client claims a typed line that carries a diplomatic keyword for the Cabinet (it is sent
         nowhere). "set war goal" left that list; no form of the two new actions carries another."""
         import re
-        source = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        source = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         block = source[source.index("const DIPLO_FAMILY_KEYWORDS = ["):]
         block = block[:block.index("\n]")]
         keywords = re.findall(r'^\t"([^"]+)",', block, re.M)

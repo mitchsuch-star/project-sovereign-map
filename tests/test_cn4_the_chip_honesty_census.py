@@ -49,6 +49,7 @@ from backend.display_names import humanize_entity_name
 from backend.game_logic import naval
 from backend.game_logic.recruitment import build_recruitment_payload
 from tests import _chip_census as C
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 SCRIPTS = C.SCRIPTS
 
@@ -1038,7 +1039,7 @@ class TestTheWizardSaysWhatItSends:
         assert structured.get("success") and M.world.regions[CEDE_REGION].controller == "Holland"
 
     def test_main_keeps_display_copy_off_the_up_arrow(self):
-        src = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         body = _func_body(src, "_on_wizard_structured_command_selected")
         # S14E-X125: the lookup reads the payload's own `echo_key` before its
         # action ("propose_common_peace" is shared by three rows, and the
@@ -1071,7 +1072,7 @@ class TestTheWizardSaysWhatItSends:
         mm = (SCRIPTS / "marshal_management.gd").read_text(encoding="utf-8")
         verbs = set(re.findall(r'"order:(\w+):"', mm))
         assert verbs == {"fortify", "unfortify", "drill"}
-        main = (SCRIPTS / "main.gd").read_text(encoding="utf-8")
+        main = read_gd(SCRIPTS / "main.gd", encoding="utf-8")
         assert '_on_reward_command("commission " + candidate_name)' in main
         client = _wizard_board()
         response = C.post(client, {"command": "commission Marmont"})
@@ -1358,10 +1359,10 @@ class TestTheInventoryIsComplete:
 
     def test_every_chip_url_is_reviewed(self):
         found = set()
-        for path in sorted(SCRIPTS.glob("*.gd")):
+        for path in sorted(gd_files(SCRIPTS)):
             if path.name == "utils.gd":
                 continue
-            for expr in _chip_urls(path.read_text(encoding="utf-8")):
+            for expr in _chip_urls(read_gd(path, encoding="utf-8")):
                 found.add((path.name, expr))
         unreviewed = sorted(found - set(REVIEWED))
         stale = sorted(set(REVIEWED) - found)

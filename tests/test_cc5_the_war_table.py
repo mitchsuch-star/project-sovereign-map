@@ -74,6 +74,7 @@ from backend.game_logic import ledger as L
 from backend.models.intel import FULL, LAST_KNOWN
 from backend.models.marshal import StrategicOrder
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = C.REPO
 PROJECT = C.PROJECT
@@ -90,7 +91,7 @@ def _quiet():
 
 
 def _src(path):
-    return path.read_text(encoding="utf-8")
+    return read_gd(path, encoding="utf-8")
 
 
 def _func(src, name):

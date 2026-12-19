@@ -102,6 +102,7 @@ import pytest
 
 from backend.ai import clause_guards as CG
 from backend.commands.executor import CommandExecutor
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 @contextlib.contextmanager
@@ -645,10 +646,10 @@ class TestTheGameDoesNotOfferWhatItCannotRead:
         this pin checked only that the KINDS dict existed — the sweep turned
         the guard into `if false:` and the pin stayed green. So the three
         clauses are asserted against the source AND the rule is exercised."""
-        src = io.open("godot-client/project-sovereign/scripts/main.gd",
-                      encoding="utf-8").read()
-        body = src[src.index("func _forget_unreadable_command"):]
-        body = body[:body.index("func _on_end_turn_pressed")]
+        src = read_gd("godot-client/project-sovereign/scripts/main.gd", encoding="utf-8")
+        # CODE-6 (December 18, 2026): the next func no longer follows it on the chain; read the one function
+        from tests._godot_scenes import func_body
+        body = func_body(src, "_forget_unreadable_command")
         assert 'if response.get("success", false):' in body, \
             "a command the game ACTED on is never forgotten"
         assert 'not UNREADABLE_KINDS.has(kind)' in body, \
@@ -676,9 +677,7 @@ class TestTheGameDoesNotOfferWhatItCannotRead:
         un-recorded. Source census: the forget must be CALLED, and called
         before any routing or early return."""
         import re
-        src = io.open(
-            "godot-client/project-sovereign/scripts/main.gd",
-            encoding="utf-8").read()
+        src = read_gd("godot-client/project-sovereign/scripts/main.gd", encoding="utf-8")
         assert "func _forget_unreadable_command" in src
         assert src.count("_forget_unreadable_command(response)") == 1, \
             "called exactly once, from the pre-routing block"

@@ -22,6 +22,8 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+from tests._godot_scenes import code_lines, func_body  # CODE-6 (December 18, 2026): a pin reads one function by its name
 
 _CLIENT = Path("godot-client/project-sovereign/scripts")
 _DIALOG = _CLIENT / "marshal_petition_dialog.gd"
@@ -30,7 +32,7 @@ _MAIN = _CLIENT / "main.gd"
 
 def _src(path: Path) -> str:
     assert path.exists(), f"{path} moved — re-point this pin, do not delete it"
-    return io.open(path, encoding="utf-8", errors="replace").read()
+    return read_gd(path, encoding="utf-8", errors="replace")
 
 
 @pytest.fixture(scope="module")
@@ -41,6 +43,24 @@ def dialog() -> str:
 @pytest.fixture(scope="module")
 def main() -> str:
     return _src(_MAIN)
+
+
+def _the_handlers_road(main: str) -> str:
+    """The handler's code, then the code of each function it hands control
+    to, each read only when the one before calls it.
+
+    CODE-6 (December 18, 2026): the pins read the handler with a greedy
+    regex (re.S) that took the whole rest of main.gd, in the old single
+    file as on the chain, so an empty handler passed them. The handler
+    hands control to the one tail, and the tail to the raise chain."""
+    code, name = "", "_on_marshal_petition_deferred"
+    for nxt in ("_return_control_to_player", "_raise_pending_surfaces", None):
+        part = code_lines(func_body(main, name))
+        code += part + "\n"
+        if nxt is None or nxt + "()" not in part:
+            break
+        name = nxt
+    return code
 
 
 class TestTheDeferralEmits:
@@ -77,11 +97,8 @@ class TestMainReconnectsControl:
         """The whole point. Bounded to the handler's own body — an unbounded
         scrape would match any of main.gd's ~40 other `set_input_enabled`
         calls and pass over a completely empty handler."""
-        match = re.search(
-            r"^func _on_marshal_petition_deferred\(\).*?\n((?:\t.*\n|\n)+)",
-            main, re.M | re.S)
-        assert match, "handler disappeared"
-        body = match.group(1)
+        # CODE-6 (December 18, 2026): the greedy regex read the rest of the file, before the split too; read the handler's road
+        body = _the_handlers_road(main)
         assert "set_input_enabled(true)" in body, (
             f"the handler does not hand control back:\n{body}")
 
@@ -89,10 +106,8 @@ class TestMainReconnectsControl:
         """Follows the Proclamation's tail. If a formation or a letter-book
         was stashed while the petition was up, deferring must not swallow
         it — that is the NA-6b / IGR-F failure mode."""
-        match = re.search(
-            r"^func _on_marshal_petition_deferred\(\).*?\n((?:\t.*\n|\n)+)",
-            main, re.M | re.S)
-        body = match.group(1)
+        # CODE-6 (December 18, 2026): the greedy regex read the rest of the file, before the split too; read the handler's road
+        body = _the_handlers_road(main)
         assert "_show_pending_proclamation()" in body
         assert "_show_pending_envoy_digest()" in body
 

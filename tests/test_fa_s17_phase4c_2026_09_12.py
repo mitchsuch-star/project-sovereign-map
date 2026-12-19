@@ -22,6 +22,7 @@ from pathlib import Path
 from backend.game_logic import dispatch as DSP
 from backend.game_logic import vassal as VS
 from tests.conftest import WorldFactory
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 ROOT = next(p for p in (Path(__file__).resolve().parents[1], Path.cwd())
             if (p / "backend").is_dir())
@@ -312,9 +313,9 @@ class TestTheOrphanPopupIsRetired:
 
     def test_nothing_in_the_client_references_it(self):
         offenders = []
-        for path in list((GD / "scripts").glob("*.gd")) + \
+        for path in list(gd_files(GD / "scripts")) + \
                 list((GD / "scenes").glob("*.tscn")):
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = read_gd(path, encoding="utf-8", errors="replace")
             for line in text.splitlines():
                 if "proposal_result_popup" not in line:
                     continue

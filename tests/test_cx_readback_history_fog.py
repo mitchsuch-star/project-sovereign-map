@@ -46,6 +46,7 @@ import backend.main as M
 from backend.commands import parse_preview as PP
 from backend.display_names import humanize_entity_name
 from tests import _chip_census as C
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _PROJECT = _REPO / "godot-client" / "project-sovereign"
@@ -229,7 +230,7 @@ def _block(src: str, name: str) -> str:
 
 
 def _client_lists():
-    src = _MAIN_GD.read_text(encoding="utf-8")
+    src = read_gd(_MAIN_GD, encoding="utf-8")
     join = re.findall(r'"([^"]*)"', _block(src, "HISTORY_JOIN_WORDS"))
     slots = re.findall(r'"(\w+)":', _block(src, "_NAME_SLOT_WORDS"))
     verbs = re.findall(r'\[\s*"([^"]*)"\s*,', _block(src, "_MARSHAL_VERBS"))

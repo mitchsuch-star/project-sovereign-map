@@ -24,6 +24,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._main_gd import main_gd_text  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
+
 MAIN_GD = (Path(__file__).resolve().parents[1]
            / "godot-client" / "project-sovereign" / "scripts" / "main.gd")
 
@@ -35,12 +37,15 @@ CHOKEPOINTS = (
 )
 
 _FUNC_RE = re.compile(r"^(?:static )?func (\w+)\(", re.M)
+_LAYER_RE = re.compile(r"^extends ", re.M)
 # A call with flat arguments. Every chokepoint takes none or `response`.
 _CALL_RE = re.compile(r"\b(\w+)\(([^()\n]*)\)")
 
 
 def main_gd() -> str:
-    return MAIN_GD.read_text(encoding="utf-8")
+    # CODE-6 (December 18, 2026): main.gd and the whole chain of scripts it
+    # extends (tests/_main_gd.py) — a chokepoint may stand in any layer
+    return main_gd_text(MAIN_GD)
 
 
 def functions(src: str) -> dict:
@@ -50,6 +55,12 @@ def functions(src: str) -> dict:
     out = {}
     for i, (at, name) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(src)
+        # CODE-6 (December 18, 2026): a body also ends where the next file of
+        # main.gd's chain begins (its `extends` line) — a layer's last function
+        # is not followed by the next layer's header
+        layer = _LAYER_RE.search(src, at, end)
+        if layer:
+            end = layer.start()
         text = src[at:end]
         header, _, body = text.partition("\n")
         out.setdefault(name, (header, body))

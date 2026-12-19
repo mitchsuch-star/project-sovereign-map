@@ -36,6 +36,7 @@ from backend.models.world_state import WorldState
 from tests.helpers.full_europe_settlement_fixtures import (
     make_synthetic_war_instance,
 )
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 # ===========================================================================
@@ -804,9 +805,7 @@ def test_godot_proposal_popup_renders_per_court_table():
     assert "per_court_acceptance" in popup
     assert "multi_court_table_narration" in popup
     assert "holdout_actions" in popup
-    main_gd = (
-        repo / "godot-client" / "project-sovereign" / "scripts" / "main.gd"
-    ).read_text(encoding="utf-8")
+    main_gd = read_gd(repo / "godot-client" / "project-sovereign" / "scripts" / "main.gd", encoding="utf-8")
     # GT-Slice-4: the client-side `adjust_terms` editor mount is retired —
     # the guided per-court rows are the deep tier. The branch must be absent.
     assert 'if action == "adjust_terms":' not in main_gd

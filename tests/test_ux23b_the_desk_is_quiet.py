@@ -54,6 +54,7 @@ import re
 import pytest
 
 from backend.commands.dialogue_routing import match_dialogue_answer
+from tests._main_gd import gd_files, read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,8 +63,7 @@ SCRIPTS = os.path.join(GODOT, "scripts")
 
 
 def _read(name, sub="scripts"):
-    with open(os.path.join(GODOT, sub, name), encoding="utf-8") as fh:
-        return fh.read()
+    return read_gd(os.path.join(GODOT, sub, name), encoding="utf-8")
 
 
 def _live(name, sub="scripts"):
@@ -98,8 +98,7 @@ def _live(name, sub="scripts"):
 
 def _py_live(path):
     """The same, for a Python source file: `#` comments and docstrings out."""
-    with io.open(path, encoding="utf-8") as fh:
-        raw = fh.read()
+    raw = read_gd(path, encoding="utf-8")     # CODE-6 (December 18, 2026): main.gd = its chain
     out = []
     in_doc = False
     for line in raw.split("\n"):
@@ -357,23 +356,22 @@ class TestOneAudioImplementation:
         file, and refuse to pass vacuously on an empty scan."""
         offenders = []
         scanned = 0
-        for root, _dirs, files in os.walk(GODOT):
-            for name in files:
-                if not name.endswith(".gd"):
-                    continue
-                path = os.path.join(root, name)
-                scanned += 1
-                if os.path.basename(path) == "audio_manager.gd":
-                    continue
-                for i, line in enumerate(_py_live(path).split("\n"), 1):
-                    # What is forbidden is OWNING a player — declaring one or
-                    # constructing one. Merely naming the type in prose is
-                    # not a second audio implementation, and the first draft
-                    # of this census failed on the very docstring explaining
-                    # why the diorama no longer has one.
-                    if ("AudioStreamPlayer.new()" in line
-                            or ": AudioStreamPlayer" in line):
-                        offenders.append(f"{name}:{i}")
+        # CODE-6 (December 18, 2026): main.gd and the layers it extends are ONE
+        # file here, as main.gd always was (tests/_main_gd.py)
+        for path in gd_files(GODOT, recursive=True):
+            name = path.name
+            scanned += 1
+            if name == "audio_manager.gd":
+                continue
+            for i, line in enumerate(_py_live(path).split("\n"), 1):
+                # What is forbidden is OWNING a player — declaring one or
+                # constructing one. Merely naming the type in prose is
+                # not a second audio implementation, and the first draft
+                # of this census failed on the very docstring explaining
+                # why the diorama no longer has one.
+                if ("AudioStreamPlayer.new()" in line
+                        or ": AudioStreamPlayer" in line):
+                    offenders.append(f"{name}:{i}")
         assert scanned > 40, f"census scanned only {scanned} .gd files"
         assert not offenders, (
             "audio belongs to AudioManager.play/start_loop — a second "
@@ -825,14 +823,8 @@ class TestTheReviewRoundsRemainingFixes:
         0.65 s cap is load-bearing on a 7.5 s loop file, and retiring the row
         on that claim would have silenced every march on the map."""
         import os as _os
-        hits = []
-        for root, _d, files in _os.walk(GODOT):
-            for name in files:
-                if not name.endswith(".gd"):
-                    continue
-                with io.open(_os.path.join(root, name), encoding="utf-8") as fh:
-                    if 'play("march_step")' in fh.read():
-                        hits.append(name)
+        hits = [p.name for p in gd_files(GODOT, recursive=True)     # CODE-6 (December 18, 2026)
+                if 'play("march_step")' in read_gd(p, encoding="utf-8")]
         assert hits, "march_step must still have a call site"
         with io.open(_os.path.join(REPO_ROOT, "docs", "MUSIC_SOUND_SPEC.md"),
                      encoding="utf-8") as fh:

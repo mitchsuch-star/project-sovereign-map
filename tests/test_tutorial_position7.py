@@ -16,6 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -170,7 +171,7 @@ GODOT = REPO / "godot-client" / "project-sovereign"
 
 
 def _read(rel: str) -> str:
-    return (GODOT / rel).read_text(encoding="utf-8")
+    return read_gd(GODOT / rel, encoding="utf-8")
 
 
 def _func_body(source: str, func_name: str) -> str:

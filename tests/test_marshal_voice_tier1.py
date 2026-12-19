@@ -23,6 +23,7 @@ from backend.game_logic import marshal_voice as MV
 from backend.models.marshal import Marshal, StrategicOrder
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 
 # ═══════════════════ POST-BATTLE MIRROR (module level) ═════════════════════
@@ -303,8 +304,8 @@ class TestClientRenders:
     def test_berthier_report_renders_marshal_voice(self):
         from pathlib import Path
         repo = Path(__file__).resolve().parents[1]
-        main_gd = (repo / "godot-client" / "project-sovereign" / "scripts"
-                   / "main.gd").read_text(encoding="utf-8")
+        main_gd = read_gd(repo / "godot-client" / "project-sovereign" / "scripts"
+                   / "main.gd", encoding="utf-8")
         assert 'report.get("marshal_voice"' in main_gd
 
     def test_enemy_phase_dialog_renders_marshal_voice(self):

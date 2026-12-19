@@ -27,6 +27,7 @@ import pytest
 from backend.game_logic import jealousy as J
 
 from tests.conftest import MarshalFactory, WorldFactory
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 GD = REPO / "godot-client" / "project-sovereign" / "scripts"
@@ -144,14 +145,14 @@ class TestTheClientRendersHim:
 
 class TestTheLookupIsUnblockedNotDuplicated:
     def test_G_works_while_the_petition_is_up(self):
-        src = (GD / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD / "main.gd", encoding="utf-8")
         assert "_petition_allows_lookup()" in src
         # ...on the KEY_G branch specifically.
         g = src.index("if event.keycode == KEY_G:")
         assert "_petition_allows_lookup()" in src[g:g + 1200]
 
     def test_it_is_scoped_to_the_petition_and_not_typing(self):
-        src = (GD / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD / "main.gd", encoding="utf-8")
         fn = src[src.index("func _petition_allows_lookup"):]
         fn = fn[:fn.index("\n\n\n")] if "\n\n\n" in fn else fn
         assert "command_input.has_focus()" in fn
@@ -160,7 +161,7 @@ class TestTheLookupIsUnblockedNotDuplicated:
 
     def test_other_hotkeys_stay_blocked(self):
         """Only the lookup is unblocked. The card stays modal."""
-        src = (GD / "main.gd").read_text(encoding="utf-8")
+        src = read_gd(GD / "main.gd", encoding="utf-8")
         for key in ("KEY_T", "KEY_D", "KEY_L"):
             i = src.index(f"if event.keycode == {key}:")
             window = src[i:i + 400]

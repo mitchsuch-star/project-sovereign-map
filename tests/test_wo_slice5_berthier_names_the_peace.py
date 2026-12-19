@@ -43,6 +43,7 @@ from backend.game_logic.diplomatic_advisory import (
     _settlement_candidates,
 )
 from backend.models.world_state import WorldState
+from tests._main_gd import read_gd  # CODE-6 (December 18, 2026): main.gd reads as the whole chain it extends
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = (
@@ -464,8 +465,8 @@ class TestCopyNamesASurface:
         """The slice-7 redirect teaches these exact phrasings; the counsel
         must not invent a second vocabulary for the same two doors. Asserted
         on the COMPOSED text, not the source — the strings wrap in code."""
-        main_gd = (REPO / "godot-client" / "project-sovereign" / "scripts"
-                   / "main.gd").read_text(encoding="utf-8", errors="replace")
+        main_gd = read_gd(REPO / "godot-client" / "project-sovereign" / "scripts"
+                   / "main.gd", encoding="utf-8", errors="replace")
         assert "open the war banner and press [b]Ask what they want[/b]" in main_gd   # FUN5-44 re-seat
         assert "Take your seat in the Cabinet" in main_gd
         composed = " || ".join(_rung1_texts(world))
