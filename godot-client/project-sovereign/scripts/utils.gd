@@ -858,6 +858,7 @@ const LOG_REPORT := "cccccc"                                # battle-report line
 const LOG_ALARM := "e66262"                                 # a settlement that cannot reopen
 const LOG_CASUALTY_RED := "d96868"                          # the enemy's casualties (cd5c5c read 3.95 : 1)
 const LOG_TERRAIN := "b0a890"                               # terrain notes in a report
+const COLOR_CHIP_BG := "233043"                             # an order chip's fill (CODE6-3: named, never written raw)
 const COLOR_CHIP_BG_NAVY := "22283a"                        # the Marshalate's Back chip
 const COLOR_CHIP_BG_GREEN := "1e3320"                       # the Commission chip
 # The war room's map: the renderer's 29 grey literals, values unchanged.

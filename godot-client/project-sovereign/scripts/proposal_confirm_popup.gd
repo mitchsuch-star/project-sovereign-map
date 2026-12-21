@@ -2109,7 +2109,7 @@ func _pw_dial_change_bbcode(data: Dictionary) -> String:
 			out += "  " + Utils.bb_button_chip("landoffer:" + str(i), str(row.get("label", "Offer it")),
 					Utils.COLOR_GOLD, "4a2f12") \
 				+ "    " + Utils.bb_button_chip("landkeep:" + str(i), str(row.get("keep_label", "No — keep it")),
-					Utils.COLOR_TEXT, "233043") + "\n"
+					Utils.COLOR_TEXT, Utils.COLOR_CHIP_BG) + "\n"
 	# PW-X12 (the table stands still): the change line's ROW stands from the
 	# first open of the player's own table — the first press wrote the line in
 	# and pushed the courts' rows down by it (measured: the list 430 -> 405).
@@ -2184,7 +2184,7 @@ func _pw_this_deal_bbcode(data: Dictionary) -> String:
 			var claim = claims[c]
 			if claim is Dictionary:
 				out += "  " + Utils.bb_button_chip("dealclaim:%d:%d" % [i, c], str(claim.get("label", "Take it")),
-					Utils.COLOR_GOLD, "233043")
+					Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG)
 		out += "\n"
 	var still: Array = d.get("still_at_war", [])
 	if not still.is_empty():
@@ -2812,9 +2812,9 @@ func _build_court_authoring_lines(row: Dictionary, court_index: int) -> String:
 	if not (suggestions is Array) or suggestions.size() == 0:
 		return bbcode
 	if not bool(_add_demand_expanded.get(nation, false)):
-		bbcode += "      " + Utils.bb_button_chip("addmenu:%d" % court_index, "+ Add demand", Utils.COLOR_GOLD, "233043") + "\n"
+		bbcode += "      " + Utils.bb_button_chip("addmenu:%d" % court_index, "+ Add demand", Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG) + "\n"
 		return bbcode
-	bbcode += "      " + Utils.bb_button_chip("addmenu:%d" % court_index, "− Add demand", Utils.COLOR_GOLD, "233043") + "\n"
+	bbcode += "      " + Utils.bb_button_chip("addmenu:%d" % court_index, "− Add demand", Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG) + "\n"
 	# §3.3: the direction-led group leads and renders expanded; the trailing
 	# group renders collapsed behind a toggle. The dead-band (lead_group
 	# empty) keeps the §3.1 order with BOTH groups behind toggles.

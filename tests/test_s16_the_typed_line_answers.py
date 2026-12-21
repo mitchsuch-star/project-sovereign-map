@@ -27,8 +27,8 @@ exactly as it was; an order must do what it says and nothing else.
      "whats my goal", "which marshals are idle", "what threatens Paris",
      "Lannes strength?", "how close is Vienna", "what's a coalition"; and
      two corps were "corpses".
-  6. THE ROWS FILED — the lines S16 did not answer, each a strict xfail with
-     its row (`docs/BUG_FIXES.md`, S16-1 … S16-16, homed at Session FUN-6).
+  6. THE ROWS FILED — the lines S16 did not answer, each with its row
+     (`docs/BUG_FIXES.md`, S16-1 … S16-16), CLOSED at Session FUN-6.
 
 The proof rows are `tools/_sweep_s16_the_typed_line.json`.
 """
@@ -311,8 +311,11 @@ class TestQuestionsThatAlreadyHadAnAnswer:
     def test_is_austria_weak_is_how_strong_is_austria(self, game):
         strong = ask(game, "how strong is Austria")
         assert strong.startswith("Sire — Austria:"), strong
-        for line in ("is Austria weak", "is Austria weaker than us", "is Austria powerful"):
+        for line in ("is Austria weak", "is Austria powerful"):
             assert ask(game, line) == strong, line
+        # FUN-6 (S16-14): "weaker than us" weighs Austria against us — its own
+        # answer, pinned by `TestTheRowsFiled::test_a_court_weighed_against_us`
+        assert ask(game, "is Austria weaker than us") != strong
 
     def test_a_threat_keeps_its_own_answer(self, game):
         stance = ask(game, "is Austria hostile")
@@ -858,117 +861,172 @@ class TestTheBlindSetsWordings:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 6. The rows filed (docs/BUG_FIXES.md, S16-1 … S16-16 — Session FUN-6)
+# 6. The rows filed (docs/BUG_FIXES.md, S16-1 … S16-16), CLOSED at Session
+#    FUN-6 (December 19–20, 2026): each test is its row's done-when, its
+#    strict-xfail marker off. More lines and the siblings are pinned in
+#    `tests/test_fun6_the_typed_line_part_2.py`.
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _row(ident):
-    return pytest.mark.xfail(strict=True, reason=f"{ident}: OPEN, homed at Session FUN-6 "
-                                                 f"(the typed line, part 2) — docs/BUG_FIXES.md")
-
-
 class TestTheRowsFiled:
-    """Each is the row's own behaviour test: strict xfail today — the day it
-    passes, its marker comes off."""
+    """Each is the row's own behaviour test, closed at Session FUN-6."""
 
-    @_row("S16-1")
     def test_why_did_i_lose_a_province(self, game):
-        assert SHRUG not in said(game, "why did I lose Swabia")
+        """S16-1: from the record — who took it, when, by a battle or not —
+        or plainly that the record holds no loss of it."""
+        _client, world = game
+        message = said(game, "why did I lose Swabia")
+        assert SHRUG not in message and "never ours" in message, message
+        # a loss crafted on the record: Lorraine taken by Austria
+        world.get_region("Lorraine").controller = "Austria"
+        world.log_event({"type": "battle", "location": "Lorraine", "outcome": "attacker_victory",
+                         "attacker_nation": "Austria", "defender_nation": "France"})
+        world.log_event({"type": "region_captured", "region": "Lorraine", "captured_by": "Austria",
+                         "captured_from": "France", "method": "secure"})
+        message = said(game, "why did I lose Lorraine")
+        turn = int(world.current_turn)
+        assert "Austria" in message and f"turn {turn}" in message and "after a battle" in message, message
 
-    @_row("S16-2")
     def test_what_is_going_on_in_a_country(self, game):
-        assert SHRUG not in said(game, "what is going on in Italy")
+        """S16-2: Italy is no single province — named, with what stands there."""
+        message = said(game, "what is going on in Italy")
+        assert SHRUG not in message and "Milan" in message and "Massena" in message, message
 
-    @_row("S16-3")
     def test_which_marshal_should_i_use(self, game):
+        """S16-3: "for what?" with the choices, each with a man by name."""
         message = said(game, "which marshal should I use")
-        assert SHRUG not in message and any(name in message for name in ROSTER)
+        assert SHRUG not in message and "For what" in message, message
+        assert sum(name in message for name in ROSTER) >= 2, message
 
-    @_row("S16-4")
     def test_a_cheeky_line_is_answered_in_character(self, game):
-        """Today it is one of the three "I cannot read that order" replies,
-        drawn by chance — a failed parse. An answer in character is a reply."""
+        """S16-4: a reply in one line, free, in Berthier's own voice."""
         _client, world = game
         before = _snapshot(world)
         reply = post(game, "you are a fool, Berthier")
         assert _snapshot(world) == before
         assert reply.get("success") is True, reply.get("message")
+        message = str(reply.get("message") or "")
+        assert "Berthier" in message and "\n" not in message.strip(), message
 
-    @_row("S16-5")
     def test_a_strait_named_as_a_place_to_march_to(self, game):
+        """S16-5: no province — its two shores, and open or closed to us."""
         message = said(game, "Ney, march to the Strait of Messina")
         assert "could not make out a destination" not in message and "Strait of Messina" in message
+        assert "Rome" in message and "Naples" in message, message
+        assert "is closed" in message or "is open" in message, message
 
-    @_row("S16-6")
-    def test_how_do_i_recruit_is_a_short_answer(self, game):
-        message = said(game, "how do I recruit")
-        assert len(message) <= 700 and "recruit" in message.lower()
+    @pytest.mark.parametrize("line, words", [
+        ("how do I recruit", "recruit"), ("how do I move", "march"),
+        ("how do I get gold", "gold"), ("how do I end my turn", "End Turn"),
+    ])
+    def test_how_do_i_recruit_is_a_short_answer(self, game, line, words):
+        """S16-6: two or three sentences naming the order and the button."""
+        message = said(game, line)
+        assert len(message) <= 700 and words.lower() in message.lower(), message
 
-    @_row("S16-6")
     def test_how_do_i_make_peace_names_the_way(self, game):
-        """Today: Talleyrand's reading of every court, which never says HOW —
-        the Diplomacy button, the court, the offer (the blind set's judges
-        marked it as partly answered)."""
+        """S16-6: the Diplomacy button, the court, the offer."""
         message = said(game, "how do I make peace")
-        assert len(message) <= 700 and "Diplomacy" in message
+        assert len(message) <= 700 and "Diplomacy" in message and "END THE WAR" in message, message
 
-    @_row("S16-7")
     def test_an_allys_corps_is_not_behind_the_fog(self, game):
+        """S16-7: a court at peace — the desk says what the map shows."""
         _client, world = game
         assert not world.is_at_war("France", "Bavaria")
         message = said(game, "how strong is Bavaria")
         assert "last reported" not in message and "no word of" not in message
+        from backend.game_logic.intel_surfaces import in_sight
+        shown = [m.name for m in world.marshals.values()
+                 if m.nation == "Bavaria" and int(m.strength) > 0 and in_sight(world, "France", m)]
+        assert shown and any(name in message for name in shown), (shown, message)
 
-    @_row("S16-8")
     def test_a_bare_retreat_asks_before_the_whole_army_falls_back(self, game):
+        """S16-8: one question naming the corps it would pull back; nothing
+        moves until it is answered."""
         _client, world = game
-        post(game, "retreat")
+        before = _snapshot(world)
+        reply = post(game, "retreat")
+        assert reply.get("state") == "awaiting_clarification", reply.get("message")
         assert not [m.name for m in world.get_player_marshals() if m.retreating]
+        after = _snapshot(world)
+        assert after.pop("dialogue") == "command_clarification"  # the question stands
+        before.pop("dialogue")
+        assert after == before
+        message = str(reply.get("message") or "")
+        assert "Ney" in message and "'Ney, retreat'" in message, message
 
-    @_row("S16-9")
-    @pytest.mark.parametrize("line", ["is Ney safe", "where are my allies", "what should my goal be"])
-    def test_three_more_plain_questions(self, game, line):
-        assert SHRUG not in said(game, line)
+    @pytest.mark.parametrize("line, words", [
+        ("is Ney safe", "Ney"), ("where are my allies", "Bavaria"),
+        ("what should my goal be", "goal"),
+    ])
+    def test_three_more_plain_questions(self, game, line, words):
+        message = said(game, line)
+        assert SHRUG not in message and words.lower() in message.lower(), message
 
     # ── the blind set of December 16: the lines that need an answer WRITTEN ──
 
-    @_row("S16-10")
     @pytest.mark.parametrize("line", ["what is fog of war", "what does fog of war mean here",
                                       "why can't I see the enemy army"])
     def test_what_fog_of_war_is(self, game, line):
-        assert SHRUG not in said(game, line)
-
-    @_row("S16-11")
-    @pytest.mark.parametrize("line", ["what does Bold mean for a marshal", "what does Bold vs Careful actually do"])
-    def test_what_a_marshals_nature_means(self, game, line):
+        """S16-10: what is seen, what a scout or a watchtower adds."""
         message = said(game, line)
-        assert SHRUG not in message and "Bold" in message
+        assert SHRUG not in message and "scout" in message and "watchtower" in message, message
 
-    @_row("S16-12")
+    @pytest.mark.parametrize("line, natures", [
+        ("what does Bold mean for a marshal", ["Bold"]),
+        ("what does Bold vs Careful actually do", ["Bold", "Careful"]),
+        ("what do the natures mean", ["Bold", "Careful", "To the letter"]),
+    ])
+    def test_what_a_marshals_nature_means(self, game, line, natures):
+        """S16-11: what each nature asked of does in play, from the figures the
+        game applies (`personality_modifiers`), and which of ours have it."""
+        message = said(game, line)
+        assert SHRUG not in message, message
+        for nature in natures:
+            assert f"{nature} —" in message, (nature, message)
+        assert "%" in message and "Ours:" in message, message
+
     @pytest.mark.parametrize("line", ["how are my supplies", "are my troops getting enough supply"])
     def test_whether_the_army_is_fed(self, game, line):
-        assert SHRUG not in said(game, line)
+        """S16-12: where the province cannot feed them and what it costs, or
+        that every corps is fed."""
+        message = said(game, line)
+        assert SHRUG not in message, message
+        assert "short of supply" in message or "is fed" in message, message
 
-    @_row("S16-13")
-    @pytest.mark.parametrize("line", ["who is the weakest enemy general", "which of my guys is the tiredest"])
-    def test_the_weakest_and_the_most_worn(self, game, line):
-        assert SHRUG not in said(game, line)
+    @pytest.mark.parametrize("line, side", [("who is the weakest enemy general", "foe"),
+                                            ("which of my guys is the tiredest", "ours")])
+    def test_the_weakest_and_the_most_worn(self, game, line, side):
+        """S16-13: named; the enemy's side through the fog."""
+        _client, world = game
+        message = said(game, line)
+        assert SHRUG not in message, message
+        if side == "ours":
+            assert any(name in message for name in ROSTER), message
+        else:
+            from backend.game_logic.intel_surfaces import in_sight
+            seen = [m.name for m in world.marshals.values()
+                    if world.is_at_war("France", m.nation) and in_sight(world, "France", m)]
+            hidden = [m.name for m in world.marshals.values()
+                      if world.is_at_war("France", m.nation) and m.name not in seen]
+            assert any(name in message for name in seen), message
+            assert not any(name in message for name in hidden), message
 
-    @_row("S16-14")
-    def test_a_court_weighed_against_us(self, game):
-        """"is Austria stronger than me" — the answer weighs both sides: it
-        names our own army's size beside what is seen of theirs."""
+    @pytest.mark.parametrize("line", ["is Austria stronger than me", "how strong is Austria compared to me"])
+    def test_a_court_weighed_against_us(self, game, line):
+        """S16-14: our army's size beside what is seen of theirs."""
         _client, world = game
         ours = f"{sum(int(m.strength) for m in world.get_player_marshals()):,}"
-        message = said(game, "is Austria stronger than me")
-        assert SHRUG not in message and ours in message
+        message = said(game, line)
+        assert SHRUG not in message and ours in message and "Austria" in message, message
 
-    @_row("S16-15")
     @pytest.mark.parametrize("line", ["any forts in Rhineland?", "any forts in rhineland",
                                       "is Rhineland fortified"])
     def test_whether_a_province_has_a_fort(self, game, line):
+        """S16-15: whether there is one, and its state."""
         message = said(game, line)
-        assert SHRUG not in message and "fort" in message.lower()
+        assert SHRUG not in message and "Rhineland" in message and "fortification" in message, message
 
-    @_row("S16-16")
     def test_who_threatens_me(self, game):
-        assert SHRUG not in said(game, "who threatens me")
+        """S16-16: the enemy in view that can reach our soil or corps."""
+        message = said(game, "who threatens me")
+        assert SHRUG not in message and "Mack" in message, message

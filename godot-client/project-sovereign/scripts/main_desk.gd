@@ -157,13 +157,13 @@ func _show_lapse_confirmation():
 	add_output("[color=#" + Utils.COLOR_WARNING + "]⚠ %s[/color]" % msg)
 	for row in take_rows:
 		add_output("   " + Utils.bb_button_chip("pwtake:" + str(row.get("key", "")),
-			str(row.get("label", "Take it")) + " — " + str(row.get("name", "")), Utils.COLOR_GOLD, "233043"))
+			str(row.get("label", "Take it")) + " — " + str(row.get("name", "")), Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG))
 	# a warning is not a dead end: a chip opens each day's table (the notice's road)
 	for row in day_rows:
 		var enemy_key := str(row.get("enemy", ""))
 		if enemy_key != "":
 			add_output("   " + Utils.bb_button_chip("dayopen:" + enemy_key, "Give your orders — " + str(row.get("field_shown", "")),
-				Utils.COLOR_GOLD, "233043"))
+				Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG))
 	if _current_lapsing_count > 0:
 		add_output("[color=#" + Utils.COLOR_GOLD + "]  Click [b]Open Envoys[/b] to review now, or press [b]End Turn[/b] again, [b]Enter[/b], or type [b]end turn[/b] again to confirm the lapse.[/color]")
 	elif not _current_decision_names.is_empty():

@@ -50,7 +50,10 @@ SESSION = re.compile(r"\bS13[b-f]\b|\bS14[b-i]?\b|\bSF-RR[1-7]\b|\bUXR-4\b|\bS15
                      # and before row TU, in the plan the user approved: the eighteen rows it filed,
                      # S16-1 … S16-18 — sixteen questions of its blind check that need an answer
                      # written, and two finds of its check that every ship action has a button)
-                     r"|\bFUN-(?:[1-6]b?|B[1-4])\b"
+                     # and FUN-7, the typed line part 3 (December 20, 2026 — homed by FUN-6 right after itself
+                     # and before row TU, for the same reason: the six rows its closing measure filed,
+                     # FUN6-8 … FUN6-13 — the lines of a fresh blind set the game could not answer)
+                     r"|\bFUN-(?:[1-7]b?|B[1-4])\b"
                      # S16 (the `main.gd` split — the plan's §2 row right after row FUN, before row TU and
                      # the deploy): FUN5-39 (ships counted as "sail") homed at its head by FUN-5, December 13, 2026
                      r"|\bS16\b")

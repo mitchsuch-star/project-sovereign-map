@@ -1874,7 +1874,7 @@ func _render_talleyrand():
 
 	# UI-6: the W6-9 assessment verb as a chip — the war room + executable
 	# counsel render in the terminal, so main.gd closes the ledger first.
-	bbcode += "  " + Utils.bb_button_chip("talleyrand_assess", "Assess the Situation", Utils.COLOR_GOLD, "233043")
+	bbcode += "  " + Utils.bb_button_chip("talleyrand_assess", "Assess the Situation", Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG)
 	bbcode += "  [color=#" + Utils.COLOR_INFO + "]his full survey of the war, the treasury, and the courts[/color]\n\n"
 
 	# Current mission
@@ -2669,7 +2669,7 @@ func _vassal_action_parts(a: Dictionary, v: Dictionary) -> Array:
 			meta = "vassal_cede:" + nation
 		else:
 			meta = "vassal:" + action_id + ":" + nation
-		var chip_bg = "233043"
+		var chip_bg = Utils.COLOR_CHIP_BG
 		var chip_text = Utils.COLOR_GOLD
 		if action_id == "release_vassal":
 			chip_text = Utils.COLOR_ERROR_CHIP
@@ -3030,7 +3030,7 @@ func _format_congress_court(ct: Dictionary, sitting: bool) -> String:
 		out += "    [color=#" + Utils.COLOR_INFO + "]In the Cabinet: " + "; ".join(PackedStringArray(controls)) + ".[/color]\n"
 	if stance != "GONE" and nation != "":
 		var where: String = seat if seat != "" else display
-		out += "    " + Utils.bb_button_chip("congress_court:" + nation, "Open the Cabinet at " + where + " →", Utils.COLOR_GOLD, "233043") + "\n"
+		out += "    " + Utils.bb_button_chip("congress_court:" + nation, "Open the Cabinet at " + where + " →", Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG) + "\n"
 	return out + Utils.CARD_CLOSE + "\n"
 
 

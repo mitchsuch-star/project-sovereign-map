@@ -21880,7 +21880,7 @@ class TestS14GX170:
         assert 'var fortify_prices = m.get("order_prices", {})' in arm
         assert 'int(fortify_prices.get("fortify", 0)) > 0' in arm
         assert 'fortify_label += " (" + Utils.plural(int(fortify_prices.get("fortify", 0)), "action") + ")"' in arm
-        assert 'Utils.bb_button_chip("order:fortify:" + chip_name, fortify_label, Utils.COLOR_COMMAND, "233043")' in arm
+        assert 'Utils.bb_button_chip("order:fortify:" + chip_name, fortify_label, Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG)' in arm
         assert '"Fortify (' not in arm and "(2 actions)" not in arm and "(1 action)" not in arm
         assert "S14G-X170" in arm
         # the dimmed chip keeps its bare label

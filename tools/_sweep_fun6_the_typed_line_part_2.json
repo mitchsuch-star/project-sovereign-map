@@ -1,0 +1,359 @@
+[
+ {
+  "id": "FUN-6: S16-1 the loss of a province is read",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"lost_place\", place, \"region\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_why_did_i_lose_a_province"
+ },
+ {
+  "id": "FUN-6: S16-1 a battle is claimed only when the record has one",
+  "file": "backend/ai/plain_answers.py",
+  "old": "            fought = any(",
+  "new": "            fought = True or any(",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestThePlainAnswers::test_a_capture_with_no_battle_on_the_record_claims_none"
+ },
+ {
+  "id": "FUN-6: S16-1 a battle on the record is named",
+  "file": "backend/ai/plain_answers.py",
+  "old": "            fought = any(",
+  "new": "            fought = False and any(",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_why_did_i_lose_a_province"
+ },
+ {
+  "id": "FUN-6: S16-1 a loss by treaty is named",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        if (kind == \"peace_ratified\" and place in",
+  "new": "        if (False and kind == \"peace_ratified\" and place in",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestThePlainAnswers::test_a_province_given_up_by_treaty"
+ },
+ {
+  "id": "FUN-6: S16-2 a land is read",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"land\", land, \"land\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_what_is_going_on_in_a_country"
+ },
+ {
+  "id": "FUN-6: S16-3 which marshal, no task named",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"which_marshal\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_which_marshal_should_i_use"
+ },
+ {
+  "id": "FUN-6: S16-9 is Ney safe",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"marshal_safe\", marshal, \"marshal\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_three_more_plain_questions"
+ },
+ {
+  "id": "FUN-6: S16-9 where are my allies",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"allies_where\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_three_more_plain_questions"
+ },
+ {
+  "id": "FUN-6: S16-10 the fog",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"fog\", why=",
+  "new": "        return None and _q(\"fog\", why=",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_what_fog_of_war_is"
+ },
+ {
+  "id": "FUN-6: S16-11 a nature asked of by name",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"nature\", words=[w for w",
+  "new": "        return None and _q(\"nature\", words=[w for w",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_what_a_marshals_nature_means"
+ },
+ {
+  "id": "FUN-6: S16-12 the army's supply",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"supply_all\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_whether_the_army_is_fed"
+ },
+ {
+  "id": "FUN-6: S16-13 the weakest foe",
+  "file": "backend/ai/plain_answers.py",
+  "old": "            return _q(\"weakest_foe\", court,",
+  "new": "            return None and _q(\"weakest_foe\", court,",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_the_weakest_and_the_most_worn"
+ },
+ {
+  "id": "FUN-6: S16-13 the most worn of ours",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"most_worn\", fresh=",
+  "new": "        return None and _q(\"most_worn\", fresh=",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_the_weakest_and_the_most_worn"
+ },
+ {
+  "id": "FUN-6: S16-13 no rest is promised that the game does not give",
+  "file": "backend/ai/plain_answers.py",
+  "old": "is the most worn, at morale \"\n            f\"{int(top.morale)}{extra}. Then {then}.\")",
+  "new": "is the most worn, at morale \"\n            f\"{int(top.morale)}{extra}. Then {then}. A corps rests its morale back by standing still.\")",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestThePlainAnswers::test_a_worn_corps_is_never_promised_rest"
+ },
+ {
+  "id": "FUN-6: S16-14 a court weighed against us",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"weigh_court\", court, \"nation\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_a_court_weighed_against_us"
+ },
+ {
+  "id": "FUN-6: S16-15 a fort asked of",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"forts\", place, \"region\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_whether_a_province_has_a_fort"
+ },
+ {
+  "id": "FUN-6: S16-16 who threatens me",
+  "file": "backend/ai/plain_answers.py",
+  "old": "        return _q(\"threatens_me\")",
+  "new": "        return None",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_who_threatens_me"
+ },
+ {
+  "id": "FUN-6: the state desk answers the plain kinds",
+  "file": "backend/ai/state_desk.py",
+  "old": "        if kind in _plain.KINDS:\n            return _plain.answer(world, question)",
+  "new": "        if False and kind in _plain.KINDS:\n            return _plain.answer(world, question)",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_what_fog_of_war_is"
+ },
+ {
+  "id": "FUN-6: the plain kinds are the state desk's",
+  "file": "backend/ai/state_desk.py",
+  "old": "}) | _FUN6_KINDS",
+  "new": "})",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestThePlainAnswers::test_every_kind_is_the_state_desks"
+ },
+ {
+  "id": "FUN-6: S16-4 a word of cheek is a reply",
+  "file": "backend/ai/first_contact.py",
+  "old": "    if plain_answers.is_cheek(line):",
+  "new": "    if False and plain_answers.is_cheek(line):",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_a_cheeky_line_is_answered_in_character"
+ },
+ {
+  "id": "FUN-6: S16-6 how do I is answered short",
+  "file": "backend/ai/first_contact.py",
+  "old": "    if plain_answers.how_to_route(line) is not None:",
+  "new": "    if False and plain_answers.how_to_route(line) is not None:",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_how_do_i_recruit_is_a_short_answer tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_how_do_i_make_peace_names_the_way"
+ },
+ {
+  "id": "FUN-6: S16-9 what should my goal be",
+  "file": "backend/ai/first_contact.py",
+  "old": "    r\"|what\\s+should\\s+(?:my|our)\\s+(?:next\\s+|first\\s+|main\\s+)?(?:goals?|objectives?|aims?\"",
+  "new": "    r\"|what\\s+should\\s+(?:my|our)\\s+(?:next\\s+|first\\s+|main\\s+)?(?:objectives?|aims?\"",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_three_more_plain_questions"
+ },
+ {
+  "id": "FUN-6: S16-7 an ally's corps is what the map shows",
+  "file": "backend/ai/question_desk.py",
+  "old": "    visible = {m.name: m for m in world.marshals.values() if in_sight(world, player, m)}",
+  "new": "    visible = {m.name: m for m in world.marshals.values() if False and in_sight(world, player, m)}",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_an_allys_corps_is_not_behind_the_fog"
+ },
+ {
+  "id": "FUN-6: S16-15 'any forts in' is a question",
+  "file": "backend/ai/clause_guards.py",
+  "old": "    r\"|forts?|fortress(?:es)?|fortifications?|threats?|dangers?)\\b\", re.IGNORECASE)",
+  "new": "    r\"|threats?|dangers?)\\b\", re.IGNORECASE)",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_whether_a_province_has_a_fort"
+ },
+ {
+  "id": "FUN-6: S16-5 the march to a strait",
+  "file": "backend/commands/strategic_executor.py",
+  "old": "                    if _strait:\n                        return {\"success\": False, \"message\": _strait, \"variable_action_cost\": 0}",
+  "new": "                    if False and _strait:\n                        return {\"success\": False, \"message\": _strait, \"variable_action_cost\": 0}",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_a_strait_named_as_a_place_to_march_to"
+ },
+ {
+  "id": "FUN-6: S16-5 the province resolver",
+  "file": "backend/commands/executor.py",
+  "old": "        if _strait:\n            return (None, {\"success\": False, \"message\": _strait, \"strait_named\": True})",
+  "new": "        if False and _strait:\n            return (None, {\"success\": False, \"message\": _strait, \"strait_named\": True})",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAStraitIsNoProvince::test_every_road_answers_it_free"
+ },
+ {
+  "id": "FUN-6: S16-5 an attack on a strait",
+  "file": "backend/commands/proper_name.py",
+  "old": "    if _strait:\n        return {\"success\": False, \"message\": _strait, \"variable_action_cost\": 0,",
+  "new": "    if False and _strait:\n        return {\"success\": False, \"message\": _strait, \"variable_action_cost\": 0,",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAStraitIsNoProvince::test_every_road_answers_it_free"
+ },
+ {
+  "id": "FUN-6: S16-5 a bare attack on a strait",
+  "file": "backend/main.py",
+  "old": "            if _strait:\n                return _build_result_response(",
+  "new": "            if False and _strait:\n                return _build_result_response(",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAStraitIsNoProvince::test_every_road_answers_it_free"
+ },
+ {
+  "id": "FUN-6: S16-5 open or closed, said",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    said += steps\n    if verdict is not None:",
+  "new": "    said += steps\n    if False and verdict is not None:",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_a_strait_named_as_a_place_to_march_to"
+ },
+ {
+  "id": "FUN-6: S16-5 the line under the box: a strait named",
+  "file": "backend/commands/parse_preview.py",
+  "old": "    if shores is not None:\n        name, a, b = shores",
+  "new": "    if False and shores is not None:\n        name, a, b = shores",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAStraitIsNoProvince::test_the_line_under_the_box_reads_it_as_the_game_does"
+ },
+ {
+  "id": "FUN-6: S16-5 the line under the box: a strait attacked",
+  "file": "backend/commands/parse_preview.py",
+  "old": "    if strait_shores(tail) is not None:\n        return _unknown_reading(out, tail, text, view)",
+  "new": "    if False and strait_shores(tail) is not None:\n        return _unknown_reading(out, tail, text, view)",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAStraitIsNoProvince::test_the_line_under_the_box_reads_it_as_the_game_does"
+ },
+ {
+  "id": "FUN-6: S16-8 a bare retreat asks",
+  "file": "backend/commands/combat_executor.py",
+  "old": "        if bare_general_order(_raw) == \"retreat\":",
+  "new": "        if False and bare_general_order(_raw) == \"retreat\":",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled::test_a_bare_retreat_asks_before_the_whole_army_falls_back"
+ },
+ {
+  "id": "FUN-6: S16-8 'fall back' is bare",
+  "file": "backend/commands/combat_executor.py",
+  "old": "    r\"(?P<verb>retreat|fall\\s+back|withdraw|pull\\s+back|pull\\s+out|retire|back\\s+off|defend)\"",
+  "new": "    r\"(?P<verb>retreat|withdraw|pull\\s+back|pull\\s+out|retire|back\\s+off|defend)\"",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestABareGeneralOrderAsksFirst::test_which_lines_are_bare"
+ },
+ {
+  "id": "FUN-6: FUN6-2 a general defend asks (it set no stance)",
+  "file": "backend/commands/combat_executor.py",
+  "old": "        if standing:\n            return _ask_before_the_whole_army(",
+  "new": "        if False and standing:\n            return _ask_before_the_whole_army(",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestABareGeneralOrderAsksFirst::test_a_general_defend_asks_and_spends_nothing"
+ },
+ {
+  "id": "FUN-6: S16-8 the line under the box: a bare retreat asks first",
+  "file": "backend/commands/parse_preview.py",
+  "old": "            if bare_general_order(text) == \"retreat\":",
+  "new": "            if False and bare_general_order(text) == \"retreat\":",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestABareGeneralOrderAsksFirst::test_the_line_under_the_box_says_it_asks_first"
+ },
+ {
+  "id": "FUN-6: FUN6-2 the line under the box: a general defend asks first",
+  "file": "backend/commands/parse_preview.py",
+  "old": "        if str(command.get(\"type\") or \"\") == \"general_defensive\":",
+  "new": "        if False and str(command.get(\"type\") or \"\") == \"general_defensive\":",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestABareGeneralOrderAsksFirst::test_the_line_under_the_box_says_it_asks_first"
+ },
+ {
+  "id": "FUN-6: S16-17 a fleet line with no station is read",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if not strait and not sea and any(rx.match(line) for rx in _NO_STATION_RES):",
+  "new": "    if False and not strait and not sea and any(rx.match(line) for rx in _NO_STATION_RES):",
+  "tests": "tests/test_s16_every_ship_action_has_a_button.py::TestTheRowsFiled::test_a_fleet_line_with_no_station_is_answered_as_the_fleets"
+ },
+ {
+  "id": "FUN-6: S16-17 and answered with its stations",
+  "file": "backend/ai/sea_desk.py",
+  "old": "    if found[\"what\"] == \"no_station\":\n        return no_station_answer(world)",
+  "new": "    if False and found[\"what\"] == \"no_station\":\n        return no_station_answer(world)",
+  "tests": "tests/test_s16_every_ship_action_has_a_button.py::TestTheRowsFiled::test_a_fleet_line_with_no_station_is_answered_as_the_fleets"
+ },
+ {
+  "id": "FUN-6: S16-18 the paid reading is asked",
+  "file": "backend/commands/parse_preview.py",
+  "old": "            if paid is not None:\n                return paid",
+  "new": "            if False and paid is not None:\n                return paid",
+  "tests": "tests/test_s16_every_ship_action_has_a_button.py::TestTheRowsFiled::test_the_reading_of_a_yard_names_the_work_and_its_gold"
+ },
+ {
+  "id": "FUN-6: S16-18 a keel we cannot pay for",
+  "file": "backend/commands/parse_preview.py",
+  "old": "        refusal = naval.build_ships_refusal(world, player)\n        if refusal:",
+  "new": "        refusal = naval.build_ships_refusal(world, player)\n        if False and refusal:",
+  "tests": "tests/test_s16_every_ship_action_has_a_button.py::TestTheRowsFiled::test_the_reading_of_a_keel_we_cannot_pay_for_is_a_refusal"
+ },
+ {
+  "id": "FUN-6: S16-18 a work the game refuses",
+  "file": "backend/commands/parse_preview.py",
+  "old": "            refusal = \"\" if ok else refusal",
+  "new": "            refusal = \"\"",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18 the gold said once, in words",
+  "file": "backend/commands/parse_preview.py",
+  "old": "    if text.startswith(\"Insufficient gold!\"):",
+  "new": "    if False and text.startswith(\"Insufficient gold!\"):",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18 a refusal costs nothing",
+  "file": "backend/commands/parse_preview.py",
+  "old": "    out.update(ap=0, pool=\"none\")\n    return _refusal_reading(out, text)",
+  "new": "    return _refusal_reading(out, text)",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18 a levy the game refuses",
+  "file": "backend/commands/parse_preview.py",
+  "old": "        if not quote.get(\"ok\"):\n            why = quote.get(\"short\")",
+  "new": "        if False and not quote.get(\"ok\"):\n            why = quote.get(\"short\")",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18 a commission the game refuses",
+  "file": "backend/commands/parse_preview.py",
+  "old": "        refusal = recruitment.check_commission(world, player, candidate)\n        if refusal:",
+  "new": "        refusal = recruitment.check_commission(world, player, candidate)\n        if False and refusal:",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18's sweep: a repair the game refuses",
+  "file": "backend/commands/parse_preview.py",
+  "old": "        refusal = repair_refusal(world, region, player, work)\n        if refusal:",
+  "new": "        refusal = repair_refusal(world, region, player, work)\n        if False and refusal:",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_a_refusal_says_the_games_reason_and_costs_nothing"
+ },
+ {
+  "id": "FUN-6: S16-18 why only one keel",
+  "file": "backend/commands/parse_preview.py",
+  "old": "            if keels == room:\n                why = f\"the yards allow",
+  "new": "            if False:\n                why = f\"the yards allow",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_two_keels_say_why_only_one"
+ },
+ {
+  "id": "FUN-6: S16-18's sweep: the watchtower's gates are one",
+  "file": "backend/commands/economy_executor.py",
+  "old": "    if region.controller != nation:\n        return f\"Cannot build in {name} — not controlled by {nation}\"\n    if region.watchtower",
+  "new": "    if False:\n        return f\"Cannot build in {name} — not controlled by {nation}\"\n    if region.watchtower",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_the_games_own_refusals_kept_their_words"
+ },
+ {
+  "id": "FUN-6: S16-18's sweep: the repair's gates are one",
+  "file": "backend/commands/economy_executor.py",
+  "old": "    if region.war_damage <= 0:\n        return f\"No war damage to repair in {name}\"\n    return \"\"",
+  "new": "    if False:\n        return f\"No war damage to repair in {name}\"\n    return \"\"",
+  "tests": "tests/test_fun6_the_typed_line_part_2.py::TestAPaidOrdersReading::test_the_reading_agrees_with_the_game"
+ },
+ {
+  "id": "FUN-6: the allies' answer points to its screen by the one pointer",
+  "file": "backend/ai/plain_answers.py",
+  "old": "f\". {surface_pointer('courts')} has their terms.\"",
+  "new": "\". The Diplomatic Ledger (press D) has their terms.\"",
+  "tests": "tests/test_s14h_the_third_measure_rows.py::TestS14GX69::test_the_whole_backend_has_no_bare_key_pointer"
+ },
+ {
+  "id": "FUN-6: 'is Ney in trouble' keeps S16's card answer",
+  "file": "backend/ai/plain_answers.py",
+  "old": "_SAFE_WORDS = (r\"\\b(?:safe|in danger|threatened|at risk|",
+  "new": "_SAFE_WORDS = (r\"\\b(?:safe|in danger|threatened|in trouble|at risk|",
+  "tests": "tests/test_s16_the_typed_line_answers.py::TestOurOwnMarshals"
+ }
+]

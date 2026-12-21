@@ -1788,6 +1788,14 @@ class StrategicExecutor:
                     # T0-C (CMDFEEL-7, GR-27): a terrain noun the map does not
                     # draw ("hold the passes") is answered as such, below —
                     # never fuzzed into "Posen" or "Paris" first.
+                    # Row FUN, FUN-6 (S16-5): a strait named as the place to
+                    # march to is answered by name — no province, its two
+                    # shores, open or closed to us — never fuzzed, never
+                    # "I could not make out a destination".
+                    from backend.ai.sea_desk import strait_is_no_province
+                    _strait = strait_is_no_province(ctx.world, ctx.marshal, dest)
+                    if _strait:
+                        return {"success": False, "message": _strait, "variable_action_cost": 0}
                     _terrain_first = unmapped_terrain_noun(dest)
                     typo_fix, typo_err = ((None, None) if _terrain_first
                                           else self._suggest_region_for_phrase(

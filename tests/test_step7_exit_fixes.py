@@ -291,6 +291,12 @@ class TestTheFreeOrderSpendsNothing:
         before = world.actions_remaining
         with contextlib.redirect_stdout(io.StringIO()):
             result = executor.execute(parser.parse("ok retreat", game_state), game_state)
+        # Row FUN, FUN-6 (S16-8): the bare line asks first, free; the army
+        # named in words goes at once, free
+        assert result.get("state") == "awaiting_clarification", result.get("message")
+        assert world.actions_remaining == before
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = executor.execute(parser.parse("everyone retreat", game_state), game_state)
         assert result.get("success") is True and "General retreat ordered" in result["message"]
         assert world.actions_remaining == before
 

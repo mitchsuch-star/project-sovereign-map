@@ -1057,6 +1057,14 @@ class TestWhatTheReviewFound:
             reply = client.post("/command", json={"command": "retreat"}).json()
         assert "Ney falling back" not in reply["message"]
         assert "Ney keeps to his task to prove himself — he takes no orders." in reply["message"]
+        if reply.get("state") == "awaiting_clarification":
+            # Row FUN, FUN-6 (S16-8): the bare line asks first, naming the corps
+            # it would pull back — never Ney — and "yes" gives it
+            stays = "Ney keeps to his task to prove himself — he takes no orders."
+            assert "Ney" not in reply["message"].replace(stays, ""), reply["message"]
+            with _quiet():
+                reply = client.post("/command", json={"command": "yes"}).json()
+            assert "Ney falling back" not in reply["message"]
         assert ney.location == mack.location and not getattr(ney, "retreating", False)
         assert T.on_trial(ney) and ney.strategic_order.target == mack.location
         with _quiet():            # ... and with nobody else left to go it is refused free, saying why

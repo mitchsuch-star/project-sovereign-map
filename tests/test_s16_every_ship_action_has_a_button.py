@@ -38,10 +38,11 @@ not actions in the rules, so they have no button: a fleet is never moved
 
 The proof rows are in `tools/_sweep_s16_the_typed_line.json` (ids "ships:").
 
-Two finds are FILED, not built (`docs/BUG_FIXES.md` S16-17 and S16-18, homed
-at Session FUN-6), each a strict xfail at the foot of this file: a line that
-names the fleet and no station is still answered as a marshal's, and the
-reading of an administrative order names neither its gold nor its refusal.
+Two finds were FILED here (`docs/BUG_FIXES.md` S16-17 and S16-18) and CLOSED
+at Session FUN-6 (December 20, 2026), their tests at the foot of this file: a
+line that names the fleet and no station is answered as the fleet's own, and
+the reading of an administrative order names its work and its gold, or the
+game's own refusal.
 """
 from __future__ import annotations
 
@@ -1084,10 +1085,12 @@ class TestTheReadBackOfAFleetOrder:
         assert (read["ap"], read["pool"]) == (0, "none")
 
     def test_a_keel_keeps_its_own_reading(self, board):
-        """A keel is an administrative act: its reading was right and stays."""
+        """A keel is an administrative act: its reading was right and stays —
+        and since FUN-6 (S16-18) it names the ship and its gold."""
         new_game(board)
         read = reading(board, "build ships")
-        assert _parts(read, "head") == ["Lay down ships"] and _parts(read, "cost") == ["1 admin action"]
+        assert _parts(read, "head") == ["Lay down a ship of the line · 400 gold"], read["parts"]
+        assert _parts(read, "cost") == ["1 admin action"]
         assert (read["ap"], read["pool"]) == (1, "admin")
 
     def test_a_marshals_own_orders_still_read_as_his(self, board):
@@ -1201,45 +1204,41 @@ class TestTheClientDrawsThem:
 
 
 # ════════════════════════════════════════════════════════
-# 11. The rows filed (docs/BUG_FIXES.md, S16-17 and S16-18 — Session FUN-6)
+# 11. The rows filed (docs/BUG_FIXES.md, S16-17 and S16-18), CLOSED at
+#     Session FUN-6 (December 20, 2026)
 # ════════════════════════════════════════════════════════
 
-def _row(ident):
-    return pytest.mark.xfail(strict=True, reason=f"{ident}: OPEN, homed at Session FUN-6 "
-                                                 f"(the typed line, part 2) — docs/BUG_FIXES.md")
-
-
 class TestTheRowsFiled:
-    """Each is the row's own behaviour test: strict xfail today — the day it
-    passes, its marker comes off."""
+    """Each is the row's own behaviour test, closed at Session FUN-6."""
 
-    @_row("S16-17")
     @pytest.mark.parametrize("line", ["fleet, put to sea", "set the fleet posture", "order the fleet out"])
     def test_a_fleet_line_with_no_station_is_answered_as_the_fleets(self, board, line):
-        """Today: "There is no Marshal 'fleet' in the order of battle, Sire.
-        Whom did you intend?" with "Soult, put to sea" offered, or Berthier's
-        shrug naming marshals. The fleet has two stations and two buttons;
-        the answer should say so, free, and offer no marshal."""
+        """S16-17, CLOSED at Session FUN-6: it asked "There is no Marshal
+        'fleet' …" and offered "Soult, put to sea", or shrugged naming
+        marshals. The fleet's two stations, their buttons, free, no marshal."""
         world = new_game(board)
         before = _still(world)
         reply = post(board, line, typed=True)
         message = str(reply.get("message") or "")
         assert reply.get("state") != "awaiting_clarification", message[:160]
         assert "Blockade the enemy" in message and "home waters" in message, message[:200]
+        assert "THE ADMIRALTY" in message and "Soult" not in message, message
         assert _still(M.world) == before
 
-    @_row("S16-18")
     def test_the_reading_of_a_yard_names_the_work_and_its_gold(self, board):
-        """Today: "Build · Corsica · 1 admin action" for a yard of 1,200 gold."""
+        """S16-18, CLOSED at Session FUN-6: it read "Build · Corsica · 1 admin
+        action" for a yard of 1,200 gold."""
         new_game(board)
         read = reading(board, "build naval yard in Corsica")
         text = " · ".join(part["text"] for part in read["parts"])
         assert "naval yard" in text.lower() and f"{YARD_COST:,}" in text, text
 
-    @_row("S16-18")
     def test_the_reading_of_a_keel_we_cannot_pay_for_is_a_refusal(self, board):
-        """Today: "Lay down ships · 1 admin action", and the game then refuses
-        it, free ("A ship of the line costs 400g — the treasury holds 100g")."""
+        """S16-18, CLOSED at Session FUN-6: it read "Lay down ships · 1 admin
+        action", and the game then refused it, free ("A ship of the line
+        costs 400g — the treasury holds 100g")."""
         new_game(board, gold=100)
         read = reading(board, "build ships")
         assert read["kind"] == "refusal", read["parts"]
+        text = " · ".join(part["text"] for part in read["parts"])
+        assert "400 gold" in text and "100 gold" in text and int(read["ap"]) == 0, read

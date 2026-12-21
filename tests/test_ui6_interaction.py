@@ -93,16 +93,11 @@ READBACK_HARNESS = _read(TOOLS / "readback_harness.gd")
 # main.gd from UI-6's banner to its end — the code written after it. Since the
 # split, new code stands in every file of the chain (the banner itself went to
 # main_state.gd with the constant under it), so the rules read the whole chain.
-# All they meet outside the old block is the chip fill "233043", five times, a
-# colour with no name in Utils yet (CODE6-3, homed at FUN-6's head): counted, so
-# a sixth raw colour still fails.
+# Outside the old block they met the chip fill "233043" five times, a colour with
+# no name in Utils (CODE6-3). FUN-6 (December 19, 2026) named it
+# `Utils.COLOR_CHIP_BG`, and the five read the name: the chain holds no raw colour.
 BLOCK = MAIN
-# CODE-6 (December 18, 2026): each fill is held to the function it stood in before the
-# split, so one moved into new code still fails (a bare count of five let one trade places)
-CHIP_FILLS_OUTSIDE_THE_OLD_BLOCK = sorted([
-    ('"233043"', "_show_lapse_confirmation"), ('"233043"', "_show_lapse_confirmation"),
-    ('"233043"', "_say_the_day"), ('"233043"', "_render_law_forecast"),
-    ('"233043"', "_display_morning_dispatch")])
+CHIP_FILLS_OUTSIDE_THE_OLD_BLOCK: list = []
 OR_PICK = re.compile(r"\b(str|int|float)\([^()]*\.get\([^()]*\)[^()]* or ")
 
 

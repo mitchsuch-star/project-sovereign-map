@@ -71,9 +71,13 @@ CABINET_DOOR = "For any matter of state, press F1 for the Cabinet."
 # asks of a strait ("how do you move navy to strait", the user's own words).
 # Its vocabulary and its copy are `ai/sea_desk.py`'s.
 # Row FUN, S16: `thanks` — a line that is nothing but a word of thanks.
+# Row FUN, FUN-6 (S16-6, S16-4): `how_to` — how do I recruit / move / get gold
+# / end my turn / make peace, in two or three sentences naming the order and
+# the button; `cheek` — an insult said to Berthier, answered in character.
+# Their vocabulary and their copy are `ai/plain_answers.py`'s.
 FIRST_CONTACT_HELP_KINDS = frozenset({"greeting", "escape_menu", "undo", "goal",
                                       "congress", "laws", "designs", "the_sea",
-                                      "thanks"})
+                                      "thanks", "how_to", "cheek"})
 FIRST_CONTACT_KINDS = FIRST_CONTACT_HELP_KINDS | {"options"}
 
 _ADDRESS_RE = re.compile(
@@ -163,6 +167,10 @@ _GOAL_RE = re.compile(
     r"(?:\s+(?:of\s+(?:the|this)\s+(?:game|campaign|war)|here|now|today))?"
     r"|what\s+(?:am\s+i|are\s+we)\s+(?:aiming|playing|fighting|going)\s+for"
     r"|what\s+should\s+(?:i|we)\s+(?:aim|go|play)\s+for"
+    # FUN-6 (S16-9): the goal asked as advice — "what should my goal be"
+    r"|what\s+should\s+(?:my|our)\s+(?:next\s+|first\s+|main\s+)?(?:goals?|objectives?|aims?"
+    r"|priorit(?:y|ies)|focus|plan)\s+be"
+    r"|what\s+should\s+(?:i|we)\s+(?:aim\s+(?:at|for)|focus\s+on|work\s+towards?|prioriti[sz]e)"
     r"|what\s+(?:am\s+i|are\s+we)\s+(?:supposed|meant|trying)\s+to\s+(?:do|achieve|accomplish)"
     r"|what\s+do\s+(?:i|we)\s+need\s+to\s+do\s+to\s+win"
     r"|how\s+do\s+(?:i|we|you)\s+play(?:\s+(?:this|the\s+game))?"
@@ -209,12 +217,17 @@ def first_contact_route(text: str) -> Optional[Dict]:
         return {"kind": "greeting", "asked": raw}
     if _THANKS_RE.match(line):
         return {"kind": "thanks", "asked": raw}
+    from backend.ai import plain_answers
+    if plain_answers.is_cheek(line):          # FUN-6 (S16-4)
+        return {"kind": "cheek", "asked": raw}
     if _UNDO_RE.match(line):
         return {"kind": "undo", "asked": raw}
     if _ESCAPE_RE.match(line):
         return {"kind": "escape_menu", "asked": raw}
     if _GOAL_RE.match(line):
         return {"kind": "goal", "asked": raw}
+    if plain_answers.how_to_route(line) is not None:     # FUN-6 (S16-6)
+        return {"kind": "how_to", "asked": raw}
     if _STUCK_RE.match(line):
         return {"kind": "options", "asked": raw}
     # Row FUN, S16 (FUN5-81): the sea desk — no order moves a fleet, and a
@@ -630,6 +643,11 @@ def answer_first_contact(kind: str, asked: str, world) -> Optional[str]:
     if str(kind or "") == "the_sea":
         from backend.ai import sea_desk
         return sea_desk.answer(world, asked)
+    if str(kind or "") in ("how_to", "cheek"):
+        # Row FUN, FUN-6: free, short, and nothing is done.
+        from backend.ai import plain_answers
+        return (plain_answers.how_to_answer(asked, world) if kind == "how_to"
+                else plain_answers.cheek_answer(asked))
     if str(kind or "") == "thanks":
         # Row FUN, S16: free, short, and it says nothing was done.
         return ("Berthier inclines his head. \"At your service, Sire. The staff "

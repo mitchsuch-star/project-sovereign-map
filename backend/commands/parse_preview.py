@@ -309,6 +309,14 @@ def _unknown_reading(out: Dict[str, Any], token: str, line: str, view: _View,
     out.clear()
     out.update(fresh)
     token = str(token or "").strip().strip(",.!?;:")
+    # Row FUN, FUN-6 (S16-5): a strait is no province — as `/command` answers
+    # it (`sea_desk.strait_is_no_province`), free, its two shores named.
+    from backend.ai.sea_desk import strait_shores
+    shores = strait_shores(token)
+    if shores is not None:
+        name, a, b = shores
+        return _refusal_reading(out, f"{name[:1].upper() + name[1:]} is water, not a province "
+                                     f"— march to a shore: {a} or {b}")
     # UI6-X66: a bare order ("Ney, march") carries the parser's GENERIC sentinel,
     # never a typed word — the readback printed "No foe or province 'generic'" (an
     # internal key, R7). It says what /command will ask: a destination.
@@ -534,6 +542,10 @@ def _attack_seam(out: Dict[str, Any], text: str, world, view: _View,
     if tail is None:
         return None
     viewer = getattr(marshal, "nation", None) or view.player
+    # Row FUN, FUN-6 (S16-5): the seam's strait arm, read first as it is there.
+    from backend.ai.sea_desk import strait_shores
+    if strait_shores(tail) is not None:
+        return _unknown_reading(out, tail, text, view)
     own = pn._own_marshal_at_head(tail, world, viewer)
     if own is not None:
         return _refusal_reading(out, f"{humanize_entity_name(own)} is one of ours — "
@@ -1998,11 +2010,28 @@ def _reading_of(out, world, parsed: Dict, text: str, reading: str, unbound_addre
                          if getattr(_named, "is_title", False) else "a commander")
                 return _refusal_reading(
                     out, f"{humanize_entity_name(_named.name)} is {_what} — name a province")
+            # Row FUN, FUN-6 (S16-8): a bare "retreat" asks before any corps
+            # moves — the reading says so, and that nothing is spent until he
+            # answers.
+            from backend.commands.combat_executor import bare_general_order
+            if bare_general_order(text) == "retreat":
+                return _simple(out, "order", ("head", "Every corps falls back"),
+                               ("warn", "asks first — names the corps, then you answer"),
+                               ("cost", "free"))
             return _simple(out, "order", ("head", "Every corps falls back"), ("cost", "free"))
+        if str(command.get("type") or "") == "general_defensive":
+            # S16-8's sibling: the general "defend" asks first too (its old
+            # branch spent an action and set no stance).
+            return _simple(out, "order", ("head", "The whole army defends"),
+                           ("warn", "asks first — names the corps, then you answer"),
+                           ("cost", "free until you answer"))
         from backend.commands.meta_executor import ADMIN_ACTIONS
         if action in ADMIN_ACTIONS:
             ap = int(world.get_action_cost(action))
             out.update(ap=ap, pool="admin", ap_left=int(getattr(world, "admin_actions_remaining", 0) or 0))
+            paid = _paid_reading(out, world, action, command, text, ap)
+            if paid is not None:
+                return paid
             words = _VERB_WORDS.get(action, action.replace("_", " "))
             target = str(command.get("target") or "")
             head = words[:1].upper() + words[1:] + (f" · {humanize_entity_name(target)}" if target else "")
@@ -2057,6 +2086,150 @@ _FLEET_POSTURE_HEADS = {"blockade": "The fleet · blockade the enemy",
                         "guard": "The fleet · back to home waters"}
 _FLEET_ALREADY = {"blockade": "The fleet is on blockade already",
                   "guard": "The fleet is in home waters already"}
+
+
+# Row FUN, FUN-6 (S16-18, December 20, 2026): the line under the command box
+# read "Build · Corsica · 1 admin action" for a yard of 1,200 gold, "Lay down
+# ships · 1 admin action" with 100 gold in the treasury (the game then refused
+# it), and "Recruit · Paris · 1 admin action" where no marshal could take the
+# men. A paid order is read with what it is and its gold, or with the game's
+# own refusal — each from the gate its executor calls (`region.can_build`,
+# `economy_executor.watchtower_refusal`, `naval.build_ships_refusal`,
+# `economy_executor.recruit_quote`, `recruitment.check_commission`).
+def _gold(n) -> str:
+    return f"{int(n):,} gold"
+
+
+def _plain_refusal(text: str, purse: int) -> str:
+    """The gate's sentence in the reading's words: the gold said once ("the
+    treasury holds 800 gold"), a province not ours said so."""
+    text = str(text or "").strip().rstrip(".")
+    if text.startswith("Insufficient gold!"):
+        return f"the treasury holds {_gold(purse)}"
+    held = re.search(r"the treasury holds ([\d,]+)g\b(.*)$", text)
+    if held:
+        return f"the treasury holds {held.group(1)} gold{held.group(2)}"
+    if re.search(r"— not controlled by \w+$", text):
+        return "not our province"
+    return text[:1].lower() + text[1:] if text[:2] != text[:2].upper() else text
+
+
+def _refused(out: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """A paid order the game would refuse: free, so the reading prices it at
+    nothing (the game refuses before any action is spent)."""
+    out.update(ap=0, pool="none")
+    return _refusal_reading(out, text)
+
+
+def _paid_reading(out: Dict[str, Any], world, action: str, command: Dict, text: str,
+                  ap: int) -> Optional[Dict[str, Any]]:
+    """The reading of a paid administrative order, or None where the plain
+    admin reading stands. Nothing is written."""
+    player = str(getattr(world, "player_nation", "") or "")
+    cost = _cost_text(ap, "admin", ap == 0)
+    from backend.game_logic.instruments import purse_of
+    purse = int(purse_of(world, player)[1]) if player else 0
+    target = str(command.get("target") or "")
+    if action == "build":
+        region = world.get_region(target) if target else None
+        if region is None:
+            return None
+        from backend.commands.economy_executor import EconomyExecutor, watchtower_refusal
+        from backend.models.region import BUILDING_TYPES, can_build
+        work = command.get("building_type") or EconomyExecutor._extract_building_type(
+            None, {**command, "raw_command": text})
+        if work == "watchtower":
+            price, turns = EconomyExecutor.WATCHTOWER_GOLD_COST, EconomyExecutor.WATCHTOWER_BUILD_TIME
+            refusal = watchtower_refusal(world, region, player)
+        elif work in BUILDING_TYPES:
+            price, turns = BUILDING_TYPES[work]["gold_cost"], BUILDING_TYPES[work]["build_time"]
+            ok, refusal, _remedy = can_build(world, region, work, player)
+            refusal = "" if ok else refusal
+        else:
+            return _refused(out, "Build what? — name the work: a fortification, a "
+                                         "market, a supply depot, a naval yard …")
+        words = str(work).replace("_", " ")
+        head = f"Build a {words} · {humanize_entity_name(region.name)} · {_gold(price)}"
+        if refusal:
+            return _refused(out, f"{head} — {_plain_refusal(refusal, purse)}")
+        return _simple(out, "order", ("head", head), ("note", f"ready in {turns} turns"),
+                       ("cost", cost))
+    if action == "build_fleet":
+        from backend.game_logic import naval
+        if not naval.has_naval_layer(world):
+            return _refused(out, "This campaign has no fleets")
+        refusal = naval.build_ships_refusal(world, player)
+        if refusal:
+            return _refused(out, f"Lay down a ship of the line · {_gold(naval.SHIP_COST)} — "
+                                 f"{_plain_refusal(refusal, purse)}")
+        from backend.commands.naval_executor import _requested_keels
+        named = _requested_keels({**command, "raw_command": text}, world, player)
+        built = int((naval.get_fleet(world, player) or {}).get("built_this_turn", 0) or 0)
+        room = max(1, naval.build_rate(world, player) - built)
+        keels = min(named, room, max(1, purse // naval.SHIP_COST),
+                    max(1, int(getattr(world, "admin_actions_remaining", 0) or 0)))
+        what = ("Lay down a ship of the line" if keels == 1
+                else f"Lay down {keels} ships of the line")
+        parts = [("head", f"{what} · {_gold(naval.SHIP_COST * keels)}")]
+        if keels < named:
+            # the executor's own reason, in its order (`_execute_build_fleet`)
+            if keels == room:
+                why = f"the yards allow {room}{' more' if built else ''} this turn"
+            elif keels == max(1, purse // naval.SHIP_COST):
+                why = f"the treasury holds {_gold(purse)}"
+            else:
+                why = "no more administrative actions this turn"
+            parts.append(("warn", f"only {keels} of the {named} — {why}"))
+        out["ap"] = int(ap) * keels
+        parts.append(("cost", _cost_text(int(ap) * keels, "admin", ap == 0)))
+        return _simple(out, "order", *parts)
+    if action == "recruit" and not command.get("marshal"):
+        if not target or world.get_region(target) is None:
+            return None
+        from backend.commands.economy_executor import recruit_quote
+        quote = recruit_quote(world, target, command.get("requested_type") or None, player)
+        where = humanize_entity_name(target)
+        if not quote.get("ok"):
+            why = quote.get("short") or quote.get("reason") or "the levy would be refused"
+            priced = f" · {_gold(quote['price'])}" if int(quote.get("price") or 0) > 0 else ""
+            return _refused(out, f"Recruit at {where}{priced} — {_plain_refusal(why, purse)}")
+        from backend.commands.economy_executor import _ARM_NOUN
+        noun = _ARM_NOUN.get(quote.get("arm") or "", "men")
+        return _simple(out, "order",
+                       ("head", f"Recruit at {where} · {int(quote['amount']):,} {noun} for "
+                                f"{humanize_entity_name(quote['recipient'])} · {_gold(quote['price'])}"),
+                       ("cost", cost))
+    if action == "recruit_marshal":
+        from backend.game_logic import recruitment
+        pool = recruitment.get_marshal_pool(world, player)
+        names = ", ".join(c.get("name", "?") for c in pool)
+        if not pool:
+            return _refused(out, "No candidate awaits a commission")
+        wanted = str(command.get("target") or command.get("marshal") or "").strip()
+        candidate = recruitment.find_candidate(world, player, wanted) if wanted else None
+        if candidate is None:
+            return _refused(out, f"Commission whom? — name one: {names}")
+        head = f"Commission {candidate.get('name')} · {_gold(candidate.get('cost', 0))}"
+        refusal = recruitment.check_commission(world, player, candidate)
+        if refusal:
+            return _refused(out, f"{head} — {_plain_refusal(refusal, purse)}")
+        return _simple(out, "order", ("head", head), ("cost", cost))
+    if action == "repair":
+        region = world.get_region(target) if target else None
+        if region is None:
+            return None
+        from backend.commands.economy_executor import (
+            EconomyExecutor, repair_refusal, repair_work)
+        work = repair_work(region, command.get("building_type") or EconomyExecutor._extract_building_type(
+            None, {**command, "raw_command": text}), text)
+        what = f"the {work.replace('_', ' ')}" if work else "war damage"
+        head = (f"Repair {what} · {humanize_entity_name(region.name)} · "
+                f"{_gold(EconomyExecutor.REPAIR_COST)}")
+        refusal = repair_refusal(world, region, player, work)
+        if refusal:
+            return _refused(out, f"{head} — {_plain_refusal(refusal, purse)}")
+        return _simple(out, "order", ("head", head), ("cost", cost))
+    return None
 
 
 def _admiralty_reading(out: Dict[str, Any], world, command: Dict, text: str,

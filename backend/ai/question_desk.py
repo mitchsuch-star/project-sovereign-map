@@ -1665,7 +1665,12 @@ def _answer_where_nation(world, player: str, court_tag: str) -> str:
               else sorted(world.get_nations_at_war_with(player) or []))
     if not courts:
         return "We are at war with no one, Sire — there is no enemy to place."
-    visible = {m.name: m for m in world.get_visible_enemies(player)}
+    # Row FUN, FUN-6 (S16-7): the MAP's rule — a foreign corps is drawn where
+    # its province reads PARTIAL or better, at war with us or not (`in_sight`).
+    # `get_visible_enemies` holds only the courts at war, so an ally's corps
+    # the map draws was "last reported" here.
+    from backend.game_logic.intel_surfaces import in_sight
+    visible = {m.name: m for m in world.marshals.values() if in_sight(world, player, m)}
     parts: List[str] = []
     for tag in courts:
         court = _court(world, tag)

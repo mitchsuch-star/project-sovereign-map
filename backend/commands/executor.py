@@ -819,6 +819,15 @@ class CommandExecutor:
                 "suggestions": nation_province_list(typed_nation, world)[:3],
             })
 
+        # Row FUN, FUN-6 (S16-5's sweep): a strait is no province — "Ney, move
+        # to the Strait of Messina" said "Region 'Strait Of Messina' not
+        # found". Its two shores and its verdict, at the chokepoint every
+        # caller reaches (the march's own arm answers in strategic_executor).
+        from backend.ai.sea_desk import strait_is_no_province
+        _strait = strait_is_no_province(world, None, region_name, here=near or "")
+        if _strait:
+            return (None, {"success": False, "message": _strait, "strait_named": True})
+
         # Get all region names for fuzzy matching
         all_regions = list(world.regions.keys())
 

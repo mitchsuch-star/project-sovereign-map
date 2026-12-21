@@ -977,6 +977,76 @@ def _msg_no_arm_in_range(world, nation: str, arm: str,
             f" Nothing was spent.")
 
 
+def repair_work(region, building_type: str, raw: str) -> str:
+    """The work a repair order mends: the one named, else — for the explicit
+    plural ("repair buildings in Paris", the region panel's chip, WO slice 8
+    [V-2]) — the first damaged work in build order, then the watchtower; ""
+    for war damage."""
+    if building_type:
+        return building_type
+    raw = str(raw or "").lower()
+    if "building" in raw or "works" in raw:
+        damaged = next((b["type"] for b in region.buildings if b.get("damaged", False)), None)
+        if damaged:
+            return damaged
+        if getattr(region, "watchtower", "none") == "damaged":
+            return "watchtower"
+    return ""
+
+
+def repair_refusal(world, region, nation: str, building_type: str) -> str:
+    """Why a repair would be refused — "" when it would be made: our soil,
+    the gold, then something damaged to mend, in `_execute_repair`'s order
+    and its words (row FUN, FUN-6: one source for the executor and the line
+    under the command box)."""
+    name = region.name
+    if region.controller != nation:
+        return f"Cannot repair in {name} — not controlled by {nation}"
+    from backend.game_logic.instruments import owed_suffix, purse_of
+    coffers, purse = purse_of(world, nation)
+    cost = EconomyExecutor.REPAIR_COST
+    if purse < cost:
+        return (f"Insufficient gold! Need {cost}, have {purse}"
+                f"{' gold' + owed_suffix(coffers, purse) if purse < coffers else ''}")
+    if building_type == "watchtower":
+        return "" if getattr(region, "watchtower", "none") == "damaged" else (
+            f"No damaged watchtower in {name}")
+    if building_type:
+        if any(b["type"] == building_type and b.get("damaged", False) for b in region.buildings):
+            return ""
+        return f"No damaged {building_type.replace('_', ' ')} in {name}"
+    if region.war_damage <= 0:
+        return f"No war damage to repair in {name}"
+    return ""
+
+
+def watchtower_refusal(world, region, nation: str) -> str:
+    """Why `build watchtower in <region>` would be refused — "" when it would
+    be raised. The executor's own gates, in its order and its words: our
+    soil, not one there or rising, stability above 50, the gold (the player
+    is gated against the ONE chest, `purse_of`; S14E-X196 / S14E-D19).
+    Row FUN, FUN-6 (S16-18): one source for `_execute_build_watchtower` and
+    the line under the command box."""
+    name = region.name
+    if region.controller != nation:
+        return f"Cannot build in {name} — not controlled by {nation}"
+    if region.watchtower in ("active", "damaged"):
+        status = "an active" if region.watchtower == "active" else "a damaged"
+        return f"{name} already has {status} watchtower"
+    if region.watchtower == "under_construction":
+        return f"Already constructing a watchtower in {name}"
+    if region.stability <= 50:
+        return (f"Cannot build in {name} — region stability too low "
+                f"({region.stability}/100). Need 51+.")
+    from backend.game_logic.instruments import owed_suffix, purse_of
+    coffers, purse = purse_of(world, nation)
+    cost = EconomyExecutor.WATCHTOWER_GOLD_COST
+    if purse < cost:
+        return (f"Insufficient gold! Need {cost}, have {purse}"
+                f"{' gold' + owed_suffix(coffers, purse) if purse < coffers else ''}")
+    return ""
+
+
 def recruit_quote(world, region_name: str, arm: Optional[str] = None,
                   nation: Optional[str] = None) -> Dict:
     """CN-1: what `recruit [<arm>] in <region>` would do — the recipient,
@@ -3535,33 +3605,12 @@ class EconomyExecutor:
                 if build_marshal_obj:
                     build_acting_nation = build_marshal_obj.nation
 
-        # Control check
-        if region.controller != build_acting_nation:
-            return {"success": False, "message": f"Cannot build in {region_name} — not controlled by {build_acting_nation}"}
-
-        # Already has watchtower (active or damaged)
-        if region.watchtower in ("active", "damaged"):
-            status = "an active" if region.watchtower == "active" else "a damaged"
-            return {"success": False, "message": f"{region_name} already has {status} watchtower"}
-
-        # Already constructing watchtower
-        if region.watchtower == "under_construction":
-            return {"success": False, "message": f"Already constructing a watchtower in {region_name}"}
-
-        # Stability gate
-        if region.stability <= 50:
-            return {"success": False, "message": f"Cannot build in {region_name} — region stability too low ({region.stability}/100). Need 51+."}
-
-        # Gold check
+        # Row FUN, FUN-6 (S16-18): the gates are ONE function, which the line
+        # under the command box reads too (`watchtower_refusal`).
+        refusal = watchtower_refusal(world, region, build_acting_nation)
+        if refusal:
+            return {"success": False, "message": refusal}
         build_treasury = world.nation_gold.get(build_acting_nation, 0)
-        # S14E-X196 / S14E-D19: the player's watchtower is gated against the
-        # ONE chest (`purse_of`); the charge below still leaves the coffers
-        from backend.game_logic.instruments import owed_suffix, purse_of
-        coffers, purse = purse_of(world, build_acting_nation)
-        if purse < self.WATCHTOWER_GOLD_COST:
-            return {"success": False, "message": (
-                f"Insufficient gold! Need {self.WATCHTOWER_GOLD_COST}, have {purse}"
-                f"{' gold' + owed_suffix(coffers, purse) if purse < coffers else ''}")}
 
         # Start construction
         region.watchtower = "under_construction"
@@ -3631,18 +3680,7 @@ class EconomyExecutor:
                 if repair_marshal_obj:
                     repair_acting_nation = repair_marshal_obj.nation
 
-        if region.controller != repair_acting_nation:
-            return {"success": False, "message": f"Cannot repair in {region_name} — not controlled by {repair_acting_nation}"}
-
         repair_treasury = world.nation_gold.get(repair_acting_nation, 0)
-        # S14E-X196 / S14E-D19: the player's repair is gated against the ONE
-        # chest (`purse_of`); the charge below still leaves the coffers
-        from backend.game_logic.instruments import owed_suffix, purse_of
-        coffers, purse = purse_of(world, repair_acting_nation)
-        if purse < REPAIR_COST:
-            return {"success": False, "message": (
-                f"Insufficient gold! Need {REPAIR_COST}, have {purse}"
-                f"{' gold' + owed_suffix(coffers, purse) if purse < coffers else ''}")}
 
         # Check if repairing a building or war damage
         building_type = command.get("building_type") or self._extract_building_type(command)
@@ -3665,15 +3703,15 @@ class EconomyExecutor:
         # build order, then the watchtower — the same order the panel
         # lists them in.
         # ══════════════════════════════════════════════════════════════
-        if not building_type:
-            _raw = (command.get("raw_command") or "").lower()
-            if "building" in _raw or "works" in _raw:
-                _damaged = next((b["type"] for b in region.buildings
-                                 if b.get("damaged", False)), None)
-                if _damaged:
-                    building_type = _damaged
-                elif getattr(region, "watchtower", "none") == "damaged":
-                    building_type = "watchtower"
+        building_type = repair_work(region, building_type, command.get("raw_command") or "")
+
+        # Row FUN, FUN-6 (S16-18's sweep): every gate is ONE function — our
+        # soil, the gold (against the ONE chest, S14E-X196 / S14E-D19), then
+        # something damaged to mend — which the line under the command box
+        # reads too. The refusals below it are kept as the work's own record.
+        refusal = repair_refusal(world, region, repair_acting_nation, building_type)
+        if refusal:
+            return {"success": False, "message": refusal}
 
         if building_type:
             # Watchtower repair (Phase 6 Fog - Session 35): dedicated field, not in buildings list

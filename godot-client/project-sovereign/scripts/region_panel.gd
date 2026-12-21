@@ -49,7 +49,7 @@ const _MarshalState = preload("res://scripts/marshal_state.gd")
 @onready var scroll = $PanelContainer/VBoxContainer/Scroll
 @onready var content_area = $PanelContainer/VBoxContainer/Scroll/ContentArea
 
-const _CHIP_BG = "233043"
+const _CHIP_BG = Utils.COLOR_CHIP_BG   # FUN6-7: the order chip's one fill
 # The whole client plays France (1805 campaign); dispatch/ledger make the
 # same assumption.
 const _PLAYER_NATION = "France"

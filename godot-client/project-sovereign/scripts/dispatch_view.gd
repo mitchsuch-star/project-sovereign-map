@@ -331,7 +331,7 @@ func _on_dispatch_received(response):
 	# peace — the same `law_sink` the terminal's dispatch reads.
 	var law_sink := str(situation.get("law_sink", ""))
 	# S14D-X3 (October 23, 2026): the line carries a DOOR to the eighth book.
-	var sink_suffix := "" if law_sink == "" else "[color=#" + Utils.COLOR_INFO + "] — " + law_sink + " (the Laws tab: T, then 8) [/color]" + Utils.bb_button_chip("ledger:7", "Open the Laws", Utils.COLOR_COMMAND, "233043")
+	var sink_suffix := "" if law_sink == "" else "[color=#" + Utils.COLOR_INFO + "] — " + law_sink + " (the Laws tab: T, then 8) [/color]" + Utils.bb_button_chip("ledger:7", "Open the Laws", Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG)
 	# VP-1 (S14b part 3): once the laws are bought, the Act of the Empire the
 	# chest could decree — its row is on the road page (`act_sink`).
 	var act_sink := str(situation.get("act_sink", ""))
@@ -832,7 +832,7 @@ func _on_dispatch_received(response):
 			for order in today_orders:
 				# UXR3-23 (S12): a chip that types the order (it never sends).
 				bbcode += "    " + Utils.bb_button_chip("type:" + str(order), str(order),
-						Utils.COLOR_COMMAND, "233043") + "\n"
+						Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG) + "\n"
 			# S14E-24: an attack among them is taught with its free preview.
 			var today_hint = str(today.get("orders_hint", ""))
 			if today_hint != "":

@@ -73,6 +73,27 @@ _NOT_A_MOVE_RE = re.compile(
     r"|land|lands|landing|ashore|troops|men|corps|army|armies|soldiers"
     r"|build\w*|lay\s+down|keels?|cost|costs|price)\b")
 _WHAT_IS_RE = re.compile(r"^" + _SOFT + r"what(?:'s|\s+is|\s+are)\s+(?:a\s+|the\s+)?straits?$")
+# Row FUN, FUN-6 (S16-17): a line that names the fleet and no station the game
+# knows — "fleet, put to sea" asked "There is no Marshal 'fleet'" and offered
+# Soult; "set the fleet posture" and "order the fleet out" drew Berthier's
+# shrug, naming marshals. Answered as the fleet's own: its two stations.
+_NO_STATION_RES = (
+    # the fleet addressed: "fleet, put to sea", "navy: set sail", "fleet, sortie out"
+    re.compile(r"^" + _SOFT + r"(?:the\s+|my\s+|our\s+)?(?:navy|fleet|squadron)\s*[,:;]\s*"
+               r"(?:please\s+)?(?:put\s+(?:out\s+)?to\s+sea|put\s+out|set\s+sail|go\s+out"
+               r"|head\s+out|weigh\s+anchor|get\s+under\s+way|cast\s+off|take\s+station"
+               r"|(?:take\s+|await\s+)?(?:your\s+)?orders?)\s*(?:now|at\s+once|please)?$"),
+    # the station asked for with none named: "set the fleet posture", "change
+    # the fleet's posture", "the fleet's station", "give the fleet an order"
+    re.compile(r"^" + _SOFT + _ASK + r"(?:(?:set|change|pick|choose|give|alter|switch)\s+)?"
+               + _OWNED + r"(?:fleet|navy|squadron)(?:'s|s'|s)?\s+(?:posture|station|stance|orders?)$"),
+    re.compile(r"^" + _SOFT + _ASK + r"(?:give|issue)\s+" + _OWNED + r"(?:fleet|navy|squadron)\s+"
+               r"(?:an?\s+|its\s+|her\s+|some\s+|new\s+)?(?:orders?|posture|station)$"),
+    # "order the fleet out", "send the navy out", "put the fleet to sea"
+    re.compile(r"^" + _SOFT + _ASK + r"(?:order|send|take|get|put)\s+" + _OWNED
+               + r"(?:fleet|navy|squadron)\s+(?:out|to\s+sea|out\s+to\s+sea)"
+               r"(?:\s+(?:now|at\s+once|please))?$"),
+)
 
 _QUESTION_RE = re.compile(
     r"^" + _SOFT + r"(?:why|how|can|could|may|is|are|was|were|who|what|when|which|where"
@@ -150,6 +171,12 @@ def route(line: str) -> Optional[Dict]:
         return None
     strait, sea = _strait_named(line), _sea_named(line)
     any_strait = bool(strait) or bool(_STRAIT_WORD_RE.search(line))
+    # S16-17: the fleet named with no station is read before a move — "send
+    # the fleet out" asks for a station, not a voyage
+    if not strait and not sea and any(rx.match(line) for rx in _NO_STATION_RES):
+        from backend.game_logic import naval
+        if naval.derive_posture(line) is None and not naval._OTHER_NAVAL_ERRAND_RE.search(line):
+            return {"what": "no_station", "strait": "", "sea": "", "straits": False}
     if any(rx.match(line) for rx in _FLEET_MOVE_RES) and not _NOT_A_MOVE_RE.search(line):
         # the Admiralty's own reader has the first word: a line it reads as a
         # posture ("bring the fleet home", "station the fleet…") or as its
@@ -241,6 +268,90 @@ def _straits_said(world, player: str, seas_map: dict) -> str:
     return " ".join(parts)
 
 
+def strait_shores(dest: str):
+    """(name, shore, shore) when `dest` names a strait, else None — the one
+    read the march, the province resolver, the attack and the line under the
+    command box share (S16-5)."""
+    name = _strait_named(str(dest or "").strip().lower())
+    if not name:
+        return None
+    from backend.game_logic import seas
+    row = next((r for r in seas._data()["straits"].values() if r.get("name") == name), None)
+    if row is None:
+        return None
+    a, b = [str(x) for x in row["between"]]
+    return name, a, b
+
+
+def strait_is_no_province(world, marshal, dest: str, here: str = "") -> Optional[str]:
+    """Row FUN, FUN-6 (S16-5): "Ney, march to the Strait of Messina" — a
+    strait named as the place to march to drew "I could not make out a
+    destination". It is answered by name: a strait is no province, its two
+    shores, whether it is open to us today (the map's own verdict,
+    `seas.strait_rows`) and the two steps that cross it. None when `dest`
+    names no strait."""
+    shores = strait_shores(dest)
+    if shores is None or world is None:
+        return None
+    from backend.display_names import humanize_entity_name
+    from backend.game_logic import seas
+    name, a, b = shores
+    shown = humanize_entity_name(getattr(marshal, "name", "") or "") or "the corps"
+    here = str(getattr(marshal, "location", "") or here or "")
+    title = name[:1].upper() + name[1:]
+    said = (f"{title} is no province, Sire — it is the narrow water between {a} and {b}, "
+            f"which an army marches across like a river, with no ships to carry it.")
+    player = str(getattr(world, "player_nation", "") or "")
+    verdict = None
+    if player and seas._on_europe(world):
+        verdict = _strait_row(world, player, name, seas.fleet_seas_map(world))
+    steps = ""
+    if here in (a, b):
+        far = b if here == a else a
+        steps = (f" {shown} stands on its shore at {here}: march him to {far} to cross."
+                 if marshal is not None else f" To cross, march to {far} from {here}.")
+    elif here and world.get_region(here) is not None:
+        near, far = sorted((a, b), key=lambda n: (world.get_distance(here, n), n))
+        steps = f" To cross, march {shown} to {near} first, then on to {far}."
+    said += steps
+    if verdict is not None:
+        said += " " + _strait_said(verdict)
+    return said
+
+
+def no_station_answer(world) -> str:
+    """S16-17: the fleet's two stations, the one she holds, where their
+    buttons are, what each costs and the words that give each — free, and
+    no marshal offered in the fleet's place. Keyless: a cold parse with no
+    board gets the stations alone."""
+    from backend.ai.counsel import surface_pointer
+    where = surface_pointer("admiralty") or "THE ADMIRALTY"
+    stations = ("Blockade the enemy closes the ports of every court at war with us where "
+                "our ships outmatch hers, and leaves our own coast unguarded; Recall to home "
+                "waters covers every crossing that touches our own coast")
+    if world is None:
+        return (f"No order moves a fleet, Sire. A fleet is never moved; she keeps one of two "
+                f"stations. {stations}. Both buttons are on "
+                f"{where}; or type 'blockade the enemy' or 'guard home waters'.")
+    from backend.game_logic import naval
+    player = str(getattr(world, "player_nation", "") or "")
+    if not naval.has_naval_layer(world) or not player:
+        return ("This campaign has no naval theatre, Sire — the fleets of Europe "
+                "are not in play on this map.")
+    own = naval.get_fleet(world, player)
+    if own is None:
+        return ("We keep no navy, Sire — there is no fleet to give a station. Ships are "
+                f"laid down at one of our dockyards, on {where}.")
+    held = ("blockading the enemy" if str(own.get("posture") or "guard") == "blockade"
+            else "in home waters")
+    price = naval.ap_price_words(world, "set_fleet_posture")
+    return (f"No order moves a fleet, Sire. A fleet is never moved; she keeps one of two "
+            f"stations, and holds one now — she is {held}. "
+            f"{stations}. Both buttons are on {where}, {price} each; or type 'blockade the "
+            f"enemy' or 'guard home waters'. No marshal sails her: the fleet takes its "
+            f"orders from the Emperor.")
+
+
 def answer(world, asked: str) -> Optional[str]:
     """The sea desk's answer to `asked` (the line as typed), or None when it
     is not the desk's. A cold parse with no board gets the rule alone."""
@@ -248,6 +359,8 @@ def answer(world, asked: str) -> Optional[str]:
     found = route(_desk_text(asked))
     if found is None:
         return None if world is not None else _NO_BOARD
+    if found["what"] == "no_station":
+        return no_station_answer(world)
     if world is None:
         return _NO_BOARD
     from backend.game_logic import naval, seas

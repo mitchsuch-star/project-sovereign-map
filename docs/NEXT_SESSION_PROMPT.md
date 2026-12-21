@@ -1,6 +1,79 @@
-# NEXT SESSION PROMPT — Row FUN, Session FUN-6: the typed line, part 2 (read the first block); then row TU, Session H
+# NEXT SESSION PROMPT — Row FUN, Session FUN-7: the typed line, part 3 (read the first block); then row TU, Session H
 
-## ▶ Row FUN, Session FUN-6 — the typed line, part 2 (written December 16, 2026, after S16; its head December 18, after CODE-6)
+## ▶ Row FUN, Session FUN-7 — the typed line, part 3 (written December 20, 2026, after FUN-6)
+
+> **▶ NEXT: FUN-7.** Open in Plan Mode. Plain words with the user. Window tests only when his game is closed.
+> Commit and push only when he says.
+>
+> **Check before anything:** `git log --oneline -1` is FUN-6's commit (its subject begins "feat(ux,client,backend,tools): row FUN — Session FUN-6") and `git status --short` is empty. If the tree still holds FUN-6's files uncommitted, stop and ask the user for his word to commit them first.
+>
+> **Asked and passed over — do not ask again unless he brings it up:** his play of S16 and his picks from the fun list (`docs/audits/FUN_DOORS_2026_12_15.md`; build nothing from it without his pick).
+>
+> **The brief.** Six rows wait here, FUN6-8 – FUN6-13 (`docs/BUG_FIXES.md` §"Row FUN, Session FUN-6"), each with
+> its done-when and a strict-xfail behaviour test in `TestTheRowsFiled` of
+> `tests/test_fun6_the_typed_line_part_2.py` (34 cases). The day a test passes, its marker comes off. They are the
+> lines FUN-6's closing measure could not answer (`SYSTEMS_REFERENCE.md` §253.7): a fresh blind set, its bar
+> written first; of its 86 real questions the game answered 56 in full and shrugged at 24 — 28 in 100 against a
+> bar of 15.
+> - **A place** (FUN6-8): "whats happening in swabia", "what are the threats to paris"; and three read as an order
+>   that forgot its marshal ("which marshal should act?") — "do you see any austrian troops near munich",
+>   "berthier what is the situation in tyrol", "any enemy armies close to Paris".
+> - **A marshal in other words** (FUN6-9): "how's massena doing in milan", "How is Soult? he seemed grumpy last
+>   turn", "is Davout in any danger?", "can bernadotte be trusted", "is Murat being reckless again", "how is
+>   morale".
+> - **A court's intent and its ties** (FUN6-10): "will prussia attack me", "is Austria coming for me?", "does Spain
+>   like me or not", "are russia and austria allied", "is a coalition forming against me"; and "who is Mack and
+>   should i worry" weighs his men against ours near him.
+> - **The turn and the realm in other words** (FUN6-11): "how am i doing overall", "what's my biggest problem this
+>   turn", "how many action points are left", "which provinces do i hold in Italy", "what about the fleet, is it
+>   any use", "are the british blockading me?".
+> - **A rule asked** (FUN6-12): "how does supply work", "how do alliances work in this game", "how do i move a
+>   corps" — a few sentences naming the button, never the manual's index or a whole section.
+> - **Small talk** (FUN6-13): "tell me a joke", "are you a real person berthier", "do you ever get tired of me", a
+>   rude line with a question in it, "lol i love napoleon" — one plain line in Berthier's voice.
+>
+> **Where the answers come from — read first:** `backend/ai/plain_answers.py` (FUN-6: `KINDS`, one reading and
+> one answer per kind, keyless, the board left as it was), `backend/ai/question_desk.py` (`classify_question`,
+> `classify_board_question`), `backend/ai/state_desk.py` (its plain-question seam), `backend/ai/first_contact.py`
+> (`first_contact_route`), `backend/ai/clause_guards.py` (`is_question`), and `counsel.surface_pointer` — the one
+> way an answer names a screen (never a bare key). Many of the six lose a line a desk already answers by one
+> extra word ("overall", "left", "hold", "in milan", a second sentence): widen the reading before writing a new
+> answer. Diplomacy has no fog; a corps does — what the player reads uses `in_sight` (R5), never
+> `get_enemies_of_nation`.
+>
+> **The method FUN-6 used, to reuse:** say the line to the real game first and keep the reply
+> (`timeout 120 .venv/Scripts/python.exe .claude/s16_notes/say_lines.py "<line>"` from the repo root); a question
+> must be answered AND leave the board exactly as it was; one proof row per fix, every row KILLED, in FUN-7's own
+> file `tools/_sweep_fun7_the_typed_line_part_3.json` (FUN-6's builder is the model: `build_sweep_fun6.py` in
+> `C:\Users\User\AppData\Roaming\Claude\side-session-notes\local_b4d33de6-9959-4288-9cb8-866ab8739248\`); an
+> INERT row is either a dead guard (say the line with it switched off — FUN-6 removed one) or a road no test
+> takes (add the test); while a sweep runs nothing else imports the backend and no source or test is edited; a
+> golden-corpus line per new wording (`tests/data/parser_golden_corpus.json`, through
+> `backend.ai.parser_eval.evaluate_entry`); after any keyword change `python -m tools.gen_routed_order_words`,
+> then `--check`; every reply in everyday words (golden rule 11); a sibling sweep for each fix (rule 10). At the
+> end, check that S16's and FUN-6's proof files still find every line they point at — a row whose line the
+> session rewrote is re-pointed (FUN-6 re-pointed S16's "thanks" row).
+>
+> **The closing measure:** a NEW blind set of 100 lines, by two helpers who have seen none of S16's or FUN-6's
+> lines, said to the real game and marked by two judges who see only a line and its reply. Write the bar first
+> (FUN-6's: answered in full at least 65 in 100, shrugged at most 15, wrong at most 5, no line moves the board —
+> its shrug bar was missed). A bar missed is reported as missed, and each line the game should answer is filed
+> as a row homed in the plan.
+>
+> **Traps (FUN-6):** `parse_preview.py`, `main.gd`, `save_manager.py`, `STATUS.md`, `BUG_FIXES.md`,
+> `SYSTEMS_REFERENCE.md` and `PRE_DEPLOY_PLAN.md` are CRLF on disk — patch them by bytes; a regex anchor in a
+> Python literal is a raw string (`"\b"` is a backspace); a question that asks back
+> (`state == "awaiting_clarification"`) puts a dialogue on the board — a "the board is unmoved" snapshot leaves
+> it out; a change to `battle_acts.gd` or `utils.gd` moves the battle walk's record (`tests/test_ba2_the_review.py`)
+> — re-shoot it with `tools/ba1_acts_walk.py`, game closed; two pins of the mutation instrument fail under the
+> shell's `PYTHONDONTWRITEBYTECODE` and pass with it cleared, as the hook runs them.
+>
+> **Then** row TU (the tutorial brought up to date — its brief is kept below, "(kept) NEXT SESSION PROMPT — Row
+> TU"), then Session H, the deploy.
+
+---
+
+## (kept) NEXT SESSION PROMPT — Row FUN, Session FUN-6: the typed line, part 2 — ✅ BUILT December 19–20, 2026, CODE6-3 closed at its head (`SYSTEMS_REFERENCE.md` §253; the brief as it was written December 16 and 18, kept)
 
 > **▶ NEXT: FUN-6.** Open in Plan Mode. Plain words with the user. Window tests only when his game is closed.
 > Commit and push only when he says.

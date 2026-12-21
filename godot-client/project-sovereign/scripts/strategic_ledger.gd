@@ -25,7 +25,7 @@ signal naval_command(command: String)
 signal cancel_order_requested(marshal_name: String)
 
 # NV-6: the Admiralty chip pill, matching the region panel's `_CHIP_BG`.
-const _NAVAL_CHIP_BG = "233043"
+const _NAVAL_CHIP_BG = Utils.COLOR_CHIP_BG   # FUN6-7: the order chip's one fill
 
 # UI References — paths match scene tree
 @onready var background_overlay = $BackgroundOverlay
@@ -2254,7 +2254,7 @@ func _render_orders():
 		elif can_cancel:
 			# UXR3-F5: a chip, as every other tab's action (a red bracketed
 			# word read as a raw tag).
-			bbcode += "  " + Utils.bb_button_chip("cancel:" + mname, "Cancel", Utils.COLOR_ERROR_CHIP, "233043")
+			bbcode += "  " + Utils.bb_button_chip("cancel:" + mname, "Cancel", Utils.COLOR_ERROR_CHIP, Utils.COLOR_CHIP_BG)
 		else:
 			bbcode += "  " + Utils.bb_chip_disabled("Cancel")
 		bbcode += "\n" + Utils.CARD_CLOSE + "\n"

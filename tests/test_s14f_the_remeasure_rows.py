@@ -8047,6 +8047,23 @@ class TestS14EX69:
         assert "COMMAND REFERENCE" not in text and text.startswith("Which part, Sire?")
 
 
+# Row FUN, FUN-6 (S16-6, December 20, 2026): "how do I recruit / move / get
+# gold / end my turn / make peace" is answered in two or three sentences that
+# name the order and the button, at most 700 characters
+# (`plain_answers.how_to_answer`) — the section the lines below drew before is
+# one `help` away. Each pin that held one of these lines to its section holds
+# it to the short answer instead.
+FUN6_SHORT_HOW_TO = frozenset({
+    "how do I move my army", "how do I raise an army", "how do I end the turn",
+    "how do I move", "how do I recruit", "how do I stop the war",
+})
+
+
+def _fun6_short(text: str) -> bool:
+    return len(text) <= 700 and "COMMAND REFERENCE" not in text and not text.startswith(
+        ("MILITARY COMMANDS", "FREE ACTIONS", "STRATEGIC COMMANDS"))
+
+
 class TestS14EX70:
     """S14E-X70 -- the verbs a first-time player asks the manual with
     (S14E-16's sweep): the whole 22,573-character manual, for a four-line
@@ -8077,6 +8094,9 @@ class TestS14EX70:
     @pytest.mark.parametrize("line,heading", ROWS)
     def test_the_reply_is_that_section_and_not_the_manual(self, line, heading, _r16_client):
         text = str(_r16_say(_r16_client, line).get("message") or "")
+        if line in FUN6_SHORT_HOW_TO:
+            assert _fun6_short(text), (line, text[:120])
+            return
         if line == "how do I capture Vienna":
             # S14E-X72: a province in hand is the desk's own one-paragraph answer
             # (the march-and-attack); the section stays the fallback for a place
@@ -19789,10 +19809,14 @@ class TestS14EX72:
         assert "march to" not in text
 
     def test_stop_the_war_keeps_its_answer(self, _w2_client, _w2_world):
+        """Re-seated at FUN-6 (S16-6): Talleyrand's reading of every court
+        never said HOW; the line is answered with the way to peace — the
+        Cabinet, the court, the offer — in a few sentences."""
         from backend.ai.question_desk import classify_board_question
         assert classify_board_question("how do I stop the war", **_w2_names(_w2_world)) is None
         text = str(_w2_say(_w2_client, "how do I stop the war").get("message") or "")
-        assert text.startswith("An astute question, Sire."), text[:80]
+        assert text.startswith("Diplomacy is done in the Cabinet"), text[:80]
+        assert _fun6_short(text) and "END THE WAR" in text, text
 
     @pytest.mark.parametrize("line", (
         "how do I find peace", "how do I find the way", "how do I take a loan",
@@ -31694,6 +31718,9 @@ class TestS14ED17:
                 ("how do I attack with several marshals?", "STRATEGIC COMMANDS"),
                 ("help with the ports", "PORTS AND THE CONTINENTAL SYSTEM")):
             text = _d17_say(_d17_client, line)
+            if line in FUN6_SHORT_HOW_TO:
+                assert _fun6_short(text), (line, text[:120])
+                continue
             assert text.startswith(heading), (line, text[:70])
 
     def test_help_before_a_name_is_still_an_order(self, _d17_client):
@@ -31762,6 +31789,9 @@ class TestS14EX142:
     @pytest.mark.parametrize("line,heading", SECTIONED)
     def test_a_named_line_still_gets_its_one_section(self, line, heading, _d17_client):
         text = _d17_say(_d17_client, line)
+        if line in FUN6_SHORT_HOW_TO:
+            assert _fun6_short(text) and _d17_MANUAL not in text, (line, text[:120])
+            return
         assert text.startswith(heading), (line, text[:80])
         assert _d17_MANUAL not in text and len(text) < 4500, (line, len(text))
 

@@ -371,6 +371,14 @@ def attack_proper_name_ask(world, marshal, raw: str) -> Optional[Dict]:
     if tail is None:
         return None
     verb = attack_verb(raw)
+    # Row FUN, FUN-6 (S16-5's sweep): "Ney, attack the Strait of Messina"
+    # opened a pitched battle against the nearest foe — a strait is no foe
+    # and no province: its shores and its verdict, free.
+    from backend.ai.sea_desk import strait_is_no_province
+    _strait = strait_is_no_province(world, marshal, tail)
+    if _strait:
+        return {"success": False, "message": _strait, "variable_action_cost": 0,
+                "proper_name_ask": True}
     # DD0-1 (October 10, 2026): an attack whose object is one of OUR OWN
     # marshals, or "everything" / "everyone", is refused or asked — never
     # the nearest enemy behind a disclosure.

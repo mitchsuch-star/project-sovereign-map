@@ -216,8 +216,6 @@ class TestTheControlsStillAct:
         ("Grant Holland more autonomy", {"dp", "vassals"}),
         ("Send the fleet to blockade Britain", {"ap", "fleets"}),
         ("Keep watch on Swabia", {"ap"}),
-        ("Pull back", {"marshals"}),
-        ("Retire", {"marshals"}),
         # the addressees the game knows
         ("Villeneuve blockade", {"ap", "fleets"}),
         ("Villeneuve, blockade", {"ap", "fleets"}),
@@ -232,6 +230,9 @@ class TestTheControlsStillAct:
         "Talleyrand, propose peace with Austria",   # the Cabinet stages terms
         "Order the diversion",                      # the Admiralty's quote
         "Fall back to Paris",                       # asks which marshal
+        # Row FUN, FUN-6 (S16-8): a bare general order names nobody and asks
+        # before the whole army falls back (they acted at once before)
+        "Pull back", "Retire",
     ])
     def test_it_still_asks(self, board, sentence):
         response, changed = _drive(board, sentence)

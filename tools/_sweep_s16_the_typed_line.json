@@ -212,8 +212,8 @@
  {
   "id": "S16 the typed line — thanks is a help kind",
   "file": "backend/ai/first_contact.py",
-  "old": "                                      \"thanks\"})",
-  "new": "                                      })",
+  "old": "                                      \"thanks\", \"how_to\", \"cheek\"})",
+  "new": "                                      \"how_to\", \"cheek\"})",
   "tests": "tests/test_s16_the_typed_line_answers.py::TestQuestionsThatAlreadyHadAnAnswer::test_thanks_answers_with_no_board"
  },
  {

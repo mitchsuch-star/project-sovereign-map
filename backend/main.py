@@ -5414,6 +5414,13 @@ def _command_ordinary_road(ctx: CommandContext):
         # shrug and the computed suggestions were dropped entirely.
         # ════════════════════════════════════════════════════════════
         if not ctx.parsed.get("success") and ctx.parsed.get("candidates"):
+            # Row FUN, FUN-6 (S16-5's sweep): "attack the Bosphorus" read the
+            # strait as a marshal's name ("There is no Marshal 'Bosphorus'").
+            from backend.ai.sea_desk import strait_is_no_province
+            _strait = strait_is_no_province(world, None, str(ctx.parsed.get("unknown_name") or ""))
+            if _strait:
+                return _build_result_response(
+                    {"success": False, "message": _strait, "variable_action_cost": 0}, world)
             name_clarification = build_unknown_name_clarification(
                 world,
                 ctx.parsed.get("unknown_name") or "",

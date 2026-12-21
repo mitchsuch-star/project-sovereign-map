@@ -1256,7 +1256,7 @@ const DAY_MORE_SHOWN := 3              # the chips of the other kinds the digits
 const DAY_MORE_KEY := "daymore"
 const DAY_LEGEND_HOVER := "Gold names are each side's lead; a gold square is a point in hand and a grey one a point spent; the keys 1 to 9 say the words; a card shows its price, what it does and what it risks."
 const DAY_CHIPS_W := 680.0             # clear of Replay (x 726) and Close (x 846) at y 698
-const DAY_CHIP_BG := "233043"
+const DAY_CHIP_BG := Utils.COLOR_CHIP_BG   # FUN6-7: the order chip's one fill
 const DAY_CARD_BG := "2e3d57"          # BA-5: a word's card: a lighter ground than a chip's, under a gilt rim
 const DAY_CAPTION_INK := "dcd8cc"      # ...in an ink that reads 7.7 to 1 on the card's ground (the info grey read 4.2, under the floor;
                                        # the second reading still called the line dim at 5.8)

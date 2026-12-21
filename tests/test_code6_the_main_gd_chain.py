@@ -253,16 +253,30 @@ class TestTheRowsFiled:
     """A strict expected failure per open row: the day the row is fixed the
     test passes, the marker must come off, and the row closes with it."""
 
-    @pytest.mark.xfail(strict=True, reason="CODE6-3, homed at FUN-6's head: the chip fill "
-                       '"233043" stands raw five times in main.gd\'s chain')
     def test_codesix_3_main_gd_names_every_colour(self):
         """UI-6's house rule — no raw colour in the code — read only the old
         main.gd from UI-6's banner to its end; read over the whole chain
-        (tests/test_ui6_interaction.py since CODE-6) it meets the chip fill
-        "233043" five times, a colour with no name in Utils. Done when Utils
-        names it, the five read the name, and test_ui6's count is empty."""
+        (tests/test_ui6_interaction.py since CODE-6) it met the chip fill
+        "233043" five times, a colour with no name in Utils. CLOSED at FUN-6's
+        head (December 19, 2026): Utils names it `COLOR_CHIP_BG` and the five
+        read the name."""
         from tests._godot_scenes import code_lines
         assert re.findall(r'"#?[0-9a-fA-F]{6}"', code_lines(main_gd_text())) == []
+        assert 'const COLOR_CHIP_BG := "233043"' in (SCRIPTS / "utils.gd").read_text(encoding="utf-8")
+
+    def test_codesix_3_no_script_hands_the_chip_fill_over_raw(self):
+        """CODE6-3's siblings (golden rule 10): thirteen more calls in six other
+        scripts handed "233043" to a chip raw; they read `Utils.COLOR_CHIP_BG`
+        now. A script may still keep the fill under a name of its own (a
+        `const`), never inline in a call or a `var`."""
+        raw = []
+        for p in sorted(SCRIPTS.glob("*.gd")):
+            if p.name == "utils.gd":
+                continue
+            for n, line in enumerate(p.read_text(encoding="utf-8-sig").splitlines(), 1):
+                if '"233043"' in line and not re.match(r"\s*const ", line):
+                    raw.append(f"{p.name}:{n}")
+        assert raw == []
 
 
 # ── no test or tool reads main.gd's text but through tests/_main_gd.py ──────

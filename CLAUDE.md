@@ -33,12 +33,12 @@ This is a single-developer project with pre-commit-hook test gating and Codex au
 > its plans are `docs/CODE_HEALTH_PLAN.md` and `docs/UX_UI_REVIEW_PLAN.md`.
 > **`docs/STATUS.md` ▶ NEXT UP says what is next, what landed last and what the
 > user owes — read it first, every session.** S14b–S14k (§152–§160); RE ✅ Nov 2; AU ✅ Nov 3–6;
-> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–5, B1–6, S16 ✅ Nov 25–Dec 16 (§239–§251); CODE-6 ✅ Dec 18 (§252); then FUN-6, TU, H**.
+> **S15's head ✅ Nov 6 (§177); S15-R tiers 0–6, 8 ✅ Nov 10 (§201–§206); G–G5, UI–UI-6, BA-1–6, MC, OC, PW ✅ Nov 11–19 (§207–§228); row IC ✅ Nov 19–23 (§229–§236); FR-1, FR-2 ✅ Nov 23 (§237–§238); FUN-1–6, B1–6, S16 ✅ Nov 25–Dec 20 (§239–§253); CODE-6 ✅ Dec 18 (§252); then FUN-7, TU, H**.
 
-**▶ LIVE STATE (Dec 18, 2026).** Last three rows:
+**▶ LIVE STATE (Dec 20, 2026).** Last three rows:
+- **Row FUN FUN-6 (Dec 20) — the typed line, part 2 (§253)**.
 - **CODE-6 (Dec 18) — the main.gd split, a chain of nine (§252)**.
 - **Row FUN S16 (Dec 16) — the typed line answers; ship buttons (§251)**.
-- **Row FUN FUN-5 (Dec 12) — the sea made plain (§250)**.
 
 **Open with the user:** the certificate (a purchase).
 

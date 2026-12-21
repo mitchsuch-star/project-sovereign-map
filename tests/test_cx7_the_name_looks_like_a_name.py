@@ -443,8 +443,11 @@ class TestArmEStillHoldsItsControls:
         assert not footprint["moved"], (utterance, footprint)
         assert not footprint["battle"], (utterance, footprint)
 
+    # Row FUN, FUN-6 (S16-8): a bare "retreat" names nobody and asks before
+    # the whole army falls back (`test_fun6_the_typed_line_part_2.py`); the
+    # army named in words still goes at once.
     @pytest.mark.parametrize("utterance", [
-        "attack Mack", "retreat", "everyone attack Mack",
+        "attack Mack", "everyone retreat", "everyone attack Mack",
         "can you attack Mack", "do attack Mack", "please attack Mack",
         "Ney, attack Mack",
     ])

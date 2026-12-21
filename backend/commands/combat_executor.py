@@ -341,6 +341,61 @@ def shared_name_word_in(raw, world, marshal) -> str:
     return ""
 
 
+# Row FUN, FUN-6 (S16-8, December 19, 2026): ONE word that names nobody —
+# "retreat", "fall back", "defend" — pulled every corps in danger back (or set
+# every corps' stance) at once, with nothing to answer first. A BARE general
+# order now asks before any corps moves; the army named in words ("everyone
+# retreat", "general retreat", "defend all") still goes at once.
+_BARE_GENERAL_ORDER_RE = re.compile(
+    r"^\s*(?:(?:ok|okay|now|then|right|quick(?:ly)?)[,\s]+)?"
+    r"(?P<verb>retreat|fall\s+back|withdraw|pull\s+back|pull\s+out|retire|back\s+off|defend)"
+    r"(?:[,\s]+(?:now|please|at\s+once|immediately|quickly|sire|berthier))*\s*[.!]*\s*$",
+    re.IGNORECASE)
+
+
+def bare_general_order(raw: str) -> str:
+    """"retreat" / "defend" when `raw` is a general order said in ONE word
+    that names nobody — the order that asks first — else ''."""
+    m = _BARE_GENERAL_ORDER_RE.match(str(raw or ""))
+    if not m:
+        return ""
+    return "defend" if m.group("verb").lower() == "defend" else "retreat"
+
+
+def _ask_before_the_whole_army(world, raw: str, kind: str, corps, notes: str = "") -> Dict:
+    """The one question a bare general order asks (S16-8): which corps it
+    would move, the price, how to name one man — and a button that sends
+    the order in words that name the army. The popup adds Cancel."""
+    from backend.commands.clarification import _clarification_response
+    names = [humanize_entity_name(m.name) for m in corps]
+    shown = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else names[0]
+    n = len(names)
+    if kind == "defend":
+        cost = int(world.get_action_cost("defend") or 0)
+        each = "free" if cost <= 0 else f"{cost} action{'s' if cost != 1 else ''} each"
+        in_hand = int(getattr(world, "actions_remaining", 0) or 0)
+        question = (f"Put the whole army on the defensive, Sire? {shown} would each be told to "
+                    f"defend in turn — {n} corps, {each}, {in_hand} in hand; a marshal who "
+                    f"objects says so first. To set one corps, name him: '{names[0]}, defend'.")
+        label, command = f"All {n} defend", "everyone defend"
+        aliases = ["yes", "all", "everyone", "everyone defend", "all defend"]
+    else:
+        question = (f"Pull back the whole army, Sire? A general retreat would pull back "
+                    f"{shown} — {n} corps, free. To pull back one corps, name him: "
+                    f"'{names[0]}, retreat'.")
+        label = f"Pull back all {n}" if n > 1 else f"Pull back {names[0]}"
+        command = "everyone retreat"
+        aliases = ["yes", "all", "everyone", "pull back all", "everyone retreat",
+                   "general retreat", "retreat all", "all retreat"]
+    if notes:
+        question += f" {notes}"
+    return _clarification_response(
+        world, question=question,
+        options=[{"label": label, "value": f"general_{kind}", "target": "",
+                  "command": command, "aliases": aliases}],
+        clarification_kind="general_order", strategic_type=None, raw_input=raw)
+
+
 def unique_bearer_in_sight(world, marshal, word):
     """UI6-X61: the ONE foreign commander IN SIGHT whose printed name carries
     `word` (a title or name two commanders share - "Archduke"), else None
@@ -16770,6 +16825,15 @@ class CombatExecutor:
                 "suggestion": "Use 'move' to reposition marshals instead."
             }
 
+        # Row FUN, FUN-6 (S16-8): a bare "retreat", naming nobody, asks first —
+        # one question naming the corps it would pull back; the army named in
+        # words ("everyone retreat") goes at once.
+        _raw = str((command or {}).get("_raw_input") or (command or {}).get("raw_command") or "")
+        if bare_general_order(_raw) == "retreat":
+            return _ask_before_the_whole_army(
+                world, _raw, "retreat", marshals_in_danger,
+                " ".join(part for part in (held_note, stays_note) if part))
+
         # Execute retreat for each marshal in danger
         retreated = []
         failed = []
@@ -16821,6 +16885,19 @@ class CombatExecutor:
             return {"success": False, "message": "No marshals available"}
 
         marshal_names = [m.name for m in player_marshals]
+
+        # Row FUN, FUN-6 (S16-8's sweep, FUN6-2): "defend" / "defend all"
+        # spent an action and said "All forces take defensive positions" —
+        # and set no corps' stance at all (this branch only ever printed).
+        # It asks first now, and its button sends the army's order in words
+        # ("everyone defend": the directive road, each corps its own order at
+        # its own price, the list first). Nothing is spent here.
+        standing = [m for m in player_marshals
+                    if int(getattr(m, "strength", 0) or 0) > 0 and not getattr(m, "captured_by", "")]
+        if standing:
+            return _ask_before_the_whole_army(
+                world, str((command or {}).get("_raw_input") or (command or {}).get("raw_command") or ""),
+                "defend", standing)
 
         return {
             "success": True,

@@ -10604,6 +10604,211 @@
       },
       "source": "Row FUN, S16 (December 16, 2026 — the user's \"assure ships have ui for all actions\"; tests/test_s16_every_ship_action_has_a_button.py)",
       "notes": "Typed, the command window held it as a marshal's tail (task_line.FORBIDDEN_ACTIONS now holds the keel as an administrative act of its own line)."
+    },
+    {
+      "id": "fun6-why-did-i-lose-a-province",
+      "utterance": "why did I lose Swabia",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-1: it shrugged ('I cannot answer that from the dispatches'). Answered from the campaign log — who took it, when, how; a battle named only when the log holds one (plain_answers, kind lost_place)."
+    },
+    {
+      "id": "fun6-what-is-going-on-in-a-land",
+      "utterance": "what is going on in Italy",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-2: a land that is no single province is read as its provinces (plain_answers.LANDS)."
+    },
+    {
+      "id": "fun6-which-marshal-should-i-use",
+      "utterance": "which marshal should I use",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-3: no task named — it asks 'for what?' and names the choices (kind which_marshal)."
+    },
+    {
+      "id": "fun6-a-cheeky-line-is-a-reply",
+      "utterance": "you are a fool, Berthier",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-4: an insult said to Berthier is answered in character in one line, free (first-contact kind cheek), never a failed order."
+    },
+    {
+      "id": "fun6-how-do-i-recruit-is-short",
+      "utterance": "how do I recruit",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-6: two or three sentences naming the button and the order, at most 700 characters (first-contact kind how_to) — never a section of the manual."
+    },
+    {
+      "id": "fun6-how-do-i-make-peace",
+      "utterance": "how do I make peace",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-6: the way to peace — the Cabinet, the court, the offer under END THE WAR."
+    },
+    {
+      "id": "fun6-is-ney-safe",
+      "utterance": "is Ney safe",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-9: the threats in sight that can reach him (kind marshal_safe)."
+    },
+    {
+      "id": "fun6-where-are-my-allies",
+      "utterance": "where are my allies",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-9: each ally and client, and its corps the map shows (kind allies_where)."
+    },
+    {
+      "id": "fun6-what-should-my-goal-be",
+      "utterance": "what should my goal be",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "help"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-9: the goal ladder's answer, as 'what is my goal' (first_contact._GOAL_RE)."
+    },
+    {
+      "id": "fun6-what-is-fog-of-war",
+      "utterance": "what is fog of war",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-10: the fog rule in a few sentences — what is seen, what a scout or a watchtower adds (kind fog)."
+    },
+    {
+      "id": "fun6-what-does-bold-mean",
+      "utterance": "what does Bold mean for a marshal",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-11: what the nature does in play, from the figures the game applies (kind nature)."
+    },
+    {
+      "id": "fun6-how-are-my-supplies",
+      "utterance": "how are my supplies",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-12: the provinces where our corps stand short of supply and what it costs a turn, or that every corps is fed (kind supply_all)."
+    },
+    {
+      "id": "fun6-the-weakest-enemy-general",
+      "utterance": "who is the weakest enemy general",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-13: the least as the most is; only the corps in sight (kind weakest_foe)."
+    },
+    {
+      "id": "fun6-the-most-worn-of-ours",
+      "utterance": "which of my guys is the tiredest",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-13: morale is the measure of wear (kind most_worn); no rest promised that the game does not give."
+    },
+    {
+      "id": "fun6-a-court-weighed-against-us",
+      "utterance": "is Austria stronger than me",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-14: both sides in one answer — our army beside what is seen of theirs (kind weigh_court)."
+    },
+    {
+      "id": "fun6-any-forts-in-a-province",
+      "utterance": "any forts in Rhineland?",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status",
+        "not_action": "fortify"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-15: 'forts' made it read as an order to fortify. Whether the province has a fortification, and its state (kind forts)."
+    },
+    {
+      "id": "fun6-who-threatens-me",
+      "utterance": "who threatens me",
+      "world": "1805",
+      "mock_only": true,
+      "expected": {
+        "success": true,
+        "action": "status"
+      },
+      "source": "Row FUN, Session FUN-6 (December 20, 2026 — the typed line, part 2; tests/test_s16_the_typed_line_answers.py::TestTheRowsFiled, tests/test_fun6_the_typed_line_part_2.py)",
+      "notes": "S16-16: the enemy corps in view that can reach our soil or our corps, nearest first (kind threatens_me; threats.py)."
     }
   ]
 }

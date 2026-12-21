@@ -145,7 +145,7 @@ func _say_the_day(block: Dictionary) -> void:
 			var label := _day_label(chip)
 			var command := _day_chip_command(chip, str(block.get("enemy", "")))
 			if bool(chip.get("ok", false)) and command != "":
-				row += Utils.bb_button_chip("day:" + command, label, Utils.COLOR_GOLD, "233043") + " "
+				row += Utils.bb_button_chip("day:" + command, label, Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG) + " "
 			else:
 				row += Utils.bb_chip_disabled(label, "", str(chip.get("why", ""))) + " "
 		add_output(row)
@@ -1024,7 +1024,7 @@ func _render_law_forecast(forecast, indent: String) -> void:
 	add_output("[color=#" + Utils.COLOR_WARNING + "]" + indent + "THE LAWS: " + str(forecast.get("line", "")) + "[/color]")
 	var rescue = forecast.get("repeal_instead", null)
 	if rescue is Dictionary and bool(rescue.get("enabled", false)):
-		add_output(indent + "  " + Utils.bb_button_chip("do:" + str(rescue.get("command", "")), str(rescue.get("label", "")), Utils.COLOR_GOLD, "233043") + "  [color=#" + Utils.COLOR_INFO + "]" + str(rescue.get("note", "")) + "[/color]")
+		add_output(indent + "  " + Utils.bb_button_chip("do:" + str(rescue.get("command", "")), str(rescue.get("label", "")), Utils.COLOR_GOLD, Utils.COLOR_CHIP_BG) + "  [color=#" + Utils.COLOR_INFO + "]" + str(rescue.get("note", "")) + "[/color]")
 
 
 func _display_morning_dispatch(data: Dictionary):
@@ -1085,7 +1085,7 @@ func _display_morning_dispatch(data: Dictionary):
 	var law_sink := str(situation.get("law_sink", ""))
 	# S14D-X3 (October 23, 2026): the line carries a DOOR to the eighth book —
 	# the Admiralty had a chip and LAWS only a pointer (DD-B opened it 0 times).
-	var sink_suffix := "" if law_sink == "" else "[color=#" + Utils.COLOR_INFO + "] — " + law_sink + " (the Laws tab: T, then 8) [/color]" + Utils.bb_button_chip("ledger:7", "Open the Laws", Utils.COLOR_COMMAND, "233043")
+	var sink_suffix := "" if law_sink == "" else "[color=#" + Utils.COLOR_INFO + "] — " + law_sink + " (the Laws tab: T, then 8) [/color]" + Utils.bb_button_chip("ledger:7", "Open the Laws", Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG)
 	# VP-1 (S14b part 3): once the laws are bought, the Act of the Empire the
 	# chest could decree — its row is on the road page (`act_sink`).
 	var act_sink := str(situation.get("act_sink", ""))

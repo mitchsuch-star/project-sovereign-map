@@ -2157,7 +2157,9 @@ _BARE_CONTRACTION_LEAD_RE = re.compile(
     r"(?:whats|wheres|whos|hows|whens|whys|whichs)\b", re.IGNORECASE)
 _ANY_NEWS_LEAD_RE = re.compile(
     r"^\s*(?:is\s+there\s+)?any(?:thing)?\s+(?:new|news|word|letters?|envoys?|"
-    r"messages?|dispatches?|developments?|reports?)\b", re.IGNORECASE)
+    r"messages?|dispatches?|developments?|reports?"
+    # Row FUN, FUN-6 (S16-15, S16-16): "any forts in rhineland", "any threats"
+    r"|forts?|fortress(?:es)?|fortifications?|threats?|dangers?)\b", re.IGNORECASE)
 _CONDITIONAL_QUESTION_RE = re.compile(
     r"^\s*(?:if|when|once|should|suppose|supposing|say)\b[^,;]{2,80}[,;]\s*"
     r"(?:what|how|who|whom|where|which|why|would|will|can|could|should|is|are|do|does|"

@@ -1491,7 +1491,7 @@ func _alt_lines(q: Dictionary) -> PackedStringArray:
 # reason or his odds before and after. A chip sends that order at once down the
 # card's own road; the card closes (its muster is no longer true) and the lead
 # is selected again, so the next card quotes the muster as it then stands.
-const BRING_CHIP_BG := "233043"
+const BRING_CHIP_BG := Utils.COLOR_CHIP_BG   # FUN6-7: the order chip's one fill
 const BRING_LEAD := "Bring up — a chip sends that order now, and this card closes:"
 
 

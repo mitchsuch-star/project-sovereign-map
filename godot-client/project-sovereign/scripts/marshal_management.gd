@@ -1244,7 +1244,7 @@ func _render_card(m: Dictionary, index: int, opened := false) -> String:
 			if m.get("is_fortified", false):
 				var unfortify_why = str(refusals.get("unfortify", ""))
 				if unfortify_why == "":
-					order_chips.append(Utils.bb_button_chip("order:unfortify:" + chip_name, "Unfortify", Utils.COLOR_COMMAND, "233043"))
+					order_chips.append(Utils.bb_button_chip("order:unfortify:" + chip_name, "Unfortify", Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG))
 				else:
 					order_chips.append(_locked_chip("Unfortify", unfortify_why, locked_notes))
 			elif fortify_why == "":
@@ -1256,7 +1256,7 @@ func _render_card(m: Dictionary, index: int, opened := false) -> String:
 				var fortify_prices = m.get("order_prices", {})
 				if fortify_prices is Dictionary and int(fortify_prices.get("fortify", 0)) > 0:
 					fortify_label += " (" + Utils.plural(int(fortify_prices.get("fortify", 0)), "action") + ")"
-				order_chips.append(Utils.bb_button_chip("order:fortify:" + chip_name, fortify_label, Utils.COLOR_COMMAND, "233043"))
+				order_chips.append(Utils.bb_button_chip("order:fortify:" + chip_name, fortify_label, Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG))
 			else:
 				# the dimmed chip keeps its bare label (the CN-4 census); the reason is
 				# its hover Folded, the stated line under the row On the page
@@ -1270,7 +1270,7 @@ func _render_card(m: Dictionary, index: int, opened := false) -> String:
 			var drill_why = str(refusals.get("drill", m.get("drill_refusal", "")))
 			if not m.get("is_drilling", false):
 				if drill_why == "":
-					order_chips.append(Utils.bb_button_chip("order:drill:" + chip_name, "Drill", Utils.COLOR_COMMAND, "233043"))
+					order_chips.append(Utils.bb_button_chip("order:drill:" + chip_name, "Drill", Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG))
 				else:
 					order_chips.append(_locked_chip("Drill", drill_why, locked_notes))
 	# CF-6 sibling (October 17, 2026): the card offers the province panel's
@@ -1294,7 +1294,7 @@ func _render_card(m: Dictionary, index: int, opened := false) -> String:
 				label += " (" + Utils.plural(ap, "action") + ")"
 			var why := str(state_refusals.get(verb, ""))
 			if why == "":
-				order_chips.append(Utils.bb_button_chip("order:" + verb + ":" + str(m.get("name", "")), label, Utils.COLOR_COMMAND, "233043"))
+				order_chips.append(Utils.bb_button_chip("order:" + verb + ":" + str(m.get("name", "")), label, Utils.COLOR_COMMAND, Utils.COLOR_CHIP_BG))
 			else:
 				order_chips.append(_locked_chip(label, why, locked_notes))
 	if order_chips.size() > 0:

@@ -20857,3 +20857,112 @@ The contract and its measures: `CODE_HEALTH_PLAN.md` §CODE-6 and its landing re
 - A body matched by a regex with `re.S` and a greedy tail reads to the end of the text (CA9's petition pins did, in the old file too, and passed over an empty handler). Read by name, and follow a call only where the code makes it (`code_lines`, so a docstring's mention is not a call).
 - The boot smoke's exit-time "N resources still in use at exit" line is IC-X1's (audio still playing at the quit), older than the split: count `SCRIPT ERROR`.
 - The gate's driven session answers a battle as a person would (CODE6-1, CODE6-2): it leaves the battle card to the marshal and never touches a battle's speed switch.
+
+## §253 Row FUN, Session FUN-6 — THE TYPED LINE, PART 2: the questions a first player types are answered; a strait is no province; a bare general order asks first; the fleet with no station; a paid order's reading; CODE6-3 at its head (December 19–20, 2026)
+
+The eighteen rows S16 filed (`BUG_FIXES.md` S16-1 – S16-18) closed, and the siblings their sweep found
+(FUN6-1 – FUN6-7). The ledger: `BUG_FIXES.md` §"Row FUN, Session FUN-6". Golden rule 6 holds throughout: every
+answer reads the board and none changes it; the reader stays keyless and decides no outcome.
+
+### 253.1 The plain answers (`backend/ai/plain_answers.py`)
+
+- **ONE reading, ONE answer.** `read(asked)` takes the line and the state desk's classifier reading and returns
+  a question `{kind, …}` or None; `answer(world, question)` answers any of `KINDS` — `lost_place`, `land`,
+  `which_marshal`, `marshal_safe`, `allies_where`, `fog`, `nature`, `supply_all`, `weakest_foe`, `most_worn`,
+  `weigh_court`, `forts`, `threatens_me`. The state desk asks it through its own row seam
+  (`state_desk._plain_question_fun6`, beside `_THE_ROWS_THE_READING_FILED`); `KINDS` is a part of the desk's
+  kinds (`_FUN6_KINDS`), and `answer_state_question` hands each of them to `plain_answers.answer`.
+- **First contact's two kinds:** `how_to` (how do I recruit / move / get gold / end my turn / make peace — two
+  or three sentences naming the button and the order, at most 700 characters; `how_to_route`, `how_to_answer`)
+  and `cheek` (an insult or a cheeky line said to Berthier, one line in character, free; `is_cheek`). Both answer
+  with no board at all (`answer_first_contact(kind, asked, None)`).
+- **Each answer reads what a screen already shows:** the loss of a province from the campaign log (`event_log`:
+  `region_captured` with its `method` → "by force", "by a siege" …; a battle named only when a `battle` row
+  stands at that place on that turn; `peace_ratified`'s `territory_lost`); a land that is no single province
+  from `LANDS` (Italy, Germany, Spain, Poland, England, Ireland, Norway, the Low Countries …, each a set of the
+  map's provinces); the fog rule; the natures' figures; supply from the same arithmetic a march's reply uses;
+  the danger from `threats.py`; a court weighed against us from our men beside what is seen of theirs.
+- **The fog (R5):** an enemy is named only where the map shows him (`in_sight`); a count of unseen corps is said
+  as a count. An ally's or a client's corps is in sight (`question_desk`, S16-7).
+- **A screen is named by the one pointer,** `counsel.surface_pointer(kind)` — never "press D" written bare
+  (FUN6-6; `test_the_whole_backend_has_no_bare_key_pointer`).
+- **"is Ney in trouble" keeps S16's card answer** (the worried side: no yes or no); "is Ney safe", "in danger",
+  "threatened", "at risk" … are `marshal_safe`.
+
+### 253.2 A strait is no province
+
+`sea_desk.strait_shores(name)` → `(title, shore_a, shore_b)` from `seas` (the one source; `row["between"]`) or
+None; `sea_desk.strait_is_no_province(world, marshal, dest, here="")` → the sentence: it is the narrow water
+between its two shores, which an army marches across like a river with no ships to carry it; the steps to cross;
+and, with a board, whether it is open to us today and why (`_strait_said`). Every road a place name takes asks it
+first and answers free: the strategic march (`strategic_executor`, before `unmapped_terrain_noun`), the province
+resolver (`executor._fuzzy_match_region`), an attack's proper-name question (`proper_name.attack_proper_name_ask`),
+`/command`'s bare-name road (`main.py`, the `candidates` branch), and the line under the command box
+(`parse_preview._unknown_reading`, `_attack_seam`): "water, not a province", free.
+
+### 253.3 A bare general order asks first
+
+`combat_executor.bare_general_order(raw)` → `"retreat"`, `"defend"` or `""`: the verb alone (retreat, fall back,
+withdraw, pull back, pull out, retire, back off, defend), with at most a word of haste before or after. Such a
+line asks before anything moves (`_ask_before_the_whole_army`): it names the corps it would touch, the price and
+the way to name one man ("To pull back one corps, name him: 'Ney, retreat'"), with a button that sends the army's
+order in words — "everyone retreat" (free) or "everyone defend" (the directive road: each corps its own order at
+its own price, the list first). The army named in words goes at once. A man on his task to prove himself is
+never named in it (IC-9b). The line under the command box says "asks first — names the corps, then you answer".
+
+### 253.4 The fleet with no station
+
+`sea_desk._NO_STATION_RES` — the fleet addressed with "put to sea", "set sail", "go out" …; "set/change the
+fleet's posture/station/stance/orders"; "give the fleet an order"; "order/send/take/get/put the fleet out/to
+sea" — and no station the game knows (`naval.derive_posture` is None, no other naval errand) route to
+`{"what": "no_station"}`, ahead of the fleet-move answer. `no_station_answer(world)`: "No order moves a fleet,
+Sire. A fleet is never moved; she keeps one of two stations …" — the one she holds, what each does, both buttons
+on THE ADMIRALTY and their price (`naval.ap_price_words`), the words that give each, and that the fleet takes its
+orders from the Emperor. Keyless with no board.
+
+### 253.5 A paid order's reading
+
+`parse_preview._paid_reading(out, world, action, command, text, ap)`, asked first for the administrative
+actions: a work ("Build a {work} · {province} · {gold}", "ready in N turns"; through `region.can_build`, which
+holds the gold check, or `economy_executor.watchtower_refusal`), a keel ("Lay down a ship of the line · 400 gold";
+`naval.build_ships_refusal`; two or more keels say why only so many: the yards, the treasury, the administrative
+actions, in the executor's own order), a levy with no marshal named (`economy_executor.recruit_quote`), a
+commission (`recruitment.check_commission`; "Commission whom?" names the choices) and a repair
+(`economy_executor.repair_work`, `repair_refusal`; 150 gold). A refusal is the game's own words made plain
+(`_plain_refusal`: "the treasury holds 800 gold", "not our province") and costs nothing (`_refused`). The gates
+are ONE function each, asked by the order and by the reading; `TestAPaidOrdersReading::
+test_the_reading_agrees_with_the_game` holds every paid line's reading to what `/command` then does, at 800 gold
+and at 6,000.
+
+### 253.6 The order chip's fill (CODE6-3, FUN6-7)
+
+`Utils.COLOR_CHIP_BG` (`"233043"`) is the order chip's fill; every client script reads the name — the five places
+in `main.gd`'s chain, five other scripts that wrote it raw, and the five that kept a named copy (`const
+DAY_CHIP_BG := Utils.COLOR_CHIP_BG`, as `DAY_EXIT_RIM` already read `Utils.CHIP_EXIT_RIM`).
+
+### 253.7 Measures and proof
+
+- **Each row's own test:** the strict-xfail marks of S16-1 … S16-18 are off and each passes (`TestTheRowsFiled` in `tests/test_s16_the_typed_line_answers.py` and `tests/test_s16_every_ship_action_has_a_button.py`); the session's own tests are `tests/test_fun6_the_typed_line_part_2.py`; 17 golden-corpus lines (`fun6-*`, 885 in all).
+- **Proof rows:** `tools/_sweep_fun6_the_typed_line_part_2.json`, one row per fix, each naming the test that must fail when its fix is undone. 52 swept: 51 killed, none broken, one INERT — the question desk's guard for S16-14 (`_WEIGHED_AGAINST_US_RE` in `classify_question`). With it switched off every weighing line, alone or inside a two-part question, got the same answer: the state desk answers the weighing first on every road. The guard was dead and was removed with its row: 51 rows, all killed.
+- **The tests:** the 152 test files that read a module, a script or a test the session changed (the window tests too, with the user's game closed): 12,244 passed, 2 skipped, 10 xfailed and 4 failed, each answered. Two are pins of the mutation instrument that fail only under the shell's `PYTHONDONTWRITEBYTECODE`; with it cleared, as the commit's hook runs them, their file passes (61 tests). Two pin the battle walk's sources, which the one-line chip change in `battle_acts.gd` and `utils.gd` had moved; the walk of record was re-shot (`tools/ba1_acts_walk.py`, December 20, the game closed): 167 of 167 shots, no script error, no claim failed; only those two sources' fingerprints moved, and the battles it played are the same files. The six rows filed by the closing measure: 34 cases, all xfailed. The parse harness reads 119 scripts and 18 scenes clean; `ruff check backend/` is clean; `gen_routed_order_words --check` and `gen_task_words --check` say current; S16's own 161 proof rows (`tools/_sweep_s16_the_typed_line.json`) were swept again against FUN-6's code: 161 killed, none inert or broken — one row re-pointed first, because FUN-6 added two kinds to the line S16's "thanks" row breaks. After the records were written, the 278 test files that read them, the walk's record or the new rows (the window tests too, the game closed, run as the hook runs them): 20,289 passed, 4 skipped, 45 xfailed, none failed (36 minutes).
+- **The closing measure, its bar written first** (December 20, before the set existed): 100 lines written blind by two helpers who saw only a description of the game and the opening board's names, said to the real game one fresh board each, marked by two judges who saw only a line and its reply (answered when both say so; a shrug is the game saying it cannot answer; wrong is an answer to a question nobody asked). Bars on the real questions: B1 answered in full at least 65 in 100; B2 shrugged at most 15; B3 wrong at most 5; B4 no line moves the board.
+
+| | S16's set, before its wiring | FUN-6's set | Bar | |
+|---|---|---|---|---|
+| real questions | 85 | 86 (77 distinct) | | |
+| answered in full | 43 (51 in 100) | 56 (65 in 100; distinct 49 of 77, 64) | at least 65 | met, by one line |
+| partly | — | 3 | | |
+| shrugged | 33 (39 in 100) | 24 (28 in 100) | at most 15 | **missed** |
+| wrong | 3 | 3 (3.5 in 100) | at most 5 | met |
+| moved the board | — | 0 of 101 | 0 | met |
+
+  The set had 101 lines (one helper wrote 51): 60 about the board, 26 about the rules, 15 controls (9 answered, 5 shrugged, 1 read as an order; reported, not barred). The judges agreed on 95 of 101. One line ("what does bold mean for a marshal") is close to S16-11's own test line; it is counted. What the game could not answer it already holds on a screen, asked in other words — a place's situation (three read as an order that forgot its marshal: the three wrong), a marshal asked about with one more word, a court's intent and its ties, the turn and the realm, a rule, small talk. Each is a row homed at Session FUN-7, the typed line part 3, right after this session and before row TU (`PRE_DEPLOY_PLAN.md` §2): FUN6-8 … FUN6-13, with 34 strict-xfail cases in `TestTheRowsFiled` of `tests/test_fun6_the_typed_line_part_2.py`. The set, the replies and the marks: `fun6_blind_scored.json` in the session's notes.
+
+### 253.8 Traps
+
+- A side session may not write in the repo's `.claude/` folder (the parent session's): its proof rows go in a
+  file of their own, `tools/_sweep_fun6_the_typed_line_part_2.json` (its builder in the session's notes).
+- A question that now asks (`state == "awaiting_clarification"`) puts a dialogue on the board: a "the board is
+  unmoved" snapshot leaves `dialogue` out and asserts it is `command_clarification`.
+- `answer_first_contact` is `(kind, asked, world)`; `/parse_preview`'s parameter is `line`.
+- A regex anchor in a builder's Python source is a raw string: `"\b"` in a normal literal is a backspace.

@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import re
 from typing import Dict, Iterable, List, Optional, Tuple
+from backend.ai.plain_answers import KINDS as _FUN6_KINDS
 from backend.errors import report
 
 STATE_DESK_ACTIVE = True
@@ -90,7 +91,7 @@ STATE_KINDS = frozenset({
     # Row FUN, S16 (Dec 16, 2026): one of our own marshals asked of as a man;
     # a court asked of by its bare name.
     "marshal_card", "court_card",
-})
+}) | _FUN6_KINDS   # Row FUN, FUN-6 (Dec 19, 2026): the plain questions S16 filed
 
 _APOS = "['’]"
 
@@ -650,10 +651,18 @@ def _what_if_question(asked: Dict) -> Optional[Dict]:
     return None
 
 
+def _plain_question_fun6(asked: Dict) -> Optional[Dict]:
+    """Row FUN, Session FUN-6 (December 19, 2026): the plain questions S16
+    filed (S16-1 … S16-16) — `ai/plain_answers.py` reads them and answers them."""
+    from backend.ai import plain_answers
+    return plain_answers.read(asked)
+
+
 # The rows asked in turn, right after the HOLD arm's own shapes (names, so a
 # patched seam is the one asked).
 _THE_ROWS_THE_READING_FILED = ("_why_question", "_strength_figure_question", "_strike_question",
-                               "_coalition_named_question", "_plain_question", "_mission_question")
+                               "_coalition_named_question", "_plain_question", "_mission_question",
+                               "_plain_question_fun6")
 
 
 def _ask_the_rows(asked: Dict) -> Optional[Dict]:
@@ -4348,6 +4357,9 @@ def answer_state_question(world, question: Optional[Dict]) -> Optional[str]:
     try:
         if kind == "unknown_name":
             return _answer_unknown_name(world, question)
+        from backend.ai import plain_answers as _plain   # row FUN, FUN-6
+        if kind in _plain.KINDS:
+            return _plain.answer(world, question)
         # SF-RR2 (Oct 21, 2026)
         if kind == "what_if_verb":
             return _answer_what_if_verb(world, subject, str(question.get("verb") or ""),

@@ -60,7 +60,7 @@ signal open_ledger(tab: int)
 signal open_settlement(war_id: String, nation: String)
 
 const CHIP_TEXT_HEX := "e8d4a8"
-const CHIP_BG_HEX := "233043"
+const CHIP_BG_HEX := Utils.COLOR_CHIP_BG   # FUN6-7: the order chip's one fill
 # Session UI-2 (H): the card's one primary act (the lesson's door / quill) is a
 # gilt chip — dark ink on gold; Skip is the quiet one (dim ink on the dim ground).
 const PRIMARY_CHIP_TEXT_HEX := "1b1409"
